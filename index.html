@@ -110,6 +110,8 @@ tr:nth-child(even) td{background:#f9fafb}
   table{font-size:11.5px;width:100%}
   th,td{border:1px solid #888;padding:6px;text-align:center;vertical-align:middle}
 }
+
+.card img:not(.no-box){max-width:96px;max-height:96px;object-fit:contain;border-radius:10px}
 </style>
 </head>
 <body>
@@ -459,7 +461,7 @@ const ext=f=>((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/
 
 /* ---------- ترويسة الشعار والطباعة وتصدير CSV ---------- */
 function renderLogo(){
-  if(cfg.logo_path)return `<img src="${URL_}/storage/v1/object/public/branding/${esc(cfg.logo_path)}" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`;
+  if(cfg.logo_path)return `<img src="${URL_}/storage/v1/object/public/branding/${esc(cfg.logo_path)}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`;
   return OFFICIAL_LOGO_SVG;
 }
 const printHead=t=>`<div class="print-banner">
@@ -491,7 +493,7 @@ function loginView(mode){
   mode=mode||'login';
   let body='';
   if(mode==='login'){
-    body=`<div style="text-align:center;margin-bottom:10px"><div style="width:84px;height:84px;margin:0 auto 6px">${renderLogo()}</div><b style="color:var(--navy);font-size:.9rem">علم - عمل - تقدم</b></div>
+    body=`<div style="text-align:center;margin-bottom:10px"><div style="width:84px;height:84px;margin:0 auto 6px;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center">${renderLogo()}</div><b style="color:var(--navy);font-size:.9rem">علم - عمل - تقدم</b></div>
     <h2 style="text-align:center;margin-bottom:10px">🔐 ${T('login')}</h2>
     <label>${T('email')}</label><input id="em" type="email" autocomplete="username">
     <label>${T('pass')}</label><input id="pw" type="password" autocomplete="current-password">
@@ -640,7 +642,7 @@ async function vDashboard(){
 
   return `<div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <div style="width:58px;height:58px;flex-shrink:0">${renderLogo()}</div>
+      <div style="width:58px;height:58px;flex-shrink:0;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center">${renderLogo()}</div>
       <div><h2 style="margin:0;color:var(--navy)">📊 ${T('dashboard')}</h2><div class="sub">العام الدراسي: 2026 - 2027م • فرع فاسيا</div></div>
     </div>
     <div class="kpis">
@@ -709,7 +711,7 @@ function drawBulletin(){
   $('#bulArea').innerHTML=`<div class="bul-box">
     <div class="bul-top">
       <div><b style="color:#064e3b">جمهورية غينيا</b><div style="font-size:11px;color:#b45309;font-weight:700">عمل - عدالة - تضامن</div></div>
-      <div style="width:68px;height:68px">${renderLogo()}</div>
+      <div style="width:68px;height:68px;overflow:hidden;border-radius:50%;background:#fff;margin:0 auto;display:flex;align-items:center;justify-content:center">${renderLogo()}</div>
       <div><b style="color:#1e3a8a">${esc(cfg.org_name||ORG)}</b><div style="font-size:11px;color:#064e3b;font-weight:700">علم - عمل - تقدم</div></div>
     </div>
     <div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:var(--navy)">
@@ -1372,7 +1374,7 @@ async function vMe(){
   <p class="sub">المزامنة: ${outbox.length?outbox.length+' تغيير بانتظار الإرسال':'كل البيانات متزامنة ✓'}</p>
   <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 مزامنة الآن</button> <button class="y" onclick="loginView('recovery')">🔒 تغيير كلمة المرور</button> <button class="d" onclick="logout()">خروج</button></div>
   ${rej.length?`<h3 style="font-size:.9rem">تغييرات رفضها الخادم (لا صلاحية)</h3>${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">مسح القائمة</button>`:''}</div>
-  ${me.role==='general_manager'?`<div class="card"><h2>🎨 شعار واسم المجمع</h2><div style="width:84px;height:84px;margin-bottom:8px">${renderLogo()}</div><button onclick="editBrand()">تعديل اسم المجمع / رفع شعار مخصص</button></div>`:''}`;
+  ${me.role==='general_manager'?`<div class="card"><h2>🎨 شعار واسم المجمع</h2><div style="width:84px;height:84px;margin-bottom:8px;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center">${renderLogo()}</div><button onclick="editBrand()">تعديل اسم المجمع / رفع شعار مخصص</button></div>`:''}`;
 }
 function editBrand(){
   form('الهوية البصرية للمجمع',[{k:'org',l:'اسم المجمع',v:cfg.org_name||ORG},{k:'logo',l:'شعار المجمع (صورة PNG/JPG)',t:'file'}],async v=>{
