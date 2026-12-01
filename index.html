@@ -58,6 +58,10 @@ const NAV={general_manager:['students','classes','apps','users','me'],education_
 const W=['general_manager','education_manager','branch_manager'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:12px;left:12px;right:12px;z-index:100;background:#111827;color:#fff;padding:12px 14px;border-radius:12px;font-size:.9rem;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.35)';t.onclick=()=>t.remove();document.body.appendChild(t)}t.textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>t.remove(),12000)}
+window.alert=toast;
+window.addEventListener('unhandledrejection',e=>toast('خطأ: '+((e.reason&&e.reason.message)||e.reason)));
+window.addEventListener('error',e=>toast('خطأ: '+e.message));
 const LS=k=>{try{return JSON.parse(localStorage.getItem('mj_'+k))}catch(e){return null}};
 const setLS=(k,v)=>{try{localStorage.setItem('mj_'+k,JSON.stringify(v))}catch(e){}};
 let me=null,cfg={},screen='students',D={},outbox=LS('outbox')||[],flushing=false;
@@ -117,8 +121,12 @@ function loginView(reg){
 }
 async function doLogin(){
   if(!needNet())return;
-  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
-  if(error)return alert('البريد أو كلمة المرور غير صحيحة');boot();
+  toast('جارٍ تسجيل الدخول…');
+  try{
+    const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value});
+    if(error)return alert('تعذر الدخول: '+error.message);
+    await boot();
+  }catch(e){alert('خطأ في الاتصال: '+(e.message||e))}
 }
 async function doReg(){
   if(!needNet())return;
@@ -134,7 +142,7 @@ async function boot(){
   let u=null;
   try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
   if(u){
-    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=LS('me')}
+    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=LS('me');if(!me)setTimeout(()=>alert('تم الدخول لكن تعذر تحميل ملفك الشخصي: '+(e.message||e)),300)}
   }else if(!navigator.onLine)me=LS('me');
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
   if(!me)return loginView(false);
@@ -146,7 +154,7 @@ async function boot(){
 async function go(s){
   screen=s;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='n_'+s));
   const m=$('#main');m.innerHTML='<p class="sub" style="text-align:center">جارٍ التحميل…</p>';
-  m.innerHTML=await V[s]();if(s==='students')drawStudents();
+  try{m.innerHTML=await V[s]();if(s==='students')drawStudents()}catch(e){m.innerHTML='<div class="card"><p>تعذر تحميل هذه الصفحة: '+esc(e.message||e)+'</p></div>'}
 }
 
 /* ---------- الدارسون ---------- */
