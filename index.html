@@ -232,6 +232,9 @@ const I18N={
   }
 };
 const T=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.ar[k]||k;
+const ORG_FR='Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée';
+const ORG_EN='Franco-Arabic School Complex of Islamic & Arabic Sciences in Guinea';
+function orgTitle(){return LANG==='fr'?ORG_FR:(LANG==='en'?ORG_EN:(cfg.org_name||ORG));}
 function setLang(l){LANG=l;localStorage.setItem('mj_lang',l);document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');boot()}
 
 const ROLES={general_manager:'المدير العام',branch_manager:'مدير الفروع',education_manager:'مدير التعليم',finance_manager:'مدير المالية',teacher:'معلم / معلمة',student:'طالب / طالبة',parent:'ولي أمر',pending:'بانتظار التفعيل'};
@@ -646,7 +649,7 @@ function renderLogo(){
 const printHead=t=>`<div class="print-banner">
   <div><b style="color:#064e3b;font-size:13px">جمهورية غينيا</b><div style="font-size:11px;color:#b45309;font-weight:700">عمل - عدالة - تضامن</div></div>
   <div class="print-logo-wrap">${renderLogo()}</div>
-  <div><b style="color:#1e3a8a;font-size:12px">${esc(cfg.org_name||ORG)}</b><div style="font-size:11px;color:#064e3b;font-weight:700">علم - عمل - تقدم</div></div>
+  <div><b style="color:#1e3a8a;font-size:12px">${esc(orgTitle())}</b><div style="font-size:11px;color:#064e3b;font-weight:700">علم - عمل - تقدم</div></div>
 </div>
 <div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:#0f172a;background:#f8fafc;padding:6px;border:1px solid #cbd5e1;border-radius:6px">${t}</div>`;
 
@@ -702,7 +705,7 @@ function loginView(mode){
     <label>كلمة المرور الجديدة (6 أحرف فأكثر)</label><input id="npw" type="password">
     <button style="width:100%;justify-content:center" onclick="doUpdatePass()">حفظ كلمة المرور الجديدة</button>`;
   }
-  $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(cfg.org_name||ORG)}</h1></div>
+  $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
   <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select></div></header>
   <main><div class="card login">${body}</div></main>`;
 }
@@ -768,7 +771,7 @@ async function boot(){
   $('#app').innerHTML=`<header>
     <div class="h-top">
       <div class="logo-box">${renderLogo()}</div>
-      <div class="brand-txt"><h1>${esc(cfg.org_name||ORG)}</h1></div>
+      <div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
       <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
     </div>
     <div class="h-sub">
@@ -1141,7 +1144,7 @@ function drawBulletin(){
     <div class="bul-top">
       <div><b style="color:#064e3b">جمهورية غينيا</b><div style="font-size:11px;color:#b45309;font-weight:700">عمل - عدالة - تضامن</div></div>
       <div class="print-logo-wrap">${renderLogo()}</div>
-      <div><b style="color:#1e3a8a">${esc(cfg.org_name||ORG)}</b><div style="font-size:11px;color:#064e3b;font-weight:700">علم - عمل - تقدم</div></div>
+      <div><b style="color:#1e3a8a">${esc(orgTitle())}</b><div style="font-size:11px;color:#064e3b;font-weight:700">علم - عمل - تقدم</div></div>
     </div>
     <div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:var(--navy)">
       كشف النقاط والنتائج المدرسية • العام الدراسي: 2026 - 2027م • ${selTerm==='term1'?'الفصل الأول':'الفصل الثاني'}
@@ -1267,7 +1270,7 @@ function printReceipt(id){
   showModal('🧾 إيصال مالي رسمي',`
     <div style="text-align:center;border-bottom:1.5px solid var(--p);padding-bottom:8px;margin-bottom:8px">
       <div class="print-logo-wrap">${renderLogo()}</div>
-      <b>${esc(cfg.org_name||ORG)}</b>
+      <b>${esc(orgTitle())}</b>
     </div>
     <div class="det-grid">
       <div class="det-box"><span>رقم الإيصال</span><b>#${f.id.slice(0,8).toUpperCase()}</b></div>
