@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>نظام إدارة المجمع</title>
+<style>
+:root{--p:#064e3b;--g:#d97706;--bg:#f3f4f6;--b:#e5e7eb;--m:#6b7280;--r:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#111827;padding-bottom:80px;line-height:1.5}
+header{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--g);position:sticky;top:0;z-index:20}
+header img{width:40px;height:40px;border-radius:8px;background:#fff;object-fit:contain}
+header h1{font-size:.9rem;margin:0;flex:1;line-height:1.35}
+.bd{font-size:.68rem;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 9px;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:1rem;color:var(--p)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--b)}
+.sub{font-size:.75rem;color:var(--m)}
+button{border:0;border-radius:10px;padding:9px 13px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;background:var(--p);color:#fff}
+button.o{background:#fff;color:#111;border:1.5px solid var(--b)}button.d{background:#fef2f2;color:var(--r)}button.y{background:var(--g)}
+button.sm{padding:5px 9px;font-size:.78rem}
+input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1.5px solid var(--b);border-radius:10px;margin-bottom:8px;background:#fff}
+label{display:block;font-size:.8rem;font-weight:700;margin-bottom:3px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;background:none;color:var(--m);border-radius:0;font-size:.68rem;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:var(--p);background:#ecfdf5;border-top:3px solid var(--p)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:700;background:#dcfce7;color:#15803d}
+.badge.w{background:#fef3c7;color:#b45309}.badge.r{background:#fee2e2;color:#b91c1c}.badge.i{background:#dbeafe;color:#1d4ed8}
+.av{width:42px;height:42px;border-radius:50%;background:#d1fae5;color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;overflow:hidden}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.82rem}th{background:var(--p);color:#fff;padding:8px;text-align:right}td{padding:8px;border-bottom:1px solid var(--b)}
+.login{max-width:380px;margin:24px auto}
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.md{background:#fff;border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:16px}
+.md h3{margin:0 0 12px;color:var(--p)}
+.pt{display:none}
+@media print{header,nav,.np,.pl{display:none!important}body{background:#fff;padding:0}.card{border:0;padding:0}.pt{display:block}table{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="fm"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>
+const URL_='https://vrvxmktvlmvpepelvofa.supabase.co',KEY='sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2';
+const sb=supabase.createClient(URL_,KEY);
+const ORG='المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا';
+const ROLES={general_manager:'المدير العام',branch_manager:'مدير الفروع',education_manager:'مدير التعليم',finance_manager:'مدير المالية',teacher:'معلم',student:'طالب / طالبة',parent:'ولي أمر',pending:'بانتظار التفعيل'};
+const STAT={active:'فعال',pending:'معلّق',rejected:'مرفوض',suspended:'موقوف'};
+const RES={old:'من السكان القدامى',new:'من السكان الجدد'},LVL={beginner:'مبتدئ (لم يدرس العربية)',studied:'سبق له دراسة العربية'};
+const APS={submitted:['جديد','w'],needs_docs:['بانتظار استكمال الوثائق','w'],approved:['مقبول',''],rejected:['مرفوض','r']};
+const SCR={students:['👥','الدارسون'],classes:['🏫','الفصول'],apps:['📝','الطلبات'],users:['🔑','المستخدمون'],join:['📄','طلبي'],me:['⚙️','حسابي']};
+const NAV={general_manager:['students','classes','apps','users','me'],education_manager:['students','classes','apps','me'],branch_manager:['students','classes','me'],finance_manager:['students','me'],teacher:['students','me'],student:['students','me'],parent:['students','me'],pending:['join','me']};
+const W=['general_manager','education_manager','branch_manager'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS=k=>{try{return JSON.parse(localStorage.getItem('mj_'+k))}catch(e){return null}};
+const setLS=(k,v)=>{try{localStorage.setItem('mj_'+k,JSON.stringify(v))}catch(e){}};
+let me=null,cfg={},screen='students',D={},outbox=LS('outbox')||[],flushing=false;
+
+/* ---------- المزامنة (أوفلاين) ---------- */
+async function pull(t){
+  try{
+    const {data,error}=await sb.from(t).select('*');if(error)throw error;
+    outbox.filter(o=>o.t===t).forEach(o=>{const i=data.findIndex(x=>x.id===o.row.id);i<0?data.push(o.row):data[i]=Object.assign(data[i],o.row)});
+    setLS('t_'+t,data);return data;
+  }catch(e){return LS('t_'+t)||[]}
+}
+async function save(t,row){
+  const a=LS('t_'+t)||[],i=a.findIndex(x=>x.id===row.id);i<0?a.push(row):a[i]=Object.assign(a[i],row);setLS('t_'+t,a);
+  outbox.push({t,row});setLS('outbox',outbox);badge();flush();
+}
+async function flush(){
+  if(!navigator.onLine||flushing)return;flushing=true;
+  while(outbox.length){
+    const o=outbox[0],{error}=await sb.from(o.t).upsert(o.row);
+    if(error){
+      if(error.code||error.status){const r=LS('rej')||[];r.push({t:o.t,msg:error.message});setLS('rej',r);outbox.shift()}else break;
+    }else outbox.shift();
+    setLS('outbox',outbox);
+  }
+  flushing=false;badge();
+}
+function badge(){const e=$('#bd');if(e)e.textContent=(navigator.onLine?'🟢 متصل':'🔴 بدون إنترنت')+(outbox.length?' • ⏳ '+outbox.length:'')}
+window.addEventListener('online',()=>{badge();flush()});window.addEventListener('offline',badge);setInterval(flush,20000);
+const needNet=()=>navigator.onLine||(alert('هذه العملية تحتاج إنترنت'),false);
+
+/* ---------- النماذج ---------- */
+let FC=null,FF=[];
+function form(title,fields,cb){
+  FF=fields;FC=cb;
+  $('#fm').innerHTML=`<div class="mb"><div class="md"><h3>${title}</h3>${fields.map((f,i)=>`<label>${f.l}</label>`+(f.o?`<select id="f${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(f.v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t==='textarea'?`<textarea id="f${i}" rows="3">${esc(f.v)}</textarea>`:`<input id="f${i}" type="${f.t||'text'}" ${f.t==='file'?'accept="image/*,.pdf"':`value="${esc(f.v)}"`}>`)).join('')}<button style="width:100%" onclick="subF()">حفظ</button><button class="o" style="width:100%;margin-top:6px" onclick="closeF()">إلغاء</button></div></div>`;
+}
+const closeF=()=>$('#fm').innerHTML='';
+async function subF(){
+  const v={};FF.forEach((f,i)=>{const e=$('#f'+i);v[f.k]=f.t==='file'?(e.files[0]||null):e.value.trim()});
+  if(FF.some(f=>f.req&&!v[f.k]))return alert('أكمل الحقول المطلوبة');
+  closeF();await FC(v);
+}
+async function upload(bucket,path,file){const {error}=await sb.storage.from(bucket).upload(path,file,{upsert:true});if(error){alert('تعذر رفع الملف: '+error.message);return false}return true}
+const ext=f=>((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''))||'bin';
+const printHead=t=>`<div style="text-align:center;margin-bottom:10px"><b>${esc(cfg.org_name||ORG)}</b><div>${t} — ${new Date().toLocaleDateString('ar')}</div></div>`;
+const tbl=(cols,rows)=>`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+/* ---------- الدخول ---------- */
+function loginView(reg){
+  $('#app').innerHTML=`<header><h1>${esc(cfg.org_name||ORG)}</h1></header><main><div class="card login"><h2>${reg?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
+  ${reg?`<label>الاسم الكامل</label><input id="rn"><label>رقم الجوال</label><input id="rp" type="tel"><label>نوع الحساب المطلوب</label><select id="rr"><option value="teacher">معلم / معلمة</option><option value="student">طالب / طالبة</option><option value="parent">ولي أمر</option></select>`:''}
+  <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password">
+  <button style="width:100%" onclick="${reg?'doReg()':'doLogin()'}">${reg?'إنشاء الحساب':'دخول'}</button>
+  <p class="sub" style="text-align:center;cursor:pointer" onclick="loginView(${!reg})">${reg?'لدي حساب: تسجيل الدخول':'ليس لدي حساب: إنشاء حساب'}</p>
+  ${reg?'<p class="sub">الحساب الجديد لا يملك أي صلاحية حتى تفعّله الإدارة.</p>':''}</div></main>`;
+}
+async function doLogin(){
+  if(!needNet())return;
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error)return alert('البريد أو كلمة المرور غير صحيحة');boot();
+}
+async function doReg(){
+  if(!needNet())return;
+  const n=$('#rn').value.trim();if(!n||$('#pw').value.length<6)return alert('أدخل الاسم وكلمة مرور من 6 أحرف على الأقل');
+  const {data,error}=await sb.auth.signUp({email:$('#em').value.trim(),password:$('#pw').value,options:{data:{full_name:n,phone:$('#rp').value.trim(),requested_role:$('#rr').value}}});
+  if(error)return alert('تعذر إنشاء الحساب: '+error.message);
+  if(data.session)boot();else{alert('تم إنشاء الحساب. افتح بريدك وأكّد الحساب ثم سجّل الدخول.');loginView(false)}
+}
+async function logout(){if(!confirm('تسجيل الخروج؟ سيتم مسح البيانات المحفوظة على هذا الجهاز.'))return;try{await sb.auth.signOut()}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith('mj_')).forEach(k=>localStorage.removeItem(k));location.reload()}
+
+/* ---------- الهيكل ---------- */
+async function boot(){
+  let u=null;
+  try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
+  if(u){
+    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=LS('me')}
+  }else if(!navigator.onLine)me=LS('me');
+  const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
+  if(!me)return loginView(false);
+  if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>حسابك غير فعّال</h2><p>تواصل مع الإدارة.</p><button onclick="logout()">خروج</button></div></main>';return}
+  const nv=NAV[me.role]||NAV.pending;
+  $('#app').innerHTML=`<header>${cfg.logo_path?`<img src="${URL_}/storage/v1/object/public/branding/${esc(cfg.logo_path)}" onerror="this.remove()">`:''}<h1>${esc(cfg.org_name||ORG)}</h1><span class="bd" id="bd"></span></header><main id="main"></main><nav>${nv.map(k=>`<button id="n_${k}" onclick="go('${k}')"><span style="font-size:1.2rem">${SCR[k][0]}</span>${SCR[k][1]}</button>`).join('')}</nav>`;
+  badge();flush();go(nv[0]);
+}
+async function go(s){
+  screen=s;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='n_'+s));
+  const m=$('#main');m.innerHTML='<p class="sub" style="text-align:center">جارٍ التحميل…</p>';
+  m.innerHTML=await V[s]();if(s==='students')drawStudents();
+}
+
+/* ---------- الدارسون ---------- */
+async function vStudents(){
+  const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
+  return `<div class="card"><h2>👥 الدارسون <span class="sub">(<span id="cnt"></span>)</span></h2>
+  <div class="np" style="display:flex;gap:8px;margin-bottom:8px">${W.includes(me.role)?'<button onclick="editStudent()">+ تسجيل دارس</button>':''}<button class="o" onclick="window.print()">🖨️ طباعة القائمة</button></div>
+  <input class="np" id="q" placeholder="🔍 بحث بالاسم أو الجوال أو الحي" oninput="drawStudents()"><div id="sl"></div></div>`;
+}
+function drawStudents(){
+  const q=($('#q').value||'').trim(),cn=id=>(D.cl.find(c=>c.id===id)||{}).name||'-';
+  const L=D.st.filter(s=>[s.name,s.phone,s.neighborhood,s.guardian_name].join(' ').includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  $('#cnt').textContent=L.length;
+  $('#sl').innerHTML=(L.length?`<div class="pl">${L.map(s=>`<div class="row"><div style="display:flex;gap:10px;align-items:center"><div class="av" ${s.photo_path?`data-p="${esc(s.photo_path)}"`:''}>${esc((s.name||'?')[0])}</div><div><b>${esc(s.name)}</b><div class="sub">${esc(cn(s.class_id))}${s.phone?' • 📱 '+esc(s.phone):''}${s.neighborhood?' • '+esc(s.neighborhood):''}</div><span class="badge i">${RES[s.resident_type]||''}</span> <span class="badge w">${LVL[s.arabic_level]||''}</span></div></div>${W.includes(me.role)?`<button class="o sm" onclick="editStudent('${s.id}')">✏️</button>`:''}</div>`).join('')}</div>
+  <div class="pt">${printHead('قائمة الدارسين')}${tbl(['م','الاسم','الأب','الأم','ولي الأمر','الجوال','الحي','السكن','العربية','الفصل'],L.map((s,i)=>[i+1,esc(s.name),esc(s.father_name),esc(s.mother_name),esc(s.guardian_name),esc(s.phone),esc(s.neighborhood),RES[s.resident_type]||'',LVL[s.arabic_level]||'',esc(cn(s.class_id))]))}</div>`
+  :'<p class="sub" style="text-align:center;padding:20px">لا يوجد دارسون.</p>');
+  signPhotos();
+}
+async function signPhotos(){
+  if(!navigator.onLine)return;
+  const els=[...document.querySelectorAll('[data-p]')],paths=[...new Set(els.map(e=>e.dataset.p))];if(!paths.length)return;
+  const {data}=await sb.storage.from('photos').createSignedUrls(paths,3600);
+  (data||[]).forEach(d=>{if(d.signedUrl)els.filter(e=>e.dataset.p===d.path).forEach(e=>e.innerHTML=`<img src="${d.signedUrl}" style="width:100%;height:100%;object-fit:cover">`)});
+}
+function editStudent(id){
+  const s=id?D.st.find(x=>x.id===id):{};
+  form(id?'تعديل بيانات الدارس':'تسجيل دارس جديد',[
+    {k:'name',l:'اسم الطالب *',v:s.name,req:1},{k:'father_name',l:'اسم الأب',v:s.father_name},{k:'mother_name',l:'اسم الأم',v:s.mother_name},
+    {k:'guardian_name',l:'اسم ولي الأمر',v:s.guardian_name},{k:'phone',l:'رقم الجوال',t:'tel',v:s.phone},{k:'neighborhood',l:'حي السكن',v:s.neighborhood},
+    {k:'resident_type',l:'نوع السكن',o:Object.entries(RES),v:s.resident_type||'new'},
+    {k:'arabic_level',l:'مستوى اللغة العربية',o:Object.entries(LVL),v:s.arabic_level||'beginner'},
+    {k:'class_id',l:'الفصل',o:[['','— بلا فصل —'],...D.cl.map(c=>[c.id,c.name])],v:s.class_id||''},
+    {k:'photo',l:'صورة الطالب (اختياري، تحتاج إنترنت)',t:'file'}
+  ],async v=>{
+    const cls=D.cl.find(c=>c.id===v.class_id),photo=v.photo;delete v.photo;
+    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),class_id:v.class_id||null});
+    row.branch_id=s.branch_id||(cls&&cls.branch_id)||me.branch_id||(D.br[0]&&D.br[0].id);
+    if(!row.branch_id)return alert('لا يوجد فرع. أضف فرعاً أولاً.');
+    if(photo){if(navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}else alert('الصورة تحتاج إنترنت؛ حُفظت البيانات بدونها.')}
+    await save('students',row);go('students');
+  });
+}
+
+/* ---------- الفصول ---------- */
+async function vClasses(){
+  const [cl,br,st]=await Promise.all([pull('classes'),pull('branches'),pull('students')]);D.cl=cl;D.br=br;
+  const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
+  return `<div class="card"><h2>🏫 الفصول</h2><div class="np" style="display:flex;gap:8px;margin-bottom:8px"><button onclick="editClass()">+ فصل جديد</button><button class="o" onclick="window.print()">🖨️ طباعة</button></div>
+  ${tbl(['الفصل','المرحلة','القسم','الفرع','الدارسون'],cl.map(c=>[esc(c.name),esc(c.stage),c.section==='women'?'نسوة':'رجال',esc(bn(c.branch_id)),st.filter(s=>s.class_id===c.id).length]))}</div>`;
+}
+function editClass(){
+  form('فصل جديد',[{k:'name',l:'اسم الفصل *',req:1},{k:'stage',l:'المرحلة',o:['الشعب التأسيسية','المرحلة الإعدادية','المرحلة الثانوية'].map(x=>[x,x])},
+    {k:'section',l:'القسم',o:[['men','رجال'],['women','نسوة']]},{k:'branch_id',l:'الفرع',o:D.br.map(b=>[b.id,b.name]),v:me.branch_id}],
+  async v=>{await save('classes',Object.assign({id:crypto.randomUUID()},v));go('classes')});
+}
+
+/* ---------- طلبات المعلمين (الإدارة) ---------- */
+async function vApps(){
+  if(!navigator.onLine)return '<div class="card"><p>هذا القسم يحتاج إنترنت.</p></div>';
+  const [ap,pf,dc]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents')]);
+  return `<div class="card"><h2>📝 طلبات تسجيل المعلمين</h2>${ap.length?ap.map(a=>{
+    const p=pf.find(x=>x.id===a.user_id)||{},d=a.details||{},s=APS[a.status],docs=dc.filter(x=>x.user_id===a.user_id);
+    return `<div class="row" style="flex-direction:column;align-items:stretch"><div><b>${esc(p.full_name)}</b> <span class="badge ${s[1]}">${s[0]}</span><div class="sub">📱 ${esc(p.phone)} • المؤهل: ${esc(d.qualification)} • الخبرة: ${esc(d.experience)}</div>${a.admin_note?`<div class="sub">ملاحظة الإدارة: ${esc(a.admin_note)}</div>`:''}</div>
+    <div style="margin:6px 0">${docs.map(x=>`<button class="o sm" onclick="openDoc('${esc(x.file_path)}')">📎 ${esc(x.kind)}</button> `).join('')||'<span class="sub">لا توجد وثائق مرفقة</span>'}</div>
+    ${a.status!=='approved'?`<div><button class="sm" onclick="approve('${a.id}')">✅ قبول وتفعيل</button> <button class="o sm" onclick="decide('${a.id}','needs_docs')">↩ طلب استكمال</button> <button class="d sm" onclick="decide('${a.id}','rejected')">❌ رفض</button></div>`:''}</div>`}).join(''):'<p class="sub">لا توجد طلبات.</p>'}</div>`;
+}
+async function openDoc(p){if(!needNet())return;const {data}=await sb.storage.from('documents').createSignedUrl(p,300);if(data)window.open(data.signedUrl,'_blank')}
+async function approve(id){
+  if(!needNet()||!confirm('قبول الطلب وتفعيل حساب المعلم؟'))return;
+  const br=await pull('branches'),{error}=await sb.rpc('approve_teacher',{app_id:id,branch:me.branch_id||(br[0]&&br[0].id)});
+  if(error)return alert('تعذر: '+error.message);go('apps');
+}
+async function decide(id,status){
+  if(!needNet())return;const note=prompt(status==='rejected'?'سبب الرفض (اختياري):':'ما الوثائق الناقصة؟');if(note===null)return;
+  const {error}=await sb.from('teacher_applications').update({status,admin_note:note}).eq('id',id);if(error)return alert(error.message);go('apps');
+}
+
+/* ---------- طلبي (للمعلم المتقدم / الحساب المعلّق) ---------- */
+async function vJoin(){
+  if(me.requested_role!=='teacher')return `<div class="card"><h2>⏳ حسابك بانتظار التفعيل</h2><p>سجّلنا حسابك. ستفعّله الإدارة وتربطه ببياناتك، ثم اضغط تحديث.</p><button onclick="refreshMe()">🔄 تحديث</button></div>`;
+  if(!navigator.onLine)return '<div class="card"><p>إرسال الطلب والوثائق يحتاج إنترنت.</p></div>';
+  const {data:a}=await sb.from('teacher_applications').select('*').eq('user_id',me.id).maybeSingle();
+  const {data:dc}=await sb.from('teacher_documents').select('*').eq('user_id',me.id);
+  if(!a)return `<div class="card"><h2>📄 طلب تسجيل معلم</h2><p class="sub">أرسل بياناتك أولاً ثم أرفق وثائقك.</p><button onclick="sendApp()">إرسال طلب التسجيل</button></div>`;
+  const s=APS[a.status];
+  return `<div class="card"><h2>📄 طلب تسجيل معلم</h2><p>الحالة: <span class="badge ${s[1]}">${s[0]}</span></p>${a.admin_note?`<p class="sub">ملاحظة الإدارة: ${esc(a.admin_note)}</p>`:''}
+  <h3 style="font-size:.9rem">الوثائق المرفقة</h3>${(dc||[]).map(x=>`<div class="row"><span>📎 ${esc(x.kind)}</span><button class="d sm" onclick="delDoc('${x.id}','${esc(x.file_path)}')">حذف</button></div>`).join('')||'<p class="sub">لا توجد وثائق بعد.</p>'}
+  ${['submitted','needs_docs'].includes(a.status)?`<div style="margin-top:10px"><button onclick="addDoc()">+ إرفاق وثيقة</button> ${a.status==='needs_docs'?'<button class="y" onclick="resubmit()">إرسال للمراجعة</button>':''}</div>`:''}
+  ${a.status==='approved'?'<button onclick="refreshMe()">🔄 تحديث حسابي</button>':''}</div>`;
+}
+function sendApp(){
+  form('بيانات الطلب',[{k:'q',l:'المؤهل العلمي *',req:1},{k:'e',l:'الخبرة في التدريس',t:'textarea'}],async v=>{
+    const {error}=await sb.from('teacher_applications').insert({user_id:me.id,details:{qualification:v.q,experience:v.e}});if(error)return alert(error.message);go('join');
+  });
+}
+function addDoc(){
+  form('إرفاق وثيقة',[{k:'kind',l:'نوع الوثيقة',o:['بطاقة الهوية','الشهادة العلمية','السيرة الذاتية','وثيقة أخرى'].map(x=>[x,x])},{k:'file',l:'الملف (صورة أو PDF) *',t:'file',req:1}],async v=>{
+    const p=me.id+'/'+Date.now()+'.'+ext(v.file);if(!await upload('documents',p,v.file))return;
+    const {error}=await sb.from('teacher_documents').insert({user_id:me.id,kind:v.kind,file_path:p});if(error)return alert(error.message);go('join');
+  });
+}
+async function delDoc(id,p){if(!confirm('حذف الوثيقة؟'))return;await sb.storage.from('documents').remove([p]);await sb.from('teacher_documents').delete().eq('id',id);go('join')}
+async function resubmit(){await sb.from('teacher_applications').update({status:'submitted'}).eq('user_id',me.id);go('join')}
+async function refreshMe(){if(!needNet())return;boot()}
+
+/* ---------- المستخدمون (المدير العام) ---------- */
+async function vUsers(){
+  const [pf,br]=await Promise.all([pull('profiles'),pull('branches')]);D.pf=pf;D.br=br;
+  const bn=id=>(br.find(b=>b.id===id)||{}).name||'-',T=pf.filter(p=>p.role==='teacher');
+  return `<div class="card"><h2>🔑 المستخدمون والصلاحيات</h2><button class="o np" style="margin-bottom:8px" onclick="window.print()">🖨️ طباعة قائمة المعلمين</button>
+  <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge ${p.status==='active'?'':'w'}">${STAT[p.status]}</span><div class="sub">${ROLES[p.role]}${p.requested_role&&p.role==='pending'?' (طلب: '+ROLES[p.requested_role]+')':''} • 📱 ${esc(p.phone)}</div></div><button class="o sm" onclick="editUser('${p.id}')">✏️</button></div>`).join('')}</div>
+  <div class="pt">${printHead('قائمة المعلمين')}${tbl(['م','الاسم','الجوال','الفرع','الحالة'],T.map((p,i)=>[i+1,esc(p.full_name),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div></div>`;
+}
+function editUser(id){
+  const p=D.pf.find(x=>x.id===id);
+  form('صلاحيات: '+esc(p.full_name),[{k:'role',l:'الدور',o:Object.entries(ROLES),v:p.role},{k:'status',l:'الحالة',o:Object.entries(STAT),v:p.status},{k:'branch',l:'الفرع',o:[['','— بلا فرع —'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''}],
+  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null});if(error)return alert(error.message);go('users')});
+}
+
+/* ---------- حسابي ---------- */
+async function vMe(){
+  const rej=LS('rej')||[];
+  return `<div class="card"><h2>⚙️ حسابي</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${ROLES[me.role]} • 📱 ${esc(me.phone)}</span></p>
+  <p class="sub">المزامنة: ${outbox.length?outbox.length+' تغيير بانتظار الإرسال':'كل البيانات متزامنة ✓'}</p>
+  <button class="o" onclick="flush().then(()=>go('me'))">🔄 مزامنة الآن</button> <button class="d" onclick="logout()">خروج</button>
+  ${rej.length?`<h3 style="font-size:.9rem">تغييرات رفضها الخادم (لا صلاحية)</h3>${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">مسح القائمة</button>`:''}</div>
+  ${me.role==='general_manager'?`<div class="card"><h2>🎨 الهوية البصرية</h2><button onclick="editBrand()">تغيير اسم المجمع / الشعار</button></div>`:''}`;
+}
+function editBrand(){
+  form('الهوية البصرية',[{k:'org',l:'اسم المجمع',v:cfg.org_name||ORG},{k:'logo',l:'الشعار (صورة، اختياري)',t:'file'}],async v=>{
+    if(!needNet())return;
+    if(v.logo){const p='logo-'+Date.now()+'.'+ext(v.logo);if(await upload('branding',p,v.logo))await sb.from('settings').upsert({key:'logo_path',value:p})}
+    await sb.from('settings').upsert({key:'org_name',value:v.org});boot();
+  });
+}
+const V={students:vStudents,classes:vClasses,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+
+boot();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
