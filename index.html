@@ -14,21 +14,23 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#111827;padding-bottom:32px;line-height:1.5}
 
-/* Top Bar & Unified Dropdown Menu */
-header{background:linear-gradient(135deg,#064e3b 0%,#065f46 65%,#1e3a8a 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--g);position:sticky;top:0;z-index:40;box-shadow:0 3px 12px rgba(0,0,0,.18)}
-.logo-box{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:2px solid var(--g);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+/* Top Bar & Unified Dropdown Menu (Clean 2-Tier Mobile-First Header) */
+header{background:linear-gradient(135deg,#064e3b 0%,#065f46 70%,#0f3d3e 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:3px solid var(--g);position:sticky;top:0;z-index:40;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo-box{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:2px solid var(--g);box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .logo-box img,.logo-box svg{width:100%;height:100%;object-fit:contain}
 .brand-txt{flex:1;min-width:0}
-.brand-txt h1{font-size:.86rem;margin:0;line-height:1.3;font-weight:800}
-.brand-txt p{font-size:.68rem;margin:2px 0 0;color:#fde68a;font-weight:700}
-.h-actions{display:flex;align-items:center;gap:6px}
-.bd{font-size:.65rem;background:rgba(255,255,255,.16);border-radius:99px;padding:3px 8px;white-space:nowrap}
-.lang-sel{width:auto;margin:0;padding:4px 7px;font-size:.73rem;font-weight:700;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);color:#fff}
+.brand-txt h1{font-size:.86rem;margin:0;line-height:1.35;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.16);font-size:.72rem}
+.role-tag{color:#fde68a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.bd{font-size:.66rem;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.lang-sel{width:auto;margin:0;padding:2px 6px;font-size:.7rem;font-weight:700;border-radius:7px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff}
 .lang-sel option{color:#111;background:#fff}
-.menu-btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:800;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.menu-btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:.82rem;font-weight:800;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.22)}
 
 /* Dropdown Drawer */
-.nav-drop{position:fixed;top:68px;inset-inline:12px;max-width:460px;margin-inline-start:auto;background:#fff;border:1.5px solid var(--b);border-radius:16px;box-shadow:0 18px 45px rgba(0,0,0,.25);z-index:45;padding:10px;display:none;max-height:82vh;overflow-y:auto}
+.nav-drop{position:fixed;top:92px;inset-inline:12px;max-width:440px;margin-inline-start:auto;background:#fff;border:1.5px solid var(--b);border-radius:16px;box-shadow:0 18px 45px rgba(0,0,0,.25);z-index:45;padding:10px;display:none;max-height:78vh;overflow-y:auto}
 .nav-drop.open{display:block}
 .nav-grp{font-size:.72rem;font-weight:800;color:var(--navy);background:#f8fafc;padding:6px 10px;border-radius:8px;margin:6px 0 4px}
 .nav-grp:first-child{margin-top:0}
@@ -40,6 +42,8 @@ main{max-width:1020px;margin:0 auto;padding:12px}
 .card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .card h2{margin:0;font-size:1.02rem;color:var(--p);display:flex;align-items:center;gap:6px}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar button{flex:1 1 auto;justify-content:center}
+@media(min-width:600px){.toolbar button{flex:0 0 auto}}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--b)}
 .sub{font-size:.75rem;color:var(--m)}
 button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;background:var(--p);color:#fff;display:inline-flex;align-items:center;gap:5px}
@@ -63,7 +67,7 @@ td{padding:8px;border-bottom:1px solid var(--b);text-align:center;vertical-align
 tr:nth-child(even) td{background:#f9fafb}
 .brk td{background:#fef3c7!important;color:#92400e;font-weight:800;text-align:center}
 
-/* Bulletin & Official Print Header (matching FASIA layout) */
+/* Bulletin & Official Print Header */
 .bul-box{border:2px solid var(--navy);border-radius:14px;padding:14px;background:#fff;margin-bottom:12px}
 .bul-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:2px solid var(--g);padding-bottom:10px;margin-bottom:10px;text-align:center}
 .bul-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--b);margin-bottom:10px;font-size:.82rem}
@@ -116,18 +120,39 @@ const URL_='https://vrvxmktvlmvpepelvofa.supabase.co',KEY='sb_publishable_HDO7cP
 const sb=supabase.createClient(URL_,KEY);
 const ORG='المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا';
 
-/* ---------- الشعار الرسمي للمجمع (مستخرج بدقة من صورتكم: بسم الله الرحمن الرحيم + المصحف + علم - عمل - تقدم) ---------- */
-const OFFICIAL_LOGO_SVG=`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#1e3a8a" stroke-width="5"/>
-  <circle cx="100" cy="100" r="88" fill="none" stroke="#d97706" stroke-width="2.5"/>
-  <path d="M 32 132 Q 100 162 168 132 Q 100 150 32 132 Z" fill="#d97706"/>
-  <text x="100" y="66" text-anchor="middle" font-family="Amiri, Traditional Arabic, Tahoma, serif" font-size="22" font-weight="bold" fill="#1e3a8a">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</text>
-  <!-- المصحف المفتوح والرحل -->
-  <path d="M 48 82 L 96 94 L 96 122 L 45 108 Z" fill="#f8fafc" stroke="#1e3a8a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M 152 82 L 104 94 L 104 122 L 155 108 Z" fill="#f8fafc" stroke="#1e3a8a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M 55 88 L 92 97 M 55 96 L 92 105 M 145 88 L 108 97 M 145 96 L 108 105" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
-  <path d="M 74 128 L 100 112 L 126 128" fill="none" stroke="#1e3a8a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="100" y="168" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text>
+/* ---------- الشعار الرسمي للمجمع ---------- */
+const OFFICIAL_LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="85%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </radialGradient>
+  </defs>
+  <circle cx="200" cy="200" r="188" fill="url(#bgGrad)" stroke="#1e3a8a" stroke-width="11"/>
+  <circle cx="200" cy="200" r="174" fill="none" stroke="#d97706" stroke-width="4.5"/>
+  <text x="200" y="96" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override"
+        font-family="Noto Naskh Arabic, Amiri, Traditional Arabic, Tahoma, serif"
+        font-size="30" font-weight="bold" fill="#1e3a8a">
+    بسم الله الرحمن الرحيم
+  </text>
+  <line x1="95" y1="118" x2="305" y2="118" stroke="#d97706" stroke-width="2" opacity="0.65"/>
+  <path d="M 96 144 L 192 170 L 192 242 L 86 210 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 304 144 L 208 170 L 208 242 L 314 210 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="114" y1="164" x2="176" y2="181" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="114" y1="181" x2="176" y2="198" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="114" y1="198" x2="176" y2="215" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="286" y1="164" x2="224" y2="181" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="286" y1="181" x2="224" y2="198" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="286" y1="198" x2="224" y2="215" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M 140 266 L 200 228 L 260 266" fill="none" stroke="#1e3a8a" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="162" y1="252" x2="238" y2="252" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 74 274 Q 200 326 326 274 Q 200 306 74 274 Z" fill="#d97706"/>
+  <text x="200" y="342" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override"
+        font-family="Noto Kufi Arabic, Tahoma, Arial, sans-serif"
+        font-size="24" font-weight="bold" fill="#1e3a8a">
+    علم - عمل - تقدم
+  </text>
 </svg>`;
 
 /* ---------- الترجمة متعددة اللغات (AR / FR / EN) ---------- */
@@ -496,8 +521,8 @@ function loginView(mode){
     <label>كلمة المرور الجديدة (6 أحرف فأكثر)</label><input id="npw" type="password">
     <button style="width:100%;justify-content:center" onclick="doUpdatePass()">حفظ كلمة المرور الجديدة</button>`;
   }
-  $('#app').innerHTML=`<header><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(cfg.org_name||ORG)}</h1><p>علم - عمل - تقدم</p></div>
-  <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>العربية</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select></header>
+  $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(cfg.org_name||ORG)}</h1></div>
+  <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select></div></header>
   <main><div class="card login">${body}</div></main>`;
 }
 async function doLogin(){
@@ -560,16 +585,21 @@ async function boot(){
   const dropHtml=groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${T(k)}</span></button>`).join('')).join('');
 
   $('#app').innerHTML=`<header>
-    <div class="logo-box">${renderLogo()}</div>
-    <div class="brand-txt"><h1>${esc(cfg.org_name||ORG)}</h1><p>علم - عمل - تقدم • ${ROLES[me.role]||''}</p></div>
-    <div class="h-actions">
-      <span class="bd" id="bd"></span>
-      <select class="lang-sel" onchange="setLang(this.value)">
-        <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
-        <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
-        <option value="en" ${LANG==='en'?'selected':''}>EN</option>
-      </select>
+    <div class="h-top">
+      <div class="logo-box">${renderLogo()}</div>
+      <div class="brand-txt"><h1>${esc(cfg.org_name||ORG)}</h1></div>
       <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
+    </div>
+    <div class="h-sub">
+      <span class="role-tag">علم - عمل - تقدم • ${ROLES[me.role]||''}</span>
+      <div class="h-actions">
+        <span class="bd" id="bd"></span>
+        <select class="lang-sel" onchange="setLang(this.value)">
+          <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
+          <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
+          <option value="en" ${LANG==='en'?'selected':''}>EN</option>
+        </select>
+      </div>
     </div>
   </header>
   <div class="nav-drop" id="navDrop">${dropHtml}</div>
@@ -598,7 +628,7 @@ async function go(s){
   }catch(e){m.innerHTML='<div class="card"><p>تعذر تحميل الصفحة: '+esc(e.message||e)+'</p></div>'}
 }
 
-/* ---------- لوحة القيادة (Tableau de Bord) ---------- */
+/* ---------- لوحة القيادة ---------- */
 async function vDashboard(){
   const [st,cl,pf,att,fin]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance')]);
   D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;
@@ -610,7 +640,7 @@ async function vDashboard(){
 
   return `<div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <div style="width:62px;height:62px;flex-shrink:0">${renderLogo()}</div>
+      <div style="width:58px;height:58px;flex-shrink:0">${renderLogo()}</div>
       <div><h2 style="margin:0;color:var(--navy)">📊 ${T('dashboard')}</h2><div class="sub">العام الدراسي: 2026 - 2027م • فرع فاسيا</div></div>
     </div>
     <div class="kpis">
@@ -626,24 +656,24 @@ async function vDashboard(){
     <div class="toolbar">
       <button onclick="go('attendance')">✅ تحضير الدارسين</button>
       <button class="y" onclick="go('exams')">📝 رصد الدرجات</button>
-      <button class="i" onclick="go('bulletins')">📜 كشف النقاط والنتائج</button>
+      <button class="i" onclick="go('bulletins')">📜 كشف النقاط</button>
       <button class="s" onclick="go('schedule')">🗓️ الجدول الدراسي</button>
     </div>
   </div>`;
 }
 
-/* ---------- كشف النقاط والشهادات (Bulletins / Relevé de Notes - مطابق لتصميمكم في FASIA) ---------- */
+/* ---------- كشف النقاط والشهادات ---------- */
 async function vBulletins(){
   const [st,cl,sub,gr,att]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;
   return `<div class="card"><div class="card-h"><h2>📜 ${T('bulletins')}</h2>
-  <div class="toolbar np"><button class="o" onclick="window.print()">🖨️ ${T('print')} الكشف / الشهادة</button></div></div>
+  <div class="toolbar np"><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('selStudent="";drawBulletin()')}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <div><label>اختر الطالب / الطالبة</label><select id="bulStSel" onchange="selStudent=this.value;setLS('selStudent',selStudent);drawBulletin()"></select></div>
-    <div><label>الفصل الدراسي (Semestre)</label><select onchange="selTerm=this.value;setLS('selTerm',selTerm);drawBulletin()">
-      <option value="term1" ${selTerm==='term1'?'selected':''}>الفصل الأول (Semestre 1)</option>
-      <option value="term2" ${selTerm==='term2'?'selected':''}>الفصل الثاني (Semestre 2)</option>
+    <div><label>الفصل الدراسي</label><select onchange="selTerm=this.value;setLS('selTerm',selTerm);drawBulletin()">
+      <option value="term1" ${selTerm==='term1'?'selected':''}>الفصل الأول</option>
+      <option value="term2" ${selTerm==='term2'?'selected':''}>الفصل الثاني</option>
     </select></div>
   </div></div>
   <div id="bulArea"></div></div>`;
@@ -679,14 +709,14 @@ function drawBulletin(){
   $('#bulArea').innerHTML=`<div class="bul-box">
     <div class="bul-top">
       <div><b style="color:#064e3b">جمهورية غينيا</b><div style="font-size:11px;color:#b45309;font-weight:700">عمل - عدالة - تضامن</div></div>
-      <div style="width:72px;height:72px">${renderLogo()}</div>
+      <div style="width:68px;height:68px">${renderLogo()}</div>
       <div><b style="color:#1e3a8a">${esc(cfg.org_name||ORG)}</b><div style="font-size:11px;color:#064e3b;font-weight:700">علم - عمل - تقدم</div></div>
     </div>
-    <div style="text-align:center;font-weight:800;font-size:14px;margin-bottom:8px;color:var(--navy)">
+    <div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:var(--navy)">
       كشف النقاط والنتائج المدرسية • العام الدراسي: 2026 - 2027م • ${selTerm==='term1'?'الفصل الأول':'الفصل الثاني'}
     </div>
     <div class="bul-meta">
-      <div><span class="sub">الرقم التسجيلي (Matricule):</span> <b>${esc(st.matricule||'GAN-0001')}</b></div>
+      <div><span class="sub">الرقم التسجيلي:</span> <b>${esc(st.matricule||'GAN-0001')}</b></div>
       <div><span class="sub">اسم الطالب/ة:</span> <b>${esc(st.name)}</b></div>
       <div><span class="sub">الجنس:</span> <b>${st.gender==='female'?'أنثى':'ذكر'}</b></div>
       <div><span class="sub">الفصل الدراسي:</span> <b>${esc(cls.name)}</b></div>
@@ -695,17 +725,17 @@ function drawBulletin(){
       <div><span class="sub">Global ID:</span> <b>${esc(st.global_id||'-')}</b></div>
       <div><span class="sub">عدد الغيابات:</span> <b>${absences}</b></div>
     </div>
-    ${tbl(['م','المواد (Matières)','الدرجة العظمى','الدرجة المحصلة (Notes)','التقدير (Mention)'],rows)}
+    ${tbl(['م','المواد (Matières)','الدرجة العظمى','الدرجة المحصلة','التقدير'],rows)}
     <div class="bul-meta" style="margin-top:10px;background:#ecfdf5;border-color:#047857">
       <div><span class="sub">المجموع العام:</span> <b>${tot} / ${maxTot}</b></div>
-      <div><span class="sub">المعدل النسبة المئوية:</span> <b>${avgPct}%</b></div>
-      <div><span class="sub">التقدير العام (Mention):</span> <b>${mention}</b></div>
+      <div><span class="sub">النسبة المئوية:</span> <b>${avgPct}%</b></div>
+      <div><span class="sub">التقدير العام:</span> <b>${mention}</b></div>
       <div><span class="sub">توقيع الإدارة:</span> <b>أمين التعليم</b></div>
     </div>
   </div>`;
 }
 
-/* ---------- لوحة الشرف والسلوك (Tableau d'Honneur & Conduite) ---------- */
+/* ---------- لوحة الشرف والسلوك ---------- */
 async function vHonor(){
   const [st,cl,sub,gr,att]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;
@@ -726,11 +756,11 @@ function drawHonor(){
     return {st,sum,abs,conduct};
   }).sort((a,b)=>b.sum-a.sum);
 
-  $('#honorArea').innerHTML=`<div class="pt">${printHead('لوحة الشرف والمواظبة: '+esc(cls.name))}</div>`+tbl(['الترتيب','الرقم التسجيلي','اسم الدارس/ة','مجموع الدرجات','الغياب','السلوك والمواظبة (Conduite)','الوسام'],
+  $('#honorArea').innerHTML=`<div class="pt">${printHead('لوحة الشرف والمواظبة: '+esc(cls.name))}</div>`+tbl(['الترتيب','الرقم التسجيلي','اسم الدارس/ة','المجموع','الغياب','المواظبة','الوسام'],
     ranked.map((r,i)=>[i+1,esc(r.st.matricule||'-'),`<b>${esc(r.st.name)}</b>`,`<b>${r.sum}</b>`,r.abs,r.conduct,i<3&&r.sum>0?'🏅 لوحة الشرف':'—']));
 }
 
-/* ---------- حضور المعلمين (Présence - Profs) ---------- */
+/* ---------- حضور المعلمين ---------- */
 async function vProfAtt(){
   const [pf,att]=await Promise.all([pull('profiles'),pull('attendance')]);D.pf=pf;D.att=att;
   return `<div class="card"><div class="card-h"><h2>👨‍🏫 ${T('prof_att')}</h2>
@@ -763,11 +793,11 @@ async function setProfAtt(tid,status){
   await save('attendance',row);drawProfAtt();
 }
 
-/* ---------- المالية والرسوم والمصروفات والإيصالات (Finance / Paiement / Reçu / Dépense) ---------- */
+/* ---------- المالية ---------- */
 async function vFinance(){
   const [fin,st]=await Promise.all([pull('finance'),pull('students')]);D.fin=fin;D.st=st;
   return `<div class="card"><div class="card-h"><h2>💰 ${T('finance')}</h2>
-  <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ تسجيل دفعة / إيصال</button><button class="y" onclick="addFin(\'expense\')">+ تسجيل مصروف</button>':''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ دفعة / إيصال</button><button class="y" onclick="addFin(\'expense\')">+ مصروف</button>':''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div id="finArea"></div></div>`;
 }
 function drawFinance(){
@@ -776,8 +806,8 @@ function drawFinance(){
   const exp=list.filter(x=>x.kind==='expense').reduce((a,b)=>a+Number(b.amount||0),0);
   const canW=WF.includes(me.role);
   $('#finArea').innerHTML=`<div class="kpis pl" style="grid-template-columns:repeat(3,1fr)">
-    <div class="kpi"><b style="color:#15803d">${inc.toLocaleString()}</b><span class="sub">المقبوضات (Paiements)</span></div>
-    <div class="kpi"><b style="color:var(--r)">${exp.toLocaleString()}</b><span class="sub">المصروفات (Dépenses)</span></div>
+    <div class="kpi"><b style="color:#15803d">${inc.toLocaleString()}</b><span class="sub">المقبوضات</span></div>
+    <div class="kpi"><b style="color:var(--r)">${exp.toLocaleString()}</b><span class="sub">المصروفات</span></div>
     <div class="kpi"><b style="color:var(--navy)">${(inc-exp).toLocaleString()}</b><span class="sub">الرصيد الصافي</span></div>
   </div>
   <div class="pt">${printHead('السجل المالي والمقبوضات والمصروفات')}</div>`+
@@ -791,7 +821,7 @@ function drawFinance(){
     }));
 }
 function addFin(kind){
-  form(kind==='payment'?'➕ تسجيل دفعة مالية (Paiement / Reçu)':'➕ تسجيل مصروف (Dépense)',[
+  form(kind==='payment'?'➕ تسجيل دفعة مالية':'➕ تسجيل مصروف',[
     ...(kind==='payment'?[{k:'student_id',l:'الدارس/ة (اختياري)',o:[['','— عام —'],...(D.st||[]).map(s=>[s.id,`${s.matricule||''} ${s.name}`])]}]:[]),
     {k:'amount',l:'المبلغ (GNF) *',t:'number',req:1},
     {k:'note',l:'البيان / السبب *',req:1}
@@ -803,7 +833,7 @@ function addFin(kind){
 function printReceipt(id){
   const f=D.fin.find(x=>x.id===id);if(!f)return;
   const st=D.st.find(s=>s.id===f.student_id);
-  showModal('🧾 إيصال مالي رسمي (Reçu)',`
+  showModal('🧾 إيصال مالي رسمي',`
     <div style="text-align:center;border-bottom:1.5px solid var(--p);padding-bottom:8px;margin-bottom:8px">
       <div style="width:56px;height:56px;margin:0 auto">${renderLogo()}</div>
       <b>${esc(cfg.org_name||ORG)}</b>
@@ -811,7 +841,7 @@ function printReceipt(id){
     <div class="det-grid">
       <div class="det-box"><span>رقم الإيصال</span><b>#${f.id.slice(0,8).toUpperCase()}</b></div>
       <div class="det-box"><span>التاريخ</span><b>${(f.created_at||'').slice(0,10)}</b></div>
-      <div class="det-box"><span>المستفيد / الدارس</span><b>${esc(st?st.name:f.note)}</b></div>
+      <div class="det-box"><span>المستفيد</span><b>${esc(st?st.name:f.note)}</b></div>
       <div class="det-box"><span>المبلغ</span><b>${Number(f.amount||0).toLocaleString()} GNF</b></div>
     </div>
     <p class="sub">البيان: ${esc(f.note)}</p>
@@ -820,7 +850,7 @@ function printReceipt(id){
 }
 async function delFin(id){if(await delRec('finance',id))go('finance')}
 
-/* ---------- صفحات المستخدمين المستقلة (الطلاب / الطالبات / أولياء الأمور / المعلمون) ---------- */
+/* ---------- صفحات المستخدمين المستقلة ---------- */
 async function vStudentsM(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
   return `<div class="card"><div class="card-h"><h2>👨 ${T('students_m')} <span class="sub">(<span id="cnt">0</span>)</span></h2>
@@ -875,7 +905,7 @@ function viewStudent(id){
   const bn=(D.br.find(b=>b.id===s.branch_id)||{}).name||'-';
   showModal('👤 بطاقة بيانات الدارس/ة',`
     <div class="det-grid">
-      <div class="det-box"><span>الرقم التسجيلي (Matricule)</span><b>${esc(s.matricule)||'-'}</b></div>
+      <div class="det-box"><span>الرقم التسجيلي</span><b>${esc(s.matricule)||'-'}</b></div>
       <div class="det-box"><span>Global ID</span><b>${esc(s.global_id)||'-'}</b></div>
       <div class="det-box"><span>الاسم الكامل</span><b>${esc(s.name)}</b></div>
       <div class="det-box"><span>الجنس</span><b>${s.gender==='female'?'أنثى':'ذكر'}</b></div>
@@ -938,7 +968,7 @@ async function signPhotos(){
   (data||[]).forEach(d=>{if(d.signedUrl)els.filter(e=>e.dataset.p===d.path).forEach(e=>e.innerHTML=`<img src="${d.signedUrl}" style="width:100%;height:100%;object-fit:cover">`)});
 }
 
-/* ---------- صفحة أولياء الأمور (Parents) ---------- */
+/* ---------- صفحة أولياء الأمور ---------- */
 async function vParents(){
   const [pf,st,br]=await Promise.all([pull('profiles'),pull('students'),pull('branches')]);D.pf=pf;D.st=st;D.br=br;
   return `<div class="card"><div class="card-h"><h2>👪 ${T('parents')} <span class="sub">(<span id="pcnt">0</span>)</span></h2>
@@ -954,7 +984,7 @@ function drawParents(){
   const autoList=Object.values(guardianMap);
   const canW=W.includes(me.role);
 
-  let html='<h3 style="font-size:.88rem;color:var(--p);margin:6px 0">أولياء الأمور أصحاب الحسابات في النظام ('+regParents.length+')</h3>';
+  let html='<h3 style="font-size:.88rem;color:var(--p);margin:6px 0">أولياء الأمور أصحاب الحسابات ('+regParents.length+')</h3>';
   const fReg=regParents.filter(p=>[p.full_name,p.phone].join(' ').includes(q));
   $('#pcnt').textContent=fReg.length+autoList.length;
 
@@ -975,7 +1005,7 @@ function drawParents(){
   $('#pl').innerHTML=`<div class="pl">${html}</div><div class="pt">${printHead('قائمة أولياء الأمور')}${tbl(['م','اسم ولي الأمر','الجوال','الأبناء المسجلون'],autoList.map((g,i)=>[i+1,esc(g.name),esc(g.phone),esc(g.kids.join('، '))]))}</div>`;
 }
 
-/* ---------- صفحة المعلمين والمعلمات (Teachers) ---------- */
+/* ---------- صفحة المعلمين والمعلمات ---------- */
 async function vTeachers(){
   const [pf,br,dc]=await Promise.all([pull('profiles'),pull('branches'),pull('teacher_documents')]);D.pf=pf;D.br=br;D.dc=dc;
   return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="sub">(<span id="tcnt">0</span>)</span></h2>
