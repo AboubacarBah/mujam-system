@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#064e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مجمع فاسيا">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>نظام إدارة المجمع التعليمي للكبار - فرع فاسيا</title>
+<style>
+  :root {
+    --primary: #064e3b;
+    --primary-light: #047857;
+    --primary-soft: #ecfdf5;
+    --gold: #b45309;
+    --gold-bright: #d97706;
+    --gold-soft: #fffbeb;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --info: #1d4ed8;
+    --info-soft: #eff6ff;
+    --radius: 14px;
+    --shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 85px;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 70%, #047857 100%);
+    color: #fff;
+    padding: 14px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 3px 10px rgba(6,78,59,0.25);
+    border-bottom: 3px solid #d97706;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.74rem;
+    color: #d1fae5;
+  }
+  .offline-badge {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Section & Class Selector Bar */
+  .filter-bar {
+    background: #fff;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 64px;
+    z-index: 40;
+  }
+  .dept-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f3f4f6;
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .dept-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .dept-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(6,78,59,0.2);
+  }
+  .class-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .class-row select {
+    flex: 1;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--primary-light);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .btn-icon {
+    background: var(--gold-bright);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 640px) {
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .kpi {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    border-right: 4px solid var(--primary);
+  }
+  .kpi.gold { border-right-color: var(--gold-bright); }
+  .kpi.info { border-right-color: var(--info); }
+  .kpi.danger { border-right-color: var(--danger); }
+  .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 1.4rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-gold { background: var(--gold-bright); color: #fff; }
+  .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 9px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    width: 100%;
+    background: #fff;
+    color: var(--text);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 4px;
+  }
+
+  /* Attendance */
+  .student-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .student-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .student-name { font-weight: 800; font-size: 0.95rem; }
+  .student-meta { font-size: 0.75rem; color: var(--muted); }
+  .att-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .att-btn {
+    padding: 7px 4px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-align: center;
+  }
+  .att-btn.active-P { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+  .att-btn.active-L { background: #fef3c7; border-color: #d97706; color: #b45309; }
+  .att-btn.active-E { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+  .att-btn.active-A { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    min-width: 540px;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 8px;
+    text-align: right;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  tr.break-row td {
+    background: #fef3c7 !important;
+    color: #92400e;
+    font-weight: 800;
+    text-align: center;
+  }
+  .grade-input {
+    width: 66px;
+    padding: 6px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-gold { background: #fef3c7; color: #b45309; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+
+  /* Curriculum */
+  .month-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .month-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .month-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .curr-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .curr-subject {
+    font-weight: 800;
+    color: var(--gold);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .curr-list {
+    margin: 0;
+    padding-right: 18px;
+    font-size: 0.86rem;
+    color: #1f2937;
+  }
+  .curr-list li { margin-bottom: 4px; }
+
+  /* Bottom Navigation */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 60;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    border: none;
+    background: none;
+    padding: 8px 4px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .nav-btn .ico { font-size: 1.2rem; }
+  .nav-btn.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-top: 3px solid var(--primary);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; color: var(--primary); font-size: 1.05rem; }
+
+  /* Lock screen */
+  #lockScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 70%, #047857 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  html.locked #lockScreen { display: flex; }
+  html.locked body { overflow: hidden; }
+  .lock-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  }
+  .lock-box h2 { margin: 6px 0 4px; font-size: 1.02rem; color: var(--primary); }
+  .lock-box p { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+  .lock-box input { text-align: center; letter-spacing: 6px; font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; }
+  #lockError { color: var(--danger); font-size: 0.8rem; font-weight: 700; min-height: 20px; margin-bottom: 6px; }
+
+  /* Reports */
+  .report-note { font-size: 0.76rem; color: var(--muted); margin: 10px 2px 0; line-height: 1.7; }
+
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .row .sub{font-size:.75rem;color:var(--muted);margin:2px 0 4px}
+  .acts{display:flex;gap:5px;flex-shrink:0}
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .more-grid .btn{padding:18px 8px;flex-direction:column;font-size:.9rem}
+  #rcpt{display:none}
+  @media print {
+    body.rcpt > *{display:none !important}
+    body.rcpt > #rcpt{display:block !important;padding:16px;font-size:15px;line-height:2}
+  }
+  @media print {
+    header, .filter-bar, nav.bottom-nav, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<script>try{ if(localStorage.getItem('mujam_fassia_pin')) document.documentElement.classList.add('locked'); }catch(e){}</script>
+
+<div id="lockScreen">
+  <div class="lock-box">
+    <div style="font-size:2.4rem">🔒</div>
+    <h2>مجمع التعليم للكبار • فرع فاسيا</h2>
+    <p>أدخل الرمز السري للدخول</p>
+    <input type="password" id="lockInput" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" onkeydown="if(event.key==='Enter')tryUnlock()">
+    <div id="lockError"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="tryUnlock()">دخول</button>
+    <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="forgotPin()">نسيت الرمز؟</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>🕌 مجمع التعليم للكبار • فرع فاسيا</h1>
+      <p>أمين التعليم: أ/ محمد صالح إبراهيم باه • دوام يوم الأحد 2026-2027م</p>
+    </div>
+    <span class="offline-badge">بدون إنترنت ✓</span>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <div class="dept-toggle">
+    <button id="btnDeptMen" class="dept-btn active" onclick="setDept('men')">👨 قسم الرجال (8:00 - 13:30)</button>
+    <button id="btnDeptWomen" class="dept-btn" onclick="setDept('women')">👩 قسم النسوة (14:00 - 18:00)</button>
+  </div>
+  <div class="class-row">
+    <select id="globalClassSelect" onchange="onClassChange()"></select>
+    <button class="btn-icon" onclick="openAddClassModal()">+ فصل جديد</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: الحضور -->
+  <section id="view-attendance" class="view active">
+    <div class="kpi-grid" id="attKpis"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📋 سجل حضور يوم الأحد</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="date" id="sundayDate" style="width:auto; padding:6px 10px; font-size:0.82rem;" onchange="renderAttendance()">
+          <button class="btn btn-soft btn-sm" onclick="markAllPresent()">تحضير الجميع ✓</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">+ إضافة دارس للفصل</button>
+        <button class="btn btn-outline btn-sm" onclick="exportAttendanceCSV()">تصدير الحضور (Excel/CSV)</button>
+      </div>
+
+      <div id="studentAttendanceList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: الاختبارات والدرجات -->
+  <section id="view-exams" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📝 إدارة الاختبارات ورصد الدرجات</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="examTermSelect" style="width:auto; padding:6px 10px; font-size:0.82rem;" onchange="renderExams()">
+            <option value="term1">الفترة الأولى (اختبار يناير/فبراير)</option>
+            <option value="term2">الفترة الثانية (اختبار يونيو/يوليو)</option>
+          </select>
+          <button class="btn btn-gold btn-sm" onclick="openAddSubjectModal()">+ إضافة مادة</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportGradesCSV()">تصدير كشف الدرجات (Excel/CSV)</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة الكشف / PDF</button>
+      </div>
+
+      <div class="table-wrap" id="gradesTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: المنهج التعليمي -->
+  <section id="view-curriculum" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📚 المنهج الدراسي المعتمد بالمجمع</h2>
+        <button class="btn btn-gold btn-sm" onclick="openAddCurriculumModal()">+ إضافة درس للمنهج</button>
+      </div>
+      <div class="month-tabs" id="monthTabs"></div>
+      <div id="curriculumContent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: الجدول الدراسي المعتمد ليوم الأحد -->
+  <section id="view-schedule" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="scheduleCardTitle">🗓️ جدول الحصص المعتمد (2026 - 2027م)</h2>
+        <button class="btn btn-gold btn-sm" onclick="openAddScheduleModal()">+ إضافة حصة</button>
+      </div>
+      <div class="table-wrap" id="scheduleTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- الدارسون -->
+  <section id="view-students" class="view"><div class="card">
+    <div class="card-header"><h2 class="card-title">👥 الدارسون والتسجيل</h2><button class="btn btn-primary btn-sm" onclick="editStudent()">+ تسجيل دارس</button></div>
+    <input id="stuSearch" placeholder="🔍 بحث بالاسم أو الهاتف (في كل الفصول)" oninput="renderStudents()" style="margin-bottom:8px">
+    <div id="stuList"></div>
+  </div></section>
+
+  <!-- المالية -->
+  <section id="view-finance" class="view">
+    <div class="kpi-grid" id="finKpis"></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">💰 الرسوم حسب الفصل</h2><button class="btn btn-gold btn-sm" onclick="setFee()">ضبط الرسوم</button></div><div class="table-wrap" id="finClasses"></div></div>
+    <div class="card"><h2 class="card-title" style="margin-bottom:8px">⏳ المتأخرون عن السداد</h2><div id="finDebtors"></div></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">🧾 المصروفات</h2><button class="btn btn-gold btn-sm" onclick="addExpense()">+ مصروف</button></div><div id="finExp"></div>
+      <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="exportFinanceCSV()">تصدير المالية (Excel/CSV)</button></div>
+  </section>
+
+  <!-- المعلمون -->
+  <section id="view-teachers" class="view">
+    <div class="kpi-grid" id="tchKpis"></div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">👨‍🏫 المعلمون والرواتب</h2><input type="month" id="salMonth" style="width:auto;padding:6px 10px;font-size:.82rem" onchange="renderTeachers()"></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" onclick="editTeacher()">+ معلم</button><button class="btn btn-soft btn-sm" onclick="importTeachers()">استيراد الأسماء من الجدول</button></div>
+      <div id="tchList"></div>
+    </div>
+  </section>
+
+  <!-- المزيد -->
+  <section id="view-more" class="view"><div class="card">
+    <h2 class="card-title" style="margin-bottom:12px">☰ المزيد</h2>
+    <div class="more-grid">
+      <button class="btn btn-soft" onclick="switchTab('exams')">📝<span>الاختبارات</span></button>
+      <button class="btn btn-soft" onclick="switchTab('curriculum')">📚<span>المنهج</span></button>
+      <button class="btn btn-soft" onclick="switchTab('schedule')">🗓️<span>الجدول</span></button>
+      <button class="btn btn-soft" onclick="switchTab('reports')">📊<span>تقرير الحضور</span></button>
+      <button class="btn btn-soft" onclick="switchTab('settings')" style="grid-column:span 2">⚙️<span>الإدارة والنسخ الاحتياطي والرمز السري</span></button>
+    </div>
+  </div></section>
+
+  <!-- TAB: التقارير -->
+  <section id="view-reports" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📊 تقرير الحضور الشهري</h2>
+        <input type="month" id="reportMonth" style="width:auto; padding:6px 10px; font-size:0.82rem;" onchange="renderReport()">
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <select id="reportScope" style="width:auto; padding:6px 10px; font-size:0.82rem;" onchange="renderReport()">
+          <option value="class">الفصل الحالي</option>
+          <option value="dept">كل فصول القسم</option>
+        </select>
+        <select id="reportSort" style="width:auto; padding:6px 10px; font-size:0.82rem;" onchange="renderReport()">
+          <option value="absent">الأكثر غياباً أولاً</option>
+          <option value="name">حسب الاسم</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="exportReportCSV()">تصدير التقرير (Excel/CSV)</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة / PDF</button>
+      </div>
+      <div class="kpi-grid" id="reportKpis"></div>
+      <div class="table-wrap" id="reportTableWrap"></div>
+      <p class="report-note">
+        • الحصص المحسوبة هي الأيام التي سُجّل فيها حضور للفصل (يُنصح بالضغط على «تحضير الجميع» ثم تعديل الغائبين).<br>
+        • نسبة الحضور = (حاضر + متأخر) ÷ عدد الحصص. الغياب بعذر لا يُحسب حضوراً.
+      </p>
+    </div>
+  </section>
+
+  <!-- TAB 5: الإدارة والنسخ الاحتياطي -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2 class="card-title">⚙️ إدارة المجمع والنسخ الاحتياطي (بدون إنترنت)</h2>
+      <p style="font-size:0.84rem; color:var(--muted);">
+        أمين التعليم: <b>أ/ محمد صالح إبراهيم باه</b> • جميع البيانات محفوظة محلياً في جوال المدرس ويمكن مشاركتها كملف نسخة احتياطية.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px;">
+        <button class="btn btn-primary" onclick="exportBackupJSON()">📤 حفظ نسخة احتياطية كاملة (ملف JSON)</button>
+        <label class="btn btn-outline" style="cursor:pointer; text-align:center;">
+          📥 استعادة نسخة احتياطية من الجوال
+          <input type="file" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+        </label>
+        <button class="btn btn-soft" onclick="openAddClassModal()">🏫 إضافة فصل / مرحلة جديدة (ثانوية أو غيرها)</button>
+        <button class="btn btn-soft" onclick="openPinModal()">🔐 تعيين / تغيير الرمز السري <span id="pinStatus" class="badge badge-gold" style="margin-right:6px">غير مفعّل</span></button>
+        <button class="btn btn-outline" onclick="lockNow()">🔒 قفل التطبيق الآن</button>
+        <button class="btn btn-danger" onclick="resetToDefaultData()">🔄 إعادة ضبط البيانات الرسمية المعتمدة</button>
+      </div>
+    </div>
+
+    <div class="card" id="installCard">
+      <h3 class="card-title">📲 تثبيت التطبيق على الجوال</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin:8px 0 10px;">
+        ثبّت التطبيق ليظهر كأيقونة على الشاشة الرئيسية ويعمل بدون إنترنت.<br>
+        أندرويد (Chrome): ⋮ ← تثبيت التطبيق • آيفون (Safari): مشاركة ← إضافة إلى الشاشة الرئيسية.
+      </p>
+      <button class="btn btn-primary" onclick="installApp()">📲 تثبيت التطبيق</button>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">🏫 الفصول المسجلة في القسم الحالي</h3>
+      <div id="classesSummaryList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('attendance', this)"><span class="ico">✅</span><span>الحضور</span></button>
+  <button class="nav-btn" onclick="switchTab('students', this)"><span class="ico">👥</span><span>الدارسون</span></button>
+  <button class="nav-btn" onclick="switchTab('finance', this)"><span class="ico">💰</span><span>المالية</span></button>
+  <button class="nav-btn" onclick="switchTab('teachers', this)"><span class="ico">👨‍🏫</span><span>المعلمون</span></button>
+  <button class="nav-btn" id="navMore" onclick="switchTab('more', this)"><span class="ico">☰</span><span>المزيد</span></button>
+</nav>
+
+<!-- MODAL: Add Class -->
+<div class="modal-backdrop" id="modalAddClass">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🏫 إضافة فصل دراسي جديد</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddClass')">✕</button>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>القسم</label>
+        <select id="newClassDept">
+          <option value="men">قسم الرجال (8:00 - 13:30)</option>
+          <option value="women">قسم النسوة (14:00 - 18:00)</option>
+        </select>
+      </div>
+      <div>
+        <label>اسم الفصل / المرحلة</label>
+        <input type="text" id="newClassName" placeholder="مثال: أول ثانوي (أ) أو رابع إعدادي">
+      </div>
+      <div>
+        <label>المرحلة التعليمية</label>
+        <select id="newClassStage">
+          <option value="الشعب التأسيسية">الشعب التأسيسية</option>
+          <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+          <option value="المرحلة الثانوية">المرحلة الثانوية</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveNewClass()">حفظ وإضافة الفصل</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Student -->
+<div class="modal-backdrop" id="modalAddStudent">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>👤 إضافة دارس/ة جديد للفصل</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddStudent')">✕</button>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>الاسم الكامل</label>
+        <input type="text" id="newStudentName" placeholder="أدخل الاسم الكامل...">
+      </div>
+      <div>
+        <label>رقم الهاتف (اختياري)</label>
+        <input type="tel" id="newStudentPhone" placeholder="مثال: 620000000">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveNewStudent()">إضافة</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Subject -->
+<div class="modal-backdrop" id="modalAddSubject">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📖 إضافة مادة للاختبار</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddSubject')">✕</button>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>اسم المادة</label>
+        <input type="text" id="newSubjectName" placeholder="مثال: النحو والصرف / السيرة">
+      </div>
+      <div>
+        <label>الدرجة العظمى</label>
+        <input type="number" id="newSubjectMax" value="20">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveNewSubject()">إضافة المادة</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Curriculum Lesson -->
+<div class="modal-backdrop" id="modalAddCurriculum">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📚 إضافة درس للمنهج التعليمي</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddCurriculum')">✕</button>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>الشهر الدراسي</label>
+        <select id="currMonthInput">
+          <option value="نوفمبر">نوفمبر (الفترة الأولى)</option>
+          <option value="ديسمبر">ديسمبر (الفترة الأولى)</option>
+          <option value="يناير">يناير (الفترة الأولى)</option>
+          <option value="فبراير">فبراير (اختبار الفترة الأولى)</option>
+          <option value="مارس">مارس (الفترة الثانية)</option>
+          <option value="أبريل">أبريل (الفترة الثانية)</option>
+          <option value="مايو">مايو (الفترة الثانية)</option>
+          <option value="يونيو">يونيو (الفترة الثانية)</option>
+          <option value="يوليو">يوليو (مراجعة وامتحانات)</option>
+        </select>
+      </div>
+      <div>
+        <label>المادة</label>
+        <input type="text" id="currSubjInput" placeholder="القرآن الكريم / الحديث / التوحيد والفقه...">
+      </div>
+      <div>
+        <label>موضوع الدرس / المقرر</label>
+        <textarea id="currTopicInput" rows="3" placeholder="اكتب تفاصيل الدرس المقرر..."></textarea>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveNewCurriculum()">إضافة للمنهج</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Schedule Slot -->
+<div class="modal-backdrop" id="modalAddSchedule">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🗓️ إضافة حصة ليوم الأحد</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddSchedule')">✕</button>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>التوقيت (من - إلى)</label>
+        <input type="text" id="schedTimeInput" placeholder="مثال: 08:00 - 09:00">
+      </div>
+      <div>
+        <label>المادة / النشاط</label>
+        <input type="text" id="schedSubjInput" placeholder="مثال: القرآن الكريم">
+      </div>
+      <div>
+        <label>الشيخ / الأستاذ</label>
+        <input type="text" id="schedTeacherInput" placeholder="أ/ ...">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveNewSchedule()">حفظ الحصة</button>
+  </div>
+</div>
+
+<div id="rcpt"></div>
+<div class="modal-backdrop" id="modalForm"><div class="modal">
+  <div class="modal-head"><h3 id="formTitle"></h3><button class="btn btn-sm btn-outline" onclick="closeModal('modalForm')">✕</button></div>
+  <div class="form-row" id="formBody"></div>
+  <button class="btn btn-primary" style="width:100%" onclick="submitForm()">حفظ</button>
+</div></div>
+
+<!-- MODAL: PIN -->
+<div class="modal-backdrop" id="modalPin">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🔐 الرمز السري</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('modalPin')">✕</button>
+    </div>
+    <div class="form-row">
+      <div id="pinCurrentWrap" style="display:none">
+        <label>الرمز الحالي</label>
+        <input type="password" id="pinCurrent" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+      <div>
+        <label>الرمز الجديد (4 أرقام على الأقل)</label>
+        <input type="password" id="pinNew" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+      <div>
+        <label>تأكيد الرمز الجديد</label>
+        <input type="password" id="pinConfirm" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="savePin()">حفظ الرمز</button>
+    <button class="btn btn-danger" id="btnRemovePin" style="width:100%; margin-top:8px; display:none" onclick="removePin()">إزالة الرمز السري</button>
+    <p class="report-note">لحماية البيانات من الاطلاع العابر. احفظ نسخة احتياطية دورياً، فإذا نسيت الرمز فلا يمكن استرجاعه إلا بمسح بيانات التطبيق.</p>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mujam_fassia_sunday_school_v2';
+const MONTHS = ['نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو'];
+
+const DEFAULT_DATA = {
+  dept: 'men', // 'men' | 'women'
+  selectedClassId: 'men_sh1_a',
+  selectedMonth: 'نوفمبر',
+  classes: [
+    // قسم الرجال (8h00 - 13h30)
+    { id: 'men_sh1_a', dept: 'men', name: 'الشعبة الأولى - فصل أ (رجال)', stage: 'الشعب التأسيسية', currKey: 'sh1' },
+    { id: 'men_sh1_b', dept: 'men', name: 'الشعبة الأولى - فصل ب (رجال)', stage: 'الشعب التأسيسية', currKey: 'sh1' },
+    { id: 'men_sh2',   dept: 'men', name: 'الشعبة الثانية (رجال)', stage: 'الشعب التأسيسية', currKey: 'sh2' },
+    { id: 'men_sh3',   dept: 'men', name: 'الشعبة الثالثة (رجال)', stage: 'الشعب التأسيسية', currKey: 'sh3' },
+    { id: 'men_prep1', dept: 'men', name: 'الأول الإعدادي (رجال)', stage: 'المرحلة الإعدادية', currKey: 'prep1' },
+    { id: 'men_prep2', dept: 'men', name: 'الثاني الإعدادي (رجال)', stage: 'المرحلة الإعدادية', currKey: 'prep2' },
+    { id: 'men_prep3', dept: 'men', name: 'ثالث إعدادي (رجال)', stage: 'المرحلة الإعدادية', currKey: 'prep3' },
+    { id: 'men_sec1',  dept: 'men', name: 'أول ثانوي (رجال)', stage: 'المرحلة الثانوية', currKey: 'sec1' },
+
+    // قسم النسوة (14h00 - 18h00)
+    { id: 'wom_sh1_a', dept: 'women', name: 'الشعبة الأولى - فصل أ (نسوة)', stage: 'الشعب التأسيسية', currKey: 'sh1' },
+    { id: 'wom_sh1_b', dept: 'women', name: 'الشعبة الأولى - فصل ب (نسوة)', stage: 'الشعب التأسيسية', currKey: 'sh1' },
+    { id: 'wom_sh2',   dept: 'women', name: 'الشعبة الثانية (نسوة)', stage: 'الشعب التأسيسية', currKey: 'sh2' },
+    { id: 'wom_sh3',   dept: 'women', name: 'الشعبة الثالثة (نسوة)', stage: 'الشعب التأسيسية', currKey: 'sh3' },
+    { id: 'wom_prep1', dept: 'women', name: 'الأول الإعدادي (نسوة)', stage: 'المرحلة الإعدادية', currKey: 'prep1' },
+    { id: 'wom_prep2', dept: 'women', name: 'الثاني الإعدادي (نسوة)', stage: 'المرحلة الإعدادية', currKey: 'prep2' },
+    { id: 'wom_prep3', dept: 'women', name: 'ثالث إعدادي (نسوة)', stage: 'المرحلة الإعدادية', currKey: 'prep3' },
+    { id: 'wom_sec1',  dept: 'women', name: 'أول ثانوي (نسوة)', stage: 'المرحلة الثانوية', currKey: 'sec1' }
+  ],
+  subjectsByClass: {
+    men_sh1_a: [{id:'q',name:'القرآن الكريم',max:20},{id:'t',name:'التوحيد',max:20},{id:'m',name:'المحادثة',max:20},{id:'k',name:'الخط والحساب',max:20},{id:'r',name:'القراءة',max:20},{id:'h',name:'الحديث والفقه',max:20}],
+    men_sh1_b: [{id:'q',name:'القرآن الكريم',max:20},{id:'r',name:'القراءة',max:20},{id:'k',name:'الخط والحساب',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'m',name:'المحادثة',max:20},{id:'h',name:'الحديث',max:20}],
+    men_sh2:   [{id:'q',name:'القرآن الكريم',max:20},{id:'m',name:'المحادثة',max:20},{id:'r',name:'القراءة',max:20},{id:'k',name:'الخط والحساب',max:20},{id:'h',name:'الحديث',max:20},{id:'t',name:'التوحيد',max:20}],
+    men_sh3:   [{id:'q',name:'القرآن والتجويد',max:20},{id:'r',name:'القراءة والحساب',max:20},{id:'i',name:'قواعد الإملاء',max:20},{id:'m',name:'المحادثة والخط',max:20},{id:'n',name:'نحو صرف',max:20},{id:'f',name:'الفقه',max:20}],
+    men_prep1: [{id:'q',name:'القرآن والتجويد',max:20},{id:'tf',name:'التفسير',max:20},{id:'h',name:'الحديث والسيرة',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'m',name:'النصوص والمطالعة',max:20},{id:'i',name:'قواعد الإملاء والإنشاء',max:20},{id:'hg',name:'التاريخ والفرنسية',max:20},{id:'geo',name:'الجغرافيا والتربية',max:20}],
+    men_prep2: [{id:'q',name:'القرآن والتجويد',max:20},{id:'tf',name:'التفسير',max:20},{id:'h',name:'الحديث والسيرة',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'m',name:'النصوص والمطالعة',max:20},{id:'i',name:'قواعد الإملاء والإنشاء',max:20},{id:'hg',name:'التاريخ والفرنسية',max:20},{id:'geo',name:'الجغرافيا والتربية',max:20}],
+    men_prep3: [{id:'q',name:'القرآن والتجويد',max:20},{id:'tf',name:'التفسير',max:20},{id:'h',name:'الحديث والسيرة',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'m',name:'النصوص والمطالعة',max:20},{id:'i',name:'الإملاء والإنشاء',max:20},{id:'hg',name:'التاريخ والفرنسية',max:20},{id:'geo',name:'الجغرافيا والتربية',max:20}],
+
+    wom_sh1_a: [{id:'q',name:'القرآن والحديث',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'m',name:'المحادثة',max:20},{id:'k',name:'الخط والحساب',max:20},{id:'r',name:'القراءة',max:20}],
+    wom_sh1_b: [{id:'m',name:'المحادثة',max:20},{id:'r',name:'القراءة',max:20},{id:'q',name:'القرآن والحديث',max:20},{id:'k',name:'الخط والحساب',max:20}],
+    wom_sh2:   [{id:'m',name:'المحادثة',max:20},{id:'q',name:'القرآن والحديث',max:20},{id:'r',name:'القراءة',max:20}],
+    wom_sh3:   [{id:'r',name:'القراءة',max:20},{id:'k',name:'الخط والمحادثة',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'q',name:'القرآن والحديث',max:20}],
+    wom_prep1: [{id:'q',name:'القرآن والتجويد والتفسير',max:20},{id:'h',name:'الحديث والسيرة',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'m',name:'النصوص والمطالعة',max:20},{id:'hg',name:'التاريخ والفرنسية',max:20},{id:'geo',name:'الجغرافيا والتربية',max:20}],
+    wom_prep2: [{id:'t',name:'التوحيد والفقه',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'m',name:'النصوص والمطالعة',max:20},{id:'hg',name:'التاريخ والفرنسية',max:20}],
+    wom_prep3: [{id:'q',name:'القرآن والتجويد والفقه',max:20},{id:'t',name:'التوحيد والفقه',max:20},{id:'n',name:'النحو والصرف',max:20},{id:'hg',name:'التاريخ والفرنسية',max:20}]
+  },
+  students: [
+    { id: 'st1', classId: 'men_sh1_a', name: 'دارس تجريبي 1', phone: '' },
+    { id: 'st2', classId: 'wom_sh1_a', name: 'دارسة تجريبية 1', phone: '' }
+  ],
+  attendance: {},
+  grades: {},
+  schedules: {
+    // جدول قسم الرجال الرسمي المعتمد (8h00 - 13h30)
+    men_sh1_a: [
+      { time: '8h00 - 9h00',   subject: 'القرآن الكريم / التوحيد', teacher: 'أ/ تيجان جالو' },
+      { time: '9h00 - 10h00',  subject: 'المحادثة', teacher: 'أ/ الحسن جالو' },
+      { time: '10h00 - 11h00', subject: 'الخط والحساب', teacher: 'أ/ حامد باه' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'القراءة', teacher: 'أ/ إبراهيم جالو' },
+      { time: '12h30 - 13h30', subject: 'الحديث / الفقه', teacher: 'أ/ موسى باري' }
+    ],
+    men_sh1_b: [
+      { time: '8h00 - 9h00',   subject: 'القراءة', teacher: 'أ/ محمد موسى باري' },
+      { time: '9h00 - 10h00',  subject: 'الخط والحساب', teacher: 'أ/ محمد ملل جالو' },
+      { time: '10h00 - 11h00', subject: 'القرآن الكريم / التوحيد', teacher: 'أ/ تيجان جالو' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'الحديث / الفقه', teacher: 'أ/ موسى باري' },
+      { time: '12h30 - 13h30', subject: 'المحادثة', teacher: 'أ/ محمد إبراهيم جالو' }
+    ],
+    men_sh2: [
+      { time: '8h00 - 9h00',   subject: 'المحادثة', teacher: 'أ/ الحسن جالو' },
+      { time: '9h00 - 10h00',  subject: 'القرآن الكريم', teacher: 'أ/ تيجان جالو' },
+      { time: '10h00 - 11h00', subject: 'القراءة', teacher: 'أ/ الحسن جالو' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'الحديث', teacher: 'أ/ حامد باه' },
+      { time: '12h30 - 13h30', subject: 'الخط والحساب', teacher: 'أ/ محمد ملل جالو' }
+    ],
+    men_sh3: [
+      { time: '8h00 - 9h00',   subject: 'القراءة والحساب / قواعد الإملاء', teacher: 'أ/ حامد باه' },
+      { time: '9h00 - 10h00',  subject: 'المحادثة والخط', teacher: 'أ/ محمد موسى باري' },
+      { time: '10h00 - 11h00', subject: 'نحو صرف', teacher: 'أ/ محمد إبراهيم جالو' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'القرآن والتجويد / الفقه', teacher: 'أ/ محمد ملل جالو' },
+      { time: '12h30 - 13h30', subject: 'الحديث / التوحيد', teacher: 'أ/ محمد عالم جالو' }
+    ],
+    men_prep1: [
+      { time: '8h00 - 9h00',   subject: 'النحو والصرف', teacher: 'أ/ محمد إبراهيم جالو' },
+      { time: '9h00 - 10h00',  subject: 'التوحيد والفقه / الحديث والسيرة', teacher: 'أ/ الحالم جالو' },
+      { time: '10h00 - 11h00', subject: 'القرآن والتجويد / التفسير', teacher: 'أ/ سليمان باري' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'التاريخ والفرنسية / الجغرافيا والتربية', teacher: 'أ/ محمد بوبو صو' },
+      { time: '12h30 - 13h30', subject: 'النصوص والمطالعة / قواعد الإملاء والإنشاء', teacher: 'أ/ محمد نودياه' }
+    ],
+    men_prep2: [
+      { time: '8h00 - 9h00',   subject: 'النصوص والمطالعة / قواعد الإملاء والإنشاء', teacher: 'أ/ محمد عالم جالو' },
+      { time: '9h00 - 10h00',  subject: 'النحو والصرف', teacher: 'أ/ حامد باه' },
+      { time: '10h00 - 11h00', subject: 'التوحيد والفقه / الحديث والسيرة', teacher: 'أ/ محمد عالم جالو' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'القرآن والتجويد / التفسير', teacher: 'أ/ سليمان باري' },
+      { time: '12h30 - 13h30', subject: 'التاريخ والفرنسية / الجغرافيا والتربية', teacher: 'أ/ محمد بوبو صو' }
+    ],
+    men_prep3: [
+      { time: '8h00 - 9h00',   subject: 'التوحيد والفقه / الحديث والسيرة', teacher: 'أ/ محمد عالم جالو' },
+      { time: '9h00 - 10h00',  subject: 'النصوص والمطالعة / الإملاء والإنشاء', teacher: 'أ/ أبوبكر صو' },
+      { time: '10h00 - 11h00', subject: 'التاريخ والفرنسية / الجغرافيا والتربية', teacher: 'أ/ محمد بوبو صو' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'النحو والصرف', teacher: 'أ/ إبراهيم جالو' },
+      { time: '12h30 - 13h30', subject: 'القرآن والتجويد / التفسير', teacher: 'أ/ سليمان باري' }
+    ],
+
+    // جدول قسم النسوة الرسمي المعتمد (14h00 - 18h00)
+    wom_sh1_a: [
+      { time: '14h00 - 15h00', subject: 'القرآن والحديث / التوحيد والفقه', teacher: 'أ/ الحسن جالو' },
+      { time: '15h00 - 16h00', subject: 'المحادثة', teacher: 'أ/ محمد ملل جالو' },
+      { time: '16h00 - 17h00', subject: 'الخط والحساب', teacher: 'أ/ إبراهيم جالو' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'القراءة', teacher: 'أ/ محمد عالم جالو' }
+    ],
+    wom_sh1_b: [
+      { time: '14h00 - 15h00', subject: 'المحادثة', teacher: 'أ/ محمد حالم جالو' },
+      { time: '15h00 - 16h00', subject: 'القراءة', teacher: 'أ/ محمد ملل جالو' },
+      { time: '16h00 - 17h00', subject: 'القرآن والحديث', teacher: 'أ/ مريم باري' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'الخط والحساب', teacher: 'أ/ موسى باري' }
+    ],
+    wom_sh2: [
+      { time: '14h00 - 15h00', subject: 'المحادثة', teacher: 'أ/ محمد ملل جالو' },
+      { time: '15h00 - 16h00', subject: 'القرآن والحديث', teacher: 'أ/ الحسن جالو' },
+      { time: '16h00 - 17h00', subject: 'القراءة', teacher: 'أ/ محمد حالم جالو' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'القراءة', teacher: 'أ/ محمد ملل جالو' }
+    ],
+    wom_sh3: [
+      { time: '14h00 - 15h00', subject: 'القراءة', teacher: 'أ/ محمد إبراهيم' },
+      { time: '15h00 - 16h00', subject: 'الخط والمحادثة', teacher: 'أ/ إبراهيم جالو' },
+      { time: '16h00 - 17h00', subject: 'النحو والصرف', teacher: 'أ/ محمد بوبو جالو' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'القرآن والحديث', teacher: 'أ/ مريم باري' }
+    ],
+    wom_prep1: [
+      { time: '14h00 - 15h00', subject: 'التاريخ والفرنسية / النصوص والمطالعة', teacher: 'أ/ الحسن جالو' },
+      { time: '15h00 - 16h00', subject: 'التوحيد والفقه', teacher: 'أ/ موسى باري' },
+      { time: '16h00 - 17h00', subject: 'القرآن والتجويد والتفسير / الحديث والسيرة', teacher: 'أ/ سليمان باري' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'النحو والصرف / قواعد الإملاء', teacher: 'أ/ إبراهيم جالو' }
+    ],
+    wom_prep2: [
+      { time: '14h00 - 15h00', subject: 'النصوص والمطالعة / الجغرافيا والتربية', teacher: 'أ/ محمد نودو باه' },
+      { time: '15h00 - 16h00', subject: 'النحو والصرف', teacher: 'أ/ محمد عبد الرحمن جالو' },
+      { time: '16h00 - 17h00', subject: 'التاريخ والفرنسية', teacher: 'أ/ عبد الرحمن جالو' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'التوحيد والفقه', teacher: 'أ/ محمد إبراهيم جالو' }
+    ],
+    wom_prep3: [
+      { time: '14h00 - 15h00', subject: 'التوحيد والفقه', teacher: 'أ/ سليمان باري' },
+      { time: '15h00 - 16h00', subject: 'التاريخ والفرنسية', teacher: 'أ/ عبد الرحمن جالو' },
+      { time: '16h00 - 17h00', subject: 'النحو والصرف', teacher: 'أ/ محمد بوبو صو' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'القرآن والتجويد والفقه', teacher: 'أ/ سليمان باري' }
+    ],
+    default_men: [
+      { time: '8h00 - 9h00',   subject: 'الحصة الأولى', teacher: 'مدرس المادة' },
+      { time: '9h00 - 10h00',  subject: 'الحصة الثانية', teacher: 'مدرس المادة' },
+      { time: '10h00 - 11h00', subject: 'الحصة الثالثة', teacher: 'مدرس المادة' },
+      { time: '11h00 - 11h30', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '11h30 - 12h30', subject: 'الحصة الرابعة', teacher: 'مدرس المادة' },
+      { time: '12h30 - 13h30', subject: 'الحصة الخامسة', teacher: 'مدرس المادة' }
+    ],
+    default_women: [
+      { time: '14h00 - 15h00', subject: 'الحصة الأولى', teacher: 'مدرس المادة' },
+      { time: '15h00 - 16h00', subject: 'الحصة الثانية', teacher: 'مدرس المادة' },
+      { time: '16h00 - 17h00', subject: 'الحصة الثالثة', teacher: 'مدرس المادة' },
+      { time: '17h00 - 17h15', subject: 'الاستراحة', teacher: 'إشراف المجمع', isBreak: true },
+      { time: '17h15 - 18h00', subject: 'الحصة الرابعة', teacher: 'مدرس المادة' }
+    ]
+  },
+  curriculum: {
+    sh1: {
+      'نوفمبر': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الفاتحة', 'سورة الناس', 'سورة الفلق', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف (كل حديث حصتان)', items: ['حديث النظافة', 'حديث تحسين الوضوء'] },
+        { subject: 'التوحيد والفقه', items: ['الإيمان بالله تعالى (درسان)', 'الإيمان بالكتب (درسان)'] }
+      ],
+      'ديسمبر': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الإخلاص', 'سورة المسد', 'سورة النصر', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف', items: ['حديث الصلاة', 'حديث بر الوالدين'] },
+        { subject: 'التوحيد والفقه', items: ['الإيمان بالملائكة (درسان)', 'الإيمان بالرسل', 'الإيمان بالآخرة'] }
+      ],
+      'يناير': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الكافرون', 'سورة الكوثر', 'سورة الماعون', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف', items: ['حديث حسن الخلق', 'حديث حب الرسول صلى الله عليه وسلم'] },
+        { subject: 'التوحيد والفقه', items: ['الإيمان بوجود الجنة (درسان)', 'الإيمان بوجود النار (درسان)'] }
+      ],
+      'فبراير': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة قريش', 'سورة الفيل', 'التجويد: تطبيق عملي', 'اختبار الفترة الأولى في الأسبوعين الأخيرين'] },
+        { subject: 'الحديث الشريف', items: ['حديث: إتقان العمل', 'اختبار في الأسبوعين الأخيرين'] },
+        { subject: 'التوحيد والفقه', items: ['إخلاص العبادة لله تعالى', 'اختبار في الأسبوعين الأخيرين'] }
+      ],
+      'مارس': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الهمزة', 'سورة العصر', 'سورة التكاثر', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف', items: ['حديث حسن إسلام المرء', 'حديث: المسلم من سلم المسلمون'] },
+        { subject: 'التوحيد والفقه', items: ['أقسام المياه / تابع', 'فرائض الوضوء', 'تطبيق عملي على الوضوء'] }
+      ],
+      'أبريل': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة القارعة', 'سورة العاديات', 'سورة الزلزلة', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف', items: ['حديث: لا يؤمن أحدكم', 'حديث: المؤمن من أمنه الناس'] },
+        { subject: 'التوحيد والفقه', items: ['سنن الوضوء', 'نواقض الوضوء / تابع', 'مراجعة على الوضوء'] }
+      ],
+      'مايو': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة البينة', 'سورة القدر', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف', items: ['حديث: خيركم من تعلم القرآن', 'حديث: طلب العلم فريضة'] },
+        { subject: 'التوحيد والفقه', items: ['الغسل: تعريف الغسل وموجباته وصفته', 'مراجعة عامة على الغسل'] }
+      ],
+      'يونيو': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة العلق', 'سورة التين', 'سورة الشرح', 'التجويد: تطبيق عملي'] },
+        { subject: 'الحديث الشريف', items: ['حديث: من يرد الله به خيراً', 'مراجعة'] },
+        { subject: 'التوحيد والفقه', items: ['التيمم: تعريفه وسببه، الصعيد، كيفيته، نواقضه'] }
+      ],
+      'يوليو': [
+        { subject: 'المراجعة والامتحانات', items: ['مراجعة عامة لجميع المواد وامتحانات نهاية العام'] }
+      ]
+    },
+    sh2: {
+      'نوفمبر': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الضحى', 'سورة الليل', 'التجويد: تعريفه، موضوعه، غايته، حكمه (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: بني الإسلام على خمس', 'حديث: الدين النصيحة (كل حديث حصتان)'] },
+        { subject: 'التوحيد والفقه', items: ['التوحيد: تعريفه، موضوعه، أهميته (درسان)', 'أقسام التوحيد: الربوبية والألوهية والأسماء والصفات (درسان)'] }
+      ],
+      'ديسمبر': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الشمس', 'سورة الفجر', 'الاستعاذة: معناها، صيغتها، حكمها (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: الحسود لا يسود', 'حديث: لا يدخل الجنة قاطع'] },
+        { subject: 'التوحيد والفقه', items: ['مراتب الدين: 1- الإسلام 2- الإيمان 3- الإحسان (درسان)'] }
+      ],
+      'يناير': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الفجر / تابع', 'سورة الغاشية', 'البسملة: صيغتها وحكمها (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: المؤمن للمؤمن كالبنيان', 'حديث: الصبر مفتاح الفرج'] },
+        { subject: 'التوحيد والفقه', items: ['الشرك وأقسامه / تابع', 'الكفر وأقسامه / تابع'] }
+      ],
+      'فبراير': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الأعلى / تابع', 'اختبار في الأسبوعين الأخيرين'] },
+        { subject: 'الحديث الشريف', items: ['حديث: سلاح المؤمن الصبر', 'حديث: نعمتان مغبون فيهما', 'اختبار في الأسبوعين الأخيرين'] },
+        { subject: 'التوحيد والفقه', items: ['الكفر وأقسامه', 'اختبار في الأسبوعين الأخيرين'] }
+      ],
+      'مارس': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الطارق', 'سورة البروج', 'أوجه ابتداء القراءة (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: اليد العليا خير', 'حديث: فضل العلم'] },
+        { subject: 'التوحيد والفقه', items: ['الصلاة: تعريفها ومشروعيتها، شروطها، أركانها، سننها'] }
+      ],
+      'أبريل': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة البروج / تابع', 'سورة الانشقاق', 'أوجه ابتداء القراءة / تابع'] },
+        { subject: 'الحديث الشريف', items: ['حديث التعاون', 'حديث تحريم المكر', 'حديث من آداب الأكل'] },
+        { subject: 'التوحيد والفقه', items: ['مبطلات الصلاة', 'السنن الرواتب', 'صلاة الليل: التراويح، التهجد، الوتر، صلاة الجمعة'] }
+      ],
+      'مايو': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة المطففين / تابع', 'الأوجه التي بين السورتين (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: آداب الطريق', 'حديث: التواضع'] },
+        { subject: 'التوحيد والفقه', items: ['صلاة الجمعة', 'صلاة الجماعة', 'صلاة الجنازة', 'صلاة الاستخارة'] }
+      ],
+      'يونيو': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة المطففين / تابع', 'سورة الانفطار', 'الأوجه التي بين الأنفال والتوبة (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: حسن المعاملة', 'حديث: آداب المجلس', 'المراجعة'] },
+        { subject: 'التوحيد والفقه', items: ['صلاة العيدين', 'صلاة الضحى', 'صلاة الكسوف والخسوف والاستسقاء', 'سجود السهو'] }
+      ],
+      'يوليو': [
+        { subject: 'المراجعة والامتحانات', items: ['مراجعة شاملة وامتحانات نهاية العام'] }
+      ]
+    },
+    sh3: {
+      'نوفمبر': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة التكوير', 'سورة عبس / تابع', 'أحكام النون الساكنة والتنوين: تعريفها وعلاماتها وعددها وأحكامها'] },
+        { subject: 'الحديث الشريف (4 دروس شهرياً)', items: ['حديث: أركان الإيمان (درسان)', 'حديث: صلة الرحم', 'حديث: فضل الغرس'] },
+        { subject: 'التوحيد والفقه', items: ['النفاق وأقسامه: الاعتقادي والعملي', 'العبادة: تعريفها وأنواعها وشروط قبول العبادة'] }
+      ],
+      'ديسمبر': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة النازعات / تابع', 'الإظهار: تعريفه وحكمه وحروفه ومثاله (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: الرفق بالحيوان', 'حديث: الحث على الصدقة', 'حديث: الدال على الخير'] },
+        { subject: 'التوحيد والفقه', items: ['الشفاعة: تعريفها وأنواعها وأدلتها', 'الإسلام ونواقضه / تابع'] }
+      ],
+      'يناير': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة النبأ / تابع', 'الإدغام: تعريفه وأقسامه وحكم كل قسم وحروفه ومثاله (درسان)'] },
+        { subject: 'الحديث الشريف', items: ['حديث: طيب الكلام', 'حديث: النهي عن الغضب', 'حديث: تحريم شهادة الزور'] },
+        { subject: 'التوحيد والفقه', items: ['السحر: تعريفه وحكمه وتعلمه وتعليمه (درسان)', 'التمائم والرقى: تعريفها وحكمها ونواقضها (درسان)'] }
+      ],
+      'فبراير': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة المرسلات', 'الإقلاب: تعريفه وحكمه وحروفه ومثاله', 'اختبار في الأسبوعين الأخيرين'] },
+        { subject: 'الحديث الشريف', items: ['حديث: إنما الأعمال بالنيات (درسان)', 'اختبار في الأسبوعين الأخيرين'] },
+        { subject: 'التوحيد والفقه', items: ['التوسل: تعريفه وأنواعه وحكم كل نوع (درسان)', 'اختبار في الأسبوعين الأخيرين'] }
+      ],
+      'مارس': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الإنسان', 'سورة القيامة', 'الإخفاء: تعريفه وحكمه وحروفه ومثاله'] },
+        { subject: 'الحديث الشريف', items: ['حديث: الإيمان والاستقامة', 'حديث: علامات النفاق', 'حديث: فيما يرضي الله'] },
+        { subject: 'التوحيد والفقه', items: ['الصوم: تعريفه ومشروعيته وفضله', 'ثبوت شهر رمضان', 'شروط الصوم'] }
+      ],
+      'أبريل': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة المدثر', 'سورة المزمل', 'الإخفاء / تابع'] },
+        { subject: 'الحديث الشريف', items: ['حديث: الجليس الصالح', 'حديث: أقربكم مني منزلاً'] },
+        { subject: 'التوحيد والفقه', items: ['أركان الصوم', 'مبطلاته ومبيحات الإفطار', 'زكاة الفطر'] }
+      ],
+      'مايو': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة الجن', 'سورة المزمل / تابع', 'حكم النون والميم المشددتين'] },
+        { subject: 'الحديث الشريف', items: ['حديث: حق الطريق', 'حديث: حق الجار', 'حديث: النهي عن تشبه الرجال بالنساء'] },
+        { subject: 'التوحيد والفقه', items: ['الزكاة: تعريفها ومشروعيتها وأهميتها وشروطها وحكم مانعها'] }
+      ],
+      'يونيو': [
+        { subject: 'القرآن الكريم والتجويد', items: ['سورة نوح / تابع', 'أحكام الميم الساكنة'] },
+        { subject: 'الحديث الشريف', items: ['حديث: سيد الاستغفار (درسان)', 'حديث: النهي عن البدعة (درسان)'] },
+        { subject: 'التوحيد والفقه', items: ['الأموال التي تجب فيها الزكاة ونصابها (ثلاثة دروس)', 'مصارف الزكاة'] }
+      ],
+      'يوليو': [
+        { subject: 'المراجعة والامتحانات', items: ['مراجعة عامة وامتحانات نهاية العام'] }
+      ]
+    },
+    prep1: {
+      'نوفمبر': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة المعارج / تابع', 'المد الأصلي والفرعي (تعريفهما وأقسامهما)'] }],
+      'ديسمبر': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الحاقة / تابع', 'المد المتصل والمنفصل'] }],
+      'يناير': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة القلم / تابع', 'المد العارض للسكون', 'المد اللازم وأقسامه'] }],
+      'فبراير': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['المد اللازم وأقسامه / تابع', 'سورة القلم / تابع', 'اختبار في الأسبوعين الأخيرين'] }],
+      'مارس': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الملك / تابع', 'تفسير سورة الفاتحة', 'تفسير سورة الناس'] }],
+      'أبريل': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الملك / تابع', 'تفسير سورة الفلق', 'تفسير سورة الإخلاص'] }],
+      'مايو': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة التحريم / تابع', 'تفسير سورة المسد', 'تفسير سورة النصر'] }],
+      'يونيو': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['تفسير سورة الكافرون', 'تفسير سورة الكوثر', 'سورة التحريم / تابع', 'تفسير سورة الماعون'] }],
+      'يوليو': [{ subject: 'المراجعة والامتحانات', items: ['مراجعة عامة وامتحانات نهاية العام'] }]
+    },
+    prep2: {
+      'نوفمبر': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الطلاق / تابع', 'مد الصلة وأقسامه'] }],
+      'ديسمبر': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة التغابن / تابع', 'مد العوض واللين', 'مد الفرق'] }],
+      'يناير': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['مخارج الحروف وأقسامها: الجوف والحلق', 'سورة التغابن / تابع', 'مخارج الحروف: اللسان', 'سورة المنافقون'] }],
+      'فبراير': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['مخارج الحروف / تابع: الشفتان والخيشوم', 'سورة المنافقون / تابع', 'اختبار في الأسبوعين الأخيرين'] }],
+      'مارس': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الجمعة / تابع', 'تفسير سورة قريش', 'تفسير سورة الفيل'] }],
+      'أبريل': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الصف / تابع', 'تفسير سورة الهمزة', 'تفسير سورة العصر'] }],
+      'مايو': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الممتحنة / تابع', 'تفسير سورة التكاثر', 'تفسير سورة القارعة'] }],
+      'يونيو': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['تفسير سورة العاديات', 'سورة الممتحنة / تابع', 'تفسير سورة الزلزلة', 'تفسير سورة البينة'] }],
+      'يوليو': [{ subject: 'المراجعة والامتحانات', items: ['مراجعة عامة وامتحانات نهاية العام'] }]
+    },
+    prep3: {
+      'نوفمبر': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الحشر / تابع', 'صفات الحروف وأقسامها', 'الهمس والجهر'] }],
+      'ديسمبر': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الحشر / تابع', 'الشدة والرخاوة', 'سورة المجادلة', 'الاستعلاء والاستفال'] }],
+      'يناير': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة المجادلة / تابع', 'الإطباق والانفتاح', 'الإذلاق والإصمات'] }],
+      'فبراير': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة المجادلة / تابع', 'القلقلة', 'اختبار في الأسبوعين الأخيرين'] }],
+      'مارس': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['سورة الحديد', 'تفسير سورة القدر', 'سورة العلق', 'الصفير واللين'] }],
+      'أبريل': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['تفسير سورة العلق', 'تفسير سورة التين', 'سورة الحديد', 'الانحراف والتكرار'] }],
+      'مايو': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['تفسير سورة الشرح', 'تفسير سورة الضحى', 'سورة الحديد / تابع', 'التفشي والاستطالة'] }],
+      'يونيو': [{ subject: 'القرآن الكريم (حفظاً وتجويداً وتفسيراً)', items: ['تفسير سورة الليل', 'تفسير سورة الشمس', 'سورة الحديد / تابع', 'تفسير سورة البلد'] }],
+      'يوليو': [{ subject: 'المراجعة والامتحانات', items: ['مراجعة عامة وامتحانات نهاية العام'] }]
+    },
+    sec1: {
+      'نوفمبر': [{ subject: 'منهج المرحلة الثانوية', items: ['اضغط على زر (+ إضافة درس للمنهج) لإدراج مقررات المرحلة الثانوية'] }]
+    }
+  }
+};
+
+let state = ensureState(loadState());
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('تنبيه: مساحة التخزين في المتصفح ممتلئة.');
+  }
+}
+
+function getLatestSundayISO() {
+  const d = new Date();
+  const day = d.getDay();
+  d.setDate(d.getDate() - day);
+  return d.toISOString().split('T')[0];
+}
+
+function init() {
+  const dateInput = document.getElementById('sundayDate');
+  if (!dateInput.value) dateInput.value = getLatestSundayISO();
+  updateDeptButtons();
+  renderClassSelect();
+  renderAll();
+  updatePinStatus();
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+    document.getElementById('installCard').style.display = 'none';
+  }
+}
+
+function setDept(dept) {
+  state.dept = dept;
+  updateDeptButtons();
+  const deptClasses = state.classes.filter(c => c.dept === dept);
+  if (deptClasses.length > 0 && !deptClasses.some(c => c.id === state.selectedClassId)) {
+    state.selectedClassId = deptClasses[0].id;
+  }
+  saveState();
+  renderClassSelect();
+  renderAll();
+}
+
+function updateDeptButtons() {
+  document.getElementById('btnDeptMen').classList.toggle('active', state.dept === 'men');
+  document.getElementById('btnDeptWomen').classList.toggle('active', state.dept === 'women');
+}
+
+function renderClassSelect() {
+  const sel = document.getElementById('globalClassSelect');
+  const filtered = state.classes.filter(c => c.dept === state.dept);
+  const stages = {};
+  filtered.forEach(c => {
+    if (!stages[c.stage]) stages[c.stage] = [];
+    stages[c.stage].push(c);
+  });
+  sel.innerHTML = Object.keys(stages).map(stage => `
+    <optgroup label="${stage}">
+      ${stages[stage].map(c => `<option value="${c.id}" ${c.id === state.selectedClassId ? 'selected' : ''}>${c.name}</option>`).join('')}
+    </optgroup>
+  `).join('');
+}
+
+function onClassChange() {
+  state.selectedClassId = document.getElementById('globalClassSelect').value;
+  saveState();
+  renderAll();
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tabName).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  (btn || document.getElementById('navMore')).classList.add('active');
+  window.scrollTo(0, 0);
+  renderAll();
+}
+
+function renderAll() {
+  renderAttendance();
+  renderExams();
+  renderCurriculum();
+  renderSchedule();
+  renderReport();
+  renderStudents();
+  renderFinance();
+  renderTeachers();
+  renderSettingsSummary();
+}
+
+/* ---------- ATTENDANCE ---------- */
+function renderAttendance() {
+  const classId = state.selectedClassId;
+  const date = document.getElementById('sundayDate').value || getLatestSundayISO();
+  const students = state.students.filter(s => s.classId === classId);
+
+  let countP = 0, countL = 0, countE = 0, countA = 0;
+  students.forEach(s => {
+    const st = state.attendance[`${classId}_${date}_${s.id}`] || 'P';
+    if (st === 'P') countP++;
+    else if (st === 'L') countL++;
+    else if (st === 'E') countE++;
+    else if (st === 'A') countA++;
+  });
+
+  document.getElementById('attKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">حاضر</div><div class="kpi-val" style="color:#15803d">${countP}</div></div>
+    <div class="kpi gold"><div class="kpi-label">متأخر</div><div class="kpi-val" style="color:#b45309">${countL}</div></div>
+    <div class="kpi info"><div class="kpi-label">بعذر</div><div class="kpi-val" style="color:#1d4ed8">${countE}</div></div>
+    <div class="kpi danger"><div class="kpi-label">غائب</div><div class="kpi-val" style="color:#b91c1c">${countA}</div></div>
+  `;
+
+  const listEl = document.getElementById('studentAttendanceList');
+  if (students.length === 0) {
+    listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا يوجد دارسون مسجلون في هذا الفصل بعد. اضغط على <b>(+ إضافة دارس للفصل)</b>.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = students.map((s, idx) => {
+    const key = `${classId}_${date}_${s.id}`;
+    const status = state.attendance[key] || 'P';
+    return `
+      <div class="student-item">
+        <div class="student-top">
+          <div>
+            <div class="student-name">${idx + 1}. ${s.name}</div>
+            ${s.phone ? `<div class="student-meta">📱 ${s.phone}</div>` : ''}
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')" title="حذف">🗑️</button>
+        </div>
+        <div class="att-group">
+          <button class="att-btn ${status==='P'?'active-P':''}" onclick="setAttendance('${s.id}','P')">حاضر ✓</button>
+          <button class="att-btn ${status==='L'?'active-L':''}" onclick="setAttendance('${s.id}','L')">متأخر ⏰</button>
+          <button class="att-btn ${status==='E'?'active-E':''}" onclick="setAttendance('${s.id}','E')">بعذر 📄</button>
+          <button class="att-btn ${status==='A'?'active-A':''}" onclick="setAttendance('${s.id}','A')">غائب ✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setAttendance(studentId, status) {
+  const classId = state.selectedClassId;
+  const date = document.getElementById('sundayDate').value || getLatestSundayISO();
+  state.attendance[`${classId}_${date}_${studentId}`] = status;
+  saveState();
+  renderAttendance();
+}
+
+function markAllPresent() {
+  const classId = state.selectedClassId;
+  const date = document.getElementById('sundayDate').value || getLatestSundayISO();
+  state.students.filter(s => s.classId === classId).forEach(s => {
+    state.attendance[`${classId}_${date}_${s.id}`] = 'P';
+  });
+  saveState();
+  renderAttendance();
+}
+
+function deleteStudent(studentId) {
+  if (!confirm('هل تريد حذف هذا الدارس من الفصل؟')) return;
+  state.students = state.students.filter(s => s.id !== studentId);
+  saveState();
+  renderAll();
+}
+
+/* ---------- EXAMS & GRADES ---------- */
+function getClassSubjects(classId) {
+  if (!state.subjectsByClass[classId]) {
+    state.subjectsByClass[classId] = [
+      {id:'q', name:'القرآن والتجويد', max:20},
+      {id:'h', name:'الحديث الشريف', max:20},
+      {id:'tf', name:'التوحيد والفقه', max:20}
+    ];
+  }
+  return state.subjectsByClass[classId];
+}
+
+function getEstimation(pct) {
+  if (pct >= 85) return { label: 'ممتاز', cls: 'badge-green' };
+  if (pct >= 75) return { label: 'جيد جداً', cls: 'badge-blue' };
+  if (pct >= 65) return { label: 'جيد', cls: 'badge-gold' };
+  if (pct >= 50) return { label: 'مقبول', cls: 'badge-gold' };
+  return { label: 'يحتاج متابعة', cls: 'badge-red' };
+}
+
+function renderExams() {
+  const classId = state.selectedClassId;
+  const term = document.getElementById('examTermSelect').value;
+  const students = state.students.filter(s => s.classId === classId);
+  const subjects = getClassSubjects(classId);
+  const wrap = document.getElementById('gradesTableWrap');
+
+  if (students.length === 0) {
+    wrap.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">أضف الدارسين أولاً من تبويب الحضور لرصد درجاتهم.</p>`;
+    return;
+  }
+
+  const maxTotal = subjects.reduce((acc, sub) => acc + Number(sub.max || 20), 0);
+
+  let html = `<table>
+    <thead>
+      <tr>
+        <th>م</th>
+        <th>اسم الدارس</th>
+        ${subjects.map(sub => `<th>${sub.name} (${sub.max})</th>`).join('')}
+        <th>المجموع (${maxTotal})</th>
+        <th>النسبة</th>
+        <th>التقدير</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  students.forEach((st, idx) => {
+    let sum = 0;
+    let hasAny = false;
+    const cells = subjects.map(sub => {
+      const gKey = `${term}_${classId}_${st.id}_${sub.id}`;
+      const val = state.grades[gKey] !== undefined ? state.grades[gKey] : '';
+      if (val !== '') { sum += Number(val); hasAny = true; }
+      return `<td>
+        <input type="number" min="0" max="${sub.max}" step="0.5" class="grade-input"
+          value="${val}" placeholder="-"
+          onchange="updateGrade('${term}','${classId}','${st.id}','${sub.id}', this.value, ${sub.max})">
+      </td>`;
+    }).join('');
+
+    const pct = hasAny && maxTotal > 0 ? Math.round((sum / maxTotal) * 100) : 0;
+    const est = hasAny ? getEstimation(pct) : { label: 'لم يُرصد', cls: 'badge-gold' };
+
+    html += `<tr>
+      <td>${idx + 1}</td>
+      <td style="font-weight:700; white-space:nowrap;">${st.name}</td>
+      ${cells}
+      <td style="font-weight:800;">${hasAny ? sum : '-'}</td>
+      <td>${hasAny ? pct + '%' : '-'}</td>
+      <td><span class="badge ${est.cls}">${est.label}</span></td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function updateGrade(term, classId, studentId, subjId, val, max) {
+  const gKey = `${term}_${classId}_${studentId}_${subjId}`;
+  if (val === '') {
+    delete state.grades[gKey];
+  } else {
+    let num = parseFloat(val);
+    if (isNaN(num)) num = 0;
+    if (num > max) num = max;
+    if (num < 0) num = 0;
+    state.grades[gKey] = num;
+  }
+  saveState();
+  renderExams();
+}
+
+/* ---------- CURRICULUM ---------- */
+function renderCurriculum() {
+  const cls = state.classes.find(c => c.id === state.selectedClassId) || state.classes[0];
+  const currKey = cls.currKey || cls.id;
+  if (!state.curriculum[currKey]) state.curriculum[currKey] = {};
+
+  const tabsEl = document.getElementById('monthTabs');
+  tabsEl.innerHTML = MONTHS.map(m => `
+    <button class="month-chip ${state.selectedMonth === m ? 'active' : ''}" onclick="selectMonth('${m}')">${m}</button>
+  `).join('');
+
+  const contentEl = document.getElementById('curriculumContent');
+  const blocks = state.curriculum[currKey][state.selectedMonth] || [];
+
+  if (blocks.length === 0) {
+    contentEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">لا توجد دروس مسجلة لشهر <b>${state.selectedMonth}</b> في هذا الفصل. يمكنك الإضافة من الزر أعلاه.</p>`;
+    return;
+  }
+
+  contentEl.innerHTML = blocks.map(b => `
+    <div class="curr-box">
+      <div class="curr-subject">
+        <span>📖 ${b.subject}</span>
+        <span class="badge badge-green">${state.selectedMonth}</span>
+      </div>
+      <ul class="curr-list">
+        ${b.items.map(item => `<li>${item}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+function selectMonth(m) {
+  state.selectedMonth = m;
+  saveState();
+  renderCurriculum();
+}
+
+/* ---------- SCHEDULE ---------- */
+function renderSchedule() {
+  const classId = state.selectedClassId;
+  const cls = state.classes.find(c => c.id === classId) || state.classes[0];
+  document.getElementById('scheduleCardTitle').textContent = `🗓️ جدول الحصص: ${cls.name}`;
+
+  const fallback = cls.dept === 'women' ? state.schedules.default_women : state.schedules.default_men;
+  const rows = state.schedules[classId] || fallback;
+  const wrap = document.getElementById('scheduleTableWrap');
+
+  wrap.innerHTML = `<table>
+    <thead>
+      <tr>
+        <th>الحصة</th>
+        <th>التوقيت (الأحد)</th>
+        <th>المادة</th>
+        <th>الشيخ / الأستاذ</th>
+        <th class="no-print">إجراء</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map((r, i) => r.isBreak ? `
+        <tr class="break-row">
+          <td>—</td>
+          <td>${r.time}</td>
+          <td colspan="2">☕ ${r.subject}</td>
+          <td class="no-print"></td>
+        </tr>
+      ` : `
+        <tr>
+          <td><b>${i + 1}</b></td>
+          <td style="white-space:nowrap; font-weight:700; color:var(--primary);">${r.time}</td>
+          <td style="font-weight:700;">${r.subject}</td>
+          <td style="color:#065f46; font-weight:700;">${r.teacher}</td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteScheduleRow(${i})">حذف</button></td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>`;
+}
+
+function deleteScheduleRow(idx) {
+  const classId = state.selectedClassId;
+  const cls = state.classes.find(c => c.id === classId);
+  if (!state.schedules[classId]) {
+    const fallback = cls.dept === 'women' ? state.schedules.default_women : state.schedules.default_men;
+    state.schedules[classId] = JSON.parse(JSON.stringify(fallback));
+  }
+  state.schedules[classId].splice(idx, 1);
+  saveState();
+  renderSchedule();
+}
+
+/* ---------- MODALS & ACTIONS ---------- */
+function openAddClassModal() {
+  document.getElementById('newClassDept').value = state.dept;
+  document.getElementById('modalAddClass').classList.add('open');
+}
+function openAddStudentModal() { document.getElementById('modalAddStudent').classList.add('open'); }
+function openAddSubjectModal() { document.getElementById('modalAddSubject').classList.add('open'); }
+function openAddCurriculumModal() {
+  document.getElementById('currMonthInput').value = state.selectedMonth;
+  document.getElementById('modalAddCurriculum').classList.add('open');
+}
+function openAddScheduleModal() { document.getElementById('modalAddSchedule').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveNewClass() {
+  const dept = document.getElementById('newClassDept').value;
+  const name = document.getElementById('newClassName').value.trim();
+  const stage = document.getElementById('newClassStage').value;
+  if (!name) return alert('يرجى إدخال اسم الفصل');
+  const id = 'cls_' + Date.now();
+  state.classes.push({ id, dept, name, stage, currKey: id });
+  state.dept = dept;
+  state.selectedClassId = id;
+  document.getElementById('newClassName').value = '';
+  closeModal('modalAddClass');
+  saveState();
+  updateDeptButtons();
+  renderClassSelect();
+  renderAll();
+}
+
+function saveNewStudent() {
+  const name = document.getElementById('newStudentName').value.trim();
+  const phone = document.getElementById('newStudentPhone').value.trim();
+  if (!name) return alert('يرجى إدخال الاسم');
+  state.students.push({
+    id: 'st_' + Date.now(),
+    classId: state.selectedClassId,
+    name,
+    phone
+  });
+  document.getElementById('newStudentName').value = '';
+  document.getElementById('newStudentPhone').value = '';
+  closeModal('modalAddStudent');
+  saveState();
+  renderAll();
+}
+
+function saveNewSubject() {
+  const name = document.getElementById('newSubjectName').value.trim();
+  const max = parseFloat(document.getElementById('newSubjectMax').value) || 20;
+  if (!name) return alert('يرجى إدخال اسم المادة');
+  const subs = getClassSubjects(state.selectedClassId);
+  subs.push({ id: 'sub_' + Date.now(), name, max });
+  document.getElementById('newSubjectName').value = '';
+  closeModal('modalAddSubject');
+  saveState();
+  renderExams();
+}
+
+function saveNewCurriculum() {
+  const month = document.getElementById('currMonthInput').value;
+  const subject = document.getElementById('currSubjInput').value.trim();
+  const topic = document.getElementById('currTopicInput').value.trim();
+  if (!subject || !topic) return alert('يرجى إدخال المادة وموضوع الدرس');
+
+  const cls = state.classes.find(c => c.id === state.selectedClassId);
+  const currKey = cls.currKey || cls.id;
+  if (!state.curriculum[currKey]) state.curriculum[currKey] = {};
+  if (!state.curriculum[currKey][month]) state.curriculum[currKey][month] = [];
+
+  const existing = state.curriculum[currKey][month].find(b => b.subject === subject);
+  if (existing) existing.items.push(topic);
+  else state.curriculum[currKey][month].push({ subject, items: [topic] });
+
+  state.selectedMonth = month;
+  document.getElementById('currTopicInput').value = '';
+  closeModal('modalAddCurriculum');
+  saveState();
+  renderCurriculum();
+}
+
+function saveNewSchedule() {
+  const time = document.getElementById('schedTimeInput').value.trim();
+  const subject = document.getElementById('schedSubjInput').value.trim();
+  const teacher = document.getElementById('schedTeacherInput').value.trim() || 'مدرس المادة';
+  if (!time || !subject) return alert('يرجى إدخال التوقيت والمادة');
+
+  const classId = state.selectedClassId;
+  const cls = state.classes.find(c => c.id === classId);
+  if (!state.schedules[classId]) {
+    const fallback = cls.dept === 'women' ? state.schedules.default_women : state.schedules.default_men;
+    state.schedules[classId] = JSON.parse(JSON.stringify(fallback));
+  }
+  state.schedules[classId].push({ time, subject, teacher });
+  document.getElementById('schedTimeInput').value = '';
+  document.getElementById('schedSubjInput').value = '';
+  closeModal('modalAddSchedule');
+  saveState();
+  renderSchedule();
+}
+
+/* ---------- SETTINGS & EXPORTS ---------- */
+function renderSettingsSummary() {
+  const el = document.getElementById('classesSummaryList');
+  el.innerHTML = state.classes.filter(c => c.dept === state.dept).map(c => {
+    const cnt = state.students.filter(s => s.classId === c.id).length;
+    return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+      <div>
+        <b>${c.name}</b> <span style="font-size:0.75rem; color:var(--muted);">(${c.stage})</span>
+      </div>
+      <span class="badge badge-green">${cnt} دارس</span>
+    </div>`;
+  }).join('');
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function exportAttendanceCSV() {
+  const classId = state.selectedClassId;
+  const cls = state.classes.find(c => c.id === classId);
+  const date = document.getElementById('sundayDate').value || getLatestSundayISO();
+  const students = state.students.filter(s => s.classId === classId);
+  const mapSt = { P: 'حاضر', L: 'متأخر', E: 'بعذر', A: 'غائب' };
+
+  let csv = '\uFEFFالفصل,التاريخ,اسم الدارس,الحالة\n';
+  students.forEach(s => {
+    const st = state.attendance[`${classId}_${date}_${s.id}`] || 'P';
+    csv += `"${cls.name}","${date}","${s.name}","${mapSt[st]}"\n`;
+  });
+  downloadFile(`حضور_${cls.name}_${date}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+function exportGradesCSV() {
+  const classId = state.selectedClassId;
+  const cls = state.classes.find(c => c.id === classId);
+  const term = document.getElementById('examTermSelect').value;
+  const termName = term === 'term1' ? 'الفترة_الأولى' : 'الفترة_الثانية';
+  const students = state.students.filter(s => s.classId === classId);
+  const subjects = getClassSubjects(classId);
+
+  let csv = '\uFEFFالفصل,الفترة,اسم الدارس,' + subjects.map(s => s.name).join(',') + ',المجموع\n';
+  students.forEach(st => {
+    let sum = 0;
+    const vals = subjects.map(sub => {
+      const v = state.grades[`${term}_${classId}_${st.id}_${sub.id}`];
+      if (v !== undefined) sum += Number(v);
+      return v !== undefined ? v : '';
+    });
+    csv += `"${cls.name}","${termName}","${st.name}",${vals.join(',')},${sum}\n`;
+  });
+  downloadFile(`درجات_${cls.name}_${termName}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+function exportBackupJSON() {
+  const date = new Date().toISOString().split('T')[0];
+  downloadFile(`نسخة_احتياطية_فرع_فاسيا_${date}.json`, JSON.stringify(state, null, 2), 'application/json');
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.classes && parsed.students) {
+        state = ensureState(parsed);
+        saveState();
+        updateDeptButtons();
+        renderClassSelect();
+        renderAll();
+        alert('تمت استعادة النسخة الاحتياطية بنجاح ✓');
+      } else {
+        alert('ملف غير صالح.');
+      }
+    } catch (err) {
+      alert('حدث خطأ أثناء قراءة الملف.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetToDefaultData() {
+  if (!confirm('تحذير: سيتم مسح التعديلات والعودة للبيانات الرسمية المعتمدة. هل أنت متأكد؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = ensureState(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+  saveState();
+  updateDeptButtons();
+  renderClassSelect();
+  renderAll();
+}
+
+/* ---------- MONTHLY REPORT ---------- */
+function esc(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function getReportMonth() {
+  const el = document.getElementById('reportMonth');
+  if (!el.value) el.value = new Date().toISOString().slice(0, 7);
+  return el.value;
+}
+
+function computeReport() {
+  const month = getReportMonth();
+  const scope = document.getElementById('reportScope').value;
+  const sort = document.getElementById('reportSort').value;
+  const classes = scope === 'dept'
+    ? state.classes.filter(c => c.dept === state.dept)
+    : state.classes.filter(c => c.id === state.selectedClassId);
+  const keys = Object.keys(state.attendance);
+  const allDates = new Set();
+  const rows = [];
+
+  classes.forEach(cls => {
+    const prefix = cls.id + '_' + month + '-';
+    const dates = new Set();
+    keys.forEach(k => { if (k.startsWith(prefix)) dates.add(k.substr(cls.id.length + 1, 10)); });
+    dates.forEach(d => allDates.add(d));
+    state.students.filter(s => s.classId === cls.id).forEach(s => {
+      const c = { P: 0, L: 0, E: 0, A: 0 };
+      dates.forEach(d => {
+        const st = state.attendance[`${cls.id}_${d}_${s.id}`] || 'P';
+        c[st] = (c[st] || 0) + 1;
+      });
+      const sessions = dates.size;
+      rows.push({
+        cls: cls.name, name: s.name, P: c.P, L: c.L, E: c.E, A: c.A, sessions,
+        rate: sessions ? Math.round(((c.P + c.L) / sessions) * 100) : null
+      });
+    });
+  });
+
+  rows.sort((a, b) => sort === 'absent'
+    ? (b.A - a.A) || (b.E - a.E) || a.name.localeCompare(b.name, 'ar')
+    : a.name.localeCompare(b.name, 'ar'));
+
+  const tot = rows.reduce((t, r) => {
+    t.P += r.P; t.L += r.L; t.E += r.E; t.A += r.A; t.sessions += r.sessions; return t;
+  }, { P: 0, L: 0, E: 0, A: 0, sessions: 0 });
+  const overall = tot.sessions ? Math.round(((tot.P + tot.L) / tot.sessions) * 100) : null;
+
+  return { month, scope, rows, tot, overall, sessionDays: allDates.size };
+}
+
+function rateBadge(rate) {
+  if (rate === null) return '<span class="badge badge-gold">لا حصص</span>';
+  if (rate >= 90) return '<span class="badge badge-green">منتظم</span>';
+  if (rate >= 75) return '<span class="badge badge-gold">يحتاج متابعة</span>';
+  return '<span class="badge badge-red">غياب كثير</span>';
+}
+
+function renderReport() {
+  const r = computeReport();
+  document.getElementById('reportKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">أيام الحضور المسجلة</div><div class="kpi-val">${r.sessionDays}</div></div>
+    <div class="kpi info"><div class="kpi-label">نسبة الحضور العامة</div><div class="kpi-val" style="color:#1d4ed8">${r.overall === null ? '-' : r.overall + '%'}</div></div>
+    <div class="kpi danger"><div class="kpi-label">مرات الغياب</div><div class="kpi-val" style="color:#b91c1c">${r.tot.A}</div></div>
+    <div class="kpi gold"><div class="kpi-label">مرات التأخر</div><div class="kpi-val" style="color:#b45309">${r.tot.L}</div></div>
+  `;
+  const wrap = document.getElementById('reportTableWrap');
+  if (r.rows.length === 0) {
+    wrap.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">لا يوجد دارسون في النطاق المختار.</p>';
+    return;
+  }
+  if (r.sessionDays === 0) {
+    wrap.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">لا يوجد حضور مسجّل في هذا الشهر. سجّل الحضور من تبويب الحضور أولاً.</p>';
+    return;
+  }
+  const showCls = r.scope === 'dept';
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th>م</th><th>اسم الدارس</th>${showCls ? '<th>الفصل</th>' : ''}
+      <th>حاضر</th><th>متأخر</th><th>بعذر</th><th>غائب</th><th>النسبة</th><th>الحالة</th>
+    </tr></thead>
+    <tbody>
+      ${r.rows.map((x, i) => `<tr>
+        <td>${i + 1}</td>
+        <td style="font-weight:700; white-space:nowrap;">${esc(x.name)}</td>
+        ${showCls ? `<td style="white-space:nowrap; font-size:0.78rem;">${esc(x.cls)}</td>` : ''}
+        <td>${x.P}</td><td>${x.L}</td><td>${x.E}</td>
+        <td style="font-weight:800; color:${x.A ? '#b91c1c' : 'inherit'}">${x.A}</td>
+        <td style="font-weight:800;">${x.rate === null ? '-' : x.rate + '%'}</td>
+        <td>${rateBadge(x.rate)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function exportReportCSV() {
+  const r = computeReport();
+  let csv = '\uFEFFالدارس,الفصل,الشهر,عدد الحصص,حاضر,متأخر,بعذر,غائب,نسبة الحضور\n';
+  r.rows.forEach(x => {
+    csv += `"${x.name}","${x.cls}","${r.month}",${x.sessions},${x.P},${x.L},${x.E},${x.A},${x.rate === null ? '' : x.rate + '%'}\n`;
+  });
+  downloadFile(`تقرير_الحضور_${r.month}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+/* ---------- PIN LOCK ---------- */
+const PIN_KEY = 'mujam_fassia_pin';
+let pinFails = 0;
+let pinBlockedUntil = 0;
+let hiddenAt = 0;
+
+function normalizePin(v) {
+  return String(v).trim()
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776));
+}
+
+function hashPin(pin) {
+  const str = 'mujam_fassia|' + pin;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+function getStoredPin() {
+  try { return localStorage.getItem(PIN_KEY); } catch (e) { return null; }
+}
+function hasPin() { return !!getStoredPin(); }
+
+function updatePinStatus() {
+  const el = document.getElementById('pinStatus');
+  if (!el) return;
+  el.textContent = hasPin() ? 'مفعّل' : 'غير مفعّل';
+  el.className = 'badge ' + (hasPin() ? 'badge-green' : 'badge-gold');
+}
+
+function lockNow() {
+  if (!hasPin()) {
+    alert('لم يتم تعيين رمز سري بعد. عيّن رمزاً أولاً.');
+    return openPinModal();
+  }
+  document.getElementById('lockInput').value = '';
+  document.getElementById('lockError').textContent = '';
+  document.documentElement.classList.add('locked');
+}
+
+function tryUnlock() {
+  const now = Date.now();
+  const err = document.getElementById('lockError');
+  if (now < pinBlockedUntil) {
+    err.textContent = 'محاولات كثيرة، انتظر ' + Math.ceil((pinBlockedUntil - now) / 1000) + ' ثانية';
+    return;
+  }
+  const input = document.getElementById('lockInput');
+  if (hashPin(normalizePin(input.value)) === getStoredPin()) {
+    pinFails = 0;
+    input.value = '';
+    err.textContent = '';
+    document.documentElement.classList.remove('locked');
+  } else {
+    pinFails++;
+    input.value = '';
+    if (pinFails >= 5) {
+      pinFails = 0;
+      pinBlockedUntil = Date.now() + 30000;
+      err.textContent = 'محاولات كثيرة، انتظر 30 ثانية';
+    } else {
+      err.textContent = 'الرمز غير صحيح';
+    }
+  }
+}
+
+function forgotPin() {
+  if (!confirm('الرمز السري لا يمكن استرجاعه. الحل الوحيد هو مسح كل بيانات التطبيق من هذا الجوال ثم استعادة نسخة احتياطية (إن وجدت). هل تريد المتابعة؟')) return;
+  if (!confirm('تأكيد أخير: سيتم حذف جميع البيانات المحفوظة في هذا الجوال نهائياً.')) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PIN_KEY);
+  } catch (e) {}
+  location.reload();
+}
+
+function openPinModal() {
+  ['pinCurrent', 'pinNew', 'pinConfirm'].forEach(id => document.getElementById(id).value = '');
+  const has = hasPin();
+  document.getElementById('pinCurrentWrap').style.display = has ? 'block' : 'none';
+  document.getElementById('btnRemovePin').style.display = has ? 'flex' : 'none';
+  document.getElementById('modalPin').classList.add('open');
+}
+
+function savePin() {
+  const cur = normalizePin(document.getElementById('pinCurrent').value);
+  const p1 = normalizePin(document.getElementById('pinNew').value);
+  const p2 = normalizePin(document.getElementById('pinConfirm').value);
+  if (hasPin() && hashPin(cur) !== getStoredPin()) return alert('الرمز الحالي غير صحيح');
+  if (!/^\d{4,12}$/.test(p1)) return alert('الرمز يجب أن يكون من 4 إلى 12 رقماً');
+  if (p1 !== p2) return alert('تأكيد الرمز غير مطابق');
+  try { localStorage.setItem(PIN_KEY, hashPin(p1)); } catch (e) { return alert('تعذر حفظ الرمز'); }
+  closeModal('modalPin');
+  updatePinStatus();
+  alert('تم حفظ الرمز السري ✓');
+}
+
+function removePin() {
+  const cur = normalizePin(document.getElementById('pinCurrent').value);
+  if (hashPin(cur) !== getStoredPin()) return alert('أدخل الرمز الحالي الصحيح لإزالته');
+  try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+  closeModal('modalPin');
+  updatePinStatus();
+  alert('تمت إزالة الرمز السري');
+}
+
+// قفل تلقائي عند العودة للتطبيق بعد 5 دقائق من الغياب
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); }
+  else if (hasPin() && hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) { lockNow(); }
+});
+
+/* ---------- PWA ---------- */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+window.addEventListener('appinstalled', () => {
+  const c = document.getElementById('installCard');
+  if (c) c.style.display = 'none';
+});
+
+function installApp() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.finally(() => { deferredInstall = null; });
+  } else {
+    alert('أندرويد (Chrome): اضغط ⋮ ثم «تثبيت التطبيق».\nآيفون (Safari): اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».\n\nملاحظة: التثبيت يتطلب فتح التطبيق من رابط https وليس من ملف محلي.');
+  }
+}
+
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+/* ---------- CORE HELPERS ---------- */
+function ensureState(x){x.fees=x.fees||{};x.payments=x.payments||[];x.expenses=x.expenses||[];x.teachers=x.teachers||[];x.salaries=x.salaries||[];return x;}
+const $=id=>document.getElementById(id);
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' ف.غ';
+const today=()=>new Date().toISOString().slice(0,10);
+const clsName=id=>(state.classes.find(c=>c.id===id)||{name:'-'}).name;
+const kp=a=>a.map(k=>`<div class="kpi ${k[2]}"><div class="kpi-label">${k[0]}</div><div class="kpi-val" style="font-size:1.05rem">${k[1]}</div></div>`).join('');
+const empty=t=>`<p style="text-align:center;color:var(--muted);padding:18px 0;font-size:.85rem">${t}</p>`;
+
+let formCb=null, formFields=[];
+function openForm(title,fields,cb){
+  formFields=fields;formCb=cb;$('formTitle').textContent=title;
+  $('formBody').innerHTML=fields.map((f,i)=>`<div><label>${f.label}</label>`+(f.opts
+    ?`<select id="ff${i}">${f.opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(f.val)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`
+    :`<input id="ff${i}" type="${f.type||'text'}" value="${esc(f.val==null?'':f.val)}" ${f.type==='number'?'inputmode="decimal"':''}>`)+'</div>').join('');
+  $('modalForm').classList.add('open');
+}
+function submitForm(){
+  const v={};
+  formFields.forEach((f,i)=>{let x=$('ff'+i).value.trim();if(f.type==='number')x=parseFloat(x)||0;v[f.k]=x;});
+  if(formFields.some(f=>f.req&&!v[f.k]))return alert('أكمل الحقول المطلوبة');
+  closeModal('modalForm');formCb(v);
+}
+
+/* ---------- STUDENTS & PAYMENTS ---------- */
+const stuDue=s=>Math.max(0,(state.fees[s.classId]||0)-(s.discount||0));
+const stuPaid=s=>state.payments.filter(p=>p.sid===s.id).reduce((a,p)=>a+p.amount,0);
+
+function renderStudents(){
+  const q=($('stuSearch').value||'').trim();
+  const list=q?state.students.filter(s=>(s.name+(s.phone||'')+(s.guardian||'')).includes(q)):state.students.filter(s=>s.classId===state.selectedClassId);
+  $('stuList').innerHTML=list.length?list.map(s=>{
+    const due=stuDue(s),rem=due-stuPaid(s);
+    const b=due===0?'<span class="badge badge-gold">لم تُحدد الرسوم</span>':rem<=0?'<span class="badge badge-green">مسدد ✓</span>':`<span class="badge badge-red">متبقي ${fmt(rem)}</span>`;
+    return `<div class="row"><div><b>${esc(s.name)}</b><div class="sub">${esc(clsName(s.classId))}${s.phone?' • 📱 '+esc(s.phone):''}${s.guardian?' • ولي الأمر: '+esc(s.guardian):''}</div>${b}</div>
+    <div class="acts"><button class="btn btn-soft btn-sm" onclick="addPayment('${s.id}')">💰</button><button class="btn btn-outline btn-sm" onclick="editStudent('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button></div></div>`;
+  }).join(''):empty('لا يوجد دارسون في هذا الفصل. اضغط «+ تسجيل دارس».');
+}
+
+function editStudent(id){
+  const s=id?state.students.find(x=>x.id===id):{};
+  openForm(id?'تعديل بيانات الدارس':'تسجيل دارس جديد',[
+    {k:'name',label:'الاسم الكامل',val:s.name,req:1},
+    {k:'classId',label:'الفصل',opts:state.classes.map(c=>[c.id,c.name]),val:s.classId||state.selectedClassId},
+    {k:'phone',label:'الهاتف',type:'tel',val:s.phone},
+    {k:'guardian',label:'ولي الأمر',val:s.guardian},
+    {k:'birth',label:'تاريخ الميلاد',type:'date',val:s.birth},
+    {k:'discount',label:'تخفيض على الرسوم (اختياري)',type:'number',val:s.discount||0}
+  ],v=>{
+    if(id)Object.assign(s,v);else state.students.push(Object.assign({id:uid(),regDate:today()},v));
+    saveState();renderAll();
+  });
+}
+
+function addPayment(sid){
+  const s=state.students.find(x=>x.id===sid),rem=Math.max(0,stuDue(s)-stuPaid(s));
+  openForm('دفعة: '+s.name,[
+    {k:'amount',label:'المبلغ (المتبقي '+fmt(rem)+')',type:'number',val:rem,req:1},
+    {k:'date',label:'التاريخ',type:'date',val:today()},
+    {k:'kind',label:'النوع',opts:[['قسط','قسط'],['تسجيل','رسوم تسجيل'],['أخرى','أخرى']],val:'قسط'},
+    {k:'note',label:'ملاحظة'}
+  ],v=>{
+    const p=Object.assign({id:uid(),sid},v);state.payments.push(p);saveState();renderAll();
+    if(confirm('تم تسجيل الدفعة ✓\nهل تريد طباعة إيصال؟'))printReceipt(p.id);
+  });
+}
+
+function printReceipt(pid){
+  const p=state.payments.find(x=>x.id===pid),s=state.students.find(x=>x.id===p.sid);
+  const no=state.payments.indexOf(p)+1;
+  $('rcpt').innerHTML=`<div style="border:2px solid #064e3b;padding:20px;border-radius:12px;direction:rtl">
+    <h2 style="text-align:center;margin:0">المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h2>
+    <p style="text-align:center;margin:4px 0 16px">إيصال استلام رقم ${no}</p>
+    <p>استلمنا من: <b>${esc(s.name)}</b> (${esc(clsName(s.classId))})</p>
+    <p>مبلغ: <b>${fmt(p.amount)}</b> — ${esc(p.kind)}${p.note?' — '+esc(p.note):''}</p>
+    <p>التاريخ: ${p.date}</p>
+    <p>المتبقي على الدارس: <b>${fmt(Math.max(0,stuDue(s)-stuPaid(s)))}</b></p>
+    <p style="margin-top:30px">توقيع المستلم: ____________</p></div>`;
+  document.body.classList.add('rcpt');
+  window.addEventListener('afterprint',()=>document.body.classList.remove('rcpt'),{once:true});
+  window.print();
+}
+
+/* ---------- FINANCE ---------- */
+function renderFinance(){
+  const st=state.students;let exp=0,col=0;
+  st.forEach(s=>{exp+=stuDue(s);col+=stuPaid(s);});
+  const ex=state.expenses.reduce((a,e)=>a+e.amount,0),sal=state.salaries.reduce((a,x)=>a+x.amount,0);
+  $('finKpis').innerHTML=kp([['الرسوم المتوقعة',fmt(exp),''],['المحصّل',fmt(col),'info'],['المتبقي',fmt(Math.max(0,exp-col)),'danger'],['المصروفات',fmt(ex),'gold'],['الرواتب المدفوعة',fmt(sal),'gold'],['الصافي',fmt(col-ex-sal),'']]);
+  $('finClasses').innerHTML='<table><thead><tr><th>الفصل</th><th>الرسوم</th><th>الدارسون</th><th>المحصّل</th><th>المتبقي</th></tr></thead><tbody>'+state.classes.map(c=>{
+    const ss=st.filter(s=>s.classId===c.id),d=ss.reduce((a,s)=>a+stuDue(s),0),p=ss.reduce((a,s)=>a+stuPaid(s),0);
+    return `<tr><td style="white-space:nowrap;font-weight:700">${esc(c.name)}</td><td>${fmt(state.fees[c.id]||0)}</td><td>${ss.length}</td><td>${fmt(p)}</td><td style="color:#b91c1c;font-weight:700">${fmt(Math.max(0,d-p))}</td></tr>`;
+  }).join('')+'</tbody></table>';
+  const db=st.map(s=>({s,r:stuDue(s)-stuPaid(s)})).filter(x=>x.r>0).sort((a,b)=>b.r-a.r).slice(0,15);
+  $('finDebtors').innerHTML=db.length?db.map(x=>`<div class="row"><div><b>${esc(x.s.name)}</b><div class="sub">${esc(clsName(x.s.classId))}${x.s.phone?' • 📱 '+esc(x.s.phone):''}</div></div><span class="badge badge-red">${fmt(x.r)}</span></div>`).join(''):empty('لا يوجد متأخرون (أو لم تُحدد الرسوم بعد).');
+  const es=[...state.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+  $('finExp').innerHTML=es.length?es.map(e=>`<div class="row"><div><b>${esc(e.cat)}</b> — ${fmt(e.amount)}<div class="sub">${e.date}${e.note?' • '+esc(e.note):''}</div></div><button class="btn btn-danger btn-sm" onclick="delExpense('${e.id}')">🗑️</button></div>`).join(''):empty('لا توجد مصروفات مسجلة.');
+}
+
+function setFee(){
+  openForm('ضبط رسوم الفصل',[
+    {k:'classId',label:'الفصل',opts:state.classes.map(c=>[c.id,c.name]),val:state.selectedClassId},
+    {k:'fee',label:'الرسوم السنوية للدارس الواحد',type:'number',val:state.fees[state.selectedClassId]||0}
+  ],v=>{state.fees[v.classId]=v.fee;saveState();renderAll();});
+}
+function addExpense(){
+  openForm('إضافة مصروف',[
+    {k:'cat',label:'البند',opts:['إيجار','كهرباء وماء','أدوات ومستلزمات','صيانة','نقل','أخرى'].map(x=>[x,x]),val:'أخرى'},
+    {k:'amount',label:'المبلغ',type:'number',req:1},
+    {k:'date',label:'التاريخ',type:'date',val:today()},
+    {k:'note',label:'ملاحظة'}
+  ],v=>{state.expenses.push(Object.assign({id:uid()},v));saveState();renderAll();});
+}
+function delExpense(id){if(!confirm('حذف هذا المصروف؟'))return;state.expenses=state.expenses.filter(e=>e.id!==id);saveState();renderAll();}
+
+function exportFinanceCSV(){
+  let c='\uFEFFالمدفوعات\nالتاريخ,الدارس,الفصل,النوع,المبلغ,ملاحظة\n';
+  state.payments.forEach(p=>{const s=state.students.find(x=>x.id===p.sid);if(s)c+=`"${p.date}","${s.name}","${clsName(s.classId)}","${p.kind}",${p.amount},"${p.note||''}"\n`;});
+  c+='\nالمصروفات\nالتاريخ,البند,المبلغ,ملاحظة\n';
+  state.expenses.forEach(e=>c+=`"${e.date}","${e.cat}",${e.amount},"${e.note||''}"\n`);
+  c+='\nالرواتب\nالشهر,المعلم,المبلغ\n';
+  state.salaries.forEach(x=>{const t=state.teachers.find(y=>y.id===x.tid);if(t)c+=`"${x.month}","${t.name}",${x.amount}\n`;});
+  downloadFile('المالية_'+today()+'.csv',c,'text/csv;charset=utf-8;');
+}
+
+/* ---------- TEACHERS & SALARIES ---------- */
+function salMonth(){const e=$('salMonth');if(!e.value)e.value=today().slice(0,7);return e.value;}
+
+function renderTeachers(){
+  const m=salMonth(),T=state.teachers;
+  const payroll=T.reduce((a,t)=>a+(t.salary||0)+(t.bonus||0),0);
+  const paid=state.salaries.filter(x=>x.month===m&&T.some(t=>t.id===x.tid)).reduce((a,x)=>a+x.amount,0);
+  $('tchKpis').innerHTML=kp([['عدد المعلمين',T.length,''],['كشف الرواتب الشهري',fmt(payroll),'gold'],['المدفوع هذا الشهر',fmt(paid),'info'],['المتبقي',fmt(Math.max(0,payroll-paid)),'danger']]);
+  $('tchList').innerHTML=T.length?T.map(t=>{
+    const sp=state.salaries.find(x=>x.tid===t.id&&x.month===m);
+    return `<div class="row"><div><b>${esc(t.name)}</b><div class="sub">${esc(t.role||'')}${t.phone?' • 📱 '+esc(t.phone):''} • ${fmt((t.salary||0)+(t.bonus||0))}</div>${sp?'<span class="badge badge-green">مدفوع ✓</span>':'<span class="badge badge-red">غير مدفوع</span>'}</div>
+    <div class="acts">${sp?`<button class="btn btn-outline btn-sm" onclick="undoSalary('${sp.id}')">↩</button>`:`<button class="btn btn-soft btn-sm" onclick="paySalary('${t.id}')">💵</button>`}<button class="btn btn-outline btn-sm" onclick="editTeacher('${t.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="delTeacher('${t.id}')">🗑️</button></div></div>`;
+  }).join(''):empty('اضغط «استيراد الأسماء من الجدول» أو «+ معلم».');
+}
+
+function editTeacher(id){
+  const t=id?state.teachers.find(x=>x.id===id):{};
+  openForm(id?'تعديل بيانات المعلم':'إضافة معلم',[
+    {k:'name',label:'الاسم',val:t.name,req:1},
+    {k:'role',label:'الصفة (مدرس / إداري ...)',val:t.role||'مدرس'},
+    {k:'phone',label:'الهاتف',type:'tel',val:t.phone},
+    {k:'salary',label:'الراتب الشهري',type:'number',val:t.salary||0},
+    {k:'bonus',label:'المكافأة الشهرية',type:'number',val:t.bonus||0}
+  ],v=>{if(id)Object.assign(t,v);else state.teachers.push(Object.assign({id:uid()},v));saveState();renderAll();});
+}
+function paySalary(tid){
+  const t=state.teachers.find(x=>x.id===tid),m=salMonth();
+  openForm('دفع راتب: '+t.name,[
+    {k:'amount',label:'المبلغ',type:'number',val:(t.salary||0)+(t.bonus||0),req:1},
+    {k:'date',label:'تاريخ الدفع',type:'date',val:today()}
+  ],v=>{state.salaries.push({id:uid(),tid,month:m,amount:v.amount,date:v.date});saveState();renderAll();});
+}
+function undoSalary(id){if(!confirm('إلغاء تسجيل هذا الراتب؟'))return;state.salaries=state.salaries.filter(x=>x.id!==id);saveState();renderAll();}
+function delTeacher(id){
+  if(!confirm('حذف المعلم وسجل رواتبه؟'))return;
+  state.teachers=state.teachers.filter(t=>t.id!==id);state.salaries=state.salaries.filter(x=>x.tid!==id);saveState();renderAll();
+}
+function importTeachers(){
+  const names=new Set();
+  Object.values(state.schedules).forEach(rows=>rows.forEach(r=>{if(!r.isBreak&&r.teacher&&r.teacher!=='مدرس المادة')names.add(r.teacher.trim());}));
+  let n=0;
+  names.forEach(nm=>{if(!state.teachers.some(t=>t.name===nm)){state.teachers.push({id:uid(),name:nm,phone:'',role:'مدرس',salary:0,bonus:0});n++;}});
+  saveState();renderAll();alert(n+' معلم/معلمة أُضيفوا. حدّد الرواتب بالضغط على ✏️.');
+}
+
+init();
+</script>
+</body>
+</html>
