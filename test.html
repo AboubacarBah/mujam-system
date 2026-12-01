@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص الاتصال</title>
+<style>body{font-family:sans-serif;padding:14px;line-height:1.7}input,button{width:100%;padding:10px;margin:4px 0;font-size:1rem}pre{background:#111;color:#0f0;padding:10px;white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;font-size:.8rem}</style></head>
+<body><h3>فحص الاتصال بالخادم</h3>
+<input id="e" type="email" placeholder="البريد"><input id="p" type="password" placeholder="كلمة المرور">
+<button onclick="run()">اختبار الدخول</button><pre id="o">جارٍ الفحص…</pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>
+const U='https://vrvxmktvlmvpepelvofa.supabase.co',K='sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2',o=document.getElementById('o');
+const log=t=>o.textContent+='\n'+t;
+o.textContent='1) مكتبة supabase: '+(typeof supabase!=='undefined'?'OK':'لم تُحمّل');
+fetch(U+'/rest/v1/settings?select=key',{headers:{apikey:K}}).then(async r=>log('2) اتصال بالخادم: HTTP '+r.status+' '+(await r.text()).slice(0,150))).catch(e=>log('2) فشل الاتصال: '+e.message));
+async function run(){
+  try{
+    const sb=supabase.createClient(U,K);
+    const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('e').value.trim().toLowerCase(),password:document.getElementById('p').value});
+    if(error)return log('3) الدخول فشل: '+error.message+' | status='+error.status+' | code='+error.code);
+    log('3) الدخول نجح: '+data.user.email);
+    const r=await sb.from('profiles').select('*').eq('id',data.user.id);
+    log('4) الملف الشخصي: '+JSON.stringify(r.error||r.data));
+  }catch(x){log('خطأ: '+x.message)}
+}
+</script></body></html>
