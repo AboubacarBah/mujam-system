@@ -775,6 +775,10 @@ async function doReg(){
   if(!needNet())return;
   const n=$('#rn').value.trim(),ph=$('#rp').value.trim(),em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
   if(!n||!ph||!em||pw.length<6)return alert('*');
+  try{
+    const {data:profMatch}=await sb.from('profiles').select('id,email').eq('email',em).maybeSingle();
+    if(profMatch){return notifyOp('⚠️ هذا البريد الإلكتروني مسجل مسبقاً في النظام — لا يُسمح بتكرار الإيميل','err');}
+  }catch(e){}
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:n,phone:ph,requested_role:$('#rr').value}}});
   if(error)return alert(error.message);
   if(data.session)boot();else{alert('OK: '+em);loginView('login')}
@@ -811,20 +815,18 @@ async function boot(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
-  let u=null;
-  try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
   if(localStorage.getItem('mj_force_login')==='1'){
     me=null;
-    if(u){try{await sb.auth.signOut()}catch(e){}}
+    try{await sb.auth.signOut()}catch(e){}
     return loginView('login');
   }
-  if(u){
-    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=LS('me')}
-  }else if(!navigator.onLine){
-    me=LS('me');
-  }else{
+  let u=null;
+  try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
+  if(!u){
     me=null;
+    return loginView('login');
   }
+  try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=null;return loginView('login')}
   if(!me)return loginView('login');
   if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';return}
   if(!selDate)selDate=LS('selDate')||new Date().toISOString().split('T')[0];
@@ -1031,8 +1033,25 @@ async function vStudentsF(){
   <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
 }
+
+function isCurrentStudentRecord(s){
+  if(!me || me.role !== 'student' || !s) return false;
+  if(s.id === me.id || s.user_id === me.id || s.profile_id === me.id) return true;
+  if(me.email && s.email && String(s.email).trim().toLowerCase() === String(me.email).trim().toLowerCase()) return true;
+  if(me.full_name && s.name && String(s.name).trim() === String(me.full_name).trim()) return true;
+  return false;
+}
+function getScopedStudents(){
+  const list = D.st || [];
+  if(me && me.role === 'student'){
+    const own = list.filter(isCurrentStudentRecord);
+    return own.length ? own : [];
+  }
+  return list;
+}
+
 function filterStudentsByGender(gender){
-  return (D.st||[]).filter(s=>{
+  return getScopedStudents().filter(s=>{
     if(s.gender)return s.gender===gender;
     const cls=(D.cl||[]).find(c=>c.id===s.class_id);
     if(cls&&cls.section==='women')return gender==='female';
@@ -1123,7 +1142,15 @@ function editStudent(id,defaultGender){
     {k:'photo',l:'Photo / PDF',t:'file'}
   ],async v=>{
     const cls=D.cl.find(c=>c.id===v.class_id),photo=v.photo;delete v.photo;
-    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),class_id:v.class_id||null});
+    const gidClean=(v.global_id||'').trim();
+    if(gidClean){
+      const existingStudents=D.st||(LS('t_students')||[]);
+      const dupGid=existingStudents.find(x=>x.id!==s.id && String((x.global_id||'').trim()).toLowerCase()===gidClean.toLowerCase());
+      if(dupGid){
+        return notifyOp(`⚠️ رقم Global ID (${gidClean}) مسجل مسبقاً للطالب: ${dupGid.name||'-'} — لا يُسمح بتكراره`,'err');
+      }
+    }
+    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),global_id:gidClean||null,class_id:v.class_id||null});
     row.branch_id=s.branch_id||(cls&&cls.branch_id)||me.branch_id||(D.br[0]&&D.br[0].id);
     if(!row.branch_id)return alert('No branch');
     if(photo&&navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}
@@ -1164,7 +1191,8 @@ async function vBulletins(){
 function drawBulletin(){
   if(!D.cl||!D.cl.length)return;
   const cls=D.cl.find(c=>c.id===selClass)||{};
-  const list=D.st.filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const scopedSt=getScopedStudents();
+  const list=(me && me.role === 'student' ? scopedSt : scopedSt.filter(s=>s.class_id===selClass)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   const selEl=$('#bulStSel');
   if(selEl)selEl.innerHTML=list.map(s=>`<option value="${s.id}" ${s.id===selStudent?'selected':''}>${esc(s.matricule||'')} - ${esc(s.name)}</option>`).join('');
   if(!list.length){$('#bulArea').innerHTML='<p class="sub" style="text-align:center;padding:16px">0</p>';return}
@@ -1228,7 +1256,8 @@ async function vHonor(){
 function drawHonor(){
   if(!D.cl||!D.cl.length)return;
   const cls=D.cl.find(c=>c.id===selClass)||{};
-  const ranked=D.st.filter(s=>s.class_id===selClass).map(st=>{
+  const honorSource=(me && me.role === 'student') ? getScopedStudents() : getScopedStudents().filter(s=>s.class_id===selClass);
+  const ranked=honorSource.map(st=>{
     const sum=D.gr.filter(g=>g.class_id===selClass&&g.term===selTerm&&g.student_id===st.id&&g.score!=null).reduce((a,b)=>a+Number(b.score),0);
     const abs=D.att.filter(a=>a.student_id===st.id&&a.status==='A').length;
     return {st,sum,abs,conduct:abs===0?'Excellent / ممتاز':abs<=2?'Très bien':'À suivre'};

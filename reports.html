@@ -338,10 +338,13 @@
     applyLang();
     document.getElementById('printDate').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'fr-FR');
 
+    const { data: sessionData } = await db.auth.getSession();
+    const authUser = sessionData && sessionData.session ? sessionData.session.user : null;
+
     const [branchesRes, studentsRes, profilesRes, settingsRes] = await Promise.all([
       db.from('branches').select('id, name'),
       db.from('students').select('*').order('created_at', { ascending: false }),
-      db.from('profiles').select('id, role, status, branch_id'),
+      db.from('profiles').select('id, full_name, email, role, status, branch_id'),
       db.from('settings').select('key, value')
     ]);
 
@@ -375,9 +378,21 @@
     const branchId = document.getElementById('branchFilter').value;
     const t = i18n[currentLang];
 
+    let baseStudents = allStudents;
+    const currentProf = authUser ? (allProfiles.find(p => String(p.id) === String(authUser.id)) || null) : null;
+    if (currentProf && currentProf.role === 'student') {
+      baseStudents = allStudents.filter(s =>
+        String(s.id) === String(currentProf.id) ||
+        String(s.user_id || '') === String(currentProf.id) ||
+        String(s.profile_id || '') === String(currentProf.id) ||
+        (currentProf.email && s.email && String(s.email).trim().toLowerCase() === String(currentProf.email).trim().toLowerCase()) ||
+        (currentProf.full_name && s.name && String(s.name).trim() === String(currentProf.full_name).trim())
+      );
+    }
+
     const filteredStudents = branchId === 'all'
-      ? allStudents
-      : allStudents.filter(s => String(s.branch_id) === String(branchId));
+      ? baseStudents
+      : baseStudents.filter(s => String(s.branch_id) === String(branchId));
 
     const filteredProfiles = branchId === 'all'
       ? allProfiles
