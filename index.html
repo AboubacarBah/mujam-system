@@ -668,7 +668,8 @@ function loginView(mode){
       <a href="javascript:void(0)" onclick="loginView('reg')" style="color:var(--p);font-weight:700">${T('register')}</a>
       <a href="javascript:void(0)" onclick="loginView('forgot')" style="color:var(--g);font-weight:700">${T('forgot')}</a>
     </div>
-    <button class="s" style="width:100%;justify-content:center;margin-top:10px" onclick="window.open(regPortalUrl(),'_blank')">🔗 ${T('reg_portal')}</button>`;
+    <button class="s" style="width:100%;justify-content:center;margin-top:10px" onclick="window.open(regPortalUrl(),'_blank')">🔗 ${T('reg_portal')}</button>
+    <button class="o" style="width:100%;justify-content:center;margin-top:8px" onclick="openComplexHome()">🏛️ ${LANG==='fr'?'Accueil du Complexe':LANG==='en'?'Complex Home':'الصفحة الرئيسية للمجمع'}</button>`;
   }else if(mode==='reg'){
     body=`<h2>📝 ${T('register')}</h2>
     <label>${T('name')} *</label><input id="rn">
@@ -697,6 +698,7 @@ async function doLogin(){
   try{
     const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value});
     if(error)return alert(error.message);
+    localStorage.removeItem('mj_force_login');
     await boot();
   }catch(e){alert(e.message||e)}
 }
@@ -723,7 +725,14 @@ async function doUpdatePass(){
   boot();
 }
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')loginView('recovery')});
-async function logout(){if(!confirm('Logout / خروج؟'))return;try{await sb.auth.signOut()}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith('mj_')&&k!=='mj_lang').forEach(k=>localStorage.removeItem(k));location.reload()}
+async function logout(){
+  if(!confirm(LANG==='fr'?'Voulez-vous vous déconnecter ?':LANG==='en'?'Log out?':'هل تريد تسجيل الخروج؟'))return;
+  try{await sb.auth.signOut()}catch(e){}
+  Object.keys(localStorage).filter(k=>k.startsWith('mj_')&&k!=='mj_lang').forEach(k=>localStorage.removeItem(k));
+  me=null;
+  localStorage.setItem('mj_force_login','1');
+  loginView('login');
+}
 
 /* ---------- الهيكل والقائمة المنسدلة الموحدة ---------- */
 function toggleNav(){const d=$('#navDrop');if(d)d.classList.toggle('open')}
@@ -732,12 +741,18 @@ function closeNav(){const d=$('#navDrop');if(d)d.classList.remove('open')}
 async function boot(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
+  const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
+  if(localStorage.getItem('mj_force_login')==='1' && navigator.onLine){
+    let sess=null;
+    try{const {data}=await sb.auth.getSession();sess=data.session}catch(e){}
+    if(!sess){me=null;return loginView('login');}
+  }
   let u=null;
   try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
   if(u){
+    localStorage.removeItem('mj_force_login');
     try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=LS('me')}
   }else if(!navigator.onLine)me=LS('me');
-  const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
   if(!me)return loginView('login');
   if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';return}
   if(!selDate)selDate=getSunday();
@@ -1444,6 +1459,52 @@ function editBrand(){
     if(v.logo){const p='logo-'+Date.now()+'.'+ext(v.logo);if(await upload('branding',p,v.logo))await sb.from('settings').upsert({key:'logo_path',value:p})}
     await sb.from('settings').upsert({key:'org_name',value:v.org});boot();
   });
+}
+
+
+function openComplexHome(){
+  const titleAr='المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا';
+  const titleFr='Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée';
+  const titleEn='Franco-Arabic School Complex of Islamic & Arabic Sciences in Guinea';
+  const hTitle = LANG==='fr'?titleFr:(LANG==='en'?titleEn:titleAr);
+  const subTitle = LANG==='fr'?'Portail Officiel • Science - Travail - Progrès':LANG==='en'?'Official Portal • Science - Work - Progress':'البوابة الرسمية للمجمع • علم - عمل - تقدم';
+  const txtLogin = LANG==='fr'?'Connexion':LANG==='en'?'Sign In':'تسجيل الدخول';
+  const txtReg = LANG==='fr'?'Nouvelle inscription':LANG==='en'?'New Registration':'تسجيل حساب جديد';
+  const txtReports = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
+  const txtSched = LANG==='fr'?'Emploi du temps (Fassia)':LANG==='en'?'Schedule (Fassia)':'الجدول الدراسي (فرع فاسيا)';
+  const txtCurr = LANG==='fr'?'Programme officiel':LANG==='en'?'Official Curriculum':'المنهج الدراسي المعتمد';
+
+  $('#app').innerHTML=`<header>
+    <div class="h-top">
+      <div class="logo-box">${renderLogo()}</div>
+      <div class="brand-txt"><h1>${esc(hTitle)}</h1></div>
+      <select class="lang-sel" onchange="setLang(this.value)">
+        <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
+        <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
+        <option value="en" ${LANG==='en'?'selected':''}>EN</option>
+      </select>
+    </div>
+    <div class="h-sub"><span class="role-tag">${esc(subTitle)}</span><span class="bd" id="bd"></span></div>
+  </header>
+  <main>
+    <div class="card" style="text-align:center">
+      <div style="width:86px;height:86px;margin:0 auto 10px;border-radius:50%;background:#fff;border:2.5px solid var(--g);display:flex;align-items:center;justify-content:center;overflow:hidden">${renderLogo()}</div>
+      <h2 style="justify-content:center;color:var(--navy);font-size:1.15rem">${esc(hTitle)}</h2>
+      <p class="sub" style="margin:6px 0 14px;font-weight:700;color:var(--pl)">${LANG==='fr'?'Année scolaire : 2026 - 2027 • Centre Fassia (Hommes & Femmes)':LANG==='en'?'Academic Year: 2026 - 2027 • Fassia Branch (Men & Women)':'العام الدراسي: 2026 - 2027م • فرع فاسيا (قسم الرجال وقسم النسوة)'}</p>
+      <div class="toolbar" style="justify-content:center">
+        <button onclick="loginView('login')">🔐 ${txtLogin}</button>
+        <button class="y" onclick="window.open(regPortalUrl(),'_blank')">📝 ${txtReg}</button>
+        <button class="i" onclick="location.href='reports.html'">📊 ${txtReports}</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📌 ${LANG==='fr'?'Aperçu rapide du Complexe':LANG==='en'?'Complex Overview':'نظرة عامة على المجمع'}</h2>
+      <div class="row"><div><b>🗓️ ${txtSched}</b><div class="sub">${LANG==='fr'?'Hommes : 8h00 - 13h30 • Femmes : 14h00 - 18h00':'الرجال: 8h00 - 13h30 • النسوة: 14h00 - 18h00'}</div></div><button class="o sm" onclick="loginView('login')">${txtLogin}</button></div>
+      <div class="row"><div><b>📚 ${txtCurr}</b><div class="sub">${LANG==='fr'?'Coran, Tajwid, Hadith, Tawhid, Fiqh et matières préparatoires':'القرآن والتجويد، الحديث، التوحيد والفقه، والمواد الإعدادية'}</div></div><button class="o sm" onclick="window.open(regPortalUrl(),'_blank')">${txtReg}</button></div>
+      <div class="row" style="border-bottom:0"><div><b>📊 ${txtReports}</b><div class="sub">${LANG==='fr'?'Statistiques et impression AR / FR':'إحصاءات الفروع والطلاب والطباعة بالعربية والفرنسية'}</div></div><button class="s sm" onclick="location.href='reports.html'">↗</button></div>
+    </div>
+  </main>`;
+  badge();
 }
 
 const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
