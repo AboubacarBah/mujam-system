@@ -1,6 +1,6 @@
 const CACHE = 'mujam-system-v1';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './reports.html', './register.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all([c.addAll(ASSETS), c.add(new Request(CDN, { mode: 'cors' }))])).then(() => self.skipWaiting()));

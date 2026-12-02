@@ -744,8 +744,11 @@ async function boot(){
 
   const groups=NAV_GROUPS[me.role]||NAV_GROUPS.pending;
   const firstScreen=groups[0].items[0][0];
+  const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
   const dropHtml=groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${T(k)}</span></button>`).join('')).join('')+
-  `<div class="nav-grp">🔗 ${T('reg_portal')}</div>
+  `<div class="nav-grp">📊 ${reportsLabel}</div>
+   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>
+   <div class="nav-grp">🔗 ${T('reg_portal')}</div>
    <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
    <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`;
 
@@ -823,6 +826,7 @@ async function vDashboard(){
       <button class="y" onclick="go('exams')">📝 ${T('q_exams')}</button>
       <button class="i" onclick="go('bulletins')">📜 ${T('q_bul')}</button>
       <button class="s" onclick="go('schedule')">🗓️ ${T('q_sched')}</button>
+      <button class="o" onclick="location.href='reports.html'">📊 ${LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة'}</button>
       <button class="o" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>
     </div>
   </div>`;
