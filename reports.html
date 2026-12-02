@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التقارير الشاملة | Rapports Généraux</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-dark: #0a3622;
+      --navy: #102a43;
+      --gold: #c59b27;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --border: #dce4e0;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1f2933; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--primary));
+      color: #fff; padding: 18px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, select {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border: none; }
+    .btn-gold { background: var(--gold); color: #fff; border: none; font-weight: 600; }
+    .btn-light { background: #fff; color: var(--navy); }
+    .container { max-width: 1150px; margin: 22px auto; padding: 0 16px; }
+    .filters {
+      background: var(--card); padding: 16px; border-radius: 12px;
+      border: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap;
+      align-items: center; margin-bottom: 18px;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; border-right: 4px solid var(--primary);
+    }
+    [dir="ltr"] .stat-card { border-right: 1px solid var(--border); border-left: 4px solid var(--primary); }
+    .stat-card span { display: block; color: #52606d; font-size: 0.9rem; }
+    .stat-card strong { font-size: 1.7rem; color: var(--navy); }
+    .table-wrap {
+      background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+      overflow-x: auto; padding: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: right; }
+    [dir="ltr"] table { text-align: left; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: 0.93rem; }
+    th { background: #eef4f1; color: var(--navy); }
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: #d1e7dd; color: #0f5132;
+    }
+    .print-header { display: none; text-align: center; margin-bottom: 18px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+    @media print {
+      header, .filters, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .print-header { display: block; }
+      .table-wrap, .stat-card { border: 1px solid #ccc; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="pageTitle">📊 التقارير الشاملة للمجمع</h1>
+  <div class="toolbar">
+    <button class="btn-light" onclick="toggleLang()" id="langBtn">Français</button>
+    <button class="btn-gold" onclick="window.print()" id="printBtn">🖨️ طباعة التقرير</button>
+    <button class="btn-light" onclick="history.back()" id="backBtn">عودة</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="print-header">
+    <h2 id="printTitle">التقرير الإحصائي وسجل الطلاب - نظام المجمع</h2>
+    <p id="printDate"></p>
+  </div>
+
+  <div class="filters">
+    <label id="branchLabel">الفرع:</label>
+    <select id="branchFilter" onchange="renderData()">
+      <option value="all" id="allBranchesOpt">جميع الفروع</option>
+    </select>
+    <button class="btn-primary" onclick="loadData()" id="refreshBtn">تحديث البيانات</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <span id="statStudentsLbl">إجمالي الطلاب المسجلين</span>
+      <strong id="totalStudents">0</strong>
+    </div>
+    <div class="stat-card">
+      <span id="statActiveLbl">الحسابات المفعّلة</span>
+      <strong id="activeAccounts">0</strong>
+    </div>
+    <div class="stat-card">
+      <span id="statTeachersLbl">المعلمون</span>
+      <strong id="totalTeachers">0</strong>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th id="thName">اسم الطالب</th>
+          <th id="thBranch">الفرع</th>
+          <th id="thSection">القسم / المستوى</th>
+          <th id="thStatus">الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="studentsBody">
+        <tr><td colspan="5">جاري تحميل البيانات...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // ضع بيانات مشروعك من Supabase -> Project Settings -> API
+  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentLang = 'ar';
+  let allStudents = [];
+  let allProfiles = [];
+  let branchesMap = {};
+
+  const i18n = {
+    ar: {
+      dir: 'rtl',
+      pageTitle: '📊 التقارير الشاملة للمجمع',
+      printTitle: 'التقرير الإحصائي وسجل الطلاب - نظام المجمع',
+      langBtn: 'Français',
+      printBtn: '🖨️ طباعة التقرير',
+      backBtn: 'عودة',
+      branchLabel: 'الفرع:',
+      allBranchesOpt: 'جميع الفروع',
+      refreshBtn: 'تحديث البيانات',
+      statStudentsLbl: 'إجمالي الطلاب المسجلين',
+      statActiveLbl: 'الحسابات المفعّلة',
+      statTeachersLbl: 'المعلمون',
+      thName: 'اسم الطالب',
+      thBranch: 'الفرع',
+      thSection: 'القسم / المستوى',
+      thStatus: 'الحالة',
+      activeBadge: 'فعّال',
+      empty: 'لا توجد سجلات مطابقة'
+    },
+    fr: {
+      dir: 'ltr',
+      pageTitle: '📊 Rapports Généraux du Complexe',
+      printTitle: 'Rapport Statistique et Liste des Élèves - Mujam System',
+      langBtn: 'العربية',
+      printBtn: '🖨️ Imprimer le rapport',
+      backBtn: 'Retour',
+      branchLabel: 'Branche :',
+      allBranchesOpt: 'Toutes les branches',
+      refreshBtn: 'Actualiser',
+      statStudentsLbl: 'Total des élèves inscrits',
+      statActiveLbl: 'Comptes actifs',
+      statTeachersLbl: 'Enseignants',
+      thName: 'Nom de l’élève',
+      thBranch: 'Branche',
+      thSection: 'Section / Niveau',
+      thStatus: 'Statut',
+      activeBadge: 'Actif',
+      empty: 'Aucun enregistrement trouvé'
+    }
+  };
+
+  function toggleLang() {
+    currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+    const t = i18n[currentLang];
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = t.dir;
+    Object.keys(t).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    renderData();
+  }
+
+  async function loadData() {
+    document.getElementById('printDate').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'fr-FR');
+
+    const [branchesRes, studentsRes, profilesRes] = await Promise.all([
+      db.from('branches').select('id, name'),
+      db.from('students').select('*').order('created_at', { ascending: false }),
+      db.from('profiles').select('id, role, status, branch_id')
+    ]);
+
+    branchesMap = {};
+    const select = document.getElementById('branchFilter');
+    select.innerHTML = `<option value="all">${i18n[currentLang].allBranchesOpt}</option>`;
+
+    if (branchesRes.data) {
+      branchesRes.data.forEach(b => {
+        branchesMap[b.id] = b.name;
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.name;
+        select.appendChild(opt);
+      });
+    }
+
+    allStudents = studentsRes.data || [];
+    allProfiles = profilesRes.data || [];
+    renderData();
+  }
+
+  function renderData() {
+    const branchId = document.getElementById('branchFilter').value;
+    const t = i18n[currentLang];
+
+    const filteredStudents = branchId === 'all'
+      ? allStudents
+      : allStudents.filter(s => String(s.branch_id) === String(branchId));
+
+    const filteredProfiles = branchId === 'all'
+      ? allProfiles
+      : allProfiles.filter(p => String(p.branch_id) === String(branchId));
+
+    document.getElementById('totalStudents').textContent = filteredStudents.length;
+    document.getElementById('activeAccounts').textContent = filteredProfiles.filter(p => p.status === 'active').length;
+    document.getElementById('totalTeachers').textContent = filteredProfiles.filter(p => p.role === 'teacher').length;
+
+    const tbody = document.getElementById('studentsBody');
+    if (!filteredStudents.length) {
+      tbody.innerHTML = `<tr><td colspan="5">${t.empty}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filteredStudents.map((s, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${s.name || '-'}</strong></td>
+        <td>${branchesMap[s.branch_id] || '-'}</td>
+        <td>${s.section || s.arabic_level || '-'}</td>
+        <td><span class="badge">${t.activeBadge}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  loadData();
+</script>
+</body>
+</html>
