@@ -1,4 +1,4 @@
-const CACHE = 'mujam-system-v1';
+const CACHE = 'mujam-system-v3';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 const ASSETS = ['./', './index.html', './reports.html', './register.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
