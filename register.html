@@ -13,9 +13,13 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
-  margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  margin:0;
+  font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   background:linear-gradient(180deg,#064e3b 0%,#064e3b 175px,#f1f5f9 175px);
-  color:#0f172a;min-height:100vh;padding:16px 12px 40px;line-height:1.55;
+  color:#0f172a;
+  min-height:100vh;
+  padding:16px 12px 40px;
+  line-height:1.55;
 }
 .wrap{max-width:520px;margin:0 auto}
 .hero{
@@ -46,34 +50,56 @@ body{
   display:grid;grid-template-columns:1fr 1fr;gap:6px;
   background:#e2e8f0;padding:5px;border-radius:14px;margin-bottom:14px;
 }
-.tab{border:0;background:transparent;color:#334155;padding:9px 8px;border-radius:10px;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.tab{
+  border:0;background:transparent;color:#334155;padding:9px 8px;
+  border-radius:10px;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;
+}
 .tab.active{background:var(--p);color:#fff;box-shadow:0 3px 10px rgba(6,78,59,.25)}
 
-.card{background:var(--card);border:1px solid var(--b);border-radius:18px;padding:18px 16px;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+.card{
+  background:var(--card);border:1px solid var(--b);border-radius:18px;
+  padding:18px 16px;box-shadow:0 6px 20px rgba(15,23,42,.06);
+}
 .card h2{margin:0 0 12px;font-size:1.05rem;color:var(--p);font-weight:800}
 .grid2{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:480px){.grid2{grid-template-columns:1fr 1fr}}
 label{display:block;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:4px}
-input,select,textarea{width:100%;font-family:inherit;font-size:.9rem;padding:10px 12px;border:1.5px solid var(--b);border-radius:11px;margin-bottom:10px;background:#fff;color:#0f172a}
-.btn-main{width:100%;border:0;border-radius:12px;padding:11px 14px;font-family:inherit;font-size:.92rem;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#064e3b,#047857);color:#fff;box-shadow:0 4px 12px rgba(6,78,59,.25)}
-.btn-gold{width:100%;border:0;border-radius:12px;padding:10px 14px;margin-top:8px;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;background:var(--g);color:#fff}
+input,select,textarea{
+  width:100%;font-family:inherit;font-size:.9rem;padding:10px 12px;
+  border:1.5px solid var(--b);border-radius:11px;margin-bottom:10px;
+  background:#fff;color:#0f172a;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pl);box-shadow:0 0 0 3px rgba(4,120,87,.12)}
+.btn-main{
+  width:100%;border:0;border-radius:12px;padding:11px 14px;
+  font-family:inherit;font-size:.92rem;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#064e3b,#047857);color:#fff;
+  box-shadow:0 4px 12px rgba(6,78,59,.25);
+}
+.btn-gold{
+  width:100%;border:0;border-radius:12px;padding:10px 14px;margin-top:8px;
+  font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;
+  background:var(--g);color:#fff;
+}
 .link-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.82rem}
 .link-row a{color:var(--navy);font-weight:700;text-decoration:none}
 
-.alert{padding:12px 14px;border-radius:14px;font-size:.83rem;margin-bottom:12px;display:none;font-weight:700;white-space:pre-line}
+.alert{padding:11px 13px;border-radius:12px;font-size:.84rem;margin-bottom:12px;display:none;font-weight:700}
 .alert.show{display:block}
 .alert.ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
 .alert.err{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
 .alert.warn{background:var(--gs);color:#92400e;border:1px solid #fde68a}
 
-.msg-box-bilingual{
-  margin-top:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;
-  padding:10px;font-size:.78rem;color:#0f172a;white-space:pre-line;
+.share-box{
+  margin-top:14px;background:#f8fafc;border:1.5px dashed #cbd5e1;
+  border-radius:14px;padding:12px;font-size:.78rem;color:#334155;
 }
-.share-box{margin-top:14px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;padding:12px;font-size:.78rem;color:#334155}
 .share-url{display:flex;gap:6px;margin-top:6px}
 .share-url input{margin:0;font-size:.78rem;background:#fff;color:#475569}
-.share-url button{border:0;border-radius:9px;padding:0 12px;background:var(--navy);color:#fff;font-family:inherit;font-weight:700;font-size:.78rem;cursor:pointer;white-space:nowrap}
+.share-url button{
+  border:0;border-radius:9px;padding:0 12px;background:var(--navy);color:#fff;
+  font-family:inherit;font-weight:700;font-size:.78rem;cursor:pointer;white-space:nowrap;
+}
 .foot-note{text-align:center;margin-top:14px;font-size:.74rem;color:var(--m)}
 </style>
 </head>
@@ -123,40 +149,83 @@ input,select,textarea{width:100%;font-family:inherit;font-size:.9rem;padding:10p
   </div>
 
   <div id="msgBox" class="alert"></div>
-  <div id="bilingualReceipt" class="card" style="display:none;background:#f0fdf4;border-color:#047857">
-    <h3 style="margin:0 0 6px;color:#064e3b;font-size:.95rem">📩 رسالة التأكيد المجهزة (العربية + الفرنسية)</h3>
-    <div id="bilingualText" class="msg-box-bilingual"></div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button type="button" class="btn-main" onclick="copyBilingualMsg()">📋 نسخ الرسالة (عربي + فرنسي)</button>
-      <button type="button" class="btn-gold" style="margin-top:0" onclick="shareWhatsAppMsg()">💬 واتساب</button>
-    </div>
-  </div>
 
   <div class="card" id="panelReg">
     <h2>📝 استمارة التسجيل للمستخدمين الجدد</h2>
     <form onsubmit="handleRegister(event)">
       <div class="grid2">
-        <div><label>الاسم الكامل *</label><input type="text" id="regName" required placeholder="الاسم الثلاثي أو الكامل"></div>
-        <div><label>رقم الجوال *</label><input type="tel" id="regPhone" required placeholder="مثال: 620000000"></div>
+        <div>
+          <label>الاسم الكامل *</label>
+          <input type="text" id="regName" required placeholder="الاسم الثلاثي أو الكامل">
+        </div>
+        <div>
+          <label>رقم الجوال *</label>
+          <input type="tel" id="regPhone" required placeholder="مثال: 620000000">
+        </div>
       </div>
+
       <div class="grid2">
-        <div><label>نوع الحساب / الصفة *</label><select id="regRole" onchange="toggleStudentFields()"><option value="student">طالب / طالبة</option><option value="parent">ولي أمر</option><option value="teacher">معلم / معلمة</option></select></div>
-        <div><label>الجنس</label><select id="regGender"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+        <div>
+          <label>نوع الحساب / الصفة *</label>
+          <select id="regRole" onchange="toggleStudentFields()">
+            <option value="student">طالب / طالبة</option>
+            <option value="parent">ولي أمر</option>
+            <option value="teacher">معلم / معلمة</option>
+          </select>
+        </div>
+        <div>
+          <label>الجنس</label>
+          <select id="regGender">
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+          </select>
+        </div>
       </div>
+
       <div id="studentExtra">
         <div class="grid2">
-          <div><label>الفئة العمرية</label><select id="regAge"><option value="أقل من 10 سنوات">أقل من 10 سنوات</option><option value="10 - 20 سنة">10 - 20 سنة</option><option value="21 - 30 سنة" selected>21 - 30 سنة</option><option value="31 - 40 سنة">31 - 40 سنة</option><option value="41 - 50 سنة">41 - 50 سنة</option><option value="أكثر من 50 سنة">أكثر من 50 سنة</option></select></div>
-          <div><label>حالة الطالب</label><select id="regStStatus"><option value="new">طالب جديد</option><option value="old">طالب قديم</option></select></div>
+          <div>
+            <label>الفئة العمرية</label>
+            <select id="regAge">
+              <option value="أقل من 10 سنوات">أقل من 10 سنوات</option>
+              <option value="10 - 20 سنة">10 - 20 سنة</option>
+              <option value="21 - 30 سنة" selected>21 - 30 سنة</option>
+              <option value="31 - 40 سنة">31 - 40 سنة</option>
+              <option value="41 - 50 سنة">41 - 50 سنة</option>
+              <option value="أكثر من 50 سنة">أكثر من 50 سنة</option>
+            </select>
+          </div>
+          <div>
+            <label>حالة الطالب</label>
+            <select id="regStStatus">
+              <option value="new">طالب جديد</option>
+              <option value="old">طالب قديم</option>
+            </select>
+          </div>
         </div>
         <div class="grid2">
-          <div><label>اسم الأب</label><input type="text" id="regFather" placeholder="اسم الأب"></div>
-          <div><label>العنوان / الحي</label><input type="text" id="regAddr" placeholder="الحي أو المدينة"></div>
+          <div>
+            <label>اسم الأب</label>
+            <input type="text" id="regFather" placeholder="اسم الأب">
+          </div>
+          <div>
+            <label>العنوان / الحي</label>
+            <input type="text" id="regAddr" placeholder="الحي أو المدينة">
+          </div>
         </div>
       </div>
+
       <div class="grid2">
-        <div><label>البريد الإلكتروني *</label><input type="email" id="regEmail" required placeholder="example@mail.com"></div>
-        <div><label>كلمة المرور (6 أحرف فأكثر) *</label><input type="password" id="regPass" required minlength="6" placeholder="••••••••"></div>
+        <div>
+          <label>البريد الإلكتروني *</label>
+          <input type="email" id="regEmail" required placeholder="example@mail.com">
+        </div>
+        <div>
+          <label>كلمة المرور (6 أحرف فأكثر) *</label>
+          <input type="password" id="regPass" required minlength="6" placeholder="••••••••">
+        </div>
       </div>
+
       <button type="submit" class="btn-main" id="btnRegSub">إرسال طلب التسجيل ✓</button>
     </form>
 
@@ -172,8 +241,10 @@ input,select,textarea{width:100%;font-family:inherit;font-size:.9rem;padding:10p
   <div class="card" id="panelLogin" style="display:none">
     <h2>🔐 تسجيل الدخول إلى النظام</h2>
     <form onsubmit="handleLogin(event)">
-      <label>البريد الإلكتروني *</label><input type="email" id="loginEmail" required autocomplete="username">
-      <label>كلمة المرور *</label><input type="password" id="loginPass" required autocomplete="current-password">
+      <label>البريد الإلكتروني *</label>
+      <input type="email" id="loginEmail" required autocomplete="username">
+      <label>كلمة المرور *</label>
+      <input type="password" id="loginPass" required autocomplete="current-password">
       <button type="submit" class="btn-main" id="btnLoginSub">دخول</button>
     </form>
     <div class="link-row">
@@ -187,10 +258,13 @@ input,select,textarea{width:100%;font-family:inherit;font-size:.9rem;padding:10p
     <h2>🔑 استعادة كلمة المرور</h2>
     <p style="font-size:.82rem;color:var(--m);margin-top:0">أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة تعيين كلمة المرور.</p>
     <form onsubmit="handleForgot(event)">
-      <label>البريد الإلكتروني *</label><input type="email" id="forgotEmail" required>
+      <label>البريد الإلكتروني *</label>
+      <input type="email" id="forgotEmail" required>
       <button type="submit" class="btn-main">إرسال رابط الاستعادة</button>
     </form>
-    <div class="link-row"><a href="javascript:void(0)" onclick="switchMode('login')">← العودة لتسجيل الدخول</a></div>
+    <div class="link-row">
+      <a href="javascript:void(0)" onclick="switchMode('login')">← العودة لتسجيل الدخول</a>
+    </div>
   </div>
 
   <div class="foot-note">جمهورية غينيا • المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية</div>
@@ -203,14 +277,14 @@ const SUPABASE_KEY = 'sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 document.getElementById('inviteUrlInput').value = window.location.href;
-let lastBilingualMsg = '';
 
 const PORTAL_I18N = {
   ar: {
     share: '🔗 مشاركة رابط التسجيل',
     heroTitle: 'المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا',
     heroSub: 'بوابة الدخول وتسجيل المستخدمين الجدد • علم - عمل - تقدم',
-    tabReg: '📝 تسجيل حساب جديد', tabLogin: '🔐 تسجيل الدخول',
+    tabReg: '📝 تسجيل حساب جديد',
+    tabLogin: '🔐 تسجيل الدخول',
     regH2: '📝 استمارة التسجيل للمستخدمين الجدد',
     lblName: 'الاسم الكامل *', phName: 'الاسم الثلاثي أو الكامل',
     lblPhone: 'رقم الجوال *', phPhone: 'مثال: 620000000',
@@ -237,7 +311,8 @@ const PORTAL_I18N = {
     share: '🔗 Partager le lien d\'inscription',
     heroTitle: 'Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée',
     heroSub: 'Portail de connexion et nouvelle inscription • Science - Travail - Progrès',
-    tabReg: '📝 Nouvelle inscription', tabLogin: '🔐 Connexion',
+    tabReg: '📝 Nouvelle inscription',
+    tabLogin: '🔐 Connexion',
     regH2: '📝 Formulaire d\'inscription des nouveaux utilisateurs',
     lblName: 'Nom complet *', phName: 'Prénom et nom complet',
     lblPhone: 'Numéro de téléphone *', phPhone: 'Ex. : 620000000',
@@ -264,7 +339,8 @@ const PORTAL_I18N = {
     share: '🔗 Share Registration Link',
     heroTitle: 'Franco-Arabic School Complex of Islamic & Arabic Sciences in Guinea',
     heroSub: 'Sign-In & New Registration Portal • Science - Work - Progress',
-    tabReg: '📝 New Registration', tabLogin: '🔐 Sign In',
+    tabReg: '📝 New Registration',
+    tabLogin: '🔐 Sign In',
     regH2: '📝 New User Registration Form',
     lblName: 'Full Name *', phName: 'Full name',
     lblPhone: 'Phone Number *', phPhone: 'Ex: 620000000',
@@ -377,33 +453,6 @@ function openMainApp(){
   window.location.href = base + 'index.html';
 }
 
-function buildBilingualConfirmation(fullName, phone, email, role){
-  return `🇸🇦 مرحباً ${fullName}،
-تم استلام طلب تسجيلك في المجمع المدرسي الفرنسي العربي بنجاح.
-- البريد الإلكتروني: ${email}
-- الجوال: ${phone}
-- الصفة المطلوبة: ${role}
-يرجى تأكيد البريد الإلكتروني، وسيتم تفعيل حسابك من قِبل الإدارة قريباً.
-
-🇫🇷 Bonjour ${fullName},
-Votre demande d'inscription au Complexe Scolaire Franco-Arabe a bien été enregistrée.
-- E-mail : ${email}
-- Téléphone : ${phone}
-- Rôle : ${role}
-Veuillez confirmer votre adresse e-mail ; votre compte sera activé par l'administration.`;
-}
-
-function copyBilingualMsg(){
-  if(!lastBilingualMsg)return;
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(lastBilingualMsg).then(()=>showMsg('ok','تم نسخ الرسالة المزدوجة (العربية + الفرنسية) ✓'));
-  }else prompt('Message:',lastBilingualMsg);
-}
-function shareWhatsAppMsg(){
-  if(!lastBilingualMsg)return;
-  window.open('https://wa.me/?text='+encodeURIComponent(lastBilingualMsg),'_blank');
-}
-
 async function handleRegister(e){
   e.preventDefault();
   const btn = document.getElementById('btnRegSub');
@@ -428,11 +477,9 @@ async function handleRegister(e){
       }
     });
     if(error) showMsg('err', error.message);
+    else if(data.session) showMsg('ok', '✓');
     else{
-      lastBilingualMsg = buildBilingualConfirmation(fullName, phone, email, role);
-      document.getElementById('bilingualReceipt').style.display = 'block';
-      document.getElementById('bilingualText').textContent = lastBilingualMsg;
-      showMsg('warn', 'تم تسجيل الطلب وإرسال رسالة تأكيد إلى البريد الإلكتروني (' + email + '). الحساب بانتظار اعتماد الإدارة.');
+      showMsg('warn', 'OK: ' + email);
       switchMode('login');
       document.getElementById('loginEmail').value = email;
     }
