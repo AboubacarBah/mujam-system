@@ -822,11 +822,19 @@ async function boot(){
   }
   let u=null;
   try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
-  if(!u){
-    me=null;
-    return loginView('login');
+  if(!u&&!navigator.onLine&&LS('me')){
+    me=LS('me');
+  }else{
+    if(!u){
+      me=null;
+      return loginView('login');
+    }
+    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}
+    catch(e){
+      me=LS('me');
+      if(!me){toast('تم الدخول لكن تعذر تحميل ملفك الشخصي: '+(e.message||e));return loginView('login')}
+    }
   }
-  try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}catch(e){me=null;return loginView('login')}
   if(!me)return loginView('login');
   if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';return}
   if(!selDate)selDate=LS('selDate')||new Date().toISOString().split('T')[0];
@@ -1645,8 +1653,8 @@ async function vUsers(){
 }
 function editUser(id){
   const p=D.pf.find(x=>x.id===id);
-  form(esc(p.full_name),[{k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},{k:'status',l:'Statut',o:Object.entries(STAT),v:p.status},{k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''}],
-  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null});if(error)return notifyOp(error.message,'err');notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
+  form(esc(p.full_name),[{k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},{k:'status',l:'Statut',o:Object.entries(STAT),v:p.status},{k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},{k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''}],
+  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
 }
 
 async function vMe(){
