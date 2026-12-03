@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<title>بوابة الدخول والتسجيل الجديد • المجمع المدرسي الفرنسي العربي</title>
+<style>
+:root{
+  --p:#064e3b;--pl:#047857;--ps:#ecfdf5;
+  --navy:#1e3a8a;--g:#d97706;--gs:#fffbeb;
+  --bg:#f1f5f9;--card:#ffffff;--b:#e2e8f0;--m:#64748b;--r:#dc2626;--ok:#15803d
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:linear-gradient(180deg,#064e3b 0%,#064e3b 175px,#f1f5f9 175px);
+  color:#0f172a;
+  min-height:100vh;
+  padding:16px 12px 40px;
+  line-height:1.55;
+}
+.wrap{max-width:520px;margin:0 auto}
+.hero{
+  background:#fff;border-radius:20px;padding:18px 16px 14px;
+  text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.14);
+  border-bottom:4px solid var(--g);margin-bottom:14px;
+}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.lang-sel{
+  width:auto;margin:0;padding:4px 8px;border-radius:8px;
+  border:1.5px solid var(--b);background:#f8fafc;font-size:.76rem;font-weight:700;color:#0f172a
+}
+.share-btn{
+  background:var(--ps);color:var(--p);border:1.5px solid #a7f3d0;
+  border-radius:999px;padding:4px 11px;font-size:.75rem;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.logo-ring{
+  width:88px;height:88px;margin:0 auto 8px;border-radius:50%;
+  background:#fff;border:2.5px solid var(--g);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(30,58,138,.14)
+}
+.logo-ring svg,.logo-ring img{width:100%;height:100%;object-fit:contain;display:block}
+.hero h1{margin:0;font-size:1rem;font-weight:800;color:var(--navy);line-height:1.4}
+.hero p{margin:4px 0 0;font-size:.78rem;color:var(--pl);font-weight:700}
+
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:#e2e8f0;padding:5px;border-radius:14px;margin-bottom:14px;
+}
+.tab{
+  border:0;background:transparent;color:#334155;padding:9px 8px;
+  border-radius:10px;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;
+}
+.tab.active{background:var(--p);color:#fff;box-shadow:0 3px 10px rgba(6,78,59,.25)}
+
+.card{
+  background:var(--card);border:1px solid var(--b);border-radius:18px;
+  padding:18px 16px;box-shadow:0 6px 20px rgba(15,23,42,.06);
+}
+.card h2{margin:0 0 12px;font-size:1.05rem;color:var(--p);font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:480px){.grid2{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:4px}
+input,select,textarea{
+  width:100%;font-family:inherit;font-size:.9rem;padding:10px 12px;
+  border:1.5px solid var(--b);border-radius:11px;margin-bottom:10px;
+  background:#fff;color:#0f172a;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pl);box-shadow:0 0 0 3px rgba(4,120,87,.12)}
+.btn-main{
+  width:100%;border:0;border-radius:12px;padding:11px 14px;
+  font-family:inherit;font-size:.92rem;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#064e3b,#047857);color:#fff;
+  box-shadow:0 4px 12px rgba(6,78,59,.25);
+}
+.btn-gold{
+  width:100%;border:0;border-radius:12px;padding:10px 14px;margin-top:8px;
+  font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;
+  background:var(--g);color:#fff;
+}
+.link-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.82rem}
+.link-row a{color:var(--navy);font-weight:700;text-decoration:none}
+
+.alert{padding:11px 13px;border-radius:12px;font-size:.84rem;margin-bottom:12px;display:none;font-weight:700}
+.alert.show{display:block}
+.alert.ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
+.alert.err{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
+.alert.warn{background:var(--gs);color:#92400e;border:1px solid #fde68a}
+
+.share-box{
+  margin-top:14px;background:#f8fafc;border:1.5px dashed #cbd5e1;
+  border-radius:14px;padding:12px;font-size:.78rem;color:#334155;
+}
+.share-url{display:flex;gap:6px;margin-top:6px}
+.share-url input{margin:0;font-size:.78rem;background:#fff;color:#475569}
+.share-url button{
+  border:0;border-radius:9px;padding:0 12px;background:var(--navy);color:#fff;
+  font-family:inherit;font-weight:700;font-size:.78rem;cursor:pointer;white-space:nowrap;
+}
+.foot-note{text-align:center;margin-top:14px;font-size:.74rem;color:var(--m)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="top-bar">
+      <button class="share-btn" onclick="copyInviteLink()">🔗 مشاركة رابط التسجيل</button>
+      <select class="lang-sel" id="langSel" onchange="applyLang(this.value)">
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <div class="logo-ring" id="portalLogoBox">
+      <img src="logo-official.png" alt="الشعار الرسمي للمجمع" onerror="this.outerHTML=FALLBACK_LOGO_SVG">
+    </div>
+    <h1>المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h1>
+    <p>بوابة الدخول وتسجيل المستخدمين الجدد • علم - عمل - تقدم</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabReg" onclick="switchMode('reg')">📝 تسجيل حساب جديد</button>
+    <button class="tab" id="tabLogin" onclick="switchMode('login')">🔐 تسجيل الدخول</button>
+  </div>
+
+  <div id="msgBox" class="alert"></div>
+
+  <div class="card" id="panelReg">
+    <h2>📝 استمارة التسجيل للمستخدمين الجدد</h2>
+    <form onsubmit="handleRegister(event)">
+      <div class="grid2">
+        <div>
+          <label>الاسم الكامل *</label>
+          <input type="text" id="regName" required placeholder="الاسم الثلاثي أو الكامل">
+        </div>
+        <div>
+          <label>رقم الجوال *</label>
+          <input type="tel" id="regPhone" required placeholder="مثال: 620000000">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>نوع الحساب / الصفة *</label>
+          <select id="regRole" onchange="toggleStudentFields()">
+            <option value="student">طالب / طالبة</option>
+            <option value="parent">ولي أمر</option>
+            <option value="teacher">معلم / معلمة</option>
+          </select>
+        </div>
+        <div>
+          <label>الجنس</label>
+          <select id="regGender">
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="studentExtra">
+        <div class="grid2">
+          <div>
+            <label>الفئة العمرية</label>
+            <select id="regAge">
+              <option value="أقل من 10 سنوات">أقل من 10 سنوات</option>
+              <option value="10 - 20 سنة">10 - 20 سنة</option>
+              <option value="21 - 30 سنة" selected>21 - 30 سنة</option>
+              <option value="31 - 40 سنة">31 - 40 سنة</option>
+              <option value="41 - 50 سنة">41 - 50 سنة</option>
+              <option value="أكثر من 50 سنة">أكثر من 50 سنة</option>
+            </select>
+          </div>
+          <div>
+            <label>حالة الطالب</label>
+            <select id="regStStatus">
+              <option value="new">طالب جديد</option>
+              <option value="old">طالب قديم</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>اسم الأب</label>
+            <input type="text" id="regFather" placeholder="اسم الأب">
+          </div>
+          <div>
+            <label>العنوان / الحي</label>
+            <input type="text" id="regAddr" placeholder="الحي أو المدينة">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>البريد الإلكتروني *</label>
+          <input type="email" id="regEmail" required placeholder="example@mail.com">
+        </div>
+        <div>
+          <label>كلمة المرور (6 أحرف فأكثر) *</label>
+          <input type="password" id="regPass" required minlength="6" placeholder="••••••••">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-main" id="btnRegSub">إرسال طلب التسجيل ✓</button>
+    </form>
+
+    <div class="share-box">
+      <b>📤 إرسال رابط التسجيل للمستخدمين:</b>
+      <div class="share-url">
+        <input type="text" id="inviteUrlInput" readonly>
+        <button type="button" onclick="copyInviteLink()">نسخ الرابط</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="panelLogin" style="display:none">
+    <h2>🔐 تسجيل الدخول إلى النظام</h2>
+    <form onsubmit="handleLogin(event)">
+      <label>البريد الإلكتروني *</label>
+      <input type="email" id="loginEmail" required autocomplete="username">
+      <label>كلمة المرور *</label>
+      <input type="password" id="loginPass" required autocomplete="current-password">
+      <button type="submit" class="btn-main" id="btnLoginSub">دخول</button>
+    </form>
+    <div class="link-row">
+      <a href="javascript:void(0)" onclick="switchMode('reg')">ليس لدي حساب: تسجيل جديد</a>
+      <a href="javascript:void(0)" onclick="switchMode('forgot')">نسيت كلمة المرور؟</a>
+    </div>
+    <button type="button" class="btn-gold" onclick="openMainApp()">🏫 فتح منصة الإدارة الرئيسية</button>
+  </div>
+
+  <div class="card" id="panelForgot" style="display:none">
+    <h2>🔑 استعادة كلمة المرور</h2>
+    <p style="font-size:.82rem;color:var(--m);margin-top:0">أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة تعيين كلمة المرور.</p>
+    <form onsubmit="handleForgot(event)">
+      <label>البريد الإلكتروني *</label>
+      <input type="email" id="forgotEmail" required>
+      <button type="submit" class="btn-main">إرسال رابط الاستعادة</button>
+    </form>
+    <div class="link-row">
+      <a href="javascript:void(0)" onclick="switchMode('login')">← العودة لتسجيل الدخول</a>
+    </div>
+  </div>
+
+  <div class="foot-note">جمهورية غينيا • المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>
+const SUPABASE_URL = 'https://vrvxmktvlmvpepelvofa.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="88" height="88">
+  <circle cx="200" cy="200" r="188" fill="#ffffff" stroke="#1e3a8a" stroke-width="12"/>
+  <circle cx="200" cy="200" r="174" fill="none" stroke="#d97706" stroke-width="5"/>
+  <text x="200" y="96" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override"
+        font-family="Noto Naskh Arabic, Amiri, Traditional Arabic, Tahoma, serif"
+        font-size="30" font-weight="bold" fill="#1e3a8a">بسم الله الرحمن الرحيم</text>
+  <line x1="95" y1="118" x2="305" y2="118" stroke="#d97706" stroke-width="2" opacity="0.65"/>
+  <path d="M 96 144 L 192 170 L 192 242 L 86 210 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 304 144 L 208 170 L 208 242 L 314 210 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 74 274 Q 200 326 326 274 Q 200 306 74 274 Z" fill="#d97706"/>
+  <text x="200" y="342" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override"
+        font-family="Noto Kufi Arabic, Tahoma, Arial, sans-serif"
+        font-size="24" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text>
+</svg>`;
+
+document.getElementById('inviteUrlInput').value = window.location.href;
+
+const PORTAL_I18N = {
+  ar: {
+    share: '🔗 مشاركة رابط التسجيل',
+    heroTitle: 'المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا',
+    heroSub: 'بوابة الدخول وتسجيل المستخدمين الجدد • علم - عمل - تقدم',
+    tabReg: '📝 تسجيل حساب جديد',
+    tabLogin: '🔐 تسجيل الدخول',
+    regH2: '📝 استمارة التسجيل للمستخدمين الجدد',
+    lblName: 'الاسم الكامل *', phName: 'الاسم الثلاثي أو الكامل',
+    lblPhone: 'رقم الجوال *', phPhone: 'مثال: 620000000',
+    lblRole: 'نوع الحساب / الصفة *',
+    roleStudent: 'طالب / طالبة', roleParent: 'ولي أمر', roleTeacher: 'معلم / معلمة',
+    lblGender: 'الجنس', genderMale: 'ذكر', genderFemale: 'أنثى',
+    lblAge: 'الفئة العمرية', lblStStatus: 'حالة الطالب',
+    stNew: 'طالب جديد', stOld: 'طالب قديم',
+    lblFather: 'اسم الأب', phFather: 'اسم الأب',
+    lblAddr: 'العنوان / الحي', phAddr: 'الحي أو المدينة',
+    lblEmail: 'البريد الإلكتروني *', lblPass: 'كلمة المرور (6 أحرف فأكثر) *',
+    btnRegSub: 'إرسال طلب التسجيل ✓',
+    shareBoxTitle: '📤 إرسال رابط التسجيل للمستخدمين:', btnCopy: 'نسخ الرابط',
+    loginH2: '🔐 تسجيل الدخول إلى النظام', btnLoginSub: 'دخول',
+    linkToReg: 'ليس لدي حساب: تسجيل جديد', linkForgot: 'نسيت كلمة المرور؟',
+    btnOpenMain: '🏫 فتح منصة الإدارة الرئيسية',
+    forgotH2: '🔑 استعادة كلمة المرور',
+    forgotDesc: 'أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة تعيين كلمة المرور.',
+    btnForgotSub: 'إرسال رابط الاستعادة', backLogin: '← العودة لتسجيل الدخول',
+    foot: 'جمهورية غينيا • المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية',
+    copied: 'تم نسخ رابط التسجيل لإرساله للمستخدمين ✓'
+  },
+  fr: {
+    share: '🔗 Partager le lien d\'inscription',
+    heroTitle: 'Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée',
+    heroSub: 'Portail de connexion et nouvelle inscription • Science - Travail - Progrès',
+    tabReg: '📝 Nouvelle inscription',
+    tabLogin: '🔐 Connexion',
+    regH2: '📝 Formulaire d\'inscription des nouveaux utilisateurs',
+    lblName: 'Nom complet *', phName: 'Prénom et nom complet',
+    lblPhone: 'Numéro de téléphone *', phPhone: 'Ex. : 620000000',
+    lblRole: 'Type de compte / Rôle *',
+    roleStudent: 'Étudiant / Étudiante', roleParent: 'Parent d\'élève', roleTeacher: 'Enseignant / Enseignante',
+    lblGender: 'Sexe', genderMale: 'Masculin', genderFemale: 'Féminin',
+    lblAge: 'Tranche d\'âge', lblStStatus: 'Statut de l\'élève',
+    stNew: 'Nouvel élève', stOld: 'Ancien élève',
+    lblFather: 'Nom du père', phFather: 'Nom du père',
+    lblAddr: 'Adresse / Quartier', phAddr: 'Quartier ou ville',
+    lblEmail: 'Adresse e-mail *', lblPass: 'Mot de passe (6 caractères min.) *',
+    btnRegSub: 'Envoyer la demande d\'inscription ✓',
+    shareBoxTitle: '📤 Envoyer le lien d\'inscription aux utilisateurs :', btnCopy: 'Copier le lien',
+    loginH2: '🔐 Connexion au système', btnLoginSub: 'Se connecter',
+    linkToReg: 'Pas de compte : Nouvelle inscription', linkForgot: 'Mot de passe oublié ?',
+    btnOpenMain: '🏫 Ouvrir la plateforme de gestion',
+    forgotH2: '🔑 Réinitialisation du mot de passe',
+    forgotDesc: 'Entrez votre adresse e-mail enregistrée pour recevoir le lien de réinitialisation.',
+    btnForgotSub: 'Envoyer le lien', backLogin: '← Retour à la connexion',
+    foot: 'République de Guinée • Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes',
+    copied: 'Lien d\'inscription copié avec succès ✓'
+  },
+  en: {
+    share: '🔗 Share Registration Link',
+    heroTitle: 'Franco-Arabic School Complex of Islamic & Arabic Sciences in Guinea',
+    heroSub: 'Sign-In & New Registration Portal • Science - Work - Progress',
+    tabReg: '📝 New Registration',
+    tabLogin: '🔐 Sign In',
+    regH2: '📝 New User Registration Form',
+    lblName: 'Full Name *', phName: 'Full name',
+    lblPhone: 'Phone Number *', phPhone: 'Ex: 620000000',
+    lblRole: 'Account Type / Role *',
+    roleStudent: 'Student', roleParent: 'Parent', roleTeacher: 'Teacher',
+    lblGender: 'Gender', genderMale: 'Male', genderFemale: 'Female',
+    lblAge: 'Age Group', lblStStatus: 'Student Status',
+    stNew: 'New Student', stOld: 'Returning Student',
+    lblFather: 'Father\'s Name', phFather: 'Father\'s name',
+    lblAddr: 'Address / Neighborhood', phAddr: 'Neighborhood or city',
+    lblEmail: 'Email Address *', lblPass: 'Password (6+ characters) *',
+    btnRegSub: 'Submit Registration ✓',
+    shareBoxTitle: '📤 Share registration link with users:', btnCopy: 'Copy Link',
+    loginH2: '🔐 Sign In to System', btnLoginSub: 'Sign In',
+    linkToReg: 'No account? Register here', linkForgot: 'Forgot password?',
+    btnOpenMain: '🏫 Open Main Management App',
+    forgotH2: '🔑 Password Recovery',
+    forgotDesc: 'Enter your registered email address to receive a password reset link.',
+    btnForgotSub: 'Send Reset Link', backLogin: '← Back to Sign In',
+    foot: 'Republic of Guinea • Franco-Arabic School Complex of Islamic & Arabic Sciences',
+    copied: 'Registration link copied ✓'
+  }
+};
+
+function applyLang(l){
+  const lang = PORTAL_I18N[l] ? l : 'ar';
+  localStorage.setItem('mj_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const sel = document.getElementById('langSel');
+  if(sel) sel.value = lang;
+  const d = PORTAL_I18N[lang];
+  const setTxt = (s, v) => { const el = document.querySelector(s); if(el) el.textContent = v; };
+  const setPh = (s, v) => { const el = document.querySelector(s); if(el) el.placeholder = v; };
+
+  setTxt('.share-btn', d.share);
+  setTxt('.hero h1', d.heroTitle);
+  setTxt('.hero p', d.heroSub);
+  setTxt('#tabReg', d.tabReg);
+  setTxt('#tabLogin', d.tabLogin);
+  setTxt('#panelReg h2', d.regH2);
+  setTxt('#btnRegSub', d.btnRegSub);
+  setTxt('.share-box b', d.shareBoxTitle);
+  setTxt('.share-url button', d.btnCopy);
+  setTxt('#panelLogin h2', d.loginH2);
+  setTxt('#btnLoginSub', d.btnLoginSub);
+  setTxt('.btn-gold', d.btnOpenMain);
+  setTxt('#panelForgot h2', d.forgotH2);
+  setTxt('#panelForgot p', d.forgotDesc);
+  setTxt('#panelForgot .btn-main', d.btnForgotSub);
+  setTxt('.foot-note', d.foot);
+
+  setPh('#regName', d.phName);
+  setPh('#regPhone', d.phPhone);
+  setPh('#regFather', d.phFather);
+  setPh('#regAddr', d.phAddr);
+
+  const labels = document.querySelectorAll('#panelReg label');
+  const regLbls = [d.lblName, d.lblPhone, d.lblRole, d.lblGender, d.lblAge, d.lblStStatus, d.lblFather, d.lblAddr, d.lblEmail, d.lblPass];
+  labels.forEach((lb, idx) => { if(regLbls[idx]) lb.textContent = regLbls[idx]; });
+
+  const roleSel = document.getElementById('regRole');
+  if(roleSel){ roleSel.options[0].text = d.roleStudent; roleSel.options[1].text = d.roleParent; roleSel.options[2].text = d.roleTeacher; }
+  const genSel = document.getElementById('regGender');
+  if(genSel){ genSel.options[0].text = d.genderMale; genSel.options[1].text = d.genderFemale; }
+  const stSel = document.getElementById('regStStatus');
+  if(stSel){ stSel.options[0].text = d.stNew; stSel.options[1].text = d.stOld; }
+
+  const loginLbls = document.querySelectorAll('#panelLogin label');
+  if(loginLbls[0]) loginLbls[0].textContent = d.lblEmail;
+  if(loginLbls[1]) loginLbls[1].textContent = d.lblPass;
+  const loginLinks = document.querySelectorAll('#panelLogin .link-row a');
+  if(loginLinks[0]) loginLinks[0].textContent = d.linkToReg;
+  if(loginLinks[1]) loginLinks[1].textContent = d.linkForgot;
+  const fLbl = document.querySelector('#panelForgot label');
+  if(fLbl) fLbl.textContent = d.lblEmail;
+  const fBack = document.querySelector('#panelForgot .link-row a');
+  if(fBack) fBack.textContent = d.backLogin;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyLang(localStorage.getItem('mj_lang') || 'ar');
+});
+
+function showMsg(type, text){
+  const box = document.getElementById('msgBox');
+  box.className = 'alert show ' + type;
+  box.textContent = text;
+}
+function switchMode(mode){
+  document.getElementById('msgBox').className = 'alert';
+  document.getElementById('panelReg').style.display = mode === 'reg' ? 'block' : 'none';
+  document.getElementById('panelLogin').style.display = mode === 'login' ? 'block' : 'none';
+  document.getElementById('panelForgot').style.display = mode === 'forgot' ? 'block' : 'none';
+  document.getElementById('tabReg').classList.toggle('active', mode === 'reg');
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login' || mode === 'forgot');
+}
+function toggleStudentFields(){
+  document.getElementById('studentExtra').style.display = document.getElementById('regRole').value === 'student' ? 'block' : 'none';
+}
+function copyInviteLink(){
+  const url = window.location.href;
+  const msg = (PORTAL_I18N[document.documentElement.lang]||PORTAL_I18N.ar).copied;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>showMsg('ok', msg)).catch(()=>prompt('URL:', url));
+  }else prompt('URL:', url);
+}
+function mainAppUrl(){
+  const base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+  return base + 'index.html';
+}
+function openMainApp(){
+  window.location.href = mainAppUrl();
+}
+
+async function handleRegister(e){
+  e.preventDefault();
+  const btn = document.getElementById('btnRegSub');
+  btn.disabled = true;
+  const fullName = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const role = document.getElementById('regRole').value;
+  const gender = document.getElementById('regGender').value;
+  const ageGroup = document.getElementById('regAge').value;
+  const stStatus = document.getElementById('regStStatus').value;
+  const fatherName = document.getElementById('regFather').value.trim();
+  const neighborhood = document.getElementById('regAddr').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPass').value;
+
+  try{
+    const { data: profMatch } = await sb.from('profiles').select('id,email').eq('email', email).maybeSingle();
+    if(profMatch){
+      showMsg('err', '⚠️ هذا البريد الإلكتروني مسجل مسبقاً في النظام — لا يُسمح بتكرار الإيميل');
+      return;
+    }
+
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: {
+        emailRedirectTo: mainAppUrl(),
+        data: { full_name: fullName, phone, requested_role: role, gender, age_group: ageGroup, resident_type: stStatus, father_name: fatherName, neighborhood }
+      }
+    });
+    if(error) showMsg('err', error.message);
+    else if(data.session){ showMsg('ok', '✓'); setTimeout(openMainApp, 600); }
+    else{
+      showMsg('warn', 'OK: ' + email);
+      switchMode('login');
+      document.getElementById('loginEmail').value = email;
+    }
+  }catch(err){ showMsg('err', err.message || err); }
+  finally{ btn.disabled = false; }
+}
+
+async function handleLogin(e){
+  e.preventDefault();
+  const btn = document.getElementById('btnLoginSub');
+  btn.disabled = true;
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPass').value;
+  try{
+    localStorage.removeItem('mj_force_login');
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) showMsg('err', error.message);
+    else{ showMsg('ok', '✓'); setTimeout(openMainApp, 600); }
+  }catch(err){ showMsg('err', err.message || err); }
+  finally{ btn.disabled = false; }
+}
+
+async function handleForgot(e){
+  e.preventDefault();
+  const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+  try{
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: mainAppUrl() });
+    if(error) showMsg('err', error.message);
+    else showMsg('ok', '✓ ' + email);
+  }catch(err){ showMsg('err', err.message || err); }
+}
+</script>
+</body>
+</html>
