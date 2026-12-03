@@ -124,8 +124,6 @@ tr:nth-child(even) td{background:#f8fafc}
 .print-logo-wrap svg,.print-logo-wrap img{width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;display:block}
 .card img:not(.no-box){max-width:88px!important;max-height:88px!important;object-fit:contain!important;border-radius:10px}
 
-.recovery-panel{margin-top:14px;padding:12px;border:1.5px solid var(--g);border-radius:12px;background:var(--gs)}
-
 @media print{
   header,.nav-drop,.np,.pl,.mb{display:none!important}
   body{background:#fff!important;padding:0!important;margin:0!important}
@@ -141,18 +139,6 @@ tr:nth-child(even) td{background:#f8fafc}
 </head>
 <body>
 <div id="app"></div><div id="fm"></div>
-<div id="reset-password-modal" class="mb" style="display:none">
-  <div class="md">
-    <h3>🔒 Nouveau mot de passe / تعيين كلمة مرور جديدة</h3>
-    <label for="new-password-input">كلمة المرور الجديدة (6+)</label>
-    <input id="new-password-input" type="password" placeholder="أدخل كلمة المرور الجديدة" autocomplete="new-password">
-    <div style="display:flex;gap:8px;margin-top:6px">
-      <button id="save-new-password-btn" type="button" style="flex:1;justify-content:center">حفظ كلمة المرور الجديدة ✓</button>
-      <button id="close-reset-password-btn" type="button" class="o" style="justify-content:center">✕</button>
-    </div>
-    <p id="reset-password-msg" class="sub" style="margin-top:8px;font-weight:700"></p>
-  </div>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 const URL_='https://vrvxmktvlmvpepelvofa.supabase.co',KEY='sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2';
@@ -197,6 +183,7 @@ const I18N={
     honor:'لوحة الشرف والسلوك',
     curriculum:'المنهج الدراسي',
     schedule:'الجدول الدراسي',
+    subjects:'المواد الدراسية',branches:'فروع المجمع',
     classes:'الفصول الدراسية',
     students_m:'الطلاب (ذكور)',
     students_f:'الطالبات (إناث)',
@@ -232,6 +219,7 @@ const I18N={
     honor:'Tableau d\'Honneur & Conduite',
     curriculum:'Programme / Curriculum',
     schedule:'Emploi du temps',
+    subjects:'Matières',branches:'Centres / Branches',
     classes:'Classes & Niveaux',
     students_m:'Étudiants (Hommes)',
     students_f:'Étudiantes (Femmes)',
@@ -267,6 +255,7 @@ const I18N={
     honor:'Honor Roll & Conduct',
     curriculum:'Curriculum',
     schedule:'Schedule',
+    subjects:'Subjects',branches:'Branches',
     classes:'Classes',
     students_m:'Male Students',
     students_f:'Female Students',
@@ -315,19 +304,19 @@ const MONTHS=['نوفمبر','ديسمبر','يناير','فبراير','مار�
 const NAV_GROUPS={
   general_manager:[
     {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['finance','💰'],['apps','📋'],['users','🔑'],['me','⚙️']]}
+    {g:'g_fin',items:[['finance','💰'],['apps','📋'],['users','🔑'],['branches','🏢'],['me','⚙️']]}
   ],
   education_manager:[
     {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['apps','📋'],['me','⚙️']]}
   ],
   branch_manager:[
     {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['finance','💰'],['me','⚙️']]}
   ],
@@ -338,7 +327,7 @@ const NAV_GROUPS={
   ],
   teacher:[
     {g:'g_main',items:[['attendance','✅']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
@@ -418,76 +407,6 @@ let me=null,cfg={},screen='',D={},outbox=LS('outbox')||[],flushing=false;
 let selClass=LS('selClass')||'',selMonth=LS('selMonth')||'نوفمبر',selTerm=LS('selTerm')||'term1',selDate='',selStudent=LS('selStudent')||'';
 let schedDept=LS('schedDept')||'men',currStage=LS('currStage')||'الشعبة الأولى';
 
-/* ---------- التقاط رابط استعادة كلمة المرور وعرض النموذج ---------- */
-let recoveryDetected=false;
-function hasRecoveryParamsInUrl(){
-  const hash=window.location.hash||'';
-  const search=window.location.search||'';
-  return (
-    hash.includes('type=recovery')||
-    hash.includes('access_token=')||
-    search.includes('type=recovery')||
-    search.includes('code=')
-  );
-}
-function showResetPasswordModal(){
-  recoveryDetected=true;
-  localStorage.removeItem('mj_force_login');
-  const modal=document.getElementById('reset-password-modal');
-  const input=document.getElementById('new-password-input');
-  const msg=document.getElementById('reset-password-msg');
-  if(msg)msg.textContent='';
-  if(input)input.value='';
-  if(modal)modal.style.display='flex';
-}
-function hideResetPasswordModal(){
-  const modal=document.getElementById('reset-password-modal');
-  if(modal)modal.style.display='none';
-}
-function initPasswordRecoveryListener(){
-  const saveBtn=document.getElementById('save-new-password-btn');
-  const closeBtn=document.getElementById('close-reset-password-btn');
-  const input=document.getElementById('new-password-input');
-  const msg=document.getElementById('reset-password-msg');
-
-  closeBtn?.addEventListener('click',hideResetPasswordModal);
-
-  saveBtn?.addEventListener('click',async()=>{
-    const password=(input?.value||'').trim();
-    if(!msg)return;
-    if(password.length<6){
-      msg.style.color='#b91c1c';
-      msg.textContent='يجب أن تتكون كلمة المرور من 6 أحرف على الأقل / 6 caractères minimum.';
-      return;
-    }
-    if(!navigator.onLine){
-      msg.style.color='#b91c1c';
-      msg.textContent='لا يوجد اتصال بالإنترنت حالياً.';
-      return;
-    }
-    msg.style.color='#1e3a8a';
-    msg.textContent='جارٍ تحديث كلمة المرور...';
-    const {error}=await sb.auth.updateUser({password});
-    if(error){
-      msg.style.color='#b91c1c';
-      msg.textContent='تعذر تحديث كلمة المرور: '+error.message;
-      return;
-    }
-    recoveryDetected=false;
-    msg.style.color='#15803d';
-    msg.textContent='تم تحديث كلمة المرور بنجاح ✓ يمكنك الآن تسجيل الدخول.';
-    window.history.replaceState({},document.title,window.location.pathname);
-    setTimeout(()=>{
-      hideResetPasswordModal();
-      boot();
-    },1200);
-  });
-
-  if(hasRecoveryParamsInUrl()){
-    showResetPasswordModal();
-  }
-}
-
 /* ---------- رابط بوابة التسجيل المباشر ---------- */
 function regPortalUrl(){
   const base=location.href.substring(0,location.href.lastIndexOf('/')+1);
@@ -512,7 +431,7 @@ const MASTER_SCHED={
       {time:'10h00<br>11h00',cells:[['الخط والحساب','أ/ حامد باه'],['القرآن الكريم / التوحيد','أ/ تيجان جالو'],['القراءة','أ/ الحسن جالو'],['نحو صرف','أ/ محمد إبراهيم جالو'],['القرآن والتجويد / التفسير','أ/ سليمان باري'],['التوحيد والفقه / الحديث والسيرة','أ/ محمد عالم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو']]},
       {time:'11h00<br>11h30',isBreak:true,label:'الاسـتـراحـة'},
       {time:'11h30<br>12h30',cells:[['القراءة','أ/ إبراهيم جالو'],['الحديث / الفقه','أ/ موسى باري'],['الحديث','أ/ حامد باه'],['القرآن والتجويد / الفقه','أ/ محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['القرآن والتجويد / التفسير','أ/ سليمان باري'],['النحو والصرف','أ/ إبراهيم جالو']]},
-      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','أ/ موسى باري'],['المحادثة','أ/ محمد إبراهيم جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['الحديث / التوحيد','أ/ محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد نودياه'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['الآن والتجويد / التفسير','أ/ سليمان باري']]}
+      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','أ/ موسى باري'],['المحادثة','أ/ محمد إبراهيم جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['الحديث / التوحيد','أ/ محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد نودياه'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['القرآن والتجويد / التفسير','أ/ سليمان باري']]}
     ]
   },
   women:{
@@ -670,7 +589,7 @@ const MASTER_CURR={
       'مارس':['سورة الحديد','تفسير سورة القدر','سورة العلق','الصفير واللين'],
       'أبريل':['تفسير سورة العلق','تفسير سورة التين','سورة الحديد','الانحراف والتكرار'],
       'مايو':['تفسير سورة الشرح','تفسير سورة الضحى','سورة الحديد / تابع','التفشي والاستطالة'],
-      'يونيو':['سورة الليل','تفسير سورة الشمس','سورة الحديد / تابع','تفسير سورة البلد'],
+      'يونيو':['تفسير سورة الليل','تفسير سورة الشمس','سورة الحديد / تابع','تفسير سورة البلد'],
       'يوليو':['مراجعة وامتحانات']
     }
   },
@@ -879,15 +798,9 @@ async function doUpdatePass(){
   const pw=$('#npw').value;if(pw.length<6)return;
   const {error}=await sb.auth.updateUser({password:pw});
   if(error)return alert(error.message);
-  recoveryDetected=false;
   boot();
 }
-sb.auth.onAuthStateChange((ev)=>{
-  if(ev==='PASSWORD_RECOVERY'){
-    showResetPasswordModal();
-    loginView('recovery');
-  }
-});
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')loginView('recovery')});
 async function logout(){
   if(!confirm(LANG==='fr'?'Voulez-vous vous déconnecter ?':LANG==='en'?'Log out?':'هل تريد تسجيل الخروج؟'))return;
   try{await sb.auth.signOut()}catch(e){}
@@ -904,18 +817,14 @@ function closeNav(){const d=$('#navDrop');if(d)d.classList.remove('open')}
 async function boot(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
-  initPasswordRecoveryListener();
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
-  if(localStorage.getItem('mj_force_login')==='1'&&!recoveryDetected&&!hasRecoveryParamsInUrl()){
+  if(localStorage.getItem('mj_force_login')==='1'){
     me=null;
     try{await sb.auth.signOut()}catch(e){}
     return loginView('login');
   }
   let u=null;
   try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
-  if(recoveryDetected||hasRecoveryParamsInUrl()){
-    showResetPasswordModal();
-  }
   if(!u&&!navigator.onLine&&LS('me')){
     me=LS('me');
   }else{
@@ -984,6 +893,7 @@ async function go(s){
     if(s==='curriculum')drawCurr();
     if(s==='schedule')drawSched();
     if(s==='finance')drawFinance();
+    if(s==='subjects')drawSubjects();
   }catch(e){m.innerHTML='<div class="card"><p>'+esc(e.message||e)+'</p></div>'}
 }
 
@@ -1033,7 +943,7 @@ async function vDashboard(){
 
 /* ---------- الجدول الدراسي الشامل ---------- */
 async function vSchedule(){
-  const [cl,sc]=await Promise.all([pull('classes'),pull('schedules')]);D.cl=cl;D.sc=sc;
+  const [cl,sc,sub,pf,st]=await Promise.all([pull('classes'),pull('schedules'),pull('subjects'),pull('profiles'),pull('students')]);D.cl=cl;D.sc=sc;D.sub=sub;D.pf=pf;D.st=st;
   return `<div class="card"><div class="card-h"><h2>🗓️ ${T('schedule')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
@@ -1045,6 +955,26 @@ async function vSchedule(){
   </div>
   <div id="schedArea"></div></div>`;
 }
+const nzName=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u0652]/g,'').replace(/(^|\s)(ا\/|الشيخ|الاستاذ)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+function isMineName(cell){
+  if(me.role!=='teacher')return false;
+  const a=nzName(cell),b=nzName(me.full_name);
+  return b.split(' ').length>=2&&a.length>2&&(a.includes(b)||b.includes(a));
+}
+function extraSchedHtml(){
+  const mine=me.role==='teacher',nm=r=>{const p=(D.pf||[]).find(x=>x.id===r.teacher_id);return esc(p?p.full_name:r.teacher_name)};
+  const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
+  const own=['student','parent'].includes(me.role)?new Set((D.st||[]).map(s=>s.class_id)):null;
+  let rows=(D.sc||[]).filter(r=>mine?r.teacher_id===me.id:own?own.has(r.class_id):true);
+  if(!rows.length)return mine?'<p class="sub" style="padding:10px">لا توجد حصص مسجّلة باسمك في النظام بعد.</p>':'';
+  const canW=W.includes(me.role);
+  return `<h3 style="margin:14px 0 6px;font-size:.95rem">${mine?'حصصي':'حصص مضافة من النظام (مرتبطة بالمواد والمعلمين)'}</h3>`+tbl(['الفصل','التوقيت','المادة','المعلم',...(canW?['<span class="np">—</span>']:[])],rows.map(r=>{
+    const x=[esc(cn(r.class_id)),esc(r.time_slot),`<b>${esc(r.subject_name)}</b>`,nm(r)];
+    if(canW)x.push(`<span class="np"><button class="d sm" onclick="delSched('${r.id}')">🗑️</button></span>`);
+    return x;
+  }));
+}
+async function delSched(id){if(await delRec('schedules',id)){D.sc=D.sc.filter(r=>r.id!==id);drawSched()}}
 function drawSched(){
   const data=MASTER_SCHED[schedDept]||MASTER_SCHED.men;
   const headerHtml=`<thead>
@@ -1056,22 +986,23 @@ function drawSched(){
     return `<tr>
       <td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td>
       <td style="font-weight:800;background:#f8fafc"><div class="cell-subj">المادة</div><div class="cell-prof">الشيخ</div></td>
-      ${r.cells.map(c=>`<td><div class="cell-subj">${esc(c[0])}</div><div class="cell-prof">${esc(c[1])}</div></td>`).join('')}
+      ${r.cells.map(c=>`<td${isMineName(c[1])?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(c[0])}</div><div class="cell-prof">${esc(c[1])}</div></td>`).join('')}
     </tr>`;
   }).join('');
   const tableHtml=`<div class="tw"><table>${headerHtml}<tbody>${bodyRows}</tbody></table></div>
   <div style="margin-top:12px;text-align:left;font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">أمين التعليم: أ/ محمد صالح إبراهيم باه</div>`;
-  $('#schedArea').innerHTML=`<div class="pt">${printHead(data.title)}</div>${tableHtml}`;
+  $('#schedArea').innerHTML=`<div class="pt">${printHead(data.title)}</div>${me.role==='teacher'?'<p class="sub np">🟨 الخانات المظللة هي حصصك في الجدول الرسمي.</p>':''}${tableHtml}${extraSchedHtml()}`;
 }
 function addSched(){
+  const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
+  if(!(D.sub||[]).length)return notifyOp('أضف المواد الدراسية وكلّف المعلمين بها أولاً من صفحة المواد','err');
   form(`+ ${T('add')}`,[
-    {k:'class_id',l:'Classe / الفصل',o:(D.cl||[]).map(c=>[c.id,c.name]),v:selClass},
-    {k:'time',l:'Horaire / التوقيت *',req:1},
-    {k:'subj',l:'Matière / المادة *',req:1},
-    {k:'teacher',l:'Enseignant / الشيخ *',req:1}
+    {k:'sid',l:'المادة (الفصل — المادة — المعلم) *',o:D.sub.map(x=>{const t=(D.pf||[]).find(p=>p.id===x.teacher_id);return[x.id,cn(x.class_id)+' — '+x.name+(t?' — '+t.full_name:'')]}),req:1},
+    {k:'time',l:'التوقيت (مثال: الأحد 8h00 - 9h00) *',req:1}
   ],async v=>{
-    const row={id:crypto.randomUUID(),class_id:v.class_id,time_slot:v.time,subject_name:v.subj,teacher_name:v.teacher};
-    D.sc.push(row);await save('schedules',row);toast('✓');
+    const sb_=D.sub.find(x=>x.id===v.sid),t=(D.pf||[]).find(p=>p.id===sb_.teacher_id);
+    const row={id:crypto.randomUUID(),class_id:sb_.class_id,time_slot:v.time,subject_name:sb_.name,teacher_id:sb_.teacher_id||null,teacher_name:t?t.full_name:''};
+    D.sc.push(row);await save('schedules',row);notifyOp('✅ تمت إضافة الحصة وربطها بالمعلم ✓','ok');drawSched();
   });
 }
 
@@ -1458,6 +1389,7 @@ async function delFin(id){if(await delRec('finance',id))go('finance')}
 
 async function vParents(){
   const [pf,st,br]=await Promise.all([pull('profiles'),pull('students'),pull('branches')]);D.pf=pf;D.st=st;D.br=br;
+  try{const r=await sb.from('parent_students').select('*');D.ps=r.data||[]}catch(e){D.ps=D.ps||[]}
   return `<div class="card"><div class="card-h"><h2>👪 ${T('parents')} <span class="badge n" id="pcnt">0</span></h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><input class="np" id="pq" placeholder="${T('search')}" oninput="drawParents()"><div id="pl"></div></div>`;
 }
 function drawParents(){
@@ -1470,9 +1402,23 @@ function drawParents(){
   const fReg=regParents.filter(p=>[p.full_name,p.phone].join(' ').includes(q));
   const fAuto=autoList.filter(g=>[g.name,g.phone,g.kids.join(' ')].join(' ').includes(q));
   $('#pcnt').textContent=fReg.length+fAuto.length;
-  let html=fReg.map(p=>`<div class="row"><div><b>${esc(p.full_name)}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'}</div></div><div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canW?`<button class="o sm" onclick="editUser('${p.id}')">✏️</button>`:''}</div></div>`).join('');
+  let html=fReg.map(p=>`<div class="row"><div><b>${esc(p.full_name)}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'}</div><div style="margin-top:4px">${(D.ps||[]).filter(x=>x.parent_id===p.id).map(x=>{const k=D.st.find(s=>s.id===x.student_id);return k?`<span class="badge i">${esc(k.name)}${canW?` <a href="#" onclick="unlinkChild('${p.id}','${k.id}');return false">✕</a>`:''}</span> `:''}).join('')||'<span class="sub">لا أبناء مرتبطون</span>'}</div></div><div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canW?`<button class="y sm" onclick="linkChild('${p.id}')">🔗</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button>`:''}</div></div>`).join('');
   html+=fAuto.map(g=>`<div class="row"><div><b>${esc(g.name)}</b><div class="sub">📱 ${esc(g.phone)||'-'} • ${esc(g.kids.join('، '))}</div></div></div>`).join('');
   $('#pl').innerHTML=`<div class="pl">${html||'<p class="sub">0</p>'}</div><div class="pt">${printHead(T('parents'))}${tbl(['#',T('name'),T('phone'),'Enfants'],autoList.map((g,i)=>[i+1,esc(g.name),esc(g.phone),esc(g.kids.join('، '))]))}</div>`;
+}
+
+function linkChild(pid){
+  form('ربط ابن/ابنة بولي الأمر',[{k:'sid',l:'الطالب / الطالبة *',o:D.st.map(s=>[s.id,s.name+(s.guardian_name?' (ولي: '+s.guardian_name+')':'')]),req:1}],async v=>{
+    if(!needNet())return;
+    const {error}=await sb.from('parent_students').insert({parent_id:pid,student_id:v.sid});
+    if(error)return notifyOp(error.code==='23505'?'مرتبط من قبل':error.message,'err');
+    notifyOp('✅ تم الربط ✓','ok');go('parents');
+  });
+}
+async function unlinkChild(pid,sid){
+  if(!needNet()||!confirm('إلغاء ربط الابن بولي الأمر؟'))return;
+  const {error}=await sb.from('parent_students').delete().eq('parent_id',pid).eq('student_id',sid);
+  if(error)return notifyOp(error.message,'err');go('parents');
 }
 
 async function vTeachers(){
@@ -1707,6 +1653,55 @@ function editClass(id){
 }
 async function delClass(id){if(await delRec('classes',id))go('classes')}
 
+/* ---------- فروع المجمع ---------- */
+async function vBranches(){
+  const [br,cl,st]=await Promise.all([pull('branches'),pull('classes'),pull('students')]);D.br=br;
+  const canW=me.role==='general_manager';
+  return `<div class="card"><div class="card-h"><h2>🏢 ${T('branches')}</h2><div class="toolbar np">${canW?`<button onclick="editBranch()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  ${tbl(['الفرع','الفصول','الدارسون',...(canW?['<span class="np">—</span>']:[])],br.map(b=>{
+    const r=[`<b>${esc(b.name)}</b>`,cl.filter(c=>c.branch_id===b.id).length,st.filter(s=>s.branch_id===b.id).length];
+    if(canW)r.push(`<span class="np"><button class="o sm" onclick="editBranch('${b.id}')">✏️</button> <button class="d sm" onclick="delBranch('${b.id}')">🗑️</button></span>`);
+    return r;
+  }))}${br.length?'':'<p class="sub">لا توجد فروع. اضغط «إضافة».</p>'}</div>`;
+}
+function editBranch(id){
+  const b=id?D.br.find(x=>x.id===id):{};
+  form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[{k:'name',l:'اسم الفرع *',v:b.name,req:1}],
+    async v=>{await save('branches',Object.assign({},b,{id:b.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ الفرع ✓','ok');go('branches')});
+}
+async function delBranch(id){if(await delRec('branches',id))go('branches')}
+
+/* ---------- المواد الدراسية (مرتبطة بالفصل والمعلم) ---------- */
+async function vSubjects(){
+  const [cl,sub,pf]=await Promise.all([pull('classes'),pull('subjects'),pull('profiles')]);D.cl=cl;D.sub=sub;D.pf=pf;
+  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${W.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="np">${classPicker('drawSubjects()')}</div><div id="subArea"></div></div>`;
+}
+function drawSubjects(){
+  if(!D.cl||!D.cl.length){$('#subArea').innerHTML='<p class="sub">أضف فصلاً أولاً من صفحة الفصول.</p>';return}
+  const canW=W.includes(me.role),tn=id=>{const p=D.pf.find(x=>x.id===id);return p?esc(p.full_name):(id?'✔':'<span class="sub">— غير محدد —</span>')};
+  const rows=D.sub.filter(x=>x.class_id===selClass);
+  $('#subArea').innerHTML=rows.length?tbl(['المادة','الدرجة العظمى','المعلم',...(canW?['<span class="np">—</span>']:[])],rows.map(x=>{
+    const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id)];
+    if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
+    return r;
+  })):'<p class="sub" style="padding:14px 0">لا توجد مواد لهذا الفصل.</p>';
+}
+function editSubject(id){
+  const x=id?D.sub.find(y=>y.id===id):{},teachers=D.pf.filter(p=>p.role==='teacher'&&p.status==='active');
+  form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
+    {k:'name',l:'اسم المادة *',v:x.name,req:1},
+    {k:'max_score',l:'الدرجة العظمى',t:'number',v:x.max_score||20},
+    {k:'class_id',l:'الفصل',o:D.cl.map(c=>[c.id,c.name]),v:x.class_id||selClass},
+    {k:'teacher_id',l:'المعلم المكلّف',o:[['','— بدون —'],...teachers.map(p=>[p.id,p.full_name])],v:x.teacher_id||''}
+  ],async v=>{
+    const row=Object.assign({},x,{id:x.id||crypto.randomUUID()},v,{max_score:Number(v.max_score)||20,teacher_id:v.teacher_id||null});
+    const i=D.sub.findIndex(y=>y.id===row.id);i<0?D.sub.push(row):D.sub[i]=row;
+    await save('subjects',row);notifyOp('✅ تم حفظ المادة ✓','ok');drawSubjects();
+  });
+}
+async function delSubject(id){if(await delRec('subjects',id)){D.sub=D.sub.filter(x=>x.id!==id);drawSubjects()}}
+
 async function vApps(){
   if(!navigator.onLine)return '<div class="card"><p>Offline</p></div>';
   const [ap,pf,dc]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents')]);
@@ -1738,7 +1733,7 @@ async function resubmit(){await sb.from('teacher_applications').update({status:'
 async function refreshMe(){if(needNet())boot()}
 
 async function vUsers(){
-  const [pf,br]=await Promise.all([pull('profiles'),pull('branches')]);D.pf=pf;D.br=br;
+  const [pf,br,st]=await Promise.all([pull('profiles'),pull('branches'),pull('students')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div>
   <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)}</div></div>
@@ -1747,14 +1742,14 @@ async function vUsers(){
 }
 function editUser(id){
   const p=D.pf.find(x=>x.id===id);
-  form(esc(p.full_name),[{k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},{k:'status',l:'Statut',o:Object.entries(STAT),v:p.status},{k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},{k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''}],
-  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
+  form(esc(p.full_name),[{k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},{k:'status',l:'Statut',o:Object.entries(STAT),v:p.status},{k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},{k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''},{k:'student_link',l:'ربط الحساب بسجل طالب (لحسابات الطلاب فقط)',o:[['','— بدون —'],...(D.st||[]).filter(s=>!s.user_id).map(s=>[s.id,s.name])],v:''}],
+  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');if(v.student_link){const r=await sb.from('students').update({user_id:id}).eq('id',v.student_link);if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err')}notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
 }
 
 async function vMe(){
   const rej=LS('rej')||[];
   return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)} • 📱 ${esc(me.phone)}</span></p>
-  <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button><button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button><button class="y" onclick="showResetPasswordModal()">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
+  <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button><button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button><button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
   ${rej.length?`${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">Clear</button>`:''}</div>
   ${me.role==='general_manager'?`<div class="card"><h2>🎨 Logo & Nom</h2><div class="print-logo-wrap" style="margin:0 0 8px">${renderLogo()}</div><button onclick="editBrand()">Modifier / تعديل</button></div>`:''}`;
 }
@@ -1812,7 +1807,7 @@ function openComplexHome(){
   badge();
 }
 
-const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 boot();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
