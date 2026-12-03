@@ -35,7 +35,7 @@ header{background:linear-gradient(135deg,#064e3b 0%,#065f46 70%,#0f3d3e 100%);co
 .nav-item{width:100%;text-align:start;background:transparent;color:#111827;padding:8px 10px;border-radius:9px;font-size:.84rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:2px}
 .nav-item:hover,.nav-item.on{background:var(--ps);color:var(--p)}
 
-main{max-width:1100px;margin:0 auto;padding:12px}
+main{max-width:1280px;margin:0 auto;padding:12px}
 .card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .card h2{margin:0;font-size:1.05rem;color:var(--p);display:flex;align-items:center;gap:6px}
@@ -105,6 +105,8 @@ tr:nth-child(even) td{background:#f8fafc}
 @media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
 .kpi{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:10px;text-align:center}
 .kpi b{font-size:1.3rem;display:block;color:var(--p)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:6px}
+.tile{flex-direction:column;justify-content:center;gap:4px;padding:14px 8px;text-align:center;line-height:1.3}
 .att-item{border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px;background:#fafafa}
 .att-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
 .att-b{background:#fff;color:#374151;border:1.5px solid var(--b);padding:6px 2px;font-size:.75rem;border-radius:8px;justify-content:center}
@@ -135,25 +137,89 @@ tr:nth-child(even) td{background:#f8fafc}
   th{background:#064e3b!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .brk td{background:#fef3c7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- الصفحة التعريفية العامة المطوّرة ---------- */
+.public-home{max-width:1180px;margin:0 auto;padding:18px 14px 34px}
+.public-home *{box-sizing:border-box}
+.public-hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(25px,5vw,58px);color:#fff;background:radial-gradient(circle at 12% 15%,rgba(217,119,6,.22),transparent 27%),linear-gradient(125deg,#052e25,#065f46 72%,#0f3d3e);box-shadow:0 15px 35px rgba(6,78,59,.17)}
+.public-hero:before,.public-hero:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.10);border-radius:50%;pointer-events:none}
+.public-hero:before{width:390px;height:390px;left:-170px;top:-240px}
+.public-hero:after{width:510px;height:510px;right:-250px;bottom:-360px}
+.public-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+.public-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#f4d99e;font-size:.78rem;font-weight:800;margin-bottom:10px}
+.public-eyebrow:before{content:"";width:25px;height:2px;background:#d97706}
+.public-hero h2{display:block!important;color:#fff!important;font-size:clamp(1.55rem,4vw,2.65rem)!important;line-height:1.55;margin:5px 0 12px!important;font-weight:900}
+.public-hero h2 em{font-style:normal;color:#f5d99e}
+.public-hero p{color:#dcebe4;line-height:2.05;font-size:.91rem;max-width:680px;margin:0 0 18px}
+.public-actions{display:flex;gap:9px;flex-wrap:wrap}
+.public-actions button{padding:10px 16px;border-radius:11px}
+.public-actions .public-light{background:#fff;color:#064e3b}
+.public-actions .public-ghost{background:transparent;border:1px solid rgba(255,255,255,.42);color:#fff}
+.public-seal{width:min(250px,100%);aspect-ratio:1;border-radius:50%;margin:auto;border:1px solid rgba(244,217,158,.65);box-shadow:0 0 0 12px rgba(255,255,255,.035),0 0 0 13px rgba(244,217,158,.16);display:grid;place-items:center;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);padding:22px}
+.public-seal-inner{width:100%;height:100%;border:1px dashed rgba(244,217,158,.45);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+.public-seal-inner .logo-box{width:84px;height:84px;margin-bottom:10px;border:3px double #d97706}
+.public-seal-inner .logo-box svg,.public-seal-inner .logo-box img{width:100%!important;height:100%!important}
+.public-seal-inner strong{font-size:1.08rem;color:#f5dfb1}
+.public-seal-inner small{font-size:.68rem;color:#d9e7df;margin-top:5px}
+.public-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 30px}
+.public-highlight{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:15px;text-align:center;box-shadow:0 5px 18px rgba(15,23,42,.035)}
+.public-highlight b{display:block;color:#064e3b;font-size:.9rem;margin-bottom:3px}
+.public-highlight span{font-size:.72rem;color:#64748b}
+.public-section{margin:34px 0}
+.public-section-head{text-align:center;max-width:720px;margin:0 auto 20px}
+.public-section-head small{color:#b7791f;font-weight:900;font-size:.74rem}
+.public-section-head h2{justify-content:center!important;color:#064e3b!important;font-size:1.45rem!important;margin:5px 0 7px!important}
+.public-section-head p{color:#64748b;font-size:.82rem;line-height:2;margin:0}
+.public-mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.public-panel{background:#fff;border:1px solid #e2e8f0;border-radius:17px;padding:22px;box-shadow:0 5px 18px rgba(15,23,42,.035)}
+.public-panel h3{margin:0 0 9px;color:#064e3b;font-size:1.05rem}
+.public-panel p{color:#64748b;font-size:.82rem;line-height:2;margin:0}
+.public-points{display:grid;gap:10px;margin-top:14px}
+.public-point{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:#334155;line-height:1.8}
+.public-point i{font-style:normal;flex:none;width:23px;height:23px;border-radius:50%;background:#ecfdf5;color:#047857;display:grid;place-items:center;font-weight:900}
+.public-audience{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.public-audience article{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:19px}
+.public-audience .symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#ecfdf5;color:#065f46;font-size:1.35rem;margin-bottom:10px}
+.public-audience h3{font-size:.93rem;color:#064e3b;margin:0 0 6px}
+.public-audience p{font-size:.77rem;color:#64748b;line-height:1.9;margin:0}
+.public-outcome{background:linear-gradient(115deg,#0b3b32,#075b45);border-radius:19px;color:#fff;padding:24px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.public-outcome h3{color:#f4d99e;font-size:1.12rem;margin:0 0 7px}
+.public-outcome p{color:#e0eee7;font-size:.83rem;line-height:2;margin:0}
+.public-outcome .medal{width:70px;height:70px;border-radius:50%;border:1px solid rgba(244,217,158,.7);display:grid;place-items:center;font-size:2rem;color:#f4d99e}
+.public-programs{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.public-program{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px}
+.public-program b{display:block;color:#064e3b;font-size:.85rem;margin-bottom:5px}
+.public-program span{font-size:.74rem;line-height:1.8;color:#64748b}
+.public-bottom{background:#fff;border:1px solid #e2e8f0;border-radius:17px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.public-bottom h3{margin:0 0 4px;color:#064e3b;font-size:1rem}
+.public-bottom p{margin:0;color:#64748b;font-size:.77rem}
+.public-footer{text-align:center;color:#64748b;font-size:.7rem;padding:20px 5px 4px}
+.public-home[dir="ltr"] .public-eyebrow:before{order:2}
+@media(max-width:760px){
+ .public-hero-grid{grid-template-columns:1fr;text-align:center}
+ .public-seal{width:175px;grid-row:1}
+ .public-seal-inner .logo-box{width:65px;height:65px}
+ .public-eyebrow{justify-content:center}
+ .public-actions{justify-content:center}
+ .public-highlights{gap:7px}
+ .public-highlight{padding:11px 6px}
+ .public-highlight b{font-size:.76rem}
+ .public-highlight span{font-size:.64rem}
+ .public-mission-grid,.public-audience,.public-programs{grid-template-columns:1fr}
+ .public-outcome{grid-template-columns:1fr;text-align:center}
+ .public-outcome .medal{margin:auto;grid-row:1}
+ .public-bottom{flex-direction:column;text-align:center}
+}
+
 </style>
 </head>
 <body>
 <div id="app"></div><div id="fm"></div>
-<div id="reset-password-modal" class="mb" style="display:none">
-  <div class="md">
-    <h3>🔒 Nouveau mot de passe / تعيين كلمة مرور جديدة</h3>
-    <label for="new-password-input">كلمة المرور الجديدة (6+)</label>
-    <input id="new-password-input" type="password" placeholder="أدخل كلمة المرور الجديدة" autocomplete="new-password">
-    <div style="display:flex;gap:8px;margin-top:6px">
-      <button id="save-new-password-btn" type="button" style="flex:1;justify-content:center">حفظ كلمة المرور الجديدة ✓</button>
-      <button id="close-reset-password-btn" type="button" class="o" style="justify-content:center">✕</button>
-    </div>
-    <p id="reset-password-msg" class="sub" style="margin-top:8px;font-weight:700"></p>
-  </div>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 const URL_='https://vrvxmktvlmvpepelvofa.supabase.co',KEY='sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2';
+window.__recovery=/(^|[#&?])type=recovery/.test(location.hash+location.search);
+window.__linkExpired=/error_code=otp_expired|error=access_denied/.test(location.hash+location.search);
 const sb=supabase.createClient(URL_,KEY);
 const ORG='المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا';
 
@@ -180,6 +246,7 @@ const OFFICIAL_LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
         font-size="24" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text>
 </svg>`;
 
+/* ---------- الترجمة الشاملة (العربية / الفرنسية / الإنجليزية) ---------- */
 let LANG=localStorage.getItem('mj_lang')||'ar';
 const I18N={
   ar:{
@@ -194,6 +261,7 @@ const I18N={
     honor:'لوحة الشرف والسلوك',
     curriculum:'المنهج الدراسي',
     schedule:'الجدول الدراسي',
+    subjects:'المواد الدراسية',branches:'فروع المجمع',mystudy:'ملفي الدراسي / أبنائي',
     classes:'الفصول الدراسية',
     students_m:'الطلاب (ذكور)',
     students_f:'الطالبات (إناث)',
@@ -229,6 +297,7 @@ const I18N={
     honor:'Tableau d\'Honneur & Conduite',
     curriculum:'Programme / Curriculum',
     schedule:'Emploi du temps',
+    subjects:'Matières',branches:'Centres / Branches',mystudy:'Mon dossier scolaire',
     classes:'Classes & Niveaux',
     students_m:'Étudiants (Hommes)',
     students_f:'Étudiantes (Femmes)',
@@ -264,6 +333,7 @@ const I18N={
     honor:'Honor Roll & Conduct',
     curriculum:'Curriculum',
     schedule:'Schedule',
+    subjects:'Subjects',branches:'Branches',mystudy:'My school file',
     classes:'Classes',
     students_m:'Male Students',
     students_f:'Female Students',
@@ -312,19 +382,19 @@ const MONTHS=['نوفمبر','ديسمبر','يناير','فبراير','مار�
 const NAV_GROUPS={
   general_manager:[
     {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['finance','💰'],['apps','📋'],['users','🔑'],['me','⚙️']]}
+    {g:'g_fin',items:[['finance','💰'],['apps','📋'],['users','🔑'],['branches','🏢'],['me','⚙️']]}
   ],
   education_manager:[
     {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['apps','📋'],['me','⚙️']]}
   ],
   branch_manager:[
     {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['finance','💰'],['me','⚙️']]}
   ],
@@ -335,15 +405,17 @@ const NAV_GROUPS={
   ],
   teacher:[
     {g:'g_main',items:[['attendance','✅']]},
-    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️']]},
+    {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
   student:[
+    {g:'g_main',items:[['mystudy','🎓']]},
     {g:'g_edu',items:[['bulletins','📜'],['curriculum','📚'],['schedule','🗓️'],['honor','🏆']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
   parent:[
+    {g:'g_main',items:[['mystudy','🎓']]},
     {g:'g_edu',items:[['bulletins','📜'],['schedule','🗓️'],['curriculum','📚']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
@@ -408,86 +480,14 @@ function toast(m){
   notifyOp(m,isErr?'err':'ok');
 }
 window.alert=toast;
-window.addEventListener('unhandledrejection',e=>toast('تنبيه: '+((e.reason&&e.reason.message)||e.reason)));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;toast('⚠️ '+((r&&r.message)||r));if(r&&r.saveFailed&&screen)go(screen)});
 const LS=k=>{try{return JSON.parse(localStorage.getItem('mj_'+k))}catch(e){return null}};
 const setLS=(k,v)=>{try{localStorage.setItem('mj_'+k,JSON.stringify(v))}catch(e){}};
 let me=null,cfg={},screen='',D={},outbox=LS('outbox')||[],flushing=false;
 let selClass=LS('selClass')||'',selMonth=LS('selMonth')||'نوفمبر',selTerm=LS('selTerm')||'term1',selDate='',selStudent=LS('selStudent')||'';
 let schedDept=LS('schedDept')||'men',currStage=LS('currStage')||'الشعبة الأولى';
 
-let recoveryDetected=false;
-function hasRecoveryParamsInUrl(){
-  const hash=window.location.hash||'';
-  const search=window.location.search||'';
-  return (
-    hash.includes('type=recovery')||
-    hash.includes('access_token=')||
-    search.includes('type=recovery')||
-    search.includes('code=')
-  );
-}
-function showResetPasswordModal(){
-  recoveryDetected=true;
-  localStorage.removeItem('mj_force_login');
-  const modal=document.getElementById('reset-password-modal');
-  const input=document.getElementById('new-password-input');
-  const msg=document.getElementById('reset-password-msg');
-  if(msg)msg.textContent='';
-  if(input)input.value='';
-  if(modal)modal.style.display='flex';
-}
-function hideResetPasswordModal(){
-  const modal=document.getElementById('reset-password-modal');
-  if(modal)modal.style.display='none';
-}
-function initPasswordRecoveryListener(){
-  const saveBtn=document.getElementById('save-new-password-btn');
-  const closeBtn=document.getElementById('close-reset-password-btn');
-  const input=document.getElementById('new-password-input');
-  const msg=document.getElementById('reset-password-msg');
-
-  if(closeBtn && !closeBtn.dataset.bound){
-    closeBtn.dataset.bound='1';
-    closeBtn.addEventListener('click',hideResetPasswordModal);
-  }
-  if(saveBtn && !saveBtn.dataset.bound){
-    saveBtn.dataset.bound='1';
-    saveBtn.addEventListener('click',async()=>{
-      const password=(input?.value||'').trim();
-      if(!msg)return;
-      if(password.length<6){
-        msg.style.color='#b91c1c';
-        msg.textContent='يجب أن تتكون كلمة المرور من 6 أحرف على الأقل / 6 caractères minimum.';
-        return;
-      }
-      if(!navigator.onLine){
-        msg.style.color='#b91c1c';
-        msg.textContent='لا يوجد اتصال بالإنترنت حالياً.';
-        return;
-      }
-      msg.style.color='#1e3a8a';
-      msg.textContent='جارٍ تحديث كلمة المرور...';
-      const {error}=await sb.auth.updateUser({password});
-      if(error){
-        msg.style.color='#b91c1c';
-        msg.textContent='تعذر تحديث كلمة المرور: '+error.message;
-        return;
-      }
-      recoveryDetected=false;
-      msg.style.color='#15803d';
-      msg.textContent='تم تحديث كلمة المرور بنجاح ✓ يمكنك الآن تسجيل الدخول.';
-      window.history.replaceState({},document.title,window.location.pathname);
-      setTimeout(()=>{
-        hideResetPasswordModal();
-        boot();
-      },1200);
-    });
-  }
-  if(hasRecoveryParamsInUrl()){
-    showResetPasswordModal();
-  }
-}
-
+/* ---------- رابط بوابة التسجيل المباشر ---------- */
 function regPortalUrl(){
   const base=location.href.substring(0,location.href.lastIndexOf('/')+1);
   return base+'register.html';
@@ -500,6 +500,7 @@ function copyRegLink(){
   }else prompt('انسخ الرابط:',url);
 }
 
+/* ---------- الجدول الرسمي الكامل لفرع فاسيا ---------- */
 const MASTER_SCHED={
   men:{
     title:'جدول الحصص للسنة الدراسية 2026 - 2027م • فرع فاسيا: قسم الرجال',
@@ -526,6 +527,7 @@ const MASTER_SCHED={
   }
 };
 
+/* ---------- المنهج الرسمي المعتمد بالمجمع ---------- */
 const MASTER_CURR={
   'الشعبة الأولى':{
     'القرآن الكريم تلاوة وحفظا والتجويد':{
@@ -667,7 +669,7 @@ const MASTER_CURR={
       'مارس':['سورة الحديد','تفسير سورة القدر','سورة العلق','الصفير واللين'],
       'أبريل':['تفسير سورة العلق','تفسير سورة التين','سورة الحديد','الانحراف والتكرار'],
       'مايو':['تفسير سورة الشرح','تفسير سورة الضحى','سورة الحديد / تابع','التفشي والاستطالة'],
-      'يونيو':['سورة الليل','تفسير سورة الشمس','سورة الحديد / تابع','تفسير سورة البلد'],
+      'يونيو':['تفسير سورة الليل','تفسير سورة الشمس','سورة الحديد / تابع','تفسير سورة البلد'],
       'يوليو':['مراجعة وامتحانات']
     }
   },
@@ -686,41 +688,52 @@ const MASTER_CURR={
   }
 };
 
-function mergeStudentFields(target, source){
-  if(!target||!source)return target;
-  if(!target.gender&&source.gender)target.gender=source.gender;
-  if(!target.matricule&&source.matricule)target.matricule=source.matricule;
-  if(!target.age_group&&source.age_group)target.age_group=source.age_group;
-  if(!target.global_id&&source.global_id)target.global_id=source.global_id;
-  if(!target.section&&source.section)target.section=(target.gender==='female'||source.gender==='female')?'women':'men';
-  return target;
-}
-
+/* ---------- المزامنة (أوفلاين) ---------- */
 async function pull(t){
   try{
     const {data,error}=await sb.from(t).select('*');if(error)throw error;
     const local=LS('t_'+t)||[];
     outbox.filter(o=>o.t===t).forEach(o=>{
       const i=data.findIndex(x=>x.id===o.row.id);
-      if(i<0)data.push(o.row);else data[i]=Object.assign(data[i],o.row);
+      i<0?data.push(o.row):data[i]=Object.assign(data[i],o.row);
     });
-    if(t==='students'){
-      data.forEach(d=>{
-        const loc=local.find(x=>x.id===d.id);
-        mergeStudentFields(d,loc);
-      });
-    }
+    data.forEach(d=>{
+      const loc=local.find(x=>x.id===d.id);
+      if(loc){
+        if(!d.gender&&loc.gender)d.gender=loc.gender;
+        if(!d.matricule&&loc.matricule)d.matricule=loc.matricule;
+        if(!d.age_group&&loc.age_group)d.age_group=loc.age_group;
+        if(!d.global_id&&loc.global_id)d.global_id=loc.global_id;
+      }
+    });
     setLS('t_'+t,data);return data;
   }catch(e){return LS('t_'+t)||[]}
 }
+const REJ={};
+function friendlyErr(e){
+  const c=e.code||'',m=e.message||'';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'ليست لديك صلاحية لحفظ هذا السجل (تأكد من دورك ومن تكليفك بالفصل والمادة)';
+  if(c==='23505')return 'قيمة مكررة: هذا الرقم أو المعرّف مسجّل لسجل آخر';
+  if(c==='23503')return 'السجل مرتبط بعنصر غير موجود (فصل أو طالب أو فرع)';
+  if(['PGRST204','PGRST205','PGRST202','42703','42P01','42883'].includes(c))return 'قاعدة البيانات غير محدّثة (عمود أو جدول أو دالة ناقصة). نفّذ ملف supabase_all_in_one.sql ثم أعد المحاولة. التفاصيل: '+m;
+  return m||'خطأ غير معروف';
+}
 async function save(t,row){
-  const a=LS('t_'+t)||[],i=a.findIndex(x=>x.id===row.id);
-  const prev=i>=0?a[i]:null;
-  const merged=prev?Object.assign({},prev,row):row;
-  if(t==='students'&&prev)mergeStudentFields(merged,prev);
-  if(i<0)a.push(merged);else a[i]=merged;
-  setLS('t_'+t,a);
-  outbox.push({t,row:merged});setLS('outbox',outbox);badge();await flush();
+  const a=LS('t_'+t)||[],i=a.findIndex(x=>x.id===row.id);i<0?a.push(row):a[i]=Object.assign(a[i],row);setLS('t_'+t,a);
+  const item={uid:crypto.randomUUID(),t,row};outbox.push(item);setLS('outbox',outbox);badge();await flush();
+  if(REJ[item.uid]){
+    const m=REJ[item.uid];delete REJ[item.uid];
+    try{const r=await sb.from(t).select('*');if(!r.error&&r.data)setLS('t_'+t,r.data)}catch(e){}
+    const err=new Error('لم يُحفظ: '+m);err.saveFailed=true;throw err;
+  }
+}
+function detId(str){
+  let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
+  for(let i=0,k;i<str.length;i++){k=str.charCodeAt(i);h1=h2^Math.imul(h1^k,597399067);h2=h3^Math.imul(h2^k,2869860233);h3=h4^Math.imul(h3^k,951274213);h4=h1^Math.imul(h4^k,2716044179)}
+  h1=Math.imul(h3^(h1>>>18),597399067);h2=Math.imul(h4^(h2>>>22),2869860233);h3=Math.imul(h1^(h3>>>17),951274213);h4=Math.imul(h2^(h4>>>19),2716044179);
+  h1^=(h2^h3^h4);h2^=h1;h3^=h1;h4^=h1;
+  const x=[h1,h2,h3,h4].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
+  return x.slice(0,8)+'-'+x.slice(8,12)+'-4'+x.slice(13,16)+'-8'+x.slice(17,20)+'-'+x.slice(20,32);
 }
 async function delRec(t,id){
   if(!W.includes(me.role)&&!WF.includes(me.role))return notifyOp(T('no_perm'),'err'),false;
@@ -740,21 +753,12 @@ async function flush(){
     const o=outbox[0];
     let {error}=await sb.from(o.t).upsert(o.row);
     if(error&&o.t==='students'&&error.message&&error.message.includes('column')){
-      const core={
-        id:o.row.id,name:o.row.name,gender:o.row.gender,matricule:o.row.matricule,
-        age_group:o.row.age_group,global_id:o.row.global_id,
-        section:o.row.section||(o.row.gender==='female'?'women':'men'),
-        father_name:o.row.father_name,mother_name:o.row.mother_name,
-        guardian_name:o.row.guardian_name,phone:o.row.phone,
-        neighborhood:o.row.neighborhood,resident_type:o.row.resident_type,
-        arabic_level:o.row.arabic_level,class_id:o.row.class_id,
-        branch_id:o.row.branch_id,photo_path:o.row.photo_path
-      };
+      const core={id:o.row.id,name:o.row.name,father_name:o.row.father_name,mother_name:o.row.mother_name,guardian_name:o.row.guardian_name,phone:o.row.phone,neighborhood:o.row.neighborhood,resident_type:o.row.resident_type,arabic_level:o.row.arabic_level,class_id:o.row.class_id,branch_id:o.row.branch_id,photo_path:o.row.photo_path};
       const res2=await sb.from('students').upsert(core);
       error=res2.error;
     }
     if(error){
-      if(error.code||error.status){const r=LS('rej')||[];r.push({t:o.t,msg:error.message});setLS('rej',r);outbox.shift()}else break;
+      if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
     }else outbox.shift();
     setLS('outbox',outbox);
   }
@@ -764,10 +768,11 @@ function badge(){const e=$('#bd');if(e)e.textContent=(navigator.onLine?'🟢 '+T
 window.addEventListener('online',()=>{badge();flush()});window.addEventListener('offline',badge);setInterval(flush,20000);
 const needNet=()=>navigator.onLine||(alert('Offline'),false);
 
+/* ---------- النماذج والنوافذ المنبثقة ---------- */
 let FC=null,FF=[];
 function form(title,fields,cb){
   FF=fields;FC=cb;
-  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${fields.map((f,i)=>`<label>${f.l}</label>`+(f.o?`<select id="f${i}" ${f.id?`data-fid="${f.id}"`:''}>${f.o.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(f.v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t==='textarea'?`<textarea id="f${i}" rows="3">${esc(f.v)}</textarea>`:`<input id="f${i}" type="${f.t||'text'}" ${f.t==='file'?'accept="image/*,.pdf"':`value="${esc(f.v)}"`}>`)).join('')}<div style="display:flex;gap:8px;margin-top:6px"><button style="flex:1;justify-content:center" onclick="subF()">✓</button><button class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button></div></div></div>`;
+  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${fields.map((f,i)=>`<label>${f.l}</label>`+(f.o?`<select id="f${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(f.v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t==='textarea'?`<textarea id="f${i}" rows="3">${esc(f.v)}</textarea>`:`<input id="f${i}" type="${f.t||'text'}" ${f.t==='file'?'accept="image/*,.pdf"':`value="${esc(f.v)}"`}>`)).join('')}<div style="display:flex;gap:8px;margin-top:6px"><button style="flex:1;justify-content:center" onclick="subF()">✓</button><button class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button></div></div></div>`;
 }
 function showModal(title,html){
   $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${html}<button class="o" style="width:100%;justify-content:center;margin-top:10px" onclick="closeF()">✕</button></div></div>`;
@@ -781,6 +786,7 @@ async function subF(){
 async function upload(bucket,path,file){const {error}=await sb.storage.from(bucket).upload(path,file,{upsert:true});if(error){alert(error.message);return false}return true}
 const ext=f=>((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''))||'bin';
 
+/* ---------- ترويسة الشعار والطباعة وتصدير CSV ---------- */
 function renderLogo(){
   if(cfg.logo_path)return `<img src="${URL_}/storage/v1/object/public/branding/${esc(cfg.logo_path)}" style="width:100%!important;height:100%!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;display:block" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`;
   return OFFICIAL_LOGO_SVG;
@@ -800,6 +806,7 @@ function exportCSV(filename,headers,rows){
 
 function getSunday(){const d=new Date();d.setDate(d.getDate()-d.getDay());return d.toISOString().split('T')[0]}
 
+/* ---------- حساب نسبة الغياب التلقائية والتحذير عند >= 30% ---------- */
 function calcStudentAbsenceStats(sid){
   const recs=(D.att||[]).filter(a=>a.student_id===sid&&a.class_id);
   const total=recs.length;
@@ -814,29 +821,14 @@ function getHighAbsenceStudents(){
   }).filter(x=>x.absStats.critical);
 }
 
-function nextMatricule(){
-  let maxNum=0;
-  (D.st||[]).forEach(s=>{
-    const m=String(s.matricule||'').match(/(\d+)/);
-    if(m){const n=parseInt(m[1],10);if(n>maxNum)maxNum=n;}
-  });
-  return 'GAN-'+String(maxNum+1).padStart(4,'0');
-}
-function getScopedClasses(){
-  const list=D.cl||[];
-  if(!me)return list;
-  if(me.role==='branch_manager'&&me.branch_id){
-    return list.filter(c=>c.branch_id===me.branch_id);
-  }
-  return list;
-}
+function nextMatricule(){const n=(D.st||[]).length+1;return 'GAN-'+String(n).padStart(4,'0')}
 function classPicker(onchangeFn){
-  const classes=getScopedClasses();
-  if(!classes.length)return '<p class="sub">—</p>';
-  if(!selClass||!classes.some(c=>c.id===selClass)){selClass=classes[0].id;setLS('selClass',selClass)}
-  return `<select onchange="selClass=this.value;setLS('selClass',selClass);${onchangeFn}">${classes.map(c=>`<option value="${c.id}" ${c.id===selClass?'selected':''}>${esc(c.name)} (${c.section==='women'?'نسوة':'رجال'})</option>`).join('')}</select>`;
+  if(!D.cl||!D.cl.length)return '<p class="sub">—</p>';
+  if(!selClass||!D.cl.some(c=>c.id===selClass)){selClass=D.cl[0].id;setLS('selClass',selClass)}
+  return `<select onchange="selClass=this.value;setLS('selClass',selClass);${onchangeFn}">${D.cl.map(c=>`<option value="${c.id}" ${c.id===selClass?'selected':''}>${esc(c.name)} (${c.section==='women'?'نسوة':'رجال'})</option>`).join('')}</select>`;
 }
 
+/* ---------- نظام التسجيل والدخول ---------- */
 function loginView(mode){
   mode=mode||'login';
   let body='';
@@ -867,9 +859,10 @@ function loginView(mode){
     <button style="width:100%;justify-content:center" onclick="doForgot()">${T('reset_btn')}</button>
     <p class="sub" style="text-align:center;margin-top:10px"><a href="javascript:void(0)" onclick="loginView('login')" style="color:var(--p);font-weight:700">${T('login')}</a></p>`;
   }else if(mode==='recovery'){
-    body=`<h2>🔒 Nouveau mot de passe / كلمة مرور جديدة</h2>
-    <input id="npw" type="password">
-    <button style="width:100%;justify-content:center" onclick="doUpdatePass()">✓</button>`;
+    body=`<h2>🔒 كلمة مرور جديدة / Nouveau mot de passe</h2>
+    <label>كلمة المرور الجديدة (6 أحرف على الأقل)</label><input id="npw" type="password" autocomplete="new-password">
+    <label>تأكيد كلمة المرور</label><input id="npw2" type="password" autocomplete="new-password">
+    <button style="width:100%;justify-content:center" onclick="doUpdatePass()">✓ حفظ كلمة المرور</button>`;
   }
   $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
   <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select></div></header>
@@ -905,18 +898,17 @@ async function doForgot(){
 }
 async function doUpdatePass(){
   if(!needNet())return;
-  const pw=$('#npw').value;if(pw.length<6)return;
+  const pw=$('#npw').value;
+  if(pw.length<6)return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+  if(pw!==$('#npw2').value)return toast('تأكيد كلمة المرور غير مطابق');
   const {error}=await sb.auth.updateUser({password:pw});
-  if(error)return alert(error.message);
-  recoveryDetected=false;
+  if(error)return toast('تعذر تغيير كلمة المرور: '+error.message);
+  window.__recovery=false;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  toast('✅ تم تغيير كلمة المرور بنجاح');
   boot();
 }
-sb.auth.onAuthStateChange((ev)=>{
-  if(ev==='PASSWORD_RECOVERY'){
-    showResetPasswordModal();
-    loginView('recovery');
-  }
-});
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){window.__recovery=true;loginView('recovery')}});
 async function logout(){
   if(!confirm(LANG==='fr'?'Voulez-vous vous déconnecter ?':LANG==='en'?'Log out?':'هل تريد تسجيل الخروج؟'))return;
   try{await sb.auth.signOut()}catch(e){}
@@ -926,24 +918,32 @@ async function logout(){
   loginView('login');
 }
 
+/* ---------- الهيكل والقائمة المنسدلة الموحدة ---------- */
 function toggleNav(){const d=$('#navDrop');if(d)d.classList.toggle('open')}
 function closeNav(){const d=$('#navDrop');if(d)d.classList.remove('open')}
 
 async function boot(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
-  initPasswordRecoveryListener();
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
-  if(localStorage.getItem('mj_force_login')==='1'&&!recoveryDetected&&!hasRecoveryParamsInUrl()){
+  if(window.__recovery){
+    try{await sb.auth.getSession()}catch(e){}
+    localStorage.removeItem('mj_force_login');
+    return loginView('recovery');
+  }
+  if(window.__linkExpired){
+    window.__linkExpired=false;
+    try{history.replaceState(null,'',location.pathname)}catch(e){}
+    toast('انتهت صلاحية رابط الاستعادة أو استُعمل من قبل. اطلب رابطاً جديداً.');
+    return loginView('forgot');
+  }
+  if(localStorage.getItem('mj_force_login')==='1'){
     me=null;
     try{await sb.auth.signOut()}catch(e){}
     return loginView('login');
   }
   let u=null;
   try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
-  if(recoveryDetected||hasRecoveryParamsInUrl()){
-    showResetPasswordModal();
-  }
   if(!u&&!navigator.onLine&&LS('me')){
     me=LS('me');
   }else{
@@ -965,11 +965,11 @@ async function boot(){
   const firstScreen=groups[0].items[0][0];
   const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
   const dropHtml=groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${T(k)}</span></button>`).join('')).join('')+
-  `<div class="nav-grp">📊 ${reportsLabel}</div>
-   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>
-   <div class="nav-grp">🔗 ${T('reg_portal')}</div>
+  (['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<div class="nav-grp">📊 ${reportsLabel}</div>
+   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
+  (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
    <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
-   <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`;
+   <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`:'');
 
   $('#app').innerHTML=`<header>
     <div class="h-top">
@@ -1012,12 +1012,20 @@ async function go(s){
     if(s==='curriculum')drawCurr();
     if(s==='schedule')drawSched();
     if(s==='finance')drawFinance();
+    if(s==='subjects')drawSubjects();
   }catch(e){m.innerHTML='<div class="card"><p>'+esc(e.message||e)+'</p></div>'}
 }
 
+/* ---------- لوحة القيادة (مترجمة بالكامل للعربية والفرنسية والإنجليزية) ---------- */
 async function vDashboard(){
-  const [st,cl,pf,att,fin]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance')]);
-  D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;
+  const [st,cl,pf,att,fin,gr]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance'),pull('grades')]);
+  D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;D.gr=gr;
+  const apps=['general_manager','education_manager'].includes(me.role)?await pull('teacher_applications'):[];
+  const ym=new Date().toISOString().slice(0,7),attM=att.filter(a=>a.class_id&&String(a.session_date||'').startsWith(ym));
+  const attRate=attM.length?Math.round(attM.filter(a=>a.status==='P'||a.status==='L').length/attM.length*100):null;
+  const pendG=W.includes(me.role)?gr.filter(g=>g.score!=null&&!isGradeApproved(g)).length:0;
+  const pendA=apps.filter(a=>a.status==='submitted'||a.status==='needs_docs').length;
+  const noClass=st.filter(s=>!s.class_id).length,newSt=st.filter(s=>s.resident_type!=='old').length;
   const men=filterStudentsByGender('male').length;
   const women=filterStudentsByGender('female').length;
   const teachers=pf.filter(p=>p.role==='teacher'&&p.status==='active').length;
@@ -1035,6 +1043,13 @@ async function vDashboard(){
       <div class="kpi" style="cursor:pointer" onclick="go('teachers')"><b style="color:var(--g)">${teachers}</b><span class="sub">👨‍🏫 ${T('kpi_teachers')}</span></div>
       <div class="kpi" style="cursor:pointer" onclick="go('classes')"><b style="color:#15803d">${cl.length}</b><span class="sub">🏫 ${T('kpi_classes')}</span></div>
     </div>
+    <div class="kpis">
+      <div class="kpi"><b>${newSt}</b><span class="sub">🆕 طلاب جدد</span></div>
+      <div class="kpi"><b>${st.length-newSt}</b><span class="sub">🔁 طلاب قدامى</span></div>
+      <div class="kpi"><b style="color:#1d4ed8">${attRate===null?'—':attRate+'%'}</b><span class="sub">✅ نسبة الحضور هذا الشهر</span></div>
+      <div class="kpi"><b style="color:${noClass?'#b91c1c':'#15803d'}">${noClass}</b><span class="sub">⚠️ دارسون بلا فصل</span></div>
+    </div>
+    ${(pendG||pendA)?`<div class="kpis" style="grid-template-columns:1fr 1fr">${pendG?`<div class="kpi" style="cursor:pointer" onclick="go('exams')"><b style="color:#b45309">${pendG}</b><span class="sub">📝 درجات بانتظار الاعتماد</span></div>`:''}${pendA?`<div class="kpi" style="cursor:pointer" onclick="go('apps')"><b style="color:#b45309">${pendA}</b><span class="sub">📋 طلبات معلمين تنتظر المراجعة</span></div>`:''}</div>`:''}
     ${WF.includes(me.role)?`<div class="kpis" style="grid-template-columns:1fr 1fr">
       <div class="kpi"><b style="color:#15803d">${income.toLocaleString()} GNF</b><span class="sub">💰 ${T('kpi_inc')}</span></div>
       <div class="kpi"><b style="color:var(--r)">${expense.toLocaleString()} GNF</b><span class="sub">📉 ${T('kpi_exp')}</span></div>
@@ -1047,19 +1062,16 @@ async function vDashboard(){
         ${highAbs.map(s=>`<div style="font-size:.8rem;color:#7f1d1d;padding:3px 0;border-bottom:1px dashed #fecaca">• <b>${esc(s.name)}</b> — نسبة الغياب: <b>${s.absStats.pct}%</b> (${s.absStats.absent}/${s.absStats.total})</div>`).join('')}
       </div>`;
     })()}
-    <div class="toolbar">
-      <button onclick="go('attendance')">✅ ${T('q_att')}</button>
-      <button class="y" onclick="go('exams')">📝 ${T('q_exams')}</button>
-      <button class="i" onclick="go('bulletins')">📜 ${T('q_bul')}</button>
-      <button class="s" onclick="go('schedule')">🗓️ ${T('q_sched')}</button>
-      <button class="o" onclick="location.href='reports.html'">📊 ${LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة'}</button>
-      <button class="o" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>
-    </div>
+    <h3 style="margin:6px 0 8px;font-size:.95rem">⚡ ${LANG==='fr'?'Raccourcis':LANG==='en'?'Shortcuts':'اختصارات سريعة'}</h3>
+    <div class="tiles">${(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>!['dashboard','me'].includes(i[0])).map(([k,ico])=>`<button class="o tile" onclick="go('${k}')"><span style="font-size:1.4rem">${ico}</span><span>${T(k)}</span></button>`).join('')}
+    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}
+    ${W.includes(me.role)?`<button class="o tile" onclick="copyRegLink()"><span style="font-size:1.4rem">🔗</span><span>${T('copy_reg')}</span></button>`:''}</div>
   </div>`;
 }
 
+/* ---------- الجدول الدراسي الشامل ---------- */
 async function vSchedule(){
-  const [cl,sc]=await Promise.all([pull('classes'),pull('schedules')]);D.cl=cl;D.sc=sc;
+  const [cl,sc,sub,pf,st]=await Promise.all([pull('classes'),pull('schedules'),pull('subjects'),pull('profiles'),pull('students')]);D.cl=cl;D.sc=sc;D.sub=sub;D.pf=pf;D.st=st;
   return `<div class="card"><div class="card-h"><h2>🗓️ ${T('schedule')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
@@ -1071,6 +1083,26 @@ async function vSchedule(){
   </div>
   <div id="schedArea"></div></div>`;
 }
+const nzName=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u0652]/g,'').replace(/(^|\s)(ا\/|الشيخ|الاستاذ)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+function isMineName(cell){
+  if(me.role!=='teacher')return false;
+  const a=nzName(cell),b=nzName(me.full_name);
+  return b.split(' ').length>=2&&a.length>2&&(a.includes(b)||b.includes(a));
+}
+function extraSchedHtml(){
+  const mine=me.role==='teacher',nm=r=>{const p=(D.pf||[]).find(x=>x.id===r.teacher_id);return esc(p?p.full_name:r.teacher_name)};
+  const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
+  const own=['student','parent'].includes(me.role)?new Set((D.st||[]).map(s=>s.class_id)):null;
+  let rows=(D.sc||[]).filter(r=>mine?r.teacher_id===me.id:own?own.has(r.class_id):true);
+  if(!rows.length)return mine?'<p class="sub" style="padding:10px">لا توجد حصص مسجّلة باسمك في النظام بعد.</p>':'';
+  const canW=W.includes(me.role);
+  return `<h3 style="margin:14px 0 6px;font-size:.95rem">${mine?'حصصي':'حصص مضافة من النظام (مرتبطة بالمواد والمعلمين)'}</h3>`+tbl(['الفصل','التوقيت','المادة','المعلم',...(canW?['<span class="np">—</span>']:[])],rows.map(r=>{
+    const x=[esc(cn(r.class_id)),esc(r.time_slot),`<b>${esc(r.subject_name)}</b>`,nm(r)];
+    if(canW)x.push(`<span class="np"><button class="d sm" onclick="delSched('${r.id}')">🗑️</button></span>`);
+    return x;
+  }));
+}
+async function delSched(id){if(await delRec('schedules',id)){D.sc=D.sc.filter(r=>r.id!==id);drawSched()}}
 function drawSched(){
   const data=MASTER_SCHED[schedDept]||MASTER_SCHED.men;
   const headerHtml=`<thead>
@@ -1082,25 +1114,27 @@ function drawSched(){
     return `<tr>
       <td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td>
       <td style="font-weight:800;background:#f8fafc"><div class="cell-subj">المادة</div><div class="cell-prof">الشيخ</div></td>
-      ${r.cells.map(c=>`<td><div class="cell-subj">${esc(c[0])}</div><div class="cell-prof">${esc(c[1])}</div></td>`).join('')}
+      ${r.cells.map(c=>`<td${isMineName(c[1])?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(c[0])}</div><div class="cell-prof">${esc(c[1])}</div></td>`).join('')}
     </tr>`;
   }).join('');
   const tableHtml=`<div class="tw"><table>${headerHtml}<tbody>${bodyRows}</tbody></table></div>
   <div style="margin-top:12px;text-align:left;font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">أمين التعليم: أ/ محمد صالح إبراهيم باه</div>`;
-  $('#schedArea').innerHTML=`<div class="pt">${printHead(data.title)}</div>${tableHtml}`;
+  $('#schedArea').innerHTML=`<div class="pt">${printHead(data.title)}</div>${me.role==='teacher'?'<p class="sub np">🟨 الخانات المظللة هي حصصك في الجدول الرسمي.</p>':''}${tableHtml}${extraSchedHtml()}`;
 }
 function addSched(){
+  const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
+  if(!(D.sub||[]).length)return notifyOp('أضف المواد الدراسية وكلّف المعلمين بها أولاً من صفحة المواد','err');
   form(`+ ${T('add')}`,[
-    {k:'class_id',l:'Classe / الفصل',o:(D.cl||[]).map(c=>[c.id,c.name]),v:selClass},
-    {k:'time',l:'Horaire / التوقيت *',req:1},
-    {k:'subj',l:'Matière / المادة *',req:1},
-    {k:'teacher',l:'Enseignant / الشيخ *',req:1}
+    {k:'sid',l:'المادة (الفصل — المادة — المعلم) *',o:D.sub.map(x=>{const t=(D.pf||[]).find(p=>p.id===x.teacher_id);return[x.id,cn(x.class_id)+' — '+x.name+(t?' — '+t.full_name:'')]}),req:1},
+    {k:'time',l:'التوقيت (مثال: الأحد 8h00 - 9h00) *',req:1}
   ],async v=>{
-    const row={id:crypto.randomUUID(),class_id:v.class_id,time_slot:v.time,subject_name:v.subj,teacher_name:v.teacher};
-    D.sc.push(row);await save('schedules',row);toast('✓');
+    const sb_=D.sub.find(x=>x.id===v.sid),t=(D.pf||[]).find(p=>p.id===sb_.teacher_id);
+    const row={id:crypto.randomUUID(),class_id:sb_.class_id,time_slot:v.time,subject_name:sb_.name,teacher_id:sb_.teacher_id||null,teacher_name:t?t.full_name:''};
+    D.sc.push(row);await save('schedules',row);notifyOp('✅ تمت إضافة الحصة وربطها بالمعلم ✓','ok');drawSched();
   });
 }
 
+/* ---------- المنهج الدراسي الشامل ---------- */
 async function vCurriculum(){
   const [cl,cu]=await Promise.all([pull('classes'),pull('curriculum')]);D.cl=cl;D.cu=cu;
   const stages=Object.keys(MASTER_CURR);
@@ -1143,22 +1177,21 @@ function addCurr(){
   });
 }
 
+/* ---------- صفحات الطلاب والطالبات ---------- */
 async function vStudentsM(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
-  const scopedCl=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👨 ${T('students_m')} <span class="badge n" id="cnt">0</span></h2>
   <div class="toolbar np">${W.includes(me.role)?`<button onclick="editStudent(null,'male')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('male')">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('male')">
-  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('male')"><option value="">${T('all_classes')}</option>${scopedCl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('male')"><option value="">${T('all_classes')}</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
 }
 async function vStudentsF(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
-  const scopedCl=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👩 ${T('students_f')} <span class="badge w" id="cnt">0</span></h2>
   <div class="toolbar np">${W.includes(me.role)?`<button class="y" onclick="editStudent(null,'female')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('female')">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('female')">
-  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${scopedCl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
 }
 
@@ -1170,13 +1203,10 @@ function isCurrentStudentRecord(s){
   return false;
 }
 function getScopedStudents(){
-  let list = D.st || [];
+  const list = D.st || [];
   if(me && me.role === 'student'){
     const own = list.filter(isCurrentStudentRecord);
     return own.length ? own : [];
-  }
-  if(me && me.role === 'branch_manager' && me.branch_id){
-    list = list.filter(s=>s.branch_id === me.branch_id);
   }
   return list;
 }
@@ -1253,45 +1283,26 @@ async function viewPhoto(p){
   const {data}=await sb.storage.from('photos').createSignedUrl(p,300);
   if(data&&data.signedUrl)window.open(data.signedUrl,'_blank');else alert('Error');
 }
-function getEligibleClassesForStudent(gender,branchId){
-  const sec=gender==='female'?'women':'men';
-  return (D.cl||[]).filter(c=>{
-    const okSec=!c.section || c.section===sec;
-    const okBr=!branchId || !c.branch_id || c.branch_id===branchId;
-    return okSec && okBr;
-  });
-}
 function editStudent(id,defaultGender){
   if(!W.includes(me.role))return alert(T('no_perm'));
-  const isNew=!id;
-  const s=id?Object.assign({},D.st.find(x=>x.id===id)):{gender:defaultGender||'male',matricule:nextMatricule(),age_group:'21 - 30 سنة',resident_type:'new'};
-  const fixedMatricule=isNew?(s.matricule||nextMatricule()):s.matricule;
-  const initialGender=s.gender||defaultGender||'male';
-  const initialBranch=s.branch_id||(me.role==='branch_manager'?me.branch_id:'')||(D.br[0]&&D.br[0].id)||'';
-  const eligibleClasses=getEligibleClassesForStudent(initialGender,initialBranch);
-
+  const s=id?D.st.find(x=>x.id===id):{gender:defaultGender||'male',age_group:'21 - 30 سنة',resident_type:'new'};
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
-    {k:'matricule',l:'Matricule / الرقم التسجيلي (ثابت)',v:fixedMatricule||''},
-    {k:'global_id',l:'Global ID',v:s.global_id||''},
-    {k:'name',l:`${T('name')} *`,v:s.name||'',req:1},
-    {k:'gender',l:'Sexe / الجنس',o:[['male','M / طالب (ذكر)'],['female','F / طالبة (أنثى)']],v:initialGender},
+    {k:'matricule',l:'Matricule / الرقم التسجيلي (اتركه فارغاً للترقيم التلقائي الفريد)',v:s.matricule||''},
+    {k:'global_id',l:'Global ID',v:s.global_id},
+    {k:'name',l:`${T('name')} *`,v:s.name,req:1},
+    {k:'gender',l:'Sexe / الجنس',o:[['male','M / طالب (ذكر)'],['female','F / طالبة (أنثى)']],v:s.gender||defaultGender||'male'},
     {k:'age_group',l:'Tranche d\'âge / الفئة العمرية',o:AGE_GROUPS.map(a=>[a,a]),v:s.age_group||'21 - 30 سنة'},
-    {k:'father_name',l:'Père / اسم الأب',v:s.father_name||''},
-    {k:'mother_name',l:'Mère / اسم الأم',v:s.mother_name||''},
-    {k:'guardian_name',l:'Tuteur / ولي الأمر',v:s.guardian_name||''},
-    {k:'phone',l:T('phone'),t:'tel',v:s.phone||''},
-    {k:'neighborhood',l:'Quartier / العنوان',v:s.neighborhood||''},
+    {k:'father_name',l:'Père / اسم الأب',v:s.father_name},
+    {k:'mother_name',l:'Mère / اسم الأم',v:s.mother_name},
+    {k:'guardian_name',l:'Tuteur / ولي الأمر',v:s.guardian_name},
+    {k:'phone',l:T('phone'),t:'tel',v:s.phone},
+    {k:'neighborhood',l:'Quartier / العنوان',v:s.neighborhood},
     {k:'resident_type',l:'Statut / حالة الطالب',o:[['new',T('st_new')],['old',T('st_old')]],v:s.resident_type||'new'},
     {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:Object.entries(LVL),v:s.arabic_level||'beginner'},
-    {k:'class_id',l:'Classe / الفصل المناسب للجنس والفرع',o:[['','—'],...eligibleClasses.map(c=>[c.id,`${c.name} (${c.section==='women'?'نسوة':'رجال'})`])],v:eligibleClasses.some(c=>c.id===s.class_id)?(s.class_id||''):''},
+    {k:'class_id',l:'Classe / الفصل',o:[['','—'],...D.cl.map(c=>[c.id,c.name])],v:s.class_id||''},
     {k:'photo',l:'Photo / PDF',t:'file'}
   ],async v=>{
     const cls=D.cl.find(c=>c.id===v.class_id),photo=v.photo;delete v.photo;
-    const chosenGender=v.gender||'male';
-    const chosenSection=chosenGender==='female'?'women':'men';
-    if(cls && cls.section && cls.section!==chosenSection){
-      return notifyOp('⚠️ لا يجوز تسجيل طالب في فصل إناث أو طالبة في فصل ذكور','err');
-    }
     const gidClean=(v.global_id||'').trim();
     if(gidClean){
       const existingStudents=D.st||(LS('t_students')||[]);
@@ -1300,22 +1311,16 @@ function editStudent(id,defaultGender){
         return notifyOp(`⚠️ رقم Global ID (${gidClean}) مسجل مسبقاً للطالب: ${dupGid.name||'-'} — لا يُسمح بتكراره`,'err');
       }
     }
-    const matClean=(v.matricule||'').trim()||fixedMatricule||nextMatricule();
-    const row=Object.assign({},s,v,{
-      id:s.id||crypto.randomUUID(),
-      matricule:matClean,
-      global_id:gidClean||null,
-      gender:chosenGender,
-      section:chosenSection,
-      class_id:v.class_id||null
-    });
-    row.branch_id=(cls&&cls.branch_id)||s.branch_id||(me.role==='branch_manager'?me.branch_id:null)||(D.br[0]&&D.br[0].id);
+    const matClean=(v.matricule||'').trim();
+    if(matClean){
+      const dm=(D.st||[]).find(x=>x.id!==s.id&&String(x.matricule||'').trim().toLowerCase()===matClean.toLowerCase());
+      if(dm)return notifyOp(`⚠️ الرقم التسجيلي (${matClean}) مسجل مسبقاً للطالب: ${dm.name||'-'} — لا يُسمح بتكراره`,'err');
+    }
+    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),matricule:matClean||null,global_id:gidClean||null,class_id:v.class_id||null});
+    row.branch_id=s.branch_id||(cls&&cls.branch_id)||me.branch_id||(D.br[0]&&D.br[0].id);
     if(!row.branch_id)return alert('No branch');
     if(photo&&navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}
     await save('students',row);
-    const idx=(D.st||[]).findIndex(x=>x.id===row.id);
-    if(idx>=0)D.st[idx]=Object.assign({},D.st[idx],row);
-    else (D.st=D.st||[]).push(row);
     notifyOp(`✅ تم حفظ بيانات الطالب (${row.name}) بنجاح ✓`,'ok');
     go(row.gender==='female'?'students_f':'students_m');
   });
@@ -1334,6 +1339,7 @@ async function signPhotos(){
   (data||[]).forEach(d=>{if(d.signedUrl)els.filter(e=>e.dataset.p===d.path).forEach(e=>e.innerHTML=`<img src="${d.signedUrl}">`)});
 }
 
+/* ---------- باقي الصفحات ---------- */
 async function vBulletins(){
   const [st,cl,sub,gr,att]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;
@@ -1349,9 +1355,8 @@ async function vBulletins(){
   </div></div><div id="bulArea"></div></div>`;
 }
 function drawBulletin(){
-  const scopedCl=getScopedClasses();
-  if(!scopedCl.length)return;
-  const cls=scopedCl.find(c=>c.id===selClass)||{};
+  if(!D.cl||!D.cl.length)return;
+  const cls=D.cl.find(c=>c.id===selClass)||{};
   const scopedSt=getScopedStudents();
   const list=(me && me.role === 'student' ? scopedSt : scopedSt.filter(s=>s.class_id===selClass)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   const selEl=$('#bulStSel');
@@ -1390,7 +1395,7 @@ function drawBulletin(){
       Bulletin de Notes • 2026 - 2027 • ${selTerm==='term1'?'Semestre 1 / الفصل الأول':'Semestre 2 / الفصل الثاني'}
     </div>
     <div class="bul-meta">
-      <div><span class="sub">Matricule:</span> <b>${esc(st.matricule||'GAN-0001')}</b></div>
+      <div><span class="sub">Matricule:</span> <b>${esc(st.matricule||'-')}</b></div>
       <div><span class="sub">${T('name')}:</span> <b>${esc(st.name)}</b></div>
       <div><span class="sub">Sexe:</span> <b>${st.gender==='female'?'F':'M'}</b></div>
       <div><span class="sub">Classe:</span> <b>${esc(cls.name)}</b></div>
@@ -1415,9 +1420,8 @@ async function vHonor(){
   return `<div class="card"><div class="card-h"><h2>🏆 ${T('honor')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><div class="np">${classPicker('drawHonor()')}</div><div id="honorArea"></div></div>`;
 }
 function drawHonor(){
-  const scopedCl=getScopedClasses();
-  if(!scopedCl.length)return;
-  const cls=scopedCl.find(c=>c.id===selClass)||{};
+  if(!D.cl||!D.cl.length)return;
+  const cls=D.cl.find(c=>c.id===selClass)||{};
   const honorSource=(me && me.role === 'student') ? getScopedStudents() : getScopedStudents().filter(s=>s.class_id===selClass);
   const ranked=honorSource.map(st=>{
     const sum=D.gr.filter(g=>g.class_id===selClass&&g.term===selTerm&&g.student_id===st.id&&g.score!=null).reduce((a,b)=>a+Number(b.score),0);
@@ -1451,7 +1455,7 @@ function drawProfAtt(){
 async function setProfAtt(tid,status){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>!x.class_id&&x.session_date===selDate&&x.student_id===tid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||crypto.randomUUID(),class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('pa|'+selDate+'|'+tid),class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   const prof=(D.pf||[]).find(p=>p.id===tid)||{};
@@ -1467,11 +1471,7 @@ async function vFinance(){
   <div id="finArea"></div></div>`;
 }
 function drawFinance(){
-  let list=(D.fin||[]).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-  if(me.role==='branch_manager'&&me.branch_id){
-    const branchStudentIds=new Set((D.st||[]).filter(s=>s.branch_id===me.branch_id).map(s=>s.id));
-    list=list.filter(f=>!f.student_id || branchStudentIds.has(f.student_id));
-  }
+  const list=(D.fin||[]).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
   const inc=list.filter(x=>x.kind==='payment').reduce((a,b)=>a+Number(b.amount||0),0);
   const exp=list.filter(x=>x.kind==='expense').reduce((a,b)=>a+Number(b.amount||0),0);
   const canW=WF.includes(me.role);
@@ -1491,9 +1491,8 @@ function drawFinance(){
     }));
 }
 function addFin(kind){
-  const eligibleStudents=(me.role==='branch_manager'&&me.branch_id)?(D.st||[]).filter(s=>s.branch_id===me.branch_id):(D.st||[]);
   form(kind==='payment'?'+ Paiement':'+ Dépense',[
-    ...(kind==='payment'?[{k:'student_id',l:'Étudiant',o:[['','—'],...eligibleStudents.map(s=>[s.id,`${s.matricule||''} ${s.name}`])]}]:[]),
+    ...(kind==='payment'?[{k:'student_id',l:'Étudiant',o:[['','—'],...(D.st||[]).map(s=>[s.id,`${s.matricule||''} ${s.name}`])]}]:[]),
     {k:'amount',l:'Montant (GNF) *',t:'number',req:1},
     {k:'note',l:'Libellé *',req:1}
   ],async v=>{
@@ -1523,22 +1522,36 @@ async function delFin(id){if(await delRec('finance',id))go('finance')}
 
 async function vParents(){
   const [pf,st,br]=await Promise.all([pull('profiles'),pull('students'),pull('branches')]);D.pf=pf;D.st=st;D.br=br;
+  try{const r=await sb.from('parent_students').select('*');D.ps=r.data||[]}catch(e){D.ps=D.ps||[]}
   return `<div class="card"><div class="card-h"><h2>👪 ${T('parents')} <span class="badge n" id="pcnt">0</span></h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><input class="np" id="pq" placeholder="${T('search')}" oninput="drawParents()"><div id="pl"></div></div>`;
 }
 function drawParents(){
   const q=($('#pq').value||'').trim();
-  const scopedStudents=getScopedStudents();
   const regParents=D.pf.filter(p=>p.role==='parent'||p.requested_role==='parent');
   const guardianMap={};
-  scopedStudents.forEach(s=>{if(s.guardian_name){const k=s.guardian_name+'_'+(s.phone||'');if(!guardianMap[k])guardianMap[k]={name:s.guardian_name,phone:s.phone,kids:[]};guardianMap[k].kids.push(s.name)}});
+  D.st.forEach(s=>{if(s.guardian_name){const k=s.guardian_name+'_'+(s.phone||'');if(!guardianMap[k])guardianMap[k]={name:s.guardian_name,phone:s.phone,kids:[]};guardianMap[k].kids.push(s.name)}});
   const autoList=Object.values(guardianMap);
   const canW=W.includes(me.role);
   const fReg=regParents.filter(p=>[p.full_name,p.phone].join(' ').includes(q));
   const fAuto=autoList.filter(g=>[g.name,g.phone,g.kids.join(' ')].join(' ').includes(q));
   $('#pcnt').textContent=fReg.length+fAuto.length;
-  let html=fReg.map(p=>`<div class="row"><div><b>${esc(p.full_name)}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'}</div></div><div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canW?`<button class="o sm" onclick="editUser('${p.id}')">✏️</button>`:''}</div></div>`).join('');
+  let html=fReg.map(p=>`<div class="row"><div><b>${esc(p.full_name)}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'}</div><div style="margin-top:4px">${(D.ps||[]).filter(x=>x.parent_id===p.id).map(x=>{const k=D.st.find(s=>s.id===x.student_id);return k?`<span class="badge i">${esc(k.name)}${canW?` <a href="#" onclick="unlinkChild('${p.id}','${k.id}');return false">✕</a>`:''}</span> `:''}).join('')||'<span class="sub">لا أبناء مرتبطون</span>'}</div></div><div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canW?`<button class="y sm" onclick="linkChild('${p.id}')">🔗</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button>`:''}</div></div>`).join('');
   html+=fAuto.map(g=>`<div class="row"><div><b>${esc(g.name)}</b><div class="sub">📱 ${esc(g.phone)||'-'} • ${esc(g.kids.join('، '))}</div></div></div>`).join('');
   $('#pl').innerHTML=`<div class="pl">${html||'<p class="sub">0</p>'}</div><div class="pt">${printHead(T('parents'))}${tbl(['#',T('name'),T('phone'),'Enfants'],autoList.map((g,i)=>[i+1,esc(g.name),esc(g.phone),esc(g.kids.join('، '))]))}</div>`;
+}
+
+function linkChild(pid){
+  form('ربط ابن/ابنة بولي الأمر',[{k:'sid',l:'الطالب / الطالبة *',o:D.st.map(s=>[s.id,s.name+(s.guardian_name?' (ولي: '+s.guardian_name+')':'')]),req:1}],async v=>{
+    if(!needNet())return;
+    const {error}=await sb.from('parent_students').insert({parent_id:pid,student_id:v.sid});
+    if(error)return notifyOp(error.code==='23505'?'مرتبط من قبل':error.message,'err');
+    notifyOp('✅ تم الربط ✓','ok');go('parents');
+  });
+}
+async function unlinkChild(pid,sid){
+  if(!needNet()||!confirm('إلغاء ربط الابن بولي الأمر؟'))return;
+  const {error}=await sb.from('parent_students').delete().eq('parent_id',pid).eq('student_id',sid);
+  if(error)return notifyOp(error.message,'err');go('parents');
 }
 
 async function vTeachers(){
@@ -1548,13 +1561,9 @@ async function vTeachers(){
 function drawTeachers(){
   const q=($('#tq').value||'').trim();
   const bn=id=>(D.br.find(b=>b.id===id)||{}).name||'-';
-  const list=D.pf.filter(p=>{
-    const isT=p.role==='teacher'||p.requested_role==='teacher';
-    const okBr=me.role!=='branch_manager'||!me.branch_id||p.branch_id===me.branch_id;
-    return isT&&okBr&&[p.full_name,p.phone].join(' ').includes(q);
-  });
+  const list=D.pf.filter(p=>(p.role==='teacher'||p.requested_role==='teacher')&&[p.full_name,p.phone].join(' ').includes(q));
   $('#tcnt').textContent=list.length;
-  const canW=me.role==='general_manager'||me.role==='education_manager'||me.role==='branch_manager';
+  const canW=me.role==='general_manager'||me.role==='education_manager';
   $('#tl').innerHTML=(list.length?`<div class="pl">${list.map(p=>{
     const docs=D.dc.filter(d=>d.user_id===p.id);
     return `<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'} • ${esc(bn(p.branch_id))} • Docs: ${docs.length}</div></div>
@@ -1585,10 +1594,9 @@ async function vAttendance(){
   <div class="np">${classPicker('drawAtt()')}<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="attDateInp" style="margin:0;flex:1" value="${selDate}" onchange="selDate=this.value;setLS('selDate',selDate);drawAtt()"><button type="button" class="s sm" onclick="selDate=new Date().toISOString().split('T')[0];setLS('selDate',selDate);$('#attDateInp').value=selDate;drawAtt()">📅 اليوم</button></div></div><div id="attArea"></div></div>`;
 }
 function drawAtt(){
-  const scopedCl=getScopedClasses();
-  if(!scopedCl.length)return;
-  const list=getScopedStudents().filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
-  const cls=scopedCl.find(c=>c.id===selClass)||{};
+  if(!D.cl||!D.cl.length)return;
+  const list=D.st.filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const cls=D.cl.find(c=>c.id===selClass)||{};
   let p=0,l=0,e=0,a=0;
   const map={};D.att.filter(x=>x.class_id===selClass&&x.session_date===selDate).forEach(x=>map[x.student_id]=x);
   list.forEach(s=>{const st=(map[s.id]&&map[s.id].status)||'P';if(st==='P')p++;else if(st==='L')l++;else if(st==='E')e++;else a++});
@@ -1616,7 +1624,7 @@ function drawAtt(){
 async function setAtt(sid,status,silent){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>x.class_id===selClass&&x.session_date===selDate&&x.student_id===sid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||crypto.randomUUID(),class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('a|'+selClass+'|'+selDate+'|'+sid),class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   if(!silent){
@@ -1632,14 +1640,14 @@ async function setAtt(sid,status,silent){
   drawAtt();
 }
 async function markAllAtt(){
-  const list=getScopedStudents().filter(s=>s.class_id===selClass);
+  const list=D.st.filter(s=>s.class_id===selClass);
   for(const s of list)await setAtt(s.id,'P',true);
   notifyOp(`✅ تم تحضير جميع طلاب الفصل (${list.length}) بنجاح ✓`,'ok');
 }
 function exportAttCSV(){
-  const cls=getScopedClasses().find(c=>c.id===selClass)||{};
+  const cls=D.cl.find(c=>c.id===selClass)||{};
   const map={};D.att.filter(x=>x.class_id===selClass&&x.session_date===selDate).forEach(x=>map[x.student_id]=x.status);
-  exportCSV(`presence_${cls.name}_${selDate}.csv`,['Class','Date','Matricule','Name','Status'],getScopedStudents().filter(s=>s.class_id===selClass).map(s=>[cls.name,selDate,s.matricule,s.name,map[s.id]||'P']));
+  exportCSV(`presence_${cls.name}_${selDate}.csv`,['Class','Date','Matricule','Name','Status'],D.st.filter(s=>s.class_id===selClass).map(s=>[cls.name,selDate,s.matricule,s.name,map[s.id]||'P']));
 }
 
 async function vExams(){
@@ -1658,10 +1666,9 @@ function isGradeApproved(g){
   return g.approved===true || g.status==='approved';
 }
 function drawExams(){
-  const scopedCl=getScopedClasses();
-  if(!scopedCl.length)return;
-  const cls=scopedCl.find(c=>c.id===selClass)||{};
-  const list=getScopedStudents().filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  if(!D.cl||!D.cl.length)return;
+  const cls=D.cl.find(c=>c.id===selClass)||{};
+  const list=D.st.filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   let subs=D.sub.filter(x=>x.class_id===selClass);
   if(!subs.length)subs=[{id:'def_q',name:'القرآن والتجويد',max_score:20,virtual:1},{id:'def_h',name:'الحديث الشريف',max_score:20,virtual:1},{id:'def_f',name:'التوحيد والفقه',max_score:20,virtual:1}];
   if(!list.length){$('#examsArea').innerHTML='<p class="sub" style="text-align:center;padding:16px">0</p>';return}
@@ -1704,7 +1711,7 @@ async function saveGrade(sid,subjName,val,max){
   let num=val===''?null:Math.max(0,Math.min(max,parseFloat(val)||0));
   const autoApprove=W.includes(me.role);
   const row=Object.assign({},ex,{
-    id:(ex&&ex.id)||crypto.randomUUID(),
+    id:(ex&&ex.id)||detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName),
     class_id:selClass,
     term:selTerm,
     student_id:sid,
@@ -1749,9 +1756,9 @@ async function approveClassGrades(){
   drawExams();
 }
 function exportGradesCSV(){
-  const cls=getScopedClasses().find(c=>c.id===selClass)||{};
+  const cls=D.cl.find(c=>c.id===selClass)||{};
   let subs=D.sub.filter(x=>x.class_id===selClass);if(!subs.length)subs=[{name:'القرآن والتجويد'},{name:'الحديث الشريف'},{name:'التوحيد والفقه'}];
-  exportCSV(`notes_${cls.name}_${selTerm}.csv`,['Matricule','Name',...subs.map(s=>s.name),'Total'],getScopedStudents().filter(s=>s.class_id===selClass).map(st=>{
+  exportCSV(`notes_${cls.name}_${selTerm}.csv`,['Matricule','Name',...subs.map(s=>s.name),'Total'],D.st.filter(s=>s.class_id===selClass).map(st=>{
     let sum=0;const vals=subs.map(sbj=>{const g=D.gr.find(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===st.id&&x.subject_name===sbj.name);if(g&&g.score!=null){sum+=Number(g.score);return g.score}return ''});
     return [st.matricule,st.name,...vals,sum];
   }));
@@ -1759,32 +1766,98 @@ function exportGradesCSV(){
 
 async function vClasses(){
   const [cl,br,st]=await Promise.all([pull('classes'),pull('branches'),pull('students')]);D.cl=cl;D.br=br;D.st=st;
-  const scopedCl=getScopedClasses();
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
   const canW=W.includes(me.role);
   return `<div class="card"><div class="card-h"><h2>🏫 ${T('classes')}</h2><div class="toolbar np">${canW?`<button onclick="editClass()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div><div class="pt">${printHead(T('classes'))}</div>
-  ${tbl(['Classe','Niveau','Section','Centre','Effectif',...(canW?['<span class="np">Actions</span>']:[])],scopedCl.map(c=>{
-    const r=[`<b>${esc(c.name)}</b>`,esc(c.stage),c.section==='women'?'F / نسوة':'H / رجال',esc(bn(c.branch_id)),getScopedStudents().filter(s=>s.class_id===c.id).length];
+  ${tbl(['Classe','Niveau','Section','Centre','Effectif',...(canW?['<span class="np">Actions</span>']:[])],cl.map(c=>{
+    const r=[`<b>${esc(c.name)}</b>`,esc(c.stage),c.section==='women'?'F / نسوة':'H / رجال',esc(bn(c.branch_id)),st.filter(s=>s.class_id===c.id).length];
     if(canW)r.push(`<span class="np"><button class="o sm" onclick="editClass('${c.id}')">✏️</button> <button class="d sm" onclick="delClass('${c.id}')">🗑️</button></span>`);
     return r;
   }))}</div>`;
 }
 function editClass(id){
-  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
-  const c=id?Object.assign({},D.cl.find(x=>x.id===id)):{};
-  const branches=(me.role==='branch_manager'&&me.branch_id)?D.br.filter(b=>b.id===me.branch_id):D.br;
+  const c=id?D.cl.find(x=>x.id===id):{};
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
-    {k:'name',l:'Classe *',v:c.name||'',req:1},
-    {k:'stage',l:'Niveau / المرحلة أو الفئة العمرية',o:[...['الشعب التأسيسية','المرحلة الإعدادية','المرحلة الثانوية'],...AGE_GROUPS].map(x=>[x,x]),v:c.stage||'الشعب التأسيسية'},
-    {k:'section',l:'Section / الجنس',o:[['men','H / رجال (ذكور)'],['women','F / نسوة (إناث)']],v:c.section||'men'},
-    {k:'branch_id',l:'Centre / الفرع',o:branches.map(b=>[b.id,b.name]),v:c.branch_id||(me.role==='branch_manager'?me.branch_id:(branches[0]&&branches[0].id)||'')}
-  ],async v=>{
-    const chosenBranch=(me.role==='branch_manager'&&me.branch_id)?me.branch_id:(v.branch_id||(branches[0]&&branches[0].id)||null);
-    await save('classes',Object.assign({},c,{id:c.id||crypto.randomUUID()},v,{branch_id:chosenBranch}));
-    notifyOp('✅ تم حفظ بيانات الفصل الدراسي بنجاح ✓','ok');go('classes');
-  });
+    {k:'name',l:'Classe *',v:c.name,req:1},
+    {k:'stage',l:'Niveau',o:['الشعب التأسيسية','المرحلة الإعدادية','المرحلة الثانوية'].map(x=>[x,x]),v:c.stage||'الشعب التأسيسية'},
+    {k:'section',l:'Section',o:[['men','H / رجال'],['women','F / نسوة']],v:c.section||'men'},
+    {k:'branch_id',l:'Centre',o:D.br.map(b=>[b.id,b.name]),v:c.branch_id||me.branch_id}
+  ],async v=>{await save('classes',Object.assign({},c,{id:c.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ بيانات الفصل الدراسي بنجاح ✓','ok');go('classes')});
 }
 async function delClass(id){if(await delRec('classes',id))go('classes')}
+
+/* ---------- ملفي الدراسي (للطالب) / أبنائي (لولي الأمر) ---------- */
+async function vMyStudy(){
+  const [st,cl,sub,att,fin,br]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('attendance'),pull('finance'),pull('branches')]);
+  if(!st.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">لم يُربط حسابك بسجل طالب بعد. تواصل مع إدارة المجمع.</p></div>`;
+  const money=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
+  return st.map(k=>{
+    const c=cl.find(x=>x.id===k.class_id)||{},b=br.find(x=>x.id===k.branch_id)||{};
+    const subs=sub.filter(x=>x.class_id===k.class_id);
+    const a=att.filter(x=>x.student_id===k.id&&x.class_id),cnt={P:0,L:0,E:0,A:0};
+    a.forEach(x=>{if(cnt[x.status]!==undefined)cnt[x.status]++});
+    const rate=a.length?Math.round((cnt.P+cnt.L)/a.length*100):null;
+    const abs=a.filter(x=>x.status==='A').map(x=>x.session_date||x.day).filter(Boolean).sort().reverse().slice(0,5);
+    const pays=fin.filter(x=>x.kind==='payment'&&x.student_id===k.id).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
+    const h=t=>`<h3 style="margin:14px 0 6px;font-size:.92rem;color:var(--p)">${t}</h3>`;
+    return `<div class="card"><h2>🎓 ${esc(k.name)}</h2>
+    <div class="sub">${esc(c.name||'بلا فصل')}${b.name?' • '+esc(b.name):''} • ${k.gender==='female'?'طالبة':'طالب'}${k.matricule?' • '+esc(k.matricule):''}</div>
+    <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="o sm" onclick="go('bulletins')">📜 ${T('bulletins')}</button><button class="o sm" onclick="go('schedule')">🗓️ ${T('schedule')}</button><button class="o sm" onclick="go('curriculum')">📚 ${T('curriculum')}</button></div>
+    ${h('المواد والمعلمون')}${subs.length?tbl(['المادة','المعلم'],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):'<p class="sub">لم تُسجَّل مواد لهذا الفصل بعد.</p>'}
+    ${h('الحضور')}${a.length?`<div>حاضر <b>${cnt.P}</b> • متأخر <b>${cnt.L}</b> • بعذر <b>${cnt.E}</b> • غائب <b>${cnt.A}</b> — نسبة الحضور <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">آخر أيام الغياب: ${abs.join('، ')}</div>`:''}`:'<p class="sub">لا يوجد حضور مسجّل بعد.</p>'}
+    ${h('المدفوعات')}${pays.length?`<div>المجموع المدفوع: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl(['التاريخ','المبلغ','ملاحظة'],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):'<p class="sub">لا توجد مدفوعات مسجّلة.</p>'}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- فروع المجمع ---------- */
+async function vBranches(){
+  const [br,cl,st]=await Promise.all([pull('branches'),pull('classes'),pull('students')]);D.br=br;
+  const canW=me.role==='general_manager';
+  return `<div class="card"><div class="card-h"><h2>🏢 ${T('branches')}</h2><div class="toolbar np">${canW?`<button onclick="editBranch()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  ${tbl(['الفرع','الفصول','الدارسون',...(canW?['<span class="np">—</span>']:[])],br.map(b=>{
+    const r=[`<b>${esc(b.name)}</b>`,cl.filter(c=>c.branch_id===b.id).length,st.filter(s=>s.branch_id===b.id).length];
+    if(canW)r.push(`<span class="np"><button class="o sm" onclick="editBranch('${b.id}')">✏️</button> <button class="d sm" onclick="delBranch('${b.id}')">🗑️</button></span>`);
+    return r;
+  }))}${br.length?'':'<p class="sub">لا توجد فروع. اضغط «إضافة».</p>'}</div>`;
+}
+function editBranch(id){
+  const b=id?D.br.find(x=>x.id===id):{};
+  form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[{k:'name',l:'اسم الفرع *',v:b.name,req:1}],
+    async v=>{await save('branches',Object.assign({},b,{id:b.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ الفرع ✓','ok');go('branches')});
+}
+async function delBranch(id){if(await delRec('branches',id))go('branches')}
+
+/* ---------- المواد الدراسية (مرتبطة بالفصل والمعلم) ---------- */
+async function vSubjects(){
+  const [cl,sub,pf]=await Promise.all([pull('classes'),pull('subjects'),pull('profiles')]);D.cl=cl;D.sub=sub;D.pf=pf;
+  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${W.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="np">${classPicker('drawSubjects()')}</div><div id="subArea"></div></div>`;
+}
+function drawSubjects(){
+  if(!D.cl||!D.cl.length){$('#subArea').innerHTML='<p class="sub">أضف فصلاً أولاً من صفحة الفصول.</p>';return}
+  const canW=W.includes(me.role),tn=id=>{const p=D.pf.find(x=>x.id===id);return p?esc(p.full_name):(id?'✔':'<span class="sub">— غير محدد —</span>')};
+  const rows=D.sub.filter(x=>x.class_id===selClass);
+  $('#subArea').innerHTML=rows.length?tbl(['المادة','الدرجة العظمى','المعلم',...(canW?['<span class="np">—</span>']:[])],rows.map(x=>{
+    const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id)];
+    if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
+    return r;
+  })):'<p class="sub" style="padding:14px 0">لا توجد مواد لهذا الفصل.</p>';
+}
+function editSubject(id){
+  const x=id?D.sub.find(y=>y.id===id):{},teachers=D.pf.filter(p=>p.role==='teacher'&&p.status==='active');
+  form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
+    {k:'name',l:'اسم المادة *',v:x.name,req:1},
+    {k:'max_score',l:'الدرجة العظمى',t:'number',v:x.max_score||20},
+    {k:'class_id',l:'الفصل',o:D.cl.map(c=>[c.id,c.name]),v:x.class_id||selClass},
+    {k:'teacher_id',l:'المعلم المكلّف',o:[['','— بدون —'],...teachers.map(p=>[p.id,p.full_name])],v:x.teacher_id||''}
+  ],async v=>{
+    const row=Object.assign({},x,{id:x.id||crypto.randomUUID()},v,{max_score:Number(v.max_score)||20,teacher_id:v.teacher_id||null,teacher_name:((D.pf.find(p=>p.id===v.teacher_id)||{}).full_name)||null});
+    const i=D.sub.findIndex(y=>y.id===row.id);i<0?D.sub.push(row):D.sub[i]=row;
+    await save('subjects',row);notifyOp('✅ تم حفظ المادة ✓','ok');drawSubjects();
+  });
+}
+async function delSubject(id){if(await delRec('subjects',id)){D.sub=D.sub.filter(x=>x.id!==id);drawSubjects()}}
 
 async function vApps(){
   if(!navigator.onLine)return '<div class="card"><p>Offline</p></div>';
@@ -1817,7 +1890,7 @@ async function resubmit(){await sb.from('teacher_applications').update({status:'
 async function refreshMe(){if(needNet())boot()}
 
 async function vUsers(){
-  const [pf,br]=await Promise.all([pull('profiles'),pull('branches')]);D.pf=pf;D.br=br;
+  const [pf,br,st]=await Promise.all([pull('profiles'),pull('branches'),pull('students')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div>
   <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)}</div></div>
@@ -1826,14 +1899,14 @@ async function vUsers(){
 }
 function editUser(id){
   const p=D.pf.find(x=>x.id===id);
-  form(esc(p.full_name),[{k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},{k:'status',l:'Statut',o:Object.entries(STAT),v:p.status},{k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},{k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''}],
-  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
+  form(esc(p.full_name),[{k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},{k:'status',l:'Statut',o:Object.entries(STAT),v:p.status},{k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},{k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''},{k:'student_link',l:'ربط الحساب بسجل طالب (لحسابات الطلاب فقط)',o:[['','— بدون —'],...(D.st||[]).filter(s=>!s.user_id).map(s=>[s.id,s.name])],v:''}],
+  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');if(v.student_link){const r=await sb.from('students').update({user_id:id}).eq('id',v.student_link);if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err')}notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
 }
 
 async function vMe(){
   const rej=LS('rej')||[];
   return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)} • 📱 ${esc(me.phone)}</span></p>
-  <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button><button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button><button class="y" onclick="showResetPasswordModal()">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
+  <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button>${W.includes(me.role)?`<button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>`:''}<button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
   ${rej.length?`${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">Clear</button>`:''}</div>
   ${me.role==='general_manager'?`<div class="card"><h2>🎨 Logo & Nom</h2><div class="print-logo-wrap" style="margin:0 0 8px">${renderLogo()}</div><button onclick="editBrand()">Modifier / تعديل</button></div>`:''}`;
 }
@@ -1845,52 +1918,214 @@ function editBrand(){
   });
 }
 
-function openComplexHome(){
-  const titleAr='المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا';
-  const titleFr='Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée';
-  const titleEn='Franco-Arabic School Complex of Islamic & Arabic Sciences in Guinea';
-  const hTitle = LANG==='fr'?titleFr:(LANG==='en'?titleEn:titleAr);
-  const subTitle = LANG==='fr'?'Portail Officiel • Science - Travail - Progrès':LANG==='en'?'Official Portal • Science - Work - Progress':'البوابة الرسمية للمجمع • علم - عمل - تقدم';
-  const txtLogin = LANG==='fr'?'Connexion':LANG==='en'?'Sign In':'تسجيل الدخول';
-  const txtReg = LANG==='fr'?'Nouvelle inscription':LANG==='en'?'New Registration':'تسجيل حساب جديد';
-  const txtReports = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
-  const txtSched = LANG==='fr'?'Emploi du temps (Fassia)':LANG==='en'?'Schedule (Fassia)':'الجدول الدراسي (فرع فاسيا)';
-  const txtCurr = LANG==='fr'?'Programme officiel':LANG==='en'?'Official Curriculum':'المنهج الدراسي المعتمد';
 
-  $('#app').innerHTML=`<header>
-    <div class="h-top">
-      <div class="logo-box">${renderLogo()}</div>
-      <div class="brand-txt"><h1>${esc(hTitle)}</h1></div>
-      <select class="lang-sel" onchange="setLang(this.value)">
-        <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
-        <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
-        <option value="en" ${LANG==='en'?'selected':''}>EN</option>
-      </select>
-    </div>
-    <div class="h-sub"><span class="role-tag">${esc(subTitle)}</span><span class="bd" id="bd"></span></div>
-  </header>
-  <main>
-    <div class="card" style="text-align:center">
-      <div style="width:86px;height:86px;margin:0 auto 10px;border-radius:50%;background:#fff;border:2.5px solid var(--g);display:flex;align-items:center;justify-content:center;overflow:hidden">${renderLogo()}</div>
-      <h2 style="justify-content:center;color:var(--navy);font-size:1.15rem">${esc(hTitle)}</h2>
-      <p class="sub" style="margin:6px 0 14px;font-weight:700;color:var(--pl)">${LANG==='fr'?'Année scolaire : 2026 - 2027 • Centre Fassia (Hommes & Femmes)':LANG==='en'?'Academic Year: 2026 - 2027 • Fassia Branch (Men & Women)':'العام الدراسي: 2026 - 2027م • فرع فاسيا (قسم الرجال وقسم النسوة)'}</p>
-      <div class="toolbar" style="justify-content:center">
-        <button onclick="loginView('login')">🔐 ${txtLogin}</button>
-        <button class="y" onclick="window.open(regPortalUrl(),'_blank')">📝 ${txtReg}</button>
-        <button class="i" onclick="location.href='reports.html'">📊 ${txtReports}</button>
+function openComplexHome(){
+  const copy = {
+    ar:{
+      title:'المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا',
+      subtitle:'بوابة العلم والتأهيل والتربية',
+      eyebrow:'علم نافع • تأهيل متدرّج • أثر ممتد',
+      headline:'العلم لا يعرف عمراً،<br><em>وطلب العلم رحلة لا تتوقف</em>',
+      intro:'برنامج تعليمي وتربوي يفتح أبواب تعلم اللغة العربية والعلوم الإسلامية للكبار والصغار، ويمنح من فاتتهم فرصة التعلم في الصغر طريقاً منظماً لاكتساب العلم وبناء المعرفة وخدمة المجتمع.',
+      login:'تسجيل الدخول',register:'طلب التسجيل',reports:'التقارير العامة',
+      quick1:'تعليم للكبار والصغار',quick1s:'فرصة للتعلم في مختلف الأعمار',
+      quick2:'لغة عربية وعلوم شرعية',quick2s:'تأسيس علمي وتربوي متدرج',
+      quick3:'تأهيل للدعوة والتعليم',quick3s:'علم ينتفع به المجتمع',
+      who:'رسالة المجمع',whoTitle:'فرصة جديدة لكل من أراد أن يتعلم',
+      whoText:'أُنشئ هذا البرنامج ليكون باباً للتعلم والتأهيل لمن لم تتح لهم فرصة دراسة اللغة العربية والعلوم الإسلامية في مرحلة الطفولة أو الشباب، مع إتاحة مسار تعليمي للصغار أيضاً. فالعمر ليس عائقاً أمام طلب العلم، والبداية المتأخرة خير من الحرمان من التعلم.',
+      point1:'تعليم المبتدئين اللغة العربية من أساسياتها.',
+      point2:'تأصيل المعرفة بالقرآن الكريم والعلوم الإسلامية.',
+      point3:'مراعاة اختلاف الأعمار والمستويات التعليمية.',
+      point4:'إعداد الدارسين للاستفادة من العلم في حياتهم وخدمة مجتمعهم.',
+      audience:'لمن هذا البرنامج؟',audienceDesc:'مسارات تعليمية تراعي اختلاف الأعمار والخلفيات العلمية.',
+      adult:'الكبار ومن فاتتهم فرصة التعلم',adultText:'للرجال والنساء الذين لم يدرسوا العربية أو أساسيات العلوم الشرعية في صغرهم، ويرغبون في البدء أو استكمال مسيرتهم العلمية.',
+      youth:'الشباب والناشئة',youthText:'للشباب الذين يريدون بناء أساس متين في اللغة العربية والعلوم الإسلامية، والاستعداد لمواصلة التعلم.',
+      children:'الصغار',childrenText:'مسار تأسيسي يساعد الأطفال على اكتساب اللغة والمعارف الإسلامية بالتدرج والرعاية التربوية.',
+      achievement:'ثمرة التجربة وأثرها',achievementTitle:'تأهيل أثمر عن تخريج دعاة',
+      achievementText:'لقد حقق هذا البرنامج نجاحاً ملموساً، وتخرّج فيه عدد من الدعاة الذين تلقوا التأهيل العلمي فيه، ثم حملوا ما تعلموه إلى مجتمعاتهم. وهذه الثمرة تعكس قيمة إتاحة التعليم لمن لم تتح لهم فرصته في سن مبكرة، وتؤكد أن الاستثمار في العلم يصنع أثراً يتجاوز مقاعد الدراسة.',
+      programs:'مجالات التعلم',programsDesc:'يتدرج الدارس في مجموعة من العلوم والمهارات وفق البرنامج والمستوى الدراسي.',
+      p1:'اللغة العربية',p1d:'القراءة والكتابة والتعبير والنحو والصرف.',
+      p2:'القرآن الكريم',p2d:'التلاوة والحفظ والتجويد والتفسير بحسب المستوى.',
+      p3:'العلوم الشرعية',p3d:'التوحيد والفقه والحديث والسيرة والآداب.',
+      p4:'التربية والسلوك',p4d:'ترسيخ الأخلاق والانضباط والمسؤولية.',
+      p5:'التأهيل العلمي',p5d:'بناء أساس يساعد الدارس على مواصلة طلب العلم.',
+      p6:'الدعوة والتعليم',p6d:'إعداد من يمتلك العلم والقدرة على نفع الآخرين.',
+      closing:'ابدأ رحلتك في طلب العلم اليوم',closingText:'سواء كنت في بداية الطريق أو ترغب في استدراك ما فاتك، فإن باب التعلم مفتوح.',
+      footer:'المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا',
+      sched:'الجدول الدراسي',curr:'المنهج الدراسي المعتمد'
+    },
+    fr:{
+      title:'Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée',
+      subtitle:'Portail du savoir, de la formation et de l’éducation',
+      eyebrow:'Savoir utile • Formation progressive • Impact durable',
+      headline:'Le savoir n’a pas d’âge,<br><em>apprendre est un chemin sans fin</em>',
+      intro:'Un programme éducatif qui ouvre l’accès à la langue arabe et aux sciences islamiques aux adultes comme aux jeunes. Il offre à ceux qui n’ont pas pu étudier durant leur enfance une voie structurée pour apprendre, se former et servir leur communauté.',
+      login:'Connexion',register:'Demande d’inscription',reports:'Rapports généraux',
+      quick1:'Adultes et jeunes',quick1s:'Apprendre à tout âge',
+      quick2:'Arabe et sciences islamiques',quick2s:'Un apprentissage progressif',
+      quick3:'Formation à l’enseignement et à la da‘wa',quick3s:'Un savoir utile à la société',
+      who:'Notre mission',whoTitle:'Une nouvelle chance pour toute personne désireuse d’apprendre',
+      whoText:'Ce programme a été conçu pour offrir une possibilité d’apprentissage et de formation à ceux qui n’ont pas eu l’occasion d’étudier la langue arabe et les sciences islamiques pendant leur enfance ou leur jeunesse, tout en accueillant également les plus jeunes. L’âge ne doit pas être un obstacle à la recherche du savoir.',
+      point1:'Apprentissage de l’arabe à partir des bases.',
+      point2:'Formation au Coran et aux sciences islamiques.',
+      point3:'Prise en compte des âges et des niveaux différents.',
+      point4:'Aider les apprenants à mettre leur savoir au service de la communauté.',
+      audience:'À qui s’adresse le programme ?',audienceDesc:'Des parcours adaptés aux âges et aux niveaux de départ.',
+      adult:'Adultes et personnes ayant manqué cette occasion',adultText:'Pour les hommes et les femmes qui n’ont pas étudié l’arabe ou les bases des sciences islamiques dans leur jeunesse et souhaitent commencer ou reprendre leurs études.',
+      youth:'Jeunes et adolescents',youthText:'Pour les jeunes qui souhaitent acquérir de solides bases en langue arabe et en sciences islamiques.',
+      children:'Enfants',childrenText:'Un parcours fondamental pour développer progressivement la langue et les connaissances islamiques avec un accompagnement éducatif.',
+      achievement:'Les fruits de cette expérience',achievementTitle:'Un programme qui a formé des prédicateurs',
+      achievementText:'Ce programme a connu une réussite notable : plusieurs prédicateurs y ont été formés et diplômés. Ils ont ensuite pu transmettre les connaissances acquises au sein de leurs communautés. Ce résultat montre l’importance de rendre l’apprentissage accessible à ceux qui n’ont pas eu cette possibilité dès leur jeune âge.',
+      programs:'Domaines d’apprentissage',programsDesc:'Les apprenants progressent selon le programme et leur niveau.',
+      p1:'Langue arabe',p1d:'Lecture, écriture, expression, grammaire et morphologie.',
+      p2:'Saint Coran',p2d:'Récitation, mémorisation, tajwid et explication selon le niveau.',
+      p3:'Sciences islamiques',p3d:'Tawhid, fiqh, hadith, biographie et bonnes manières.',
+      p4:'Éducation et comportement',p4d:'Valeurs, discipline et responsabilité.',
+      p5:'Formation scientifique',p5d:'Des bases solides pour poursuivre l’apprentissage.',
+      p6:'Da‘wa et enseignement',p6d:'Préparer ceux qui souhaitent transmettre le savoir.',
+      closing:'Commencez votre parcours dès aujourd’hui',closingText:'Que vous débutiez ou souhaitiez rattraper les études manquées, la porte du savoir reste ouverte.',
+      footer:'Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée',
+      sched:'Emploi du temps',curr:'Programme officiel'
+    },
+    en:{
+      title:'Franco-Arabic School Complex of Islamic and Arabic Sciences in Guinea',
+      subtitle:'A gateway to knowledge, learning and personal development',
+      eyebrow:'Beneficial knowledge • Lifelong learning • Lasting impact',
+      headline:'Knowledge has no age limit,<br><em>learning is a lifelong journey</em>',
+      intro:'An educational program that opens the door to Arabic language and Islamic studies for adults and young learners. It offers those who missed the opportunity to study earlier a structured path to gain knowledge, develop their skills and serve their communities.',
+      login:'Sign in',register:'Registration request',reports:'General reports',
+      quick1:'Adults and young learners',quick1s:'Learning at every age',
+      quick2:'Arabic and Islamic studies',quick2s:'A gradual learning path',
+      quick3:'Preparing educators and callers',quick3s:'Knowledge that benefits society',
+      who:'Our mission',whoTitle:'A new opportunity for everyone who wants to learn',
+      whoText:'This program was established to provide learning and development opportunities for people who did not have the chance to study Arabic and Islamic sciences during childhood or youth, while also welcoming younger students. Age should never be a barrier to seeking knowledge.',
+      point1:'Teaching Arabic from the foundational level.',
+      point2:'Building knowledge of the Qur’an and Islamic sciences.',
+      point3:'Taking different ages and learning levels into account.',
+      point4:'Helping learners use their knowledge to benefit their communities.',
+      audience:'Who is this program for?',audienceDesc:'Learning paths that respect different ages and starting levels.',
+      adult:'Adults and those who missed earlier opportunities',adultText:'For men and women who did not study Arabic or the foundations of Islamic knowledge when they were younger and wish to begin or continue their education.',
+      youth:'Youth and teenagers',youthText:'For young people seeking a strong foundation in Arabic and Islamic studies.',
+      children:'Children',childrenText:'A foundational path that helps children gradually develop language skills and Islamic knowledge with educational guidance.',
+      achievement:'The impact of this experience',achievementTitle:'A program that has graduated preachers',
+      achievementText:'The program has achieved meaningful success, with a number of preachers graduating after receiving their education and preparation here. They have carried what they learned into their communities. This outcome highlights the value of making education accessible to those who did not have the opportunity at an early age.',
+      programs:'Areas of learning',programsDesc:'Learners progress through subjects and skills according to their level.',
+      p1:'Arabic language',p1d:'Reading, writing, expression, grammar and morphology.',
+      p2:'The Holy Qur’an',p2d:'Recitation, memorization, tajwid and explanation by level.',
+      p3:'Islamic sciences',p3d:'Tawhid, fiqh, hadith, prophetic biography and manners.',
+      p4:'Character and conduct',p4d:'Values, discipline and responsibility.',
+      p5:'Academic development',p5d:'Building foundations for continued learning.',
+      p6:'Da‘wa and teaching',p6d:'Preparing learners who wish to share beneficial knowledge.',
+      closing:'Begin your learning journey today',closingText:'Whether you are starting from the beginning or returning to learning, the door to knowledge is open.',
+      footer:'Franco-Arabic School Complex of Islamic and Arabic Sciences in Guinea',
+      sched:'Class schedule',curr:'Official curriculum'
+    }
+  };
+  const c=copy[LANG]||copy.ar;
+  const isAr=LANG==='ar';
+  const tSched=c.sched,tCurr=c.curr;
+  $('#app').innerHTML=`
+  <div class="public-home" dir="${isAr?'rtl':'ltr'}">
+    <header style="border-radius:0 0 15px 15px">
+      <div class="h-top">
+        <div class="logo-box">${renderLogo()}</div>
+        <div class="brand-txt"><h1>${esc(c.title)}</h1></div>
+        <select class="lang-sel" onchange="setLang(this.value)">
+          <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
+          <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
+          <option value="en" ${LANG==='en'?'selected':''}>EN</option>
+        </select>
       </div>
+      <div class="h-sub"><span class="role-tag">${esc(c.subtitle)}</span><span class="bd" id="bd"></span></div>
+    </header>
+    <section class="public-hero">
+      <div class="public-hero-grid">
+        <div>
+          <div class="public-eyebrow">${c.eyebrow}</div>
+          <h2>${c.headline}</h2>
+          <p>${c.intro}</p>
+          <div class="public-actions">
+            <button class="public-light" onclick="loginView('login')">🔐 ${c.login}</button>
+            <button class="y" onclick="window.open(regPortalUrl(),'_blank')">📝 ${c.register}</button>
+            <button class="public-ghost" onclick="location.href='reports.html'">📊 ${c.reports}</button>
+          </div>
+        </div>
+        <div class="public-seal"><div class="public-seal-inner">
+          <div class="logo-box">${renderLogo()}</div>
+          <strong>${isAr?'علم • عمل • تقدم':(LANG==='fr'?'Science • Travail • Progrès':'Knowledge • Work • Progress')}</strong>
+          <small>${isAr?'فرع فاسيا • غينيا':(LANG==='fr'?'Centre Fassia • Guinée':'Fassia Branch • Guinea')}</small>
+        </div></div>
+      </div>
+    </section>
+
+    <div class="public-highlights">
+      <div class="public-highlight"><b>✦ ${c.quick1}</b><span>${c.quick1s}</span></div>
+      <div class="public-highlight"><b>✦ ${c.quick2}</b><span>${c.quick2s}</span></div>
+      <div class="public-highlight"><b>✦ ${c.quick3}</b><span>${c.quick3s}</span></div>
     </div>
-    <div class="card">
-      <h2>📌 ${LANG==='fr'?'Aperçu rapide du Complexe':LANG==='en'?'Complex Overview':'نظرة عامة على المجمع'}</h2>
-      <div class="row"><div><b>🗓️ ${txtSched}</b><div class="sub">${LANG==='fr'?'Hommes : 8h00 - 13h30 • Femmes : 14h00 - 18h00':'الرجال: 8h00 - 13h30 • النسوة: 14h00 - 18h00'}</div></div><button class="o sm" onclick="loginView('login')">${txtLogin}</button></div>
-      <div class="row"><div><b>📚 ${txtCurr}</b><div class="sub">${LANG==='fr'?'Coran, Tajwid, Hadith, Tawhid, Fiqh et matières préparatoires':'القرآن والتجويد، الحديث، التوحيد والفقه، والمواد الإعدادية'}</div></div><button class="o sm" onclick="window.open(regPortalUrl(),'_blank')">${txtReg}</button></div>
-      <div class="row" style="border-bottom:0"><div><b>📊 ${txtReports}</b><div class="sub">${LANG==='fr'?'Statistiques et impression AR / FR':'إحصاءات الفروع والطلاب والطباعة بالعربية والفرنسية'}</div></div><button class="s sm" onclick="location.href='reports.html'">↗</button></div>
-    </div>
-  </main>`;
+
+    <section class="public-section">
+      <div class="public-section-head"><small>${c.who}</small><h2>${c.whoTitle}</h2><p>${c.whoText}</p></div>
+      <div class="public-mission-grid">
+        <div class="public-panel">
+          <h3>${isAr?'لماذا أُنشئ هذا البرنامج؟':(LANG==='fr'?'Pourquoi ce programme ?':'Why was this program created?')}</h3>
+          <p>${isAr?'لأن الحاجة إلى العلم لا ترتبط بمرحلة عمرية محددة؛ فكم من إنسان كبر ولم تتح له فرصة تعلم العربية أو أمور دينه، ثم وجد في هذا البرنامج باباً للبدء والتقدم.':(LANG==='fr'?'Parce que le besoin de savoir ne dépend pas d’un âge précis. Beaucoup de personnes n’ont pas eu l’occasion d’apprendre l’arabe ou les bases de leur religion plus tôt. Ce programme leur offre une possibilité de commencer et de progresser.':'Because the need for knowledge is not limited to a particular age. Many people did not have the chance to learn Arabic or the foundations of their faith earlier. This program gives them a way to begin and make progress.')}</p>
+        </div>
+        <div class="public-panel">
+          <h3>${isAr?'ما الذي يميز مسارنا؟':(LANG==='fr'?'Notre approche':'What makes this path distinctive?')}</h3>
+          <div class="public-points">
+            <div class="public-point"><i>✓</i><span>${c.point1}</span></div>
+            <div class="public-point"><i>✓</i><span>${c.point2}</span></div>
+            <div class="public-point"><i>✓</i><span>${c.point3}</span></div>
+            <div class="public-point"><i>✓</i><span>${c.point4}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-section">
+      <div class="public-section-head"><small>${isAr?'مسارات تناسب الجميع':(LANG==='fr'?'Un parcours pour chacun':'Learning for everyone')}</small><h2>${c.audience}</h2><p>${c.audienceDesc}</p></div>
+      <div class="public-audience">
+        <article><div class="symbol">♧</div><h3>${c.adult}</h3><p>${c.adultText}</p></article>
+        <article><div class="symbol">✧</div><h3>${c.youth}</h3><p>${c.youthText}</p></article>
+        <article><div class="symbol">⌂</div><h3>${c.children}</h3><p>${c.childrenText}</p></article>
+      </div>
+    </section>
+
+    <section class="public-section">
+      <div class="public-outcome">
+        <div><h3>🏅 ${c.achievementTitle}</h3><p>${c.achievementText}</p></div>
+        <div class="medal">✦</div>
+      </div>
+    </section>
+
+    <section class="public-section">
+      <div class="public-section-head"><small>${isAr?'المعارف والمهارات':(LANG==='fr'?'Savoirs et compétences':'Knowledge and skills')}</small><h2>${c.programs}</h2><p>${c.programsDesc}</p></div>
+      <div class="public-programs">
+        <div class="public-program"><b>📖 ${c.p1}</b><span>${c.p1d}</span></div>
+        <div class="public-program"><b>☪ ${c.p2}</b><span>${c.p2d}</span></div>
+        <div class="public-program"><b>✦ ${c.p3}</b><span>${c.p3d}</span></div>
+        <div class="public-program"><b>♡ ${c.p4}</b><span>${c.p4d}</span></div>
+        <div class="public-program"><b>⌑ ${c.p5}</b><span>${c.p5d}</span></div>
+        <div class="public-program"><b>◎ ${c.p6}</b><span>${c.p6d}</span></div>
+      </div>
+    </section>
+
+    <section class="public-section">
+      <div class="public-bottom">
+        <div><h3>${c.closing}</h3><p>${c.closingText}</p></div>
+        <div class="public-actions">
+          <button onclick="window.open(regPortalUrl(),'_blank')">📝 ${c.register}</button>
+          <button class="o" onclick="loginView('login')">🔐 ${c.login}</button>
+        </div>
+      </div>
+      <div class="public-footer">${esc(c.footer)} · ${isAr?'جميع الحقوق محفوظة':(LANG==='fr'?'Tous droits réservés':'All rights reserved')} © ${new Date().getFullYear()}</div>
+    </section>
+  </div>`;
   badge();
 }
 
-const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 boot();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
