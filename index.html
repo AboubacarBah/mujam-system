@@ -35,7 +35,7 @@ header{background:linear-gradient(135deg,#064e3b 0%,#065f46 70%,#0f3d3e 100%);co
 .nav-item{width:100%;text-align:start;background:transparent;color:#111827;padding:8px 10px;border-radius:9px;font-size:.84rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:2px}
 .nav-item:hover,.nav-item.on{background:var(--ps);color:var(--p)}
 
-main{max-width:1100px;margin:0 auto;padding:12px}
+main{max-width:1280px;margin:0 auto;padding:12px}
 .card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .card h2{margin:0;font-size:1.05rem;color:var(--p);display:flex;align-items:center;gap:6px}
@@ -105,6 +105,8 @@ tr:nth-child(even) td{background:#f8fafc}
 @media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
 .kpi{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:10px;text-align:center}
 .kpi b{font-size:1.3rem;display:block;color:var(--p)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:6px}
+.tile{flex-direction:column;justify-content:center;gap:4px;padding:14px 8px;text-align:center;line-height:1.3}
 .att-item{border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px;background:#fafafa}
 .att-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
 .att-b{background:#fff;color:#374151;border:1.5px solid var(--b);padding:6px 2px;font-size:.75rem;border-radius:8px;justify-content:center}
@@ -185,7 +187,7 @@ const I18N={
     honor:'لوحة الشرف والسلوك',
     curriculum:'المنهج الدراسي',
     schedule:'الجدول الدراسي',
-    subjects:'المواد الدراسية',branches:'فروع المجمع',
+    subjects:'المواد الدراسية',branches:'فروع المجمع',mystudy:'ملفي الدراسي / أبنائي',
     classes:'الفصول الدراسية',
     students_m:'الطلاب (ذكور)',
     students_f:'الطالبات (إناث)',
@@ -221,7 +223,7 @@ const I18N={
     honor:'Tableau d\'Honneur & Conduite',
     curriculum:'Programme / Curriculum',
     schedule:'Emploi du temps',
-    subjects:'Matières',branches:'Centres / Branches',
+    subjects:'Matières',branches:'Centres / Branches',mystudy:'Mon dossier scolaire',
     classes:'Classes & Niveaux',
     students_m:'Étudiants (Hommes)',
     students_f:'Étudiantes (Femmes)',
@@ -257,7 +259,7 @@ const I18N={
     honor:'Honor Roll & Conduct',
     curriculum:'Curriculum',
     schedule:'Schedule',
-    subjects:'Subjects',branches:'Branches',
+    subjects:'Subjects',branches:'Branches',mystudy:'My school file',
     classes:'Classes',
     students_m:'Male Students',
     students_f:'Female Students',
@@ -334,10 +336,12 @@ const NAV_GROUPS={
     {g:'g_fin',items:[['me','⚙️']]}
   ],
   student:[
+    {g:'g_main',items:[['mystudy','🎓']]},
     {g:'g_edu',items:[['bulletins','📜'],['curriculum','📚'],['schedule','🗓️'],['honor','🏆']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
   parent:[
+    {g:'g_main',items:[['mystudy','🎓']]},
     {g:'g_edu',items:[['bulletins','📜'],['schedule','🗓️'],['curriculum','📚']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
@@ -402,7 +406,7 @@ function toast(m){
   notifyOp(m,isErr?'err':'ok');
 }
 window.alert=toast;
-window.addEventListener('unhandledrejection',e=>toast('تنبيه: '+((e.reason&&e.reason.message)||e.reason)));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;toast('⚠️ '+((r&&r.message)||r));if(r&&r.saveFailed&&screen)go(screen)});
 const LS=k=>{try{return JSON.parse(localStorage.getItem('mj_'+k))}catch(e){return null}};
 const setLS=(k,v)=>{try{localStorage.setItem('mj_'+k,JSON.stringify(v))}catch(e){}};
 let me=null,cfg={},screen='',D={},outbox=LS('outbox')||[],flushing=false;
@@ -631,9 +635,31 @@ async function pull(t){
     setLS('t_'+t,data);return data;
   }catch(e){return LS('t_'+t)||[]}
 }
+const REJ={};
+function friendlyErr(e){
+  const c=e.code||'',m=e.message||'';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'ليست لديك صلاحية لحفظ هذا السجل (تأكد من دورك ومن تكليفك بالفصل والمادة)';
+  if(c==='23505')return 'قيمة مكررة: هذا الرقم أو المعرّف مسجّل لسجل آخر';
+  if(c==='23503')return 'السجل مرتبط بعنصر غير موجود (فصل أو طالب أو فرع)';
+  if(['PGRST204','PGRST205','PGRST202','42703','42P01','42883'].includes(c))return 'قاعدة البيانات غير محدّثة (عمود أو جدول أو دالة ناقصة). نفّذ ملف supabase_all_in_one.sql ثم أعد المحاولة. التفاصيل: '+m;
+  return m||'خطأ غير معروف';
+}
 async function save(t,row){
   const a=LS('t_'+t)||[],i=a.findIndex(x=>x.id===row.id);i<0?a.push(row):a[i]=Object.assign(a[i],row);setLS('t_'+t,a);
-  outbox.push({t,row});setLS('outbox',outbox);badge();await flush();
+  const item={uid:crypto.randomUUID(),t,row};outbox.push(item);setLS('outbox',outbox);badge();await flush();
+  if(REJ[item.uid]){
+    const m=REJ[item.uid];delete REJ[item.uid];
+    try{const r=await sb.from(t).select('*');if(!r.error&&r.data)setLS('t_'+t,r.data)}catch(e){}
+    const err=new Error('لم يُحفظ: '+m);err.saveFailed=true;throw err;
+  }
+}
+function detId(str){
+  let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
+  for(let i=0,k;i<str.length;i++){k=str.charCodeAt(i);h1=h2^Math.imul(h1^k,597399067);h2=h3^Math.imul(h2^k,2869860233);h3=h4^Math.imul(h3^k,951274213);h4=h1^Math.imul(h4^k,2716044179)}
+  h1=Math.imul(h3^(h1>>>18),597399067);h2=Math.imul(h4^(h2>>>22),2869860233);h3=Math.imul(h1^(h3>>>17),951274213);h4=Math.imul(h2^(h4>>>19),2716044179);
+  h1^=(h2^h3^h4);h2^=h1;h3^=h1;h4^=h1;
+  const x=[h1,h2,h3,h4].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
+  return x.slice(0,8)+'-'+x.slice(8,12)+'-4'+x.slice(13,16)+'-8'+x.slice(17,20)+'-'+x.slice(20,32);
 }
 async function delRec(t,id){
   if(!W.includes(me.role)&&!WF.includes(me.role))return notifyOp(T('no_perm'),'err'),false;
@@ -658,7 +684,7 @@ async function flush(){
       error=res2.error;
     }
     if(error){
-      if(error.code||error.status){const r=LS('rej')||[];r.push({t:o.t,msg:error.message});setLS('rej',r);outbox.shift()}else break;
+      if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
     }else outbox.shift();
     setLS('outbox',outbox);
   }
@@ -865,11 +891,11 @@ async function boot(){
   const firstScreen=groups[0].items[0][0];
   const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
   const dropHtml=groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${T(k)}</span></button>`).join('')).join('')+
-  `<div class="nav-grp">📊 ${reportsLabel}</div>
-   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>
-   <div class="nav-grp">🔗 ${T('reg_portal')}</div>
+  (['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<div class="nav-grp">📊 ${reportsLabel}</div>
+   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
+  (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
    <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
-   <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`;
+   <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`:'');
 
   $('#app').innerHTML=`<header>
     <div class="h-top">
@@ -918,8 +944,14 @@ async function go(s){
 
 /* ---------- لوحة القيادة (مترجمة بالكامل للعربية والفرنسية والإنجليزية) ---------- */
 async function vDashboard(){
-  const [st,cl,pf,att,fin]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance')]);
-  D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;
+  const [st,cl,pf,att,fin,gr]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance'),pull('grades')]);
+  D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;D.gr=gr;
+  const apps=['general_manager','education_manager'].includes(me.role)?await pull('teacher_applications'):[];
+  const ym=new Date().toISOString().slice(0,7),attM=att.filter(a=>a.class_id&&String(a.session_date||'').startsWith(ym));
+  const attRate=attM.length?Math.round(attM.filter(a=>a.status==='P'||a.status==='L').length/attM.length*100):null;
+  const pendG=W.includes(me.role)?gr.filter(g=>g.score!=null&&!isGradeApproved(g)).length:0;
+  const pendA=apps.filter(a=>a.status==='submitted'||a.status==='needs_docs').length;
+  const noClass=st.filter(s=>!s.class_id).length,newSt=st.filter(s=>s.resident_type!=='old').length;
   const men=filterStudentsByGender('male').length;
   const women=filterStudentsByGender('female').length;
   const teachers=pf.filter(p=>p.role==='teacher'&&p.status==='active').length;
@@ -937,6 +969,13 @@ async function vDashboard(){
       <div class="kpi" style="cursor:pointer" onclick="go('teachers')"><b style="color:var(--g)">${teachers}</b><span class="sub">👨‍🏫 ${T('kpi_teachers')}</span></div>
       <div class="kpi" style="cursor:pointer" onclick="go('classes')"><b style="color:#15803d">${cl.length}</b><span class="sub">🏫 ${T('kpi_classes')}</span></div>
     </div>
+    <div class="kpis">
+      <div class="kpi"><b>${newSt}</b><span class="sub">🆕 طلاب جدد</span></div>
+      <div class="kpi"><b>${st.length-newSt}</b><span class="sub">🔁 طلاب قدامى</span></div>
+      <div class="kpi"><b style="color:#1d4ed8">${attRate===null?'—':attRate+'%'}</b><span class="sub">✅ نسبة الحضور هذا الشهر</span></div>
+      <div class="kpi"><b style="color:${noClass?'#b91c1c':'#15803d'}">${noClass}</b><span class="sub">⚠️ دارسون بلا فصل</span></div>
+    </div>
+    ${(pendG||pendA)?`<div class="kpis" style="grid-template-columns:1fr 1fr">${pendG?`<div class="kpi" style="cursor:pointer" onclick="go('exams')"><b style="color:#b45309">${pendG}</b><span class="sub">📝 درجات بانتظار الاعتماد</span></div>`:''}${pendA?`<div class="kpi" style="cursor:pointer" onclick="go('apps')"><b style="color:#b45309">${pendA}</b><span class="sub">📋 طلبات معلمين تنتظر المراجعة</span></div>`:''}</div>`:''}
     ${WF.includes(me.role)?`<div class="kpis" style="grid-template-columns:1fr 1fr">
       <div class="kpi"><b style="color:#15803d">${income.toLocaleString()} GNF</b><span class="sub">💰 ${T('kpi_inc')}</span></div>
       <div class="kpi"><b style="color:var(--r)">${expense.toLocaleString()} GNF</b><span class="sub">📉 ${T('kpi_exp')}</span></div>
@@ -949,14 +988,10 @@ async function vDashboard(){
         ${highAbs.map(s=>`<div style="font-size:.8rem;color:#7f1d1d;padding:3px 0;border-bottom:1px dashed #fecaca">• <b>${esc(s.name)}</b> — نسبة الغياب: <b>${s.absStats.pct}%</b> (${s.absStats.absent}/${s.absStats.total})</div>`).join('')}
       </div>`;
     })()}
-    <div class="toolbar">
-      <button onclick="go('attendance')">✅ ${T('q_att')}</button>
-      <button class="y" onclick="go('exams')">📝 ${T('q_exams')}</button>
-      <button class="i" onclick="go('bulletins')">📜 ${T('q_bul')}</button>
-      <button class="s" onclick="go('schedule')">🗓️ ${T('q_sched')}</button>
-      <button class="o" onclick="location.href='reports.html'">📊 ${LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة'}</button>
-      <button class="o" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>
-    </div>
+    <h3 style="margin:6px 0 8px;font-size:.95rem">⚡ ${LANG==='fr'?'Raccourcis':LANG==='en'?'Shortcuts':'اختصارات سريعة'}</h3>
+    <div class="tiles">${(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>!['dashboard','me'].includes(i[0])).map(([k,ico])=>`<button class="o tile" onclick="go('${k}')"><span style="font-size:1.4rem">${ico}</span><span>${T(k)}</span></button>`).join('')}
+    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}
+    ${W.includes(me.role)?`<button class="o tile" onclick="copyRegLink()"><span style="font-size:1.4rem">🔗</span><span>${T('copy_reg')}</span></button>`:''}</div>
   </div>`;
 }
 
@@ -1176,9 +1211,9 @@ async function viewPhoto(p){
 }
 function editStudent(id,defaultGender){
   if(!W.includes(me.role))return alert(T('no_perm'));
-  const s=id?D.st.find(x=>x.id===id):{gender:defaultGender||'male',matricule:nextMatricule(),age_group:'21 - 30 سنة',resident_type:'new'};
+  const s=id?D.st.find(x=>x.id===id):{gender:defaultGender||'male',age_group:'21 - 30 سنة',resident_type:'new'};
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
-    {k:'matricule',l:'Matricule / الرقم التسجيلي',v:s.matricule||nextMatricule()},
+    {k:'matricule',l:'Matricule / الرقم التسجيلي (اتركه فارغاً للترقيم التلقائي الفريد)',v:s.matricule||''},
     {k:'global_id',l:'Global ID',v:s.global_id},
     {k:'name',l:`${T('name')} *`,v:s.name,req:1},
     {k:'gender',l:'Sexe / الجنس',o:[['male','M / طالب (ذكر)'],['female','F / طالبة (أنثى)']],v:s.gender||defaultGender||'male'},
@@ -1202,7 +1237,12 @@ function editStudent(id,defaultGender){
         return notifyOp(`⚠️ رقم Global ID (${gidClean}) مسجل مسبقاً للطالب: ${dupGid.name||'-'} — لا يُسمح بتكراره`,'err');
       }
     }
-    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),global_id:gidClean||null,class_id:v.class_id||null});
+    const matClean=(v.matricule||'').trim();
+    if(matClean){
+      const dm=(D.st||[]).find(x=>x.id!==s.id&&String(x.matricule||'').trim().toLowerCase()===matClean.toLowerCase());
+      if(dm)return notifyOp(`⚠️ الرقم التسجيلي (${matClean}) مسجل مسبقاً للطالب: ${dm.name||'-'} — لا يُسمح بتكراره`,'err');
+    }
+    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),matricule:matClean||null,global_id:gidClean||null,class_id:v.class_id||null});
     row.branch_id=s.branch_id||(cls&&cls.branch_id)||me.branch_id||(D.br[0]&&D.br[0].id);
     if(!row.branch_id)return alert('No branch');
     if(photo&&navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}
@@ -1281,7 +1321,7 @@ function drawBulletin(){
       Bulletin de Notes • 2026 - 2027 • ${selTerm==='term1'?'Semestre 1 / الفصل الأول':'Semestre 2 / الفصل الثاني'}
     </div>
     <div class="bul-meta">
-      <div><span class="sub">Matricule:</span> <b>${esc(st.matricule||'GAN-0001')}</b></div>
+      <div><span class="sub">Matricule:</span> <b>${esc(st.matricule||'-')}</b></div>
       <div><span class="sub">${T('name')}:</span> <b>${esc(st.name)}</b></div>
       <div><span class="sub">Sexe:</span> <b>${st.gender==='female'?'F':'M'}</b></div>
       <div><span class="sub">Classe:</span> <b>${esc(cls.name)}</b></div>
@@ -1341,7 +1381,7 @@ function drawProfAtt(){
 async function setProfAtt(tid,status){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>!x.class_id&&x.session_date===selDate&&x.student_id===tid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||crypto.randomUUID(),class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('pa|'+selDate+'|'+tid),class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   const prof=(D.pf||[]).find(p=>p.id===tid)||{};
@@ -1510,7 +1550,7 @@ function drawAtt(){
 async function setAtt(sid,status,silent){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>x.class_id===selClass&&x.session_date===selDate&&x.student_id===sid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||crypto.randomUUID(),class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('a|'+selClass+'|'+selDate+'|'+sid),class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   if(!silent){
@@ -1597,7 +1637,7 @@ async function saveGrade(sid,subjName,val,max){
   let num=val===''?null:Math.max(0,Math.min(max,parseFloat(val)||0));
   const autoApprove=W.includes(me.role);
   const row=Object.assign({},ex,{
-    id:(ex&&ex.id)||crypto.randomUUID(),
+    id:(ex&&ex.id)||detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName),
     class_id:selClass,
     term:selTerm,
     student_id:sid,
@@ -1672,6 +1712,30 @@ function editClass(id){
 }
 async function delClass(id){if(await delRec('classes',id))go('classes')}
 
+/* ---------- ملفي الدراسي (للطالب) / أبنائي (لولي الأمر) ---------- */
+async function vMyStudy(){
+  const [st,cl,sub,att,fin,br]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('attendance'),pull('finance'),pull('branches')]);
+  if(!st.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">لم يُربط حسابك بسجل طالب بعد. تواصل مع إدارة المجمع.</p></div>`;
+  const money=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
+  return st.map(k=>{
+    const c=cl.find(x=>x.id===k.class_id)||{},b=br.find(x=>x.id===k.branch_id)||{};
+    const subs=sub.filter(x=>x.class_id===k.class_id);
+    const a=att.filter(x=>x.student_id===k.id&&x.class_id),cnt={P:0,L:0,E:0,A:0};
+    a.forEach(x=>{if(cnt[x.status]!==undefined)cnt[x.status]++});
+    const rate=a.length?Math.round((cnt.P+cnt.L)/a.length*100):null;
+    const abs=a.filter(x=>x.status==='A').map(x=>x.session_date||x.day).filter(Boolean).sort().reverse().slice(0,5);
+    const pays=fin.filter(x=>x.kind==='payment'&&x.student_id===k.id).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
+    const h=t=>`<h3 style="margin:14px 0 6px;font-size:.92rem;color:var(--p)">${t}</h3>`;
+    return `<div class="card"><h2>🎓 ${esc(k.name)}</h2>
+    <div class="sub">${esc(c.name||'بلا فصل')}${b.name?' • '+esc(b.name):''} • ${k.gender==='female'?'طالبة':'طالب'}${k.matricule?' • '+esc(k.matricule):''}</div>
+    <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="o sm" onclick="go('bulletins')">📜 ${T('bulletins')}</button><button class="o sm" onclick="go('schedule')">🗓️ ${T('schedule')}</button><button class="o sm" onclick="go('curriculum')">📚 ${T('curriculum')}</button></div>
+    ${h('المواد والمعلمون')}${subs.length?tbl(['المادة','المعلم'],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):'<p class="sub">لم تُسجَّل مواد لهذا الفصل بعد.</p>'}
+    ${h('الحضور')}${a.length?`<div>حاضر <b>${cnt.P}</b> • متأخر <b>${cnt.L}</b> • بعذر <b>${cnt.E}</b> • غائب <b>${cnt.A}</b> — نسبة الحضور <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">آخر أيام الغياب: ${abs.join('، ')}</div>`:''}`:'<p class="sub">لا يوجد حضور مسجّل بعد.</p>'}
+    ${h('المدفوعات')}${pays.length?`<div>المجموع المدفوع: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl(['التاريخ','المبلغ','ملاحظة'],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):'<p class="sub">لا توجد مدفوعات مسجّلة.</p>'}
+    </div>`;
+  }).join('');
+}
+
 /* ---------- فروع المجمع ---------- */
 async function vBranches(){
   const [br,cl,st]=await Promise.all([pull('branches'),pull('classes'),pull('students')]);D.br=br;
@@ -1714,7 +1778,7 @@ function editSubject(id){
     {k:'class_id',l:'الفصل',o:D.cl.map(c=>[c.id,c.name]),v:x.class_id||selClass},
     {k:'teacher_id',l:'المعلم المكلّف',o:[['','— بدون —'],...teachers.map(p=>[p.id,p.full_name])],v:x.teacher_id||''}
   ],async v=>{
-    const row=Object.assign({},x,{id:x.id||crypto.randomUUID()},v,{max_score:Number(v.max_score)||20,teacher_id:v.teacher_id||null});
+    const row=Object.assign({},x,{id:x.id||crypto.randomUUID()},v,{max_score:Number(v.max_score)||20,teacher_id:v.teacher_id||null,teacher_name:((D.pf.find(p=>p.id===v.teacher_id)||{}).full_name)||null});
     const i=D.sub.findIndex(y=>y.id===row.id);i<0?D.sub.push(row):D.sub[i]=row;
     await save('subjects',row);notifyOp('✅ تم حفظ المادة ✓','ok');drawSubjects();
   });
@@ -1768,7 +1832,7 @@ function editUser(id){
 async function vMe(){
   const rej=LS('rej')||[];
   return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)} • 📱 ${esc(me.phone)}</span></p>
-  <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button><button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button><button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
+  <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button>${W.includes(me.role)?`<button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>`:''}<button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
   ${rej.length?`${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">Clear</button>`:''}</div>
   ${me.role==='general_manager'?`<div class="card"><h2>🎨 Logo & Nom</h2><div class="print-logo-wrap" style="margin:0 0 8px">${renderLogo()}</div><button onclick="editBrand()">Modifier / تعديل</button></div>`:''}`;
 }
@@ -1826,7 +1890,7 @@ function openComplexHome(){
   badge();
 }
 
-const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+const V={dashboard:vDashboard,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 boot();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
