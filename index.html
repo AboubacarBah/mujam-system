@@ -142,6 +142,8 @@ tr:nth-child(even) td{background:#f8fafc}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 const URL_='https://vrvxmktvlmvpepelvofa.supabase.co',KEY='sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2';
+window.__recovery=/(^|[#&?])type=recovery/.test(location.hash+location.search);
+window.__linkExpired=/error_code=otp_expired|error=access_denied/.test(location.hash+location.search);
 const sb=supabase.createClient(URL_,KEY);
 const ORG='المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا';
 
@@ -757,9 +759,10 @@ function loginView(mode){
     <button style="width:100%;justify-content:center" onclick="doForgot()">${T('reset_btn')}</button>
     <p class="sub" style="text-align:center;margin-top:10px"><a href="javascript:void(0)" onclick="loginView('login')" style="color:var(--p);font-weight:700">${T('login')}</a></p>`;
   }else if(mode==='recovery'){
-    body=`<h2>🔒 Nouveau mot de passe / كلمة مرور جديدة</h2>
-    <input id="npw" type="password">
-    <button style="width:100%;justify-content:center" onclick="doUpdatePass()">✓</button>`;
+    body=`<h2>🔒 كلمة مرور جديدة / Nouveau mot de passe</h2>
+    <label>كلمة المرور الجديدة (6 أحرف على الأقل)</label><input id="npw" type="password" autocomplete="new-password">
+    <label>تأكيد كلمة المرور</label><input id="npw2" type="password" autocomplete="new-password">
+    <button style="width:100%;justify-content:center" onclick="doUpdatePass()">✓ حفظ كلمة المرور</button>`;
   }
   $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
   <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select></div></header>
@@ -795,12 +798,17 @@ async function doForgot(){
 }
 async function doUpdatePass(){
   if(!needNet())return;
-  const pw=$('#npw').value;if(pw.length<6)return;
+  const pw=$('#npw').value;
+  if(pw.length<6)return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+  if(pw!==$('#npw2').value)return toast('تأكيد كلمة المرور غير مطابق');
   const {error}=await sb.auth.updateUser({password:pw});
-  if(error)return alert(error.message);
+  if(error)return toast('تعذر تغيير كلمة المرور: '+error.message);
+  window.__recovery=false;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  toast('✅ تم تغيير كلمة المرور بنجاح');
   boot();
 }
-sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')loginView('recovery')});
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){window.__recovery=true;loginView('recovery')}});
 async function logout(){
   if(!confirm(LANG==='fr'?'Voulez-vous vous déconnecter ?':LANG==='en'?'Log out?':'هل تريد تسجيل الخروج؟'))return;
   try{await sb.auth.signOut()}catch(e){}
@@ -818,6 +826,17 @@ async function boot(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
+  if(window.__recovery){
+    try{await sb.auth.getSession()}catch(e){}
+    localStorage.removeItem('mj_force_login');
+    return loginView('recovery');
+  }
+  if(window.__linkExpired){
+    window.__linkExpired=false;
+    try{history.replaceState(null,'',location.pathname)}catch(e){}
+    toast('انتهت صلاحية رابط الاستعادة أو استُعمل من قبل. اطلب رابطاً جديداً.');
+    return loginView('forgot');
+  }
   if(localStorage.getItem('mj_force_login')==='1'){
     me=null;
     try{await sb.auth.signOut()}catch(e){}
