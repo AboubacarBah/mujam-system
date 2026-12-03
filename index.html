@@ -908,19 +908,24 @@ async function pull(t){
   try{
     const {data,error}=await sb.from(t).select('*');if(error)throw error;
     const local=LS('t_'+t)||[];
-    outbox.filter(o=>o.t===t).forEach(o=>{
-      const i=data.findIndex(x=>x.id===o.row.id);
-      i<0?data.push(o.row):data[i]=Object.assign(data[i],o.row);
-    });
+    outbox.filter(o=>o.t===t&&!o.del).forEach(o=>(o.rows||[o.row]).forEach(r=>{
+      const i=data.findIndex(x=>x.id===r.id);
+      i<0?data.push(r):data[i]=Object.assign(data[i],r);
+    }));
+    outbox.filter(o=>o.t===t&&o.del).forEach(o=>{const i=data.findIndex(x=>x.id===o.del);if(i>=0)data.splice(i,1)});
+    const repair=[];
     data.forEach(d=>{
       const loc=local.find(x=>x.id===d.id);
-      if(loc){
-        if(!d.gender&&loc.gender)d.gender=loc.gender;
-        if(!d.matricule&&loc.matricule)d.matricule=loc.matricule;
-        if(!d.age_group&&loc.age_group)d.age_group=loc.age_group;
-        if(!d.global_id&&loc.global_id)d.global_id=loc.global_id;
+      if(loc&&t==='students'){
+        let ch=false;
+        ['gender','matricule','age_group','global_id'].forEach(k=>{if(!d[k]&&loc[k]){d[k]=loc[k];ch=true}});
+        if(ch)repair.push(Object.assign({},d));
       }
     });
+    if(t==='students'&&repair.length&&!window.__repairQueued){
+      window.__repairQueued=true;
+      outbox.push({uid:crypto.randomUUID(),t,rows:repair});setLS('outbox',outbox);setTimeout(flush,800);
+    }
     setLS('t_'+t,data);return data;
   }catch(e){return LS('t_'+t)||[]}
 }
@@ -942,6 +947,20 @@ async function save(t,row){
     const err=new Error('لم يُحفظ: '+m);err.saveFailed=true;throw err;
   }
 }
+async function saveMany(t,rows){
+  if(!rows.length)return;
+  const a=LS('t_'+t)||[];
+  rows.forEach(r=>{const i=a.findIndex(x=>x.id===r.id);i<0?a.push(r):a[i]=Object.assign(a[i],r)});setLS('t_'+t,a);
+  const items=[];
+  for(let i=0;i<rows.length;i+=150)items.push({uid:crypto.randomUUID(),t,rows:rows.slice(i,i+150)});
+  items.forEach(it=>outbox.push(it));setLS('outbox',outbox);badge();await flush();
+  const bad=items.map(it=>REJ[it.uid]).find(Boolean);
+  items.forEach(it=>delete REJ[it.uid]);
+  if(bad){
+    try{const r=await sb.from(t).select('*');if(!r.error&&r.data)setLS('t_'+t,r.data)}catch(e){}
+    const err=new Error('لم يُحفظ: '+bad);err.saveFailed=true;throw err;
+  }
+}
 function detId(str){
   let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
   for(let i=0,k;i<str.length;i++){k=str.charCodeAt(i);h1=h2^Math.imul(h1^k,597399067);h2=h3^Math.imul(h2^k,2869860233);h3=h4^Math.imul(h3^k,951274213);h4=h1^Math.imul(h4^k,2716044179)}
@@ -951,14 +970,18 @@ function detId(str){
   return x.slice(0,8)+'-'+x.slice(8,12)+'-4'+x.slice(13,16)+'-8'+x.slice(17,20)+'-'+x.slice(20,32);
 }
 async function delRec(t,id){
-  if(!W.includes(me.role)&&!WF.includes(me.role))return notifyOp(T('no_perm'),'err'),false;
+  const okRole=W.includes(me.role)||WF.includes(me.role)||(['conduct','grades'].includes(t)&&WT.includes(me.role));
+  if(!okRole)return notifyOp(T('no_perm'),'err'),false;
   playTone('warn');
   if(!confirm(T('confirm_del')))return false;
-  const a=(LS('t_'+t)||[]).filter(x=>x.id!==id);setLS('t_'+t,a);
   if(navigator.onLine){
-    const {error}=await sb.from(t).delete().eq('id',id);
-    if(error){notifyOp('تعذر الحذف: '+error.message,'err');return false}
+    const {data,error}=await sb.from(t).delete().eq('id',id).select('id');
+    if(error){notifyOp('تعذر الحذف: '+friendlyErr(error),'err');return false}
+    if(!data||!data.length){notifyOp('لم يُحذف السجل: لا تملك صلاحية حذفه أو أنه محذوف من قبل','err');return false}
+  }else{
+    outbox.push({uid:crypto.randomUUID(),t,del:id});setLS('outbox',outbox);badge();
   }
+  setLS('t_'+t,(LS('t_'+t)||[]).filter(x=>x.id!==id));
   notifyOp(LANG==='fr'?'Suppression effectuée avec succès ✓':LANG==='en'?'Deleted successfully ✓':'🗑️ تم حذف السجل بنجاح ✓','del');
   return true;
 }
@@ -966,11 +989,13 @@ async function flush(){
   if(!navigator.onLine||flushing)return;flushing=true;
   while(outbox.length){
     const o=outbox[0];
-    let {error}=await sb.from(o.t).upsert(o.row);
-    if(error&&o.t==='students'&&error.message&&error.message.includes('column')){
+    let error;
+    if(o.del){({error}=await sb.from(o.t).delete().eq('id',o.del))}
+    else{({error}=await sb.from(o.t).upsert(o.rows||o.row))}
+    if(error&&o.row&&o.t==='students'&&error.message&&error.message.includes('column')){
       const core={id:o.row.id,name:o.row.name,father_name:o.row.father_name,mother_name:o.row.mother_name,guardian_name:o.row.guardian_name,phone:o.row.phone,neighborhood:o.row.neighborhood,resident_type:o.row.resident_type,arabic_level:o.row.arabic_level,class_id:o.row.class_id,branch_id:o.row.branch_id,photo_path:o.row.photo_path};
       const res2=await sb.from('students').upsert(core);
-      error=res2.error;
+      error=res2.error;if(!error)toast('⚠️ حُفظت البيانات الأساسية للطالب فقط: قاعدة البيانات تفتقد أعمدة (الجنس/الفئة العمرية/الرقم التسجيلي/Global ID). نفّذ ملف SQL ثم أعد حفظ هذه البيانات.');
     }
     if(error){
       if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
@@ -1201,6 +1226,20 @@ async function boot(){
   <main id="main" onclick="closeNav()"></main>`;
 
   badge();flush();go(screen&&groups.some(g=>g.items.some(i=>i[0]===screen))?screen:firstScreen);
+  checkSchema();
+}
+async function checkSchema(){
+  if(!navigator.onLine||!me||!W.includes(me.role)||window.__schemaChecked)return;
+  window.__schemaChecked=1;
+  const checks=[['students','gender,matricule,age_group,global_id,section'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','teacher_id,teacher_name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,sort_no'],['conduct','id'],['finance','kind'],['profiles','email,section']];
+  const bad=[];
+  for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);if(error)bad.push(t)}
+  if(bad.length){
+    const b=document.createElement('div');b.id='schemaWarn';
+    b.style.cssText='background:#fef3c7;border:2px solid #d97706;border-radius:12px;padding:10px 14px;margin:10px;font-size:.85rem;line-height:1.7';
+    b.innerHTML='⚠️ <b>قاعدة البيانات تحتاج تحديثاً</b> — جداول/أعمدة ناقصة: '+esc(bad.join('، '))+'<br>نفّذ ملف <b>supabase_all_in_one.sql</b> ثم <b>supabase_final_patch.sql</b> في SQL Editor، ثم حدّث الصفحة.';
+    const m=document.getElementById('main');if(m&&m.parentNode)m.parentNode.insertBefore(b,m);
+  }
 }
 
 async function go(s){
@@ -1571,6 +1610,7 @@ function canEditSchedRow(r){
   if(!me||!W.includes(me.role))return false;
   if(me.role==='general_manager'||me.role==='education_manager')return true;
   if(me.role==='branch_manager'){
+    if(!r.class_id)return true;
     const cls=(D.cl||[]).find(c=>c.id===r.class_id);
     return Boolean(cls&&cls.branch_id===me.branch_id);
   }
@@ -1599,7 +1639,7 @@ function extraSchedHtml(){
   const mine=me.role==='teacher',nm=r=>{const p=(D.pf||[]).find(x=>x.id===r.teacher_id);return esc(p?p.full_name:r.teacher_name)};
   const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
   const own=['student','parent'].includes(me.role)?new Set((D.st||[]).map(s=>s.class_id)):null;
-  let rows=(D.sc||[]).filter(r=>mine?r.teacher_id===me.id:own?own.has(r.class_id):true);
+  let rows=(D.sc||[]).filter(r=>r.source!=='official').filter(r=>mine?r.teacher_id===me.id:own?own.has(r.class_id):true);
   if(!rows.length)return mine?'<p class="sub" style="padding:10px">لا توجد حصص مسجّلة باسمك في النظام بعد.</p>':'';
   const anyCanEdit=W.includes(me.role)&&rows.some(canEditSchedRow);
   return `<h3 style="margin:14px 0 6px;font-size:.95rem">${mine?'حصصي':'حصص مضافة من النظام (مرتبطة بالمواد والمعلمين)'}</h3>`+tbl(['الفصل','التوقيت','المادة','المعلم',...(anyCanEdit?['<span class="np">إجراءات</span>']:[])],rows.map(r=>{
@@ -1616,19 +1656,66 @@ function editSched(id){
   const r=(D.sc||[]).find(x=>x.id===id);
   if(!r||!canEditSchedRow(r))return notifyOp(T('no_perm'),'err');
   const allowedCls=me.role==='branch_manager'?(D.cl||[]).filter(c=>c.branch_id===me.branch_id):(D.cl||[]);
+  const teachers=(D.pf||[]).filter(p=>p.role==='teacher'&&p.status==='active');
   form(`✏️ ${T('edit')}`,[
-    {k:'class_id',l:'الفصل *',o:allowedCls.map(c=>[c.id,c.name]),v:r.class_id||'',req:1},
+    {k:'class_id',l:'الفصل المسجّل (اختياري)',o:[['',r.class_label?'— '+r.class_label+' (حسب الجدول الرسمي) —':'— بدون —'],...allowedCls.map(c=>[c.id,c.name])],v:r.class_id||''},
     {k:'time_slot',l:'التوقيت *',v:r.time_slot||'',req:1},
     {k:'subject_name',l:'المادة *',v:r.subject_name||'',req:1},
-    {k:'teacher_name',l:'المعلم *',v:r.teacher_name||'',req:1}
+    {k:'teacher_id',l:'ربط بمعلم مسجّل (اختياري)',o:[['','— بدون ربط (اسم حر) —'],...teachers.map(p=>[p.id,p.full_name])],v:r.teacher_id||''},
+    {k:'teacher_name',l:'اسم المعلم (يُستبدل باسم الحساب عند الربط)',v:r.teacher_name||''}
   ],async v=>{
-    const updated=Object.assign({},r,{class_id:v.class_id,time_slot:v.time_slot,subject_name:v.subject_name,teacher_name:v.teacher_name});
+    const t=teachers.find(p=>p.id===v.teacher_id);
+    const updated=Object.assign({},r,{class_id:v.class_id||null,time_slot:v.time_slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:v.teacher_name});
     await save('schedules',updated);
-    const idx=D.sc.findIndex(x=>x.id===id);
-    if(idx>=0)D.sc[idx]=updated;
-    notifyOp('✅ تم تحديث الحصة في الجدول الدراسي بنجاح ✓','ok');
-    drawSched();
+    const idx=D.sc.findIndex(x=>x.id===id);if(idx>=0)D.sc[idx]=updated;
+    notifyOp('✅ تم تحديث الحصة في الجدول الدراسي بنجاح ✓','ok');drawSched();
   });
+}
+const schedKey=t=>String(t||'').replace(/<br\s*\/?>/gi,' ').replace(/\s+/g,' ').trim();
+const officialSched=()=>(D.sc||[]).filter(r=>r.source==='official'&&r.dept===schedDept);
+const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:x.teacher_name};
+async function importOfficialSched(){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  if(!confirm('سيتم تحويل الجدول الرسمي إلى بيانات محفوظة في قاعدة البيانات يمكنك تعديل كل حصة فيها أو حذفها أو إضافة حصة ناقصة. هل تريد المتابعة؟'))return;
+  const data=MASTER_SCHED[schedDept],rows=[];
+  data.rows.forEach(r=>{
+    if(r.isBreak)return;
+    const slot=schedKey(r.time).split(' ').join(' - ');
+    r.cells.forEach((c,i)=>{const label=schedKey(data.cols[i]);rows.push({id:detId('sc|'+schedDept+'|'+label+'|'+slot),class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:c[0],teacher_name:c[1]})});
+  });
+  await saveMany('schedules',rows);
+  D.sc=LS('t_schedules')||D.sc;
+  notifyOp(`✅ تم تحويل ${rows.length} حصة إلى جدول قابل للتعديل ✓`,'ok');drawSched();
+}
+function addSchedCell(i,slot){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const data=MASTER_SCHED[schedDept],label=schedKey(data.cols[i]);
+  const teachers=(D.pf||[]).filter(p=>p.role==='teacher'&&p.status==='active');
+  form(`➕ حصة: ${esc(label)} — ${esc(slot)}`,[
+    {k:'subject_name',l:'المادة *',req:1},
+    {k:'teacher_id',l:'المعلم (مسجّل)',o:[['','— اسم حر —'],...teachers.map(p=>[p.id,p.full_name])],v:''},
+    {k:'teacher_name',l:'اسم المعلم إن لم يكن مسجلاً'}
+  ],async v=>{
+    const t=teachers.find(p=>p.id===v.teacher_id);
+    const row={id:detId('sc|'+schedDept+'|'+label+'|'+slot),class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:(v.teacher_name||'')};
+    D.sc=(D.sc||[]).filter(x=>x.id!==row.id).concat(row);
+    await save('schedules',row);notifyOp('✅ تمت إضافة الحصة ✓','ok');drawSched();
+  });
+}
+function schedGridHtml(data){
+  const canEdit=W.includes(me.role),rows=officialSched(),labels=data.cols.map(schedKey);
+  const get=(lab,slot)=>rows.find(r=>r.class_label===lab&&r.time_slot===slot);
+  const head=`<thead><tr><th colspan="${labels.length+2}" style="background:#047857;font-size:.9rem">${data.title}</th></tr><tr><th style="width:72px">الفصول<br>الزمن</th><th style="width:65px">البيان</th>${data.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>`;
+  const body=data.rows.map(r=>{
+    if(r.isBreak)return `<tr class="brk"><td>${r.time}</td><td colspan="${labels.length+1}">☕ ${r.label}</td></tr>`;
+    const slot=schedKey(r.time).split(' ').join(' - ');
+    return `<tr><td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td><td style="font-weight:800;background:#f8fafc"><div class="cell-subj">المادة</div><div class="cell-prof">الشيخ</div></td>${labels.map((lab,i)=>{
+      const x=get(lab,slot);
+      if(!x)return `<td>${canEdit?`<button class="o sm np" onclick="addSchedCell(${i},'${slot}')">➕</button>`:'—'}</td>`;
+      return `<td${isMineName(schedTeacher(x))?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(x.subject_name)}</div><div class="cell-prof">${esc(schedTeacher(x))}</div>${canEditSchedRow(x)?`<div class="np" style="margin-top:4px;white-space:nowrap"><button class="o sm" onclick="editSched('${x.id}')">✏️</button> <button class="d sm" onclick="delSched('${x.id}')">🗑️</button></div>`:''}</td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  return `<div class="tw"><table>${head}<tbody>${body}</tbody></table></div><div style="margin-top:12px;text-align:left;font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">أمين التعليم: أ/ محمد صالح إبراهيم باه</div>`;
 }
 async function delSched(id){
   const r=(D.sc||[]).find(x=>x.id===id);
@@ -1649,7 +1736,8 @@ function drawSched(){
       ${r.cells.map(c=>`<td${isMineName(c[1])?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(c[0])}</div><div class="cell-prof">${esc(c[1])}</div></td>`).join('')}
     </tr>`;
   }).join('');
-  const tableHtml=`<div class="tw"><table>${headerHtml}<tbody>${bodyRows}</tbody></table></div>
+  const importBar=W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">الجدول الرسمي ثابت. حوّله لتتمكن من تعديل أو حذف أي حصة أو إضافة ما ينقص.</span><button class="y" onclick="importOfficialSched()">✏️ تحويل إلى جدول قابل للتعديل</button></div>`:'';
+  const tableHtml=officialSched().length?schedGridHtml(data):importBar+`<div class="tw"><table>${headerHtml}<tbody>${bodyRows}</tbody></table></div>
   <div style="margin-top:12px;text-align:left;font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">أمين التعليم: أ/ محمد صالح إبراهيم باه</div>`;
   $('#schedArea').innerHTML=`<div class="pt">${printHead(data.title)}</div>${me.role==='teacher'?'<p class="sub np">🟨 الخانات المظللة هي حصصك في الجدول الرسمي.</p>':''}${tableHtml}${extraSchedHtml()}`;
 }
@@ -1696,11 +1784,12 @@ async function vCurriculum(){
   <div id="currArea"></div></div>`;
 }
 function drawCurr(){
+  const off=officialCurr();
   const stageObj=MASTER_CURR[currStage]||{};
   const subjects=Object.keys(stageObj);
   const p1=['نوفمبر','ديسمبر','يناير','فبراير'];
   const p2=['مارس','أبريل','مايو','يونيو','يوليو'];
-  const customRows=(D.cu||[]).filter(r=>!r.stage_name||r.stage_name===currStage);
+  const customRows=(D.cu||[]).filter(r=>r.source!=='official').filter(r=>!r.stage_name||r.stage_name===currStage);
   const anyCanEdit=W.includes(me.role)&&customRows.some(canEditCurrRow);
 
   const customHtml=customRows.length?`<div style="margin-bottom:14px">
@@ -1728,8 +1817,9 @@ function drawCurr(){
   }).join('');
   $('#currArea').innerHTML=`<div class="pt">${printHead('منهج التدريس المعتمد — التربية الإسلامية: '+currStage)}</div>
   ${customHtml}
+  ${off.length?officialCurrHtml(off):`${W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">المنهج الرسمي ثابت. حوّله لتتمكن من تعديل أو حذف أي درس.</span><button class="y" onclick="importOfficialCurr()">✏️ تحويل إلى منهج قابل للتعديل</button></div>`:''}
   <div style="text-align:center;font-weight:800;color:var(--navy);margin-bottom:8px;font-size:.95rem">منهج ${currStage} (الفترة الأولى والفترة الثانية)</div>
-  <div class="tw"><table>${thead}<tbody>${tbody}</tbody></table></div>`;
+  <div class="tw"><table>${thead}<tbody>${tbody}</tbody></table></div>`}`;
 }
 function addCurr(){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
@@ -1741,6 +1831,28 @@ function addCurr(){
     const row={id:crypto.randomUUID(),class_id:selClass||null,stage_name:currStage,month_name:v.month,subject_name:v.subj,topic:v.topic};
     D.cu.push(row);await save('curriculum',row);notifyOp('✅ تم حفظ بند المنهج بنجاح ✓','ok');drawCurr();
   });
+}
+const officialCurr=()=>(D.cu||[]).filter(r=>r.source==='official'&&r.stage_name===currStage);
+async function importOfficialCurr(){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  if(!confirm('سيتم تحويل منهج هذه المرحلة إلى بيانات محفوظة في قاعدة البيانات، يمكنك بعدها تعديل أي درس أو حذفه أو إضافة دروس. هل تريد المتابعة؟'))return;
+  const rows=[];
+  Object.entries(MASTER_CURR[currStage]||{}).forEach(([subj,months])=>Object.entries(months).forEach(([m,items])=>items.forEach((it,idx)=>rows.push({id:detId('cu|'+currStage+'|'+subj+'|'+m+'|'+idx+'|'+it),class_id:null,stage_name:currStage,month_name:m,subject_name:subj,topic:it,source:'official',sort_no:idx}))));
+  await saveMany('curriculum',rows);
+  D.cu=LS('t_curriculum')||D.cu;
+  notifyOp(`✅ تم تحويل ${rows.length} درساً إلى منهج قابل للتعديل ✓`,'ok');drawCurr();
+}
+function officialCurrHtml(rows){
+  const order=Object.keys(MASTER_CURR[currStage]||{}),subs=[...new Set(rows.map(r=>r.subject_name))].sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+  return subs.map(sj=>{
+    const rs=rows.filter(r=>r.subject_name===sj).sort((a,b)=>(MONTHS.indexOf(a.month_name)-MONTHS.indexOf(b.month_name))||((a.sort_no||0)-(b.sort_no||0)));
+    const canAny=rs.some(canEditCurrRow);
+    return `<div style="margin-bottom:14px"><div style="font-weight:800;color:var(--navy);margin-bottom:6px;font-size:.9rem">📖 ${esc(sj)}</div>${tbl(['الشهر','الدرس / المحتوى',...(canAny?['<span class="np">إجراءات</span>']:[])],rs.map(r=>{
+      const x=[esc(r.month_name),esc(r.topic)];
+      if(canAny)x.push(canEditCurrRow(r)?`<span class="np"><button class="o sm" onclick="editCurr('${r.id}')">✏️</button> <button class="d sm" onclick="delCurr('${r.id}')">🗑️</button></span>`:'<span class="sub">—</span>');
+      return x;
+    }))}</div>`;
+  }).join('');
 }
 function editCurr(id){
   const r=(D.cu||[]).find(x=>x.id===id);
@@ -2004,24 +2116,40 @@ function drawBulletin(){
 /* ---------- لوحة الشرف والسلوك (مع إمكانية التعديل للمدير والمعلم) ---------- */
 let HONOR_NOTES=LS('honor_notes')||{};
 async function vHonor(){
-  const [st,cl,sub,gr,att]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance')]);
-  D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;
+  const [st,cl,sub,gr,att,cd]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance'),pull('conduct')]);
+  D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;D.cd=cd;
+  migrateLocalConduct();
   return `<div class="card"><div class="card-h"><h2>🏆 ${T('honor')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><div class="np">${classPicker('drawHonor()')}</div><div id="honorArea"></div></div>`;
+}
+function conductRow(cid,term,sid){return (D.cd||[]).find(x=>x.class_id===cid&&x.term===term&&x.student_id===sid)}
+async function migrateLocalConduct(){
+  const keys=Object.keys(HONOR_NOTES||{});
+  if(!keys.length||!navigator.onLine||!WT.includes(me.role))return;
+  const rows=keys.map(k=>{const [c,t,s]=k.split('|'),v=HONOR_NOTES[k]||{};return{id:detId('cd|'+c+'|'+t+'|'+s),class_id:c,term:t,student_id:s,conduct:v.conduct||null,note:v.note||null,recorded_by:me.id}})
+    .filter(r=>r.class_id&&r.student_id&&!(D.cd||[]).some(x=>x.id===r.id));
+  if(!rows.length){HONOR_NOTES={};setLS('honor_notes',{});return}
+  try{
+    await saveMany('conduct',rows);D.cd=(D.cd||[]).concat(rows);HONOR_NOTES={};setLS('honor_notes',{});
+    notifyOp('✅ نُقلت ملاحظات السلوك المحفوظة على هذا الجهاز إلى قاعدة البيانات','ok');drawHonor();
+  }catch(e){}
 }
 function editHonorConduct(sid,defaultConduct,defaultNote){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
   const stObj=(D.st||[]).find(x=>x.id===sid)||{};
-  const key=`${selClass}|${selTerm}|${sid}`;
-  const cur=HONOR_NOTES[key]||{conduct:defaultConduct,note:defaultNote||''};
+  const ex=conductRow(selClass,selTerm,sid),cur=ex||{conduct:defaultConduct,note:defaultNote||''};
   form(`✏️ تعديل السلوك والملاحظات — ${esc(stObj.name||'')}`,[
     {k:'conduct',l:'السلوك / Conduite',o:[['ممتاز / Excellent','ممتاز / Excellent'],['جيد جداً / Très bien','جيد جداً / Très bien'],['جيد / Bien','جيد / Bien'],['يحتاج متابعة / À suivre','يحتاج متابعة / À suivre']],v:cur.conduct||defaultConduct},
     {k:'note',l:'ملاحظة تربوية (اختياري)',v:cur.note||''}
   ],async v=>{
-    HONOR_NOTES[key]={conduct:v.conduct,note:v.note};
-    setLS('honor_notes',HONOR_NOTES);
-    notifyOp('✅ تم تحديث سلوك وملاحظة الطالب بنجاح ✓','ok');
-    drawHonor();
+    const row={id:(ex&&ex.id)||detId('cd|'+selClass+'|'+selTerm+'|'+sid),class_id:selClass,term:selTerm,student_id:sid,conduct:v.conduct,note:v.note||null,recorded_by:me.id};
+    D.cd=(D.cd||[]).filter(x=>x.id!==row.id).concat(row);
+    await save('conduct',row);
+    notifyOp('✅ تم حفظ سلوك وملاحظة الطالب ✓','ok');drawHonor();
   });
+}
+async function resetHonorConduct(sid){
+  const r=conductRow(selClass,selTerm,sid);if(!r)return;
+  if(await delRec('conduct',r.id)){D.cd=(D.cd||[]).filter(x=>x.id!==r.id);drawHonor()}
 }
 function drawHonor(){
   if(!D.cl||!D.cl.length)return;
@@ -2032,7 +2160,7 @@ function drawHonor(){
     const sum=D.gr.filter(g=>g.class_id===selClass&&g.term===selTerm&&g.student_id===st.id&&g.score!=null).reduce((a,b)=>a+Number(b.score),0);
     const abs=D.att.filter(a=>a.student_id===st.id&&a.status==='A').length;
     const autoCond=abs===0?'ممتاز / Excellent':abs<=2?'جيد جداً / Très bien':'يحتاج متابعة / À suivre';
-    const custom=HONOR_NOTES[`${selClass}|${selTerm}|${st.id}`];
+    const custom=conductRow(selClass,selTerm,st.id);
     const conduct=(custom&&custom.conduct)||autoCond;
     const note=(custom&&custom.note)||'';
     return {st,sum,abs,conduct,note};
@@ -2041,7 +2169,7 @@ function drawHonor(){
     ['#','Matricule',T('name'),'Total','Absences','Conduite / السلوك','Distinction',...(canEditHonor?['<span class="np">تعديل</span>']:[])],
     ranked.map((r,i)=>{
       const row=[i+1,esc(r.st.matricule||'-'),`<b>${esc(r.st.name)}</b>`,`<b>${r.sum}</b>`,r.abs,`${esc(r.conduct)}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}`,i<3&&r.sum>0?'🏅':'—'];
-      if(canEditHonor)row.push(`<span class="np"><button class="o sm" onclick="editHonorConduct('${r.st.id}','${esc(r.conduct)}','${esc(r.note)}')">✏️</button></span>`);
+      if(canEditHonor)row.push(`<span class="np"><button class="o sm" onclick="editHonorConduct('${r.st.id}','${esc(r.conduct)}','${esc(r.note)}')">✏️</button>${conductRow(selClass,selTerm,r.st.id)?` <button class="d sm" title="إعادة للتقدير التلقائي" onclick="resetHonorConduct('${r.st.id}')">🗑️</button>`:''}</span>`);
       return row;
     })
   );
@@ -2318,19 +2446,42 @@ function drawExams(){
         sum+=Number(val);has=true;anyGrade=true;
         if(!isGradeApproved(g))allApp=false;
       }
-      return canEdit?`<td><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" value="${val}" placeholder="-" onchange="saveGrade('${s.id}','${esc(sbj.name)}',this.value,${sbj.max_score})"></td>`:`<td>${val!==''?val:'-'}</td>`;
+      return canEdit?`<td><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onchange="saveGrade('${s.id}','${esc(sbj.name)}',this.value,${sbj.max_score})"></td>`:`<td>${val!==''?val:'-'}</td>`;
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
     const stBadge=!anyGrade?'<span class="badge gray">—</span>':allApp?'<span class="badge">معتمد ومنشور ✓</span>':(canApprove?`<button class="sm" onclick="approveStudentGrades('${s.id}')">✅ اعتماد</button>`:'<span class="badge w">قيد المراجعة</span>');
-    return [i+1,`<b>${esc(s.name)}</b>`,...cells,`<b>${has?sum:'-'}</b>`,has?pct+'%':'-',`<span class="badge ${est[1]}">${est[0]}</span>`,stBadge];
+    const fix=canEdit?`<span class="np">${has?`<button class="d sm" title="مسح درجات الطالب في هذه الفترة" onclick="clearStudentGrades('${s.id}')">🗑️</button>`:''}${has&&allApp&&canApprove?` <button class="o sm" title="إلغاء الاعتماد للتصحيح" onclick="unapproveStudentGrades('${s.id}')">↩</button>`:''}</span>`:'';
+     return [i+1,`<b>${esc(s.name)}</b>`,...cells,`<b>${has?sum:'-'}</b>`,has?pct+'%':'-',`<span class="badge ${est[1]}">${est[0]}</span>`,stBadge,...(canEdit?[fix]:[])];
   });
-  $('#examsArea').innerHTML=approvalBar+`<div class="pt">${printHead(T('exams')+': '+esc(cls.name))}</div>`+tbl(['#',T('name'),...subs.map(x=>`${esc(x.name)} (${x.max_score})`),`Total (${maxTot})`,'%','Mention','الاعتماد'],rows);
+  $('#examsArea').innerHTML=approvalBar+`<div class="pt">${printHead(T('exams')+': '+esc(cls.name))}</div>`+tbl(['#',T('name'),...subs.map(x=>`${esc(x.name)} (${x.max_score})`),`Total (${maxTot})`,'%','Mention','الاعتماد',...(canEdit?['<span class="np">تصحيح</span>']:[])],rows);
 }
 function addSubj(){form(`+ ${T('add')}`,[{k:'name',l:'Matière / المادة *',req:1},{k:'max',l:'Max',t:'number',v:'20'}],async v=>{const row={id:crypto.randomUUID(),class_id:selClass,name:v.name,max_score:Number(v.max)||20};D.sub.push(row);await save('subjects',row);notifyOp('✅ تمت إضافة المادة بنجاح ✓','ok');drawExams()})}
+async function clearStudentGrades(sid){
+  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const rows=D.gr.filter(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===sid&&x.score!=null);
+  if(!rows.length)return notifyOp('لا توجد درجات لمسحها','warn');
+  const name=((D.st||[]).find(s=>s.id===sid)||{}).name||'';
+  if(!confirm(`مسح جميع درجات الطالب (${name}) في هذه الفترة؟ يمكنك إعادة إدخالها بعد ذلك.`))return;
+  const upd=rows.map(r=>Object.assign({},r,{score:null,status:'pending',approved:false,recorded_by:me.id}));
+  rows.forEach((r,i)=>Object.assign(r,upd[i]));
+  await saveMany('grades',upd);notifyOp('🗑️ تم مسح درجات الطالب ✓','del');drawExams();
+}
+async function unapproveStudentGrades(sid){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const rows=D.gr.filter(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===sid&&x.score!=null&&isGradeApproved(x));
+  if(!rows.length)return;
+  if(!confirm('إلغاء اعتماد درجات هذا الطالب؟ ستختفي عن الطالب وولي الأمر حتى تُعتمد من جديد بعد التصحيح.'))return;
+  const upd=rows.map(r=>Object.assign({},r,{status:'pending',approved:false}));
+  rows.forEach((r,i)=>Object.assign(r,upd[i]));
+  await saveMany('grades',upd);notifyOp('↩ أُلغي الاعتماد، صحّح الدرجات ثم اعتمدها من جديد','warn');drawExams();
+}
 async function saveGrade(sid,subjName,val,max){
   const ex=D.gr.find(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===sid&&x.subject_name===subjName);
-  let num=val===''?null:Math.max(0,Math.min(max,parseFloat(val)||0));
+  if(ex&&isGradeApproved(ex)&&!W.includes(me.role)&&!confirm('هذه الدرجة معتمدة ومنشورة. تعديلها سيعيدها لمراجعة الإدارة ويخفيها عن الطالب حتى تُعتمد من جديد. هل تريد المتابعة؟')){drawExams();return}
+  const rawNum=parseFloat(val);
+  if(val!==''&&(isNaN(rawNum)||rawNum<0||rawNum>max))notifyOp(`⚠️ الدرجة يجب أن تكون بين 0 و ${max} — تم ضبطها تلقائياً`,'warn');
+  let num=val===''?null:Math.max(0,Math.min(max,rawNum||0));
   const autoApprove=W.includes(me.role);
   const row=Object.assign({},ex,{
     id:(ex&&ex.id)||detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName),
