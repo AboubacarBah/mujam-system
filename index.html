@@ -558,7 +558,11 @@ const LVL_I18N={
   fr:{beginner:'Débutant (n’a pas étudié l’arabe)',studied:'A déjà étudié l’arabe'},
   en:{beginner:'Beginner (no prior Arabic)',studied:'Previously studied Arabic'}
 };
-const tLvl=k=>(LVL_I18N[LANG]&&LVL_I18N[LANG][k])||LVL_I18N.ar[k]||k;
+const tLvl=k=>{
+  if(!k)return '';
+  const norm=(k==='مبتدئ (لم يدرس العربية)'||k==='beginner')?'beginner':((k==='سبق له دراسة العربية'||k==='studied')?'studied':k);
+  return (LVL_I18N[LANG]&&LVL_I18N[LANG][norm])||LVL_I18N.ar[norm]||k;
+};
 const LVL=new Proxy({},{get:(_,k)=>tLvl(k)});
 
 const APS_I18N={
@@ -2415,7 +2419,9 @@ async function viewPhoto(p){
 }
 function editStudent(id,defaultGender){
   if(!W.includes(me.role))return alert(T('no_perm'));
-  const s=id?D.st.find(x=>x.id===id):{gender:defaultGender||'male',age_group:'21 - 30 سنة',resident_type:'new'};
+  const rawS=id?D.st.find(x=>x.id===id):null;
+  const normLvlVal=v=>v==='سبق له دراسة العربية'?'studied':(v==='مبتدئ (لم يدرس العربية)'?'beginner':(v||'beginner'));
+  const s=rawS?Object.assign({},rawS,{arabic_level:normLvlVal(rawS.arabic_level)}):{gender:defaultGender||'male',age_group:'21 - 30 سنة',resident_type:'new',arabic_level:'beginner'};
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
     {k:'matricule',l:'Matricule / الرقم التسجيلي (اتركه فارغاً للترقيم التلقائي الفريد)',v:s.matricule||''},
     {k:'global_id',l:'Global ID',v:s.global_id},
@@ -2428,7 +2434,7 @@ function editStudent(id,defaultGender){
     {k:'phone',l:T('phone'),t:'tel',v:s.phone},
     {k:'neighborhood',l:'Quartier / العنوان',v:s.neighborhood},
     {k:'resident_type',l:'Statut / حالة الطالب',o:[['new',T('st_new')],['old',T('st_old')]],v:s.resident_type||'new'},
-    {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:Object.entries(LVL),v:s.arabic_level||'beginner'},
+    {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:[['beginner',tLvl('beginner')],['studied',tLvl('studied')]],v:s.arabic_level||'beginner'},
     {k:'class_id',l:'Classe / الفصل',o:[['','—'],...D.cl.map(c=>[c.id,c.name])],v:s.class_id||''},
     {k:'photo',l:'Photo / PDF',t:'file'}
   ],async v=>{
@@ -2446,7 +2452,9 @@ function editStudent(id,defaultGender){
       const dm=(D.st||[]).find(x=>x.id!==s.id&&String(x.matricule||'').trim().toLowerCase()===matClean.toLowerCase());
       if(dm)return notifyOp(`⚠️ الرقم التسجيلي (${matClean}) مسجل مسبقاً للطالب: ${dm.name||'-'} — لا يُسمح بتكراره`,'err');
     }
-    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),matricule:matClean||null,global_id:gidClean||null,class_id:v.class_id||null});
+    const validAge=AGE_GROUPS.includes(v.age_group)?v.age_group:AGE_GROUPS[2];
+    const validLvl=['beginner','studied'].includes(v.arabic_level)?v.arabic_level:'beginner';
+    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),age_group:validAge,arabic_level:validLvl,matricule:matClean||null,global_id:gidClean||null,class_id:v.class_id||null});
     row.branch_id=s.branch_id||(cls&&cls.branch_id)||me.branch_id||(D.br[0]&&D.br[0].id);
     if(!row.branch_id)return alert('No branch');
     if(photo&&navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}
@@ -3667,7 +3675,7 @@ async function triggerEmailRuleNow(ruleId){
   go('email_alerts');
 }
 
-const V={dashboard:vDashboard,homepage_admin:vHomepageAdmin,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+const V={dashboard:vDashboard,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 boot();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
