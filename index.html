@@ -295,7 +295,7 @@ const I18N={
     attendance:'حضور الدارسين',prof_att:'حضور المعلمين',exams:'رصد الدرجات',
     bulletins:'كشوف النتائج والشهادات',honor:'لوحة الشرف والسلوك',curriculum:'المنهج الدراسي',
     schedule:'الجدول الدراسي',subjects:'المواد الدراسية',branches:'فروع المجمع',mystudy:'ملفي الدراسي / أبنائي',
-    classes:'الفصول الدراسية',students_m:'الطلاب (ذكور)',students_f:'الطالبات (إناث)',
+    classes:'الفصول الدراسية',students_m:'الطلاب (ذكور)',students_f:'الطالبات (إناث)',paused_students:'الطلاب المتوقفون عن الدراسة',graduated_students:'الخريجون (متخرجون)',academic_record:'السجل الدراسي الشامل',promote_st:'ترقية إلى مستوى أعلى',pause_study:'إيقاف الدراسة مؤقتاً',resume_study:'إعادة إلى الدراسة',graduate_st:'تخريج الطالب',st_status_active:'نشط',st_status_paused:'متوقف عن الدراسة مؤقتاً',st_status_graduated:'متخرج',print_all_stages:'طباعة السجل الشامل لجميع المراحل',print_stage_only:'طباعة كشف المرحلة المحددة',pause_reason:'سبب الإيقاف المؤقت',pause_date:'تاريخ الإيقاف',resume_date:'تاريخ الإعادة',no_history_yet:'لا يوجد سجل مراحل سابقة بعد — جميع الدرجات الحالية محفوظة ومربوطة بمرحلتها.',
     parents:'أولياء الأمور',teachers:'المعلمون والمعلمات',finance:'المالية والرسوم والإيصالات',
     apps:'طلبات التوظيف',users:'الصلاحيات والحسابات',join:'طلب التسجيل',me:'حسابي',
     reg_portal:'بوابة التسجيل للمستخدمين الجدد',copy_reg:'نسخ رابط التسجيل لإرساله',
@@ -385,7 +385,7 @@ const I18N={
     attendance:'Présence - Élèves',prof_att:'Présence - Profs',exams:'Saisie des Notes',
     bulletins:'Bulletins / Relevé de Notes',honor:'Tableau d’Honneur & Conduite',curriculum:'Programme / Curriculum',
     schedule:'Emploi du temps',subjects:'Matières',branches:'Centres / Branches',mystudy:'Mon dossier scolaire',
-    classes:'Classes & Niveaux',students_m:'Étudiants (Hommes)',students_f:'Étudiantes (Femmes)',
+    classes:'Classes & Niveaux',students_m:'Étudiants (Hommes)',students_f:'Étudiantes (Femmes)',paused_students:'Étudiants suspendus temporairement',graduated_students:'Diplômés',academic_record:'Dossier académique complet',promote_st:'Promouvoir au niveau supérieur',pause_study:'Suspendre temporairement',resume_study:'Réintégrer aux études',graduate_st:'Marquer comme diplômé',st_status_active:'Actif',st_status_paused:'Suspendu temporairement',st_status_graduated:'Diplômé',print_all_stages:'Imprimer tout le parcours',print_stage_only:'Imprimer ce niveau',pause_reason:'Motif de suspension',pause_date:'Date de suspension',resume_date:'Date de réintégration',no_history_yet:'Aucun historique antérieur enregistré.',
     parents:'Parents d’élèves',teachers:'Enseignants & Personnel',finance:'Finance / Paiement / Reçu',
     apps:'Candidatures',users:'Configuration & Rôles',join:'Ma demande',me:'Mon compte',
     reg_portal:'Portail d’inscription (Nouveaux)',copy_reg:'Copier le lien d’inscription',
@@ -475,7 +475,7 @@ const I18N={
     attendance:'Student Attendance',prof_att:'Teacher Attendance',exams:'Grade Entry',
     bulletins:'Report Cards / Bulletins',honor:'Honor Roll & Conduct',curriculum:'Curriculum',
     schedule:'Schedule',subjects:'Subjects',branches:'Branches',mystudy:'My school file',
-    classes:'Classes',students_m:'Male Students',students_f:'Female Students',
+    classes:'Classes',students_m:'Male Students',students_f:'Female Students',paused_students:'Temporarily Paused Students',graduated_students:'Graduated Students',academic_record:'Full Academic Transcript',promote_st:'Promote to Next Level',pause_study:'Pause Study Temporarily',resume_study:'Resume Study',graduate_st:'Mark as Graduated',st_status_active:'Active',st_status_paused:'Temporarily Paused',st_status_graduated:'Graduated',print_all_stages:'Print Full Transcript',print_stage_only:'Print Selected Level',pause_reason:'Pause Reason',pause_date:'Pause Date',resume_date:'Resume Date',no_history_yet:'No prior stage history recorded yet.',
     parents:'Parents',teachers:'Teachers & Staff',finance:'Finance & Receipts',
     apps:'Applications',users:'Users & Roles',join:'My Application',me:'My Account',
     reg_portal:'New User Registration Portal',copy_reg:'Copy Registration Link',
@@ -769,19 +769,19 @@ const NAV_GROUPS={
   general_manager:[
     {g:'g_main',items:[['dashboard','📊'],['homepage_admin','🌐'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
-    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
+    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['apps','📋'],['users','🔑'],['branches','🏢'],['me','⚙️']]}
   ],
   education_manager:[
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
-    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
+    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['apps','📋'],['me','⚙️']]}
   ],
   branch_manager:[
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
-    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
+    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
   ],
   finance_manager:[
@@ -1415,6 +1415,11 @@ async function flush(){
       const res2=await sb.from('students').upsert(core);
       error=res2.error;
     }
+    if(error&&o.row&&o.t==='grades'&&error.message&&error.message.includes('column')){
+      const {stage_level,academic_year,max_score,...gCore}=o.row;
+      const resG=await sb.from('grades').upsert(gCore);
+      error=resG.error;
+    }
     if(error&&o.row&&o.t==='classes'&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache'))){
       const {branch_id, ...clsCore}=o.row;
       const resCls=await sb.from('classes').upsert(clsCore);
@@ -2002,7 +2007,7 @@ async function vDashboard(){
   const attRate=attM.length?Math.round(attM.filter(a=>a.status==='P'||a.status==='L').length/attM.length*100):null;
   const pendG=W.includes(me.role)?gr.filter(g=>g.score!=null&&!isGradeApproved(g)).length:0;
   const pendA=apps.filter(a=>a.status==='submitted'||a.status==='needs_docs').length;
-  const noClass=scopedSt.filter(s=>!s.class_id).length,newSt=scopedSt.filter(s=>s.resident_type!=='old').length;
+  const activeScopedSt=scopedSt.filter(isStudentActive);const pausedCount=scopedSt.filter(s=>getStudentLifecycleStatus(s)==='paused').length;const gradCount=scopedSt.filter(s=>getStudentLifecycleStatus(s)==='graduated').length;const noClass=activeScopedSt.filter(s=>!s.class_id).length,newSt=activeScopedSt.filter(s=>s.resident_type!=='old').length;
   const men=filterStudentsByGender('male').length;
   const women=filterStudentsByGender('female').length;
   const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active').length;
@@ -2022,9 +2027,9 @@ async function vDashboard(){
     </div>
     <div class="kpis">
       <div class="kpi"><b>${newSt}</b><span class="sub">🆕 ${T('kpi_new')}</span></div>
-      <div class="kpi"><b>${scopedSt.length-newSt}</b><span class="sub">🔁 ${T('kpi_old')}</span></div>
-      <div class="kpi"><b style="color:#1d4ed8">${attRate===null?'—':attRate+'%'}</b><span class="sub">✅ ${T('kpi_att_rate')}</span></div>
-      <div class="kpi"><b style="color:${noClass?'#b91c1c':'#15803d'}">${noClass}</b><span class="sub">⚠️ ${T('kpi_no_cls')}</span></div>
+      <div class="kpi"><b>${activeScopedSt.length-newSt}</b><span class="sub">🔁 ${T('kpi_old')}</span></div>
+      <div class="kpi" style="cursor:pointer" onclick="go('paused_students')"><b style="color:#b45309">${pausedCount}</b><span class="sub">⏸️ ${T('paused_students')}</span></div>
+      <div class="kpi"><b style="color:#1d4ed8">${gradCount}</b><span class="sub">🎓 ${T('graduated_students')}</span></div>
     </div>
     ${(pendG||pendA)?`<div class="kpis" style="grid-template-columns:1fr 1fr">${pendG?`<div class="kpi" style="cursor:pointer" onclick="go('exams')"><b style="color:#b45309">${pendG}</b><span class="sub">📝 ${T('pend_grades')}</span></div>`:''}${pendA?`<div class="kpi" style="cursor:pointer" onclick="go('apps')"><b style="color:#b45309">${pendA}</b><span class="sub">📋 ${T('pend_apps')}</span></div>`:''}</div>`:''}
     ${WF.includes(me.role)?`<div class="kpis" style="grid-template-columns:1fr 1fr">
@@ -2653,6 +2658,121 @@ function isLinkedParentStudentRecord(s){
   return false;
 }
 
+
+const ACADEMIC_STAGES_CATALOG=[
+  {group:'الشُّعب التأسيسية',levels:['الشعبة الأولى','الشعبة الثانية','الشعبة الثالثة']},
+  {group:'المرحلة الإعدادية',levels:['أول الإعدادي','ثاني الإعدادي','ثالث الإعدادي','رابع الإعدادي']},
+  {group:'المرحلة الثانوية',levels:['أول الثانوي','ثاني الثانوي','ثالث الثانوي']},
+  {group:'المرحلة الجامعية',levels:['المستوى الأول الجامعي','المستوى الثاني الجامعي','المستوى الثالث الجامعي','المستوى الرابع الجامعي','المستوى الخامس الجامعي','المستوى السادس الجامعي','المستوى السابع الجامعي','المستوى الثامن الجامعي','المستوى التاسع الجامعي','المستوى العاشر الجامعي']}
+];
+const ALL_ACADEMIC_LEVELS=ACADEMIC_STAGES_CATALOG.flatMap(g=>g.levels);
+
+function getStudentLifecycleStatus(s){
+  if(!s)return 'active';
+  const st=String(s.study_status||'active').trim().toLowerCase();
+  if(st==='paused'||st==='suspended'||st==='stopped')return 'paused';
+  if(st==='graduated'||st==='graduate')return 'graduated';
+  return 'active';
+}
+function isStudentActive(s){
+  return getStudentLifecycleStatus(s)==='active';
+}
+function getStudentStatusBadge(s){
+  const st=getStudentLifecycleStatus(s);
+  if(st==='paused')return `<span class="badge w">⏸️ ${T('st_status_paused')}</span>`;
+  if(st==='graduated')return `<span class="badge i">🎓 ${T('st_status_graduated')}</span>`;
+  return `<span class="badge">🟢 ${T('st_status_active')}</span>`;
+}
+function getStudentCurrentStageLevel(s){
+  if(!s)return '';
+  if(s.current_level)return s.current_level;
+  const cls=(D.cl||[]).find(c=>c.id===s.class_id);
+  if(cls&&cls.stage)return cls.stage;
+  if(cls&&cls.name)return cls.name;
+  return 'الشعبة الأولى';
+}
+function getStudentTranscriptData(sid){
+  const s=(D.st||[]).find(x=>x.id===sid);
+  if(!s)return {student:null,records:[],stages:[]};
+  const isStaff=WT.includes(me.role);
+  const allGr=(D.gr||[]).filter(g=>g.student_id===sid&&g.score!=null&&(isStaff||isGradeApproved(g)));
+  const historyRows=(D.sh||[]).filter(h=>h.student_id===sid).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const stageMap=new Map();
+
+  historyRows.forEach(h=>{
+    const key=(h.stage_level||'مرحلة سابقة')+'|'+(h.academic_year||'');
+    if(!stageMap.has(key)){
+      stageMap.set(key,{
+        key,
+        stage_level:h.stage_level||'مرحلة سابقة',
+        class_name:h.class_name||'-',
+        academic_year:h.academic_year||'-',
+        status_note:h.status_note||'مكتملة / مُرقّى',
+        promoted_at:(h.promoted_at||h.created_at||'').slice(0,10),
+        grades:[]
+      });
+    }
+    if(Array.isArray(h.grades_snapshot)){
+      h.grades_snapshot.forEach(gs=>{
+        stageMap.get(key).grades.push({
+          subject_name:gs.subject_name,
+          term:gs.term||'term1',
+          score:gs.score,
+          max_score:gs.max_score||20,
+          approved:true
+        });
+      });
+    }
+  });
+
+  allGr.forEach(g=>{
+    const cls=(D.cl||[]).find(c=>c.id===g.class_id)||{};
+    const lvl=g.stage_level||cls.stage||cls.name||getStudentCurrentStageLevel(s)||'المرحلة الحالية';
+    const yr=g.academic_year||'2026 - 2027';
+    const key=lvl+'|'+yr;
+    if(!stageMap.has(key)){
+      stageMap.set(key,{
+        key,
+        stage_level:lvl,
+        class_name:cls.name||'-',
+        academic_year:yr,
+        status_note:(lvl===getStudentCurrentStageLevel(s)?'المرحلة الحالية':'سجل محفوظ'),
+        promoted_at:'',
+        grades:[]
+      });
+    }
+    const bucket=stageMap.get(key);
+    const exists=bucket.grades.some(x=>x.subject_name===g.subject_name&&(x.term||'term1')===(g.term||'term1')&&Number(x.score)===Number(g.score));
+    if(!exists){
+      const subObj=(D.sub||[]).find(sbj=>sbj.class_id===g.class_id&&sbj.name===g.subject_name);
+      bucket.grades.push({
+        subject_name:g.subject_name,
+        term:g.term||'term1',
+        score:g.score,
+        max_score:Number(g.max_score||(subObj&&subObj.max_score)||20),
+        approved:isGradeApproved(g)
+      });
+    }
+  });
+
+  const curLvl=getStudentCurrentStageLevel(s);
+  const curCls=(D.cl||[]).find(c=>c.id===s.class_id)||{};
+  const curKey=curLvl+'|2026 - 2027';
+  if(!stageMap.has(curKey)){
+    stageMap.set(curKey,{
+      key:curKey,
+      stage_level:curLvl,
+      class_name:curCls.name||'-',
+      academic_year:'2026 - 2027',
+      status_note:getStudentLifecycleStatus(s)==='graduated'?'متخرج':getStudentLifecycleStatus(s)==='paused'?'متوقف مؤقتاً':'المرحلة الحالية',
+      promoted_at:'',
+      grades:[]
+    });
+  }
+  const stages=Array.from(stageMap.values());
+  return {student:s,records:allGr,stages};
+}
+
 function getScopedStudents(){
   const list = D.st || [];
   if(me && me.role === 'student'){
@@ -2669,8 +2789,9 @@ function getScopedStudents(){
   return list;
 }
 
-function filterStudentsByGender(gender){
+function filterStudentsByGender(gender, includeInactive){
   return getScopedStudents().filter(s=>{
+    if(!includeInactive && !isStudentActive(s))return false;
     if(s.gender)return s.gender===gender;
     const cls=(D.cl||[]).find(c=>c.id===s.class_id);
     if(cls&&cls.section==='women')return gender==='female';
@@ -2701,8 +2822,13 @@ function drawStudentDir(gender){
         <span class="badge w">${LVL[s.arabic_level]||''}</span>
       </div>
       <div class="st-foot">
-        <button class="i sm" onclick="viewStudent('${s.id}')">👁️ ${T('view')}</button>
-        <div style="display:flex;gap:4px">
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="i sm" onclick="viewStudent('${s.id}')">👁️ ${T('view')}</button>
+          <button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚 السجل الدراسي</button>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          ${canW?`<button class="y sm" title="ترقية الطالب إلى مستوى أعلى مع حفظ الدرجات" onclick="promoteStudentModal('${s.id}')">⬆️ ترقية</button>`:''}
+          ${canW?`<button class="o sm" title="${T('pause_study')}" onclick="pauseStudentModal('${s.id}')">⏸️</button>`:''}
           ${canW?`<button class="y sm" title="تجهيز حساب وإرسال بيانات الدخول" onclick="openProvisionAccountModal('${s.id}','student')">🔑</button>`:''}
           ${s.photo_path?`<button class="s sm" onclick="viewPhoto('${esc(s.photo_path)}')">📎</button>`:''}
           ${canW?`<button class="o sm" onclick="editStudent('${s.id}','${gender}')">✏️ ${T('edit')}</button>`:''}
@@ -2719,14 +2845,28 @@ function viewStudent(id){
   const cn=(D.cl.find(c=>c.id===s.class_id)||{}).name||'-';
   const bn=(D.br.find(b=>b.id===s.branch_id)||{}).name||'-';
   const stLabel=v=>v==='old'?T('st_old'):T('st_new');
+  const lifeSt=getStudentLifecycleStatus(s);
+  const canW=W.includes(me.role);
   showModal('👤 '+esc(s.name),`
+    <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      ${getStudentStatusBadge(s)}
+      <span class="badge n">📘 ${esc(getStudentCurrentStageLevel(s))}</span>
+    </div>
+    ${lifeSt==='paused'?`<div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:.82rem;color:#92400e">
+      <b>⏸️ حالة القيد: متوقف عن الدراسة مؤقتاً</b><br>
+      ${s.paused_at?`• تاريخ الإيقاف: <b>${esc(s.paused_at)}</b><br>`:''}
+      ${s.pause_reason?`• سبب الإيقاف: <b>${esc(s.pause_reason)}</b>`:''}
+    </div>`:''}
+    ${s.resumed_at&&lifeSt==='active'?`<div style="background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:.8rem;color:#065f46">
+      ✅ أُعيد إلى الدراسة بتاريخ: <b>${esc(s.resumed_at)}</b>
+    </div>`:''}
     <div class="det-grid">
       <div class="det-box"><span>Matricule</span><b>${esc(s.matricule)||'-'}</b></div>
       <div class="det-box"><span>Global ID</span><b>${esc(s.global_id)||'-'}</b></div>
       <div class="det-box"><span>${T('name')}</span><b>${esc(s.name)}</b></div>
       <div class="det-box"><span>Sexe / الجنس</span><b>${s.gender==='female'?'F / أنثى':'M / ذكر'}</b></div>
       <div class="det-box"><span>Tranche d'âge / الفئة العمرية</span><b>${esc(s.age_group)||'-'}</b></div>
-      <div class="det-box"><span>Statut / الحالة</span><b>${stLabel(s.resident_type)}</b></div>
+      <div class="det-box"><span>Statut / نوع القيد</span><b>${stLabel(s.resident_type)}</b></div>
       <div class="det-box"><span>Parents / الوالدان</span><b>${esc(s.father_name||'-')} / ${esc(s.mother_name||'-')}</b></div>
       <div class="det-box"><span>Tuteur / ولي الأمر</span><b>${esc(s.guardian_name||'-')}</b></div>
       <div class="det-box"><span>${T('phone')}</span><b>${esc(s.phone)||'-'}</b></div>
@@ -2734,7 +2874,16 @@ function viewStudent(id){
       <div class="det-box"><span>Niveau / المستوى</span><b>${LVL[s.arabic_level]||'-'}</b></div>
       <div class="det-box"><span>Classe / الفصل</span><b>${esc(cn)} (${esc(bn)})</b></div>
     </div>
-    ${s.photo_path?`<button class="s" style="width:100%;justify-content:center" onclick="viewPhoto('${esc(s.photo_path)}')">📎 ${T('docs')}</button>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button class="s" style="flex:1;justify-content:center" onclick="openStudentTranscriptModal('${s.id}')">📚 ${T('academic_record')}</button>
+      ${canW&&lifeSt==='active'?`<button class="y" style="flex:1;justify-content:center" onclick="promoteStudentModal('${s.id}')">⬆️ ${T('promote_st')}</button>`:''}
+    </div>
+    ${canW?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      ${lifeSt==='active'?`<button class="o" style="flex:1;justify-content:center;border-color:#d97706;color:#b45309" onclick="pauseStudentModal('${s.id}')">⏸️ ${T('pause_study')}</button>`:''}
+      ${lifeSt==='paused'?`<button style="flex:1;justify-content:center" onclick="resumeStudentModal('${s.id}')">▶️ ${T('resume_study')}</button>`:''}
+      ${lifeSt!=='graduated'?`<button class="i" style="flex:1;justify-content:center" onclick="graduateStudentModal('${s.id}')">🎓 ${T('graduate_st')}</button>`:''}
+    </div>`:''}
+    ${s.photo_path?`<button class="s" style="width:100%;justify-content:center;margin-top:6px" onclick="viewPhoto('${esc(s.photo_path)}')">📎 ${T('docs')}</button>`:''}
   `);
 }
 async function viewPhoto(p){
@@ -2761,6 +2910,8 @@ function editStudent(id,defaultGender){
     {k:'neighborhood',l:'Quartier / العنوان',v:s.neighborhood},
     {k:'resident_type',l:'Statut / حالة الطالب',o:[['new',T('st_new')],['old',T('st_old')]],v:s.resident_type||'new'},
     {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:[['beginner',tLvl('beginner')],['studied',tLvl('studied')]],v:s.arabic_level||'beginner'},
+    {k:'current_level',l:'المرحلة / المستوى الدراسي الحالي',o:ALL_ACADEMIC_LEVELS.map(lv=>[lv,lv]),v:s.current_level||getStudentCurrentStageLevel(s)},
+    {k:'study_status',l:'حالة القيد الدراسي',o:[['active',T('st_status_active')],['paused',T('st_status_paused')],['graduated',T('st_status_graduated')]],v:getStudentLifecycleStatus(s)},
     {k:'class_id',l:'Classe / الفصل',o:[['','—'],...clsOptions.map(c=>[c.id,`${c.name} (${c.section==='women'?T('women_sec'):T('men_sec')})`])],v:s.class_id||''},
     {k:'photo',l:'Photo / PDF',t:'file'}
   ],async v=>{
@@ -2921,7 +3072,7 @@ function drawHonor(){
   const clsList=getScopedClasses();
   if(!clsList||!clsList.length)return;
   const cls=clsList.find(c=>c.id===selClass)||{};
-  const honorSource=(me && me.role === 'student') ? getScopedStudents() : getScopedStudents().filter(s=>s.class_id===selClass);
+  const honorSource=(me && me.role === 'student') ? getScopedStudents() : getScopedStudents().filter(s=>isStudentActive(s)&&s.class_id===selClass);
   const canEditHonor=WT.includes(me.role);
   const ranked=honorSource.map(st=>{
     const sum=D.gr.filter(g=>g.class_id===selClass&&g.term===selTerm&&g.student_id===st.id&&g.score!=null).reduce((a,b)=>a+Number(b.score),0);
@@ -3122,7 +3273,7 @@ async function vAttendance(){
 function drawAtt(){
   const clsList=getScopedClasses();
   if(!clsList||!clsList.length)return;
-  const list=getScopedStudents().filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const list=getScopedStudents().filter(s=>isStudentActive(s)&&s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   const cls=clsList.find(c=>c.id===selClass)||{};
   let p=0,l=0,e=0,a=0;
   const map={};D.att.filter(x=>x.class_id===selClass&&x.session_date===selDate).forEach(x=>map[x.student_id]=x);
@@ -3197,7 +3348,7 @@ function drawExams(){
   const clsList=getScopedClasses();
   if(!clsList||!clsList.length)return;
   const cls=clsList.find(c=>c.id===selClass)||{};
-  const list=getScopedStudents().filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const list=getScopedStudents().filter(s=>isStudentActive(s)&&s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   let subs=D.sub.filter(x=>x.class_id===selClass);
   if(!subs.length)subs=[{id:'def_q',name:'القرآن والتجويد',max_score:20,virtual:1},{id:'def_h',name:'الحديث الشريف',max_score:20,virtual:1},{id:'def_f',name:'التوحيد والفقه',max_score:20,virtual:1}];
   if(!list.length){$('#examsArea').innerHTML='<p class="sub" style="text-align:center;padding:16px">0</p>';return}
@@ -3262,13 +3413,19 @@ async function saveGrade(sid,subjName,val,max){
   if(val!==''&&(isNaN(rawNum)||rawNum<0||rawNum>max))notifyOp(`⚠️ الدرجة يجب أن تكون بين 0 و ${max} — تم ضبطها تلقائياً`,'warn');
   let num=val===''?null:Math.max(0,Math.min(max,rawNum||0));
   const autoApprove=W.includes(me.role);
+  const clsObj=(D.cl||[]).find(c=>c.id===selClass)||{};
+  const stRec=(D.st||[]).find(s=>s.id===sid)||{};
+  const curStageLvl=clsObj.stage||stRec.current_level||clsObj.name||'الشعبة الأولى';
   const row=Object.assign({},ex,{
-    id:(ex&&ex.id)||detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName),
+    id:(ex&&ex.id)||detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName+'|'+curStageLvl),
     class_id:selClass,
+    stage_level:curStageLvl,
+    academic_year:'2026 - 2027',
     term:selTerm,
     student_id:sid,
     subject_name:subjName,
     score:num,
+    max_score:max,
     status:autoApprove?'approved':'pending',
     approved:autoApprove,
     recorded_by:me.id
@@ -3333,7 +3490,7 @@ function editClass(id){
   const c=id?D.cl.find(x=>x.id===id):{};
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
     {k:'name',l:'Classe *',v:c.name,req:1},
-    {k:'stage',l:'Niveau',o:['الشعب التأسيسية','المرحلة الإعدادية','المرحلة الثانوية'].map(x=>[x,x]),v:c.stage||'الشعب التأسيسية'},
+    {k:'stage',l:'المرحلة / المستوى الدراسي',o:ALL_ACADEMIC_LEVELS.map(x=>[x,x]),v:c.stage||'الشعبة الأولى'},
     {k:'section',l:'Section',o:[['men','H / رجال'],['women','F / نسوة']],v:c.section||'men'},
     {k:'branch_id',l:'Centre',o:D.br.map(b=>[b.id,b.name]),v:c.branch_id||getActiveBranchId()||me.branch_id}
   ],async v=>{await save('classes',Object.assign({},c,{id:c.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ بيانات الفصل الدراسي بنجاح ✓','ok');go('classes')});
@@ -3342,7 +3499,7 @@ async function delClass(id){if(await delRec('classes',id))go('classes')}
 
 /* ---------- ملفي الدراسي / أبنائي ---------- */
 async function vMyStudy(){
-  const [st,cl,sub,att,fin,br]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('attendance'),pull('finance'),pull('branches')]);
+  const [st,cl,sub,att,fin,br,gr,sh]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('attendance'),pull('finance'),pull('branches'),pull('grades'),pull('student_academic_history')]);D.cl=cl;D.sub=sub;D.gr=gr;D.sh=sh;
   D.st=st;
   if(navigator.onLine){
     try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
@@ -3361,7 +3518,8 @@ async function vMyStudy(){
     const h=t=>`<h3 style="margin:14px 0 6px;font-size:.92rem;color:var(--p)">${t}</h3>`;
     return `<div class="card"><h2>🎓 ${esc(k.name)}</h2>
     <div class="sub">${esc(c.name||T('no_class_lbl'))}${b.name?' • '+esc(b.name):''} • ${k.gender==='female'?T('female_st_lbl'):T('male_st_lbl')}${k.matricule?' • '+esc(k.matricule):''}</div>
-    <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="o sm" onclick="go('bulletins')">📜 ${T('bulletins')}</button><button class="o sm" onclick="go('schedule')">🗓️ ${T('schedule')}</button><button class="o sm" onclick="go('curriculum')">📚 ${T('curriculum')}</button></div>
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${getStudentStatusBadge(k)} <span class="badge n">📘 ${esc(getStudentCurrentStageLevel(k))}</span></div>
+    <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="s sm" onclick="openStudentTranscriptModal('${k.id}')">📚 ${T('academic_record')}</button><button class="o sm" onclick="go('bulletins')">📜 ${T('bulletins')}</button><button class="o sm" onclick="go('schedule')">🗓️ ${T('schedule')}</button><button class="o sm" onclick="go('curriculum')">📚 ${T('curriculum')}</button></div>
     ${h(T('subjects_teachers'))}${subs.length?tbl([T('col_subj'),T('col_teacher')],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):`<p class="sub">${T('no_subjects_cls')}</p>`}
     ${h(T('att_summary'))}${a.length?`<div>${T('present')} <b>${cnt.P}</b> • ${T('late')} <b>${cnt.L}</b> • ${T('excused')} <b>${cnt.E}</b> • ${T('absent')} <b>${cnt.A}</b> — ${T('kpi_att_rate')} <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">${T('last_abs_days')}: ${abs.join('، ')}</div>`:''}`:`<p class="sub">${T('no_att_rec')}</p>`}
     ${h(T('payments_lbl'))}${pays.length?`<div>${T('total_paid')}: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl([T('col_date'),T('col_amount'),T('col_label')],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):`<p class="sub">${T('no_pay_rec')}</p>`}
@@ -3496,16 +3654,35 @@ function editUser(id){
   const statusOpts=[['active',tStat('active')],['pending',tStat('pending')],['rejected',tStat('rejected')],['suspended',tStat('suspended')]];
   const isStudentAcc=(p.role==='student'||p.requested_role==='student');
   const fields=[
-    {k:'role',l:'Rôle',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},
-    {k:'status',l:'Statut',o:statusOpts,v:p.status||'active'},
-    {k:'branch',l:'Centre',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},
+    {k:'role',l:'Rôle / الصفة',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:p.role},
+    {k:'status',l:'Statut / حالة الحساب',o:statusOpts,v:p.status||'active'},
+    {k:'branch',l:'Centre / الفرع',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||''},
     {k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''}
   ];
   if(isStudentAcc){
-    fields.push({k:'student_link',l:'ربط الحساب بسجل طالب (لحسابات الطلاب فقط)',o:[['','— بدون —'],...(D.st||[]).filter(s=>!s.user_id||s.user_id===id).map(s=>[s.id,`${s.name} (${s.gender==='female'?T('female_st_lbl'):T('male_st_lbl')})`])],v:((D.st||[]).find(s=>s.user_id===id)||{}).id||''});
+    const availStudents=(D.st||[]).filter(s=>!s.user_id||s.user_id===id);
+    const stOpts=availStudents.length
+      ?[['','— بدون —'],...availStudents.map(s=>[s.id,`${s.name} (${s.gender==='female'?T('female_st_lbl'):T('male_st_lbl')})`])]
+      :[['','— لا توجد سجلات طلاب غير مرتبطة —']];
+    fields.push({k:'student_link',l:'ربط الحساب بسجل طالب (لحسابات الطلاب فقط)',o:stOpts,v:((D.st||[]).find(s=>s.user_id===id)||{}).id||''});
   }
   form(esc(p.full_name),fields,
-  async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');if(v.student_link){const r=await sb.from('students').update({user_id:id}).eq('id',v.student_link);if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err')}notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
+  async v=>{
+    if(!needNet())return;
+    const chosenStatus=v.status||'active';
+    const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:chosenStatus,new_branch:v.branch||null,new_section:v.section||null});
+    if(error)return notifyOp(error.message,'err');
+    try{
+      await sb.from('profiles').update({status:chosenStatus}).eq('id',id);
+    }catch(e){}
+    if(D.pf){
+      const idx=D.pf.findIndex(x=>x.id===id);
+      if(idx>=0)D.pf[idx]=Object.assign({},D.pf[idx],{role:v.role,status:chosenStatus,branch_id:v.branch||null});
+    }
+    if(v.student_link){const r=await sb.from('students').update({user_id:id}).eq('id',v.student_link);if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err')}
+    notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');
+    go(screen);
+  });
 }
 
 /* ---------- حسابي ---------- */
@@ -4257,7 +4434,266 @@ async function triggerEmailRuleNow(ruleId){
   go('email_alerts');
 }
 
-const V={dashboard:vDashboard,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+
+/* ---------- السجل الدراسي الكامل والترقية وإيقاف القيد المؤقت والإعادة ---------- */
+async function openStudentTranscriptModal(sid, selectedStageFilter){
+  if(!D.gr)D.gr=await pull('grades');
+  if(!D.sh)D.sh=await pull('student_academic_history');
+  if(!D.cl)D.cl=await pull('classes');
+  if(!D.sub)D.sub=await pull('subjects');
+  const {student:s,stages}=getStudentTranscriptData(sid);
+  if(!s)return;
+  const activeFilter=selectedStageFilter||'ALL';
+  const shownStages=activeFilter==='ALL'?stages:stages.filter(x=>x.stage_level===activeFilter);
+  const canW=W.includes(me.role);
+  const stageBtns=[`<button type="button" class="chip ${activeFilter==='ALL'?'on':''}" onclick="openStudentTranscriptModal('${sid}','ALL')">جميع المراحل (${stages.length})</button>`,
+    ...stages.map(st=>`<button type="button" class="chip ${activeFilter===st.stage_level?'on':''}" onclick="openStudentTranscriptModal('${sid}','${esc(st.stage_level)}')">${esc(st.stage_level)}</button>`)
+  ].join('');
+
+  const stagesHtml=shownStages.map((st,idx)=>{
+    let sum=0,maxSum=0;
+    const rowsHtml=st.grades.length?tbl(
+      ['#',T('col_subj'),'الفترة',T('col_max'),T('col_note'),T('col_mention')],
+      st.grades.map((g,i)=>{
+        const sc=Number(g.score||0),mx=Number(g.max_score||20);
+        sum+=sc;maxSum+=mx;
+        const pct=mx?Math.round((sc/mx)*100):0;
+        return [i+1,`<b>${esc(g.subject_name)}</b>`,g.term==='term2'?T('period_2'):T('period_1'),mx,`<b>${sc}</b>`,estGrade(pct)[0]];
+      })
+    ):`<p class="sub" style="padding:8px 0">${T('no_history_yet')}</p>`;
+    const totalPct=maxSum?Math.round((sum/maxSum)*100):0;
+    return `<div class="bul-box" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1.5px solid var(--g);padding-bottom:6px;margin-bottom:8px">
+        <div>
+          <b style="color:var(--p);font-size:.95rem">${idx+1}. ${esc(st.stage_level)}</b>
+          <span class="badge n">🏫 ${esc(st.class_name)}</span>
+          <span class="badge gray">📅 ${esc(st.academic_year)}</span>
+        </div>
+        <span class="badge ${st.status_note.includes('متوقف')?'w':st.status_note.includes('متخرج')?'i':''}">${esc(st.status_note)}</span>
+      </div>
+      ${rowsHtml}
+      ${maxSum>0?`<div class="bul-meta" style="margin-top:8px;background:#ecfdf5;border-color:#047857">
+        <div><span class="sub">${T('col_total')}:</span> <b>${sum} / ${maxSum}</b></div>
+        <div><span class="sub">المعدل:</span> <b>${totalPct}%</b></div>
+        <div><span class="sub">${T('col_mention')}:</span> <b>${estGrade(totalPct)[0]}</b></div>
+        <div><span class="sub">التاريخ:</span> <b>${esc(st.promoted_at||'مستمر')}</b></div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+
+  const printBannerTitle=activeFilter==='ALL'
+    ?`السجل الدراسي الشامل لجميع المراحل — ${esc(s.name)}`
+    :`كشف السجل الدراسي (${esc(activeFilter)}) — ${esc(s.name)}`;
+
+  showModal(`📚 ${T('academic_record')} — ${esc(s.name)}`,`
+    <div class="pt">${printHead(printBannerTitle)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <div>${getStudentStatusBadge(s)} <span class="badge n">المرحلة الحالية: ${esc(getStudentCurrentStageLevel(s))}</span></div>
+      <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="o sm" onclick="printTranscriptArea('${sid}','${esc(activeFilter)}')">🖨️ ${activeFilter==='ALL'?T('print_all_stages'):T('print_stage_only')}</button>
+        ${canW&&isStudentActive(s)?`<button type="button" class="y sm" onclick="promoteStudentModal('${sid}')">⬆️ ${T('promote_st')}</button>`:''}
+      </div>
+    </div>
+    <div class="chips np">${stageBtns}</div>
+    <div id="transcriptPrintZone">${stagesHtml}</div>
+  `);
+}
+
+function printTranscriptArea(sid, filterLvl){
+  const {student:s,stages}=getStudentTranscriptData(sid);
+  if(!s)return;
+  const shown=filterLvl==='ALL'?stages:stages.filter(x=>x.stage_level===filterLvl);
+  const title=filterLvl==='ALL'?`السجل الدراسي الشامل لجميع المراحل — ${s.name}`:`كشف السجل الدراسي (${filterLvl}) — ${s.name}`;
+  const w=window.open('','_blank');
+  if(!w)return window.print();
+  const bodyHtml=shown.map((st,idx)=>{
+    let sum=0,maxSum=0;
+    const trs=st.grades.map((g,i)=>{
+      const sc=Number(g.score||0),mx=Number(g.max_score||20);
+      sum+=sc;maxSum+=mx;
+      const pct=mx?Math.round((sc/mx)*100):0;
+      return `<tr><td>${i+1}</td><td>${esc(g.subject_name)}</td><td>${g.term==='term2'?T('period_2'):T('period_1')}</td><td>${mx}</td><td><b>${sc}</b></td><td>${estGrade(pct)[0]}</td></tr>`;
+    }).join('');
+    return `<div style="border:1.5px solid #1e3a8a;border-radius:10px;padding:10px;margin-bottom:12px">
+      <div style="font-weight:800;color:#064e3b;margin-bottom:6px">${idx+1}. ${esc(st.stage_level)} — الفصل: ${esc(st.class_name)} (${esc(st.academic_year)}) [${esc(st.status_note)}]</div>
+      ${st.grades.length?`<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#064e3b;color:#fff"><th style="border:1px solid #666;padding:5px">#</th><th style="border:1px solid #666;padding:5px">${T('col_subj')}</th><th style="border:1px solid #666;padding:5px">الفترة</th><th style="border:1px solid #666;padding:5px">${T('col_max')}</th><th style="border:1px solid #666;padding:5px">${T('col_note')}</th><th style="border:1px solid #666;padding:5px">${T('col_mention')}</th></tr></thead><tbody>${trs}</tbody></table>`:'<p>لا توجد درجات مسجلة في هذه المرحلة.</p>'}
+      ${maxSum>0?`<div style="margin-top:6px;font-weight:800">المجموع: ${sum} / ${maxSum} • المعدل: ${Math.round((sum/maxSum)*100)}%</div>`:''}
+    </div>`;
+  }).join('');
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:16px;color:#0f172a}td,th{border:1px solid #666;padding:5px;text-align:center}.print-banner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:2px solid #064e3b;padding-bottom:8px;margin-bottom:10px;text-align:center}.print-logo-wrap svg,.print-logo-wrap img{width:62px;height:62px}</style></head><body>${printHead(esc(title))}<div style="margin-bottom:10px;font-size:13px"><b>الاسم:</b> ${esc(s.name)} • <b>الرقم التسجيلي:</b> ${esc(s.matricule||'-')} • <b>الحالة:</b> ${getStudentLifecycleStatus(s)==='paused'?T('st_status_paused'):getStudentLifecycleStatus(s)==='graduated'?T('st_status_graduated'):T('st_status_active')}</div>${bodyHtml}</body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.focus();w.print()},350);
+}
+
+function promoteStudentModal(sid){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const s=(D.st||[]).find(x=>x.id===sid);
+  if(!s)return;
+  const curLvl=getStudentCurrentStageLevel(s);
+  const curIdx=ALL_ACADEMIC_LEVELS.indexOf(curLvl);
+  const nextLvl=(curIdx>=0&&curIdx+1<ALL_ACADEMIC_LEVELS.length)?ALL_ACADEMIC_LEVELS[curIdx+1]:curLvl;
+  const clsOptions=getScopedClasses();
+  form(`⬆️ ${T('promote_st')} — ${esc(s.name)}`,[
+    {k:'next_level',l:'المستوى / المرحلة الجديدة *',o:ALL_ACADEMIC_LEVELS.map(lv=>[lv,lv]),v:nextLvl,req:1},
+    {k:'next_class_id',l:'الفصل الجديد (اختياري)',o:[['','— بدون تغيير / يحدد لاحقاً —'],...clsOptions.map(c=>[c.id,`${c.name} (${c.section==='women'?T('women_sec'):T('men_sec')})`])],v:''},
+    {k:'academic_year',l:'العام الدراسي للمرحلة المنتهية',v:'2026 - 2027'},
+    {k:'status_note',l:'ملاحظة الترقية',v:'ناجح ومُرقّى إلى المستوى التالي'}
+  ],async v=>{
+    const curCls=(D.cl||[]).find(c=>c.id===s.class_id)||{};
+    const stageGrades=(D.gr||[]).filter(g=>g.student_id===s.id&&g.score!=null&&(!g.stage_level||g.stage_level===curLvl));
+    const snapshot=stageGrades.map(g=>{
+      const subObj=(D.sub||[]).find(sbj=>sbj.class_id===g.class_id&&sbj.name===g.subject_name);
+      return {
+        subject_name:g.subject_name,
+        term:g.term||'term1',
+        score:g.score,
+        max_score:Number(g.max_score||(subObj&&subObj.max_score)||20)
+      };
+    });
+    const histRow={
+      id:crypto.randomUUID(),
+      student_id:s.id,
+      branch_id:s.branch_id||getActiveBranchId()||null,
+      stage_level:curLvl,
+      class_id:s.class_id||null,
+      class_name:curCls.name||curLvl,
+      academic_year:v.academic_year||'2026 - 2027',
+      status_note:v.status_note||'ناجح ومُرقّى',
+      grades_snapshot:snapshot,
+      promoted_by:me.id,
+      promoted_at:new Date().toISOString().split('T')[0],
+      created_at:new Date().toISOString()
+    };
+    D.sh=(D.sh||[]).concat(histRow);
+    await save('student_academic_history',histRow);
+
+    const updatedSt=Object.assign({},s,{
+      current_level:v.next_level,
+      class_id:v.next_class_id||null,
+      resident_type:'old',
+      study_status:'active'
+    });
+    await save('students',updatedSt);
+    const idx=(D.st||[]).findIndex(x=>x.id===s.id);
+    if(idx>=0)D.st[idx]=updatedSt;
+    notifyOp(`✅ تمت ترقية الطالب (${s.name}) إلى [${v.next_level}] مع الاحتفاظ بجميع درجاته السابقة ✓`,'ok');
+    openStudentTranscriptModal(s.id,'ALL');
+  });
+}
+
+function pauseStudentModal(sid){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const s=(D.st||[]).find(x=>x.id===sid);
+  if(!s)return;
+  const today=new Date().toISOString().split('T')[0];
+  form(`⏸️ ${T('pause_study')} — ${esc(s.name)}`,[
+    {k:'paused_at',l:`${T('pause_date')} *`,t:'date',v:today,req:1},
+    {k:'pause_reason',l:`${T('pause_reason')} *`,t:'textarea',v:s.pause_reason||'',req:1}
+  ],async v=>{
+    const updatedSt=Object.assign({},s,{
+      study_status:'paused',
+      paused_at:v.paused_at,
+      pause_reason:v.pause_reason,
+      paused_by:me.id
+    });
+    await save('students',updatedSt);
+    const idx=(D.st||[]).findIndex(x=>x.id===s.id);
+    if(idx>=0)D.st[idx]=updatedSt;
+    notifyOp(`⏸️ تم إيقاف قيد الطالب (${s.name}) مؤقتاً مع حفظ جميع سجلاته ودرجاته ✓`,'warn');
+    go(screen||'students_m');
+  });
+}
+
+function resumeStudentModal(sid){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const s=(D.st||[]).find(x=>x.id===sid);
+  if(!s)return;
+  const today=new Date().toISOString().split('T')[0];
+  const clsOptions=getScopedClasses();
+  form(`▶️ ${T('resume_study')} — ${esc(s.name)}`,[
+    {k:'resumed_at',l:`${T('resume_date')} *`,t:'date',v:today,req:1},
+    {k:'current_level',l:'المستوى الدراسي عند العودة *',o:ALL_ACADEMIC_LEVELS.map(lv=>[lv,lv]),v:getStudentCurrentStageLevel(s),req:1},
+    {k:'class_id',l:'تعيين الفصل الدراسي عند العودة',o:[['','— يحدد لاحقاً —'],...clsOptions.map(c=>[c.id,`${c.name} (${c.section==='women'?T('women_sec'):T('men_sec')})`])],v:s.class_id||''}
+  ],async v=>{
+    const updatedSt=Object.assign({},s,{
+      study_status:'active',
+      resumed_at:v.resumed_at,
+      resumed_by:me.id,
+      current_level:v.current_level,
+      class_id:v.class_id||null
+    });
+    await save('students',updatedSt);
+    const idx=(D.st||[]).findIndex(x=>x.id===s.id);
+    if(idx>=0)D.st[idx]=updatedSt;
+    notifyOp(`✅ تمت إعادة الطالب (${s.name}) إلى الدراسة النشطة مع الاحتفاظ بجميع درجاته السابقة ✓`,'ok');
+    go(screen||'paused_students');
+  });
+}
+
+function graduateStudentModal(sid){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const s=(D.st||[]).find(x=>x.id===sid);
+  if(!s)return;
+  const today=new Date().toISOString().split('T')[0];
+  form(`🎓 ${T('graduate_st')} — ${esc(s.name)}`,[
+    {k:'graduated_at',l:'تاريخ التخرج *',t:'date',v:today,req:1},
+    {k:'current_level',l:'آخر مستوى تخرّج منه',o:ALL_ACADEMIC_LEVELS.map(lv=>[lv,lv]),v:getStudentCurrentStageLevel(s)}
+  ],async v=>{
+    const updatedSt=Object.assign({},s,{
+      study_status:'graduated',
+      graduated_at:v.graduated_at,
+      current_level:v.current_level
+    });
+    await save('students',updatedSt);
+    const idx=(D.st||[]).findIndex(x=>x.id===s.id);
+    if(idx>=0)D.st[idx]=updatedSt;
+    notifyOp(`🎓 تم تسجيل تخرج الطالب (${s.name}) مع الاحتفاظ بسجله الأكاديمي كاملاً ✓`,'ok');
+    go(screen||'students_m');
+  });
+}
+
+async function vPausedStudents(){
+  const [st,cl,br,gr,sh]=await Promise.all([pull('students'),pull('classes'),pull('branches'),pull('grades'),pull('student_academic_history')]);
+  D.st=st;D.cl=cl;D.br=br;D.gr=gr;D.sh=sh;
+  const pausedList=getScopedStudents().filter(s=>getStudentLifecycleStatus(s)==='paused').sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const canW=W.includes(me.role);
+  const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
+
+  return `<div class="card">
+    <div class="card-h">
+      <h2>⏸️ ${T('paused_students')} <span class="badge w">${pausedList.length}</span></h2>
+      <div class="toolbar np"><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div>
+    </div>
+    <p class="sub" style="margin-bottom:12px">قائمة مستقلة بالطلاب المتوقفين عن الدراسة مؤقتاً — جميع درجاتهم وسجلاتهم محفوظة بالكامل ويمكن إعادتهم للدراسة في أي وقت.</p>
+    <div class="pt">${printHead(T('paused_students'))}</div>
+    ${pausedList.length?`<div class="pl st-grid">${pausedList.map(s=>`
+      <div class="st-card ${s.gender==='female'?'female':''}">
+        <div class="st-head">
+          <div class="av">${esc((s.name||'?')[0])}</div>
+          <div class="st-info">
+            <div class="st-name"><span>${esc(s.name)}</span>${s.matricule?`<span class="badge n">${esc(s.matricule)}</span>`:''}</div>
+            <div class="st-meta">📘 ${esc(getStudentCurrentStageLevel(s))} • 🏫 ${esc(cn(s.class_id))}</div>
+            ${s.paused_at?`<div class="st-meta">📅 تاريخ الإيقاف: <b>${esc(s.paused_at)}</b></div>`:''}
+            ${s.pause_reason?`<div class="st-meta">📝 السبب: ${esc(s.pause_reason)}</div>`:''}
+          </div>
+        </div>
+        <div class="st-tags">
+          ${getStudentStatusBadge(s)}
+        </div>
+        <div class="st-foot">
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="i sm" onclick="viewStudent('${s.id}')">👁️ ${T('view')}</button>
+            <button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚 السجل الدراسي</button>
+          </div>
+          ${canW?`<button class="sm" onclick="resumeStudentModal('${s.id}')">▶️ ${T('resume_study')}</button>`:''}
+        </div>
+      </div>`).join('')}</div>
+    <div class="pt">${tbl(['#','Matricule',T('name'),T('col_level'),T('pause_date'),T('pause_reason')],pausedList.map((s,i)=>[i+1,esc(s.matricule||'-'),esc(s.name),esc(getStudentCurrentStageLevel(s)),esc(s.paused_at||'-'),esc(s.pause_reason||'-')]))}</div>`
+    :`<div style="text-align:center;padding:24px;color:var(--m)">لا يوجد طلاب متوقفون عن الدراسة مؤقتاً حالياً.</div>`}
+  </div>`;
+}
+
+const V={dashboard:vDashboard,paused_students:vPausedStudents,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 boot();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
