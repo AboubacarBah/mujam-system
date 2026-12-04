@@ -1415,6 +1415,11 @@ async function flush(){
       const res2=await sb.from('students').upsert(core);
       error=res2.error;
     }
+    if(error&&o.row&&o.t==='classes'&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache'))){
+      const {branch_id, ...clsCore}=o.row;
+      const resCls=await sb.from('classes').upsert(clsCore);
+      error=resCls.error;
+    }
     if(error){
       if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
     }else outbox.shift();
@@ -2588,7 +2593,7 @@ function getScopedClasses(){
   }
   if(!bid)return list;
   const scoped=list.filter(c=>c.branch_id===bid);
-  return scoped.length?scoped:list;
+  return scoped.length||me.role==='branch_manager'?scoped:list;
 }
 
 function getScopedTeachers(){
@@ -3400,7 +3405,7 @@ function drawSubjects(){
   if(!clsList||!clsList.length){
     const allSubs=(D.sub||[]);
     if(allSubs.length){
-      $('#subArea').innerHTML=tbl(
+      $('#subArea').innerHTML=`<div class="pt">${printHead(T('subjects'))}</div>`+tbl(
         [T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],
         allSubs.map(x=>{
           const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id,x.teacher_name)];
@@ -3417,15 +3422,17 @@ function drawSubjects(){
     selClass=clsList[0].id;
     setLS('selClass',selClass);
   }
+  const curCls=clsList.find(c=>c.id===selClass)||{};
+  const printTitle=T('subjects')+(curCls.name?' — '+esc(curCls.name):'');
   const rows=(D.sub||[]).filter(x=>x.class_id===selClass);
-  $('#subArea').innerHTML=rows.length?tbl(
+  $('#subArea').innerHTML=`<div class="pt">${printHead(printTitle)}</div>`+(rows.length?tbl(
     [T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],
     rows.map(x=>{
       const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id,x.teacher_name)];
       if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
       return r;
     })
-  ):`<p class="sub" style="padding:14px 0">${T('no_subjects_yet')}</p>`;
+  ):`<p class="sub" style="padding:14px 0">${T('no_subjects_yet')}</p>`);
 }
 function editSubject(id){
   const x=id?D.sub.find(y=>y.id===id):{},teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
