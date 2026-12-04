@@ -349,6 +349,14 @@ const I18N={
     chat_title:'المراسلة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب)',
     chat_select_peer:'اختر محادثة أو شخصاً للتواصل',chat_type_msg:'اكتب رسالتك هنا...',
     chat_send:'إرسال',chat_empty:'لا توجد رسائل بعد في هذه المحادثة. ابدأ بإرسال رسالة.',
+    broadcast_btn:'📢 رسالة جماعية',
+    broadcast_title:'إرسال رسالة جماعية داخل المنصة',
+    broadcast_grp:'الفئة المستهدفة للرسالة الجماعية',
+    broadcast_all_users:'جميع المستخدمين الفعّالين',
+    broadcast_st_par:'الطلاب وأولياء الأمور',
+    broadcast_teachers:'المدرسون والمدرسات',
+    broadcast_msg_lbl:'نص الرسالة الجماعية *',
+    broadcast_sent:'تم إرسال الرسالة الجماعية بنجاح إلى',
     email_alerts:'الإشعارات البريدية المجدولة',
     alerts_title:'الإشعارات والتذكيرات عبر الإيميل (الأحد • الرسوم • التشجيع)',
     alerts_desc:'إعداد وتخصيص وإرسال إشعارات كل يوم أحد للمدرسين والطلاب، وتذكير الرسوم الشهري، ورسائل تشجيع الطلاب عبر البريد الإلكتروني.',
@@ -427,6 +435,14 @@ const I18N={
     chat_title:'Messagerie Interne (Direction & Enseignants avec Parents & Élèves)',
     chat_select_peer:'Choisissez un contact pour discuter',chat_type_msg:'Écrivez votre message ici...',
     chat_send:'Envoyer',chat_empty:'Aucun message dans cette conversation. Commencez à écrire.',
+    broadcast_btn:'📢 Message groupé',
+    broadcast_title:'Envoyer un message groupé interne',
+    broadcast_grp:'Groupe cible du message groupé',
+    broadcast_all_users:'Tous les utilisateurs actifs',
+    broadcast_st_par:'Élèves et parents',
+    broadcast_teachers:'Enseignants',
+    broadcast_msg_lbl:'Contenu du message groupé *',
+    broadcast_sent:'Message groupé envoyé avec succès à',
     email_alerts:'Notifications Email Planifiées',
     alerts_title:'Notifications & Rappels Email (Dimanche • Frais • Encouragement)',
     alerts_desc:'Configurer et envoyer les rappels du dimanche aux enseignants et élèves, le rappel mensuel des frais et les messages d’encouragement par e-mail.',
@@ -505,6 +521,14 @@ const I18N={
     chat_title:'Internal Messaging (Management & Teachers with Parents & Students)',
     chat_select_peer:'Select a contact to chat',chat_type_msg:'Type your message here...',
     chat_send:'Send',chat_empty:'No messages yet in this chat. Send the first message.',
+    broadcast_btn:'📢 Broadcast',
+    broadcast_title:'Send Group Internal Message',
+    broadcast_grp:'Broadcast Recipient Group',
+    broadcast_all_users:'All Active Users',
+    broadcast_st_par:'Students & Parents',
+    broadcast_teachers:'Teachers & Staff',
+    broadcast_msg_lbl:'Group Message Body *',
+    broadcast_sent:'Group message sent successfully to',
     email_alerts:'Scheduled Email Alerts',
     alerts_title:'Email Notifications & Reminders (Sunday • Fees • Encouragement)',
     alerts_desc:'Configure and send Sunday early-arrival reminders, monthly tuition fee reminders, and student encouragement emails.',
@@ -3353,13 +3377,26 @@ async function vLiveClass(){
     ${streams.length?streams.map(s=>{
       const cls=(cl||[]).find(c=>c.id===s.class_id);
       const secTxt=s.section==='women'?T('women_sec'):s.section==='men'?T('men_sec'):T('all_sec');
-      const embedUrl=toLiveEmbedUrl(s.stream_url);
-      const isDirectVideo=/\.(mp4|webm|m3u8)(\?.*)?$/i.test(String(s.stream_url||''));
-      const playerHtml=s.is_active!==false
-        ?(isDirectVideo
-            ?`<div class="live-frame"><video src="${esc(s.stream_url)}" controls playsinline></video></div>`
-            :`<div class="live-frame"><iframe src="${esc(embedUrl)}" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe></div>`)
-        :`<div class="sub" style="padding:10px;background:#f1f5f9;border-radius:10px;margin-top:8px">${T('live_inactive')}</div>`;
+      const rawUrl=String(s.stream_url||'').trim();
+      const isMeetingLink=/(?:zoom\.us|meet\.google\.com|teams\.microsoft\.com|jitsi)/i.test(rawUrl);
+      const isDirectVideo=/\.(mp4|webm|m3u8)(\?.*)?$/i.test(rawUrl);
+      const embedUrl=toLiveEmbedUrl(rawUrl);
+
+      let playerHtml='';
+      if(s.is_active===false){
+        playerHtml=`<div class="sub" style="padding:10px;background:#f1f5f9;border-radius:10px;margin-top:8px">${T('live_inactive')}</div>`;
+      }else if(isMeetingLink){
+        const joinTxt=LANG==='fr'?'🎥 Rejoindre la session en direct':LANG==='en'?'🎥 Join Live Session':'🎥 الانضمام إلى البث / الدرس المباشر';
+        playerHtml=`<div style="margin-top:12px;padding:14px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;text-align:center">
+          <div class="sub" style="margin-bottom:8px;color:#1e3a8a;font-weight:700">${esc(rawUrl)}</div>
+          <button type="button" class="y" style="padding:10px 18px;font-size:.9rem;justify-content:center" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${joinTxt} ↗</button>
+        </div>`;
+      }else if(isDirectVideo){
+        playerHtml=`<div class="live-frame"><video src="${esc(rawUrl)}" controls playsinline></video></div>`;
+      }else{
+        playerHtml=`<div class="live-frame"><iframe src="${esc(embedUrl)}" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe></div>`;
+      }
+
       return `<div class="live-box">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
           <div>
@@ -3370,7 +3407,7 @@ async function vLiveClass(){
             ${s.instructor_name?`<div class="sub">👨‍🏫 ${esc(s.instructor_name)}</div>`:''}
           </div>
           <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-            ${s.stream_url?`<button type="button" class="s sm" onclick="window.open('${esc(s.stream_url)}','_blank')">${T('live_open_ext')}</button>`:''}
+            ${rawUrl?`<button type="button" class="s sm" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${T('live_open_ext')}</button>`:''}
             ${canManage?`<button type="button" class="o sm" onclick="editLiveStream('${s.id}')">✏️ ${T('edit')}</button>`:''}
             ${canManage?`<button type="button" class="d sm" onclick="delLiveStream('${s.id}')">🗑️ ${T('del')}</button>`:''}
           </div>
@@ -3415,7 +3452,7 @@ async function delLiveStream(id){
   if(await delRec('live_classes',id)){D.lv=(D.lv||[]).filter(x=>x.id!==id);go('live_class')}
 }
 
-/* ---------- الدردشة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب) ---------- */
+/* ---------- الدردشة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب + الرسائل الجماعية) ---------- */
 let activeChatPeerId=LS('activeChatPeerId')||'';
 
 async function vChat(){
@@ -3438,7 +3475,12 @@ async function vChat(){
   ).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
 
   return `<div class="card">
-    <div class="card-h"><h2>💬 ${T('chat_title')}</h2></div>
+    <div class="card-h">
+      <h2>💬 ${T('chat_title')}</h2>
+      <div class="toolbar np">
+        ${isStaff?`<button type="button" class="y" onclick="openGroupBroadcastModal()">${T('broadcast_btn')}</button>`:''}
+      </div>
+    </div>
     <div class="chat-wrap">
       <div class="chat-side">
         <div class="sub" style="font-weight:800;margin-bottom:8px">${T('chat_select_peer')} (${peers.length})</div>
@@ -3473,6 +3515,38 @@ async function vChat(){
   </div>`;
 }
 
+function openGroupBroadcastModal(){
+  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
+  form(T('broadcast_title'),[
+    {k:'grp',l:T('broadcast_grp'),o:[
+      ['all_users',T('broadcast_all_users')],
+      ['students_parents',T('broadcast_st_par')],
+      ['teachers',T('broadcast_teachers')]
+    ],v:'all_users'},
+    {k:'body',l:T('broadcast_msg_lbl'),t:'textarea',req:1}
+  ],async v=>{
+    const allActive=(D.pf||[]).filter(p=>p.id!==me.id&&p.status==='active');
+    const targets=allActive.filter(p=>{
+      if(v.grp==='teachers')return p.role==='teacher';
+      if(v.grp==='students_parents')return ['student','parent'].includes(p.role);
+      return true;
+    });
+    if(!targets.length)return notifyOp(T('no_email_addr'),'warn');
+    const nowIso=new Date().toISOString();
+    const rows=targets.map(t=>({
+      id:crypto.randomUUID(),
+      sender_id:me.id,
+      receiver_id:t.id,
+      body:v.body,
+      created_at:nowIso
+    }));
+    D.msgs=(D.msgs||[]).concat(rows);
+    await saveMany('messages',rows);
+    notifyOp(`${T('broadcast_sent')} (${targets.length}) ✓`,'ok');
+    go('chat');
+  });
+}
+
 function selectChatPeer(pid){
   activeChatPeerId=pid;
   setLS('activeChatPeerId',pid);
@@ -3496,7 +3570,6 @@ async function sendChatMessage(){
   await save('messages',row);
   go('chat');
 }
-
 
 /* ---------- الإشعارات المجدولة عبر الإيميل (الأحد • الرسوم • التشجيع) ---------- */
 const DEFAULT_EMAIL_RULES=[
