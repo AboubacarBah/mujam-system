@@ -4053,12 +4053,3 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.ad
 </script>
 </body>
 </html>
-
-
-/* ============================================================================
-   دليل الإرسال التلقائي الحقيقي عبر Supabase Edge Function + SQL:
-   1) أنشئ Edge Function باسم: provision-user-account
-      تستخدم SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY لإنشاء المستخدم عبر:
-      supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name, phone, requested_role: role } })
-      وتربط students.user_id ثم ترسل الإيميل عبر SMTP/Resend.
-   ============================================================================ */
