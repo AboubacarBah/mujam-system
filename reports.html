@@ -252,6 +252,7 @@
   </svg>`;
 
   let currentLang = localStorage.getItem('mj_lang') === 'fr' ? 'fr' : 'ar';
+  let currentAuthUser = null;
   let allStudents = [];
   let allProfiles = [];
   let branchesMap = {};
@@ -280,7 +281,8 @@
       activeBadge: 'فعّال',
       footDir: 'الإدارة العامة للمجمع',
       footEdu: 'أمانة التعليم',
-      empty: 'لا توجد سجلات مطابقة'
+      empty: 'لا توجد سجلات مطابقة',
+      loadError: 'تعذر تحميل البيانات من الخادم. يرجى المحاولة مرة أخرى.'
     },
     fr: {
       dir: 'ltr',
@@ -305,13 +307,21 @@
       activeBadge: 'Actif',
       footDir: 'Direction Générale',
       footEdu: 'Secrétariat Pédagogique',
-      empty: 'Aucun enregistrement trouvé'
+      empty: 'Aucun enregistrement trouvé',
+      loadError: 'Impossible de charger les données depuis le serveur. Veuillez réessayer.'
     }
   };
 
+  function escHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
   function applyLogos(logoPath) {
-    const html = logoPath
-      ? `<img src="${SUPABASE_URL}/storage/v1/object/public/branding/${logoPath}" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`
+    const cleanPath = String(logoPath || '').replace(/^\/+/, '');
+    const html = cleanPath
+      ? `<img src="${SUPABASE_URL}/storage/v1/object/public/branding/${escHtml(cleanPath)}" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`
       : OFFICIAL_LOGO_SVG;
     document.getElementById('headerLogo').innerHTML = html;
     document.getElementById('printLogo').innerHTML = html;
@@ -334,44 +344,70 @@
     renderData();
   }
 
+  async function safeQuery(fn, fallback = []) {
+    try {
+      const res = await fn();
+      if (res && !res.error && Array.isArray(res.data)) return res.data;
+      return fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
   async function loadData() {
     applyLang();
+    const t = i18n[currentLang];
     document.getElementById('printDate').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'fr-FR');
+    document.getElementById('studentsBody').innerHTML = `<tr><td colspan="5">${escHtml(currentLang === 'ar' ? 'جاري تحميل البيانات...' : 'Chargement des données...')}</td></tr>`;
 
-    const { data: sessionData } = await db.auth.getSession();
-    const authUser = sessionData && sessionData.session ? sessionData.session.user : null;
+    try {
+      let authUser = null;
+      try {
+        const { data: sessionData } = await db.auth.getSession();
+        authUser = sessionData && sessionData.session ? sessionData.session.user : null;
+      } catch (e) {
+        authUser = null;
+      }
+      currentAuthUser = authUser;
 
-    const [branchesRes, studentsRes, profilesRes, settingsRes] = await Promise.all([
-      db.from('branches').select('id, name'),
-      db.from('students').select('*').order('created_at', { ascending: false }),
-      db.from('profiles').select('id, full_name, email, role, status, branch_id'),
-      db.from('settings').select('key, value')
-    ]);
+      const [branchesData, studentsData, profilesData, settingsData] = await Promise.all([
+        safeQuery(() => db.from('branches').select('id, name'), []),
+        safeQuery(() => db.from('students').select('*'), []),
+        safeQuery(() => db.from('profiles').select('id, full_name, email, role, status, branch_id'), []),
+        safeQuery(() => db.from('settings').select('key, value'), [])
+      ]);
 
-    const cfg = Object.fromEntries((settingsRes.data || []).map(x => [x.key, x.value]));
-    applyLogos(cfg.logo_path || '');
-    if (cfg.org_name && currentLang === 'ar') {
-      document.getElementById('orgSub').textContent = cfg.org_name;
-      document.getElementById('bannerOrgName').textContent = cfg.org_name;
-    }
+      const cfg = Object.fromEntries((settingsData || []).map(x => [x.key, x.value]));
+      applyLogos(cfg.logo_path || '');
+      if (cfg.org_name && currentLang === 'ar') {
+        document.getElementById('orgSub').textContent = cfg.org_name;
+        document.getElementById('bannerOrgName').textContent = cfg.org_name;
+      }
 
-    branchesMap = {};
-    const select = document.getElementById('branchFilter');
-    select.innerHTML = `<option value="all">${i18n[currentLang].allBranchesOpt}</option>`;
+      branchesMap = {};
+      const select = document.getElementById('branchFilter');
+      const prevVal = select.value || 'all';
+      select.innerHTML = `<option value="all">${escHtml(t.allBranchesOpt)}</option>`;
 
-    if (branchesRes.data) {
-      branchesRes.data.forEach(b => {
+      (branchesData || []).forEach(b => {
         branchesMap[b.id] = b.name;
         const opt = document.createElement('option');
         opt.value = b.id;
         opt.textContent = b.name;
         select.appendChild(opt);
       });
-    }
+      if ([...select.options].some(o => o.value === prevVal)) {
+        select.value = prevVal;
+      }
 
-    allStudents = studentsRes.data || [];
-    allProfiles = profilesRes.data || [];
-    renderData();
+      allStudents = (studentsData || []).slice().sort((a, b) =>
+        String(b.created_at || '').localeCompare(String(a.created_at || ''))
+      );
+      allProfiles = profilesData || [];
+      renderData();
+    } catch (err) {
+      document.getElementById('studentsBody').innerHTML = `<tr><td colspan="5">${escHtml(t.loadError)}</td></tr>`;
+    }
   }
 
   function renderData() {
@@ -379,7 +415,10 @@
     const t = i18n[currentLang];
 
     let baseStudents = allStudents;
-    const currentProf = authUser ? (allProfiles.find(p => String(p.id) === String(authUser.id)) || null) : null;
+    const currentProf = currentAuthUser
+      ? (allProfiles.find(p => String(p.id) === String(currentAuthUser.id)) || null)
+      : null;
+
     if (currentProf && currentProf.role === 'student') {
       baseStudents = allStudents.filter(s =>
         String(s.id) === String(currentProf.id) ||
@@ -404,17 +443,17 @@
 
     const tbody = document.getElementById('studentsBody');
     if (!filteredStudents.length) {
-      tbody.innerHTML = `<tr><td colspan="5">${t.empty}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5">${escHtml(t.empty)}</td></tr>`;
       return;
     }
 
     tbody.innerHTML = filteredStudents.map((s, idx) => `
       <tr>
         <td><b>${idx + 1}</b></td>
-        <td><strong>${s.name || '-'}</strong></td>
-        <td>${branchesMap[s.branch_id] || '-'}</td>
-        <td>${s.section || s.arabic_level || '-'}</td>
-        <td><span class="badge">${t.activeBadge}</span></td>
+        <td><strong>${escHtml(s.name || '-')}</strong></td>
+        <td>${escHtml(branchesMap[s.branch_id] || '-')}</td>
+        <td>${escHtml(s.section || s.arabic_level || s.current_level || '-')}</td>
+        <td><span class="badge">${escHtml(t.activeBadge)}</span></td>
       </tr>
     `).join('');
   }
