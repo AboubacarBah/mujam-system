@@ -2588,7 +2588,7 @@ function getScopedClasses(){
   }
   if(!bid)return list;
   const scoped=list.filter(c=>c.branch_id===bid);
-  return scoped.length||me.role==='branch_manager'?scoped:list;
+  return scoped.length?scoped:list;
 }
 
 function getScopedTeachers(){
@@ -3390,14 +3390,42 @@ async function vSubjects(){
 }
 function drawSubjects(){
   const clsList=getScopedClasses();
-  if(!clsList||!clsList.length){$('#subArea').innerHTML=`<p class="sub">${T('add_class_first')}</p>`;return}
-  const canW=W.includes(me.role),tn=id=>{const p=D.pf.find(x=>x.id===id);return p?esc(p.full_name):(id?'✔':'<span class="sub">— غير محدد —</span>')};
-  const rows=D.sub.filter(x=>x.class_id===selClass);
-  $('#subArea').innerHTML=rows.length?tbl([T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],rows.map(x=>{
-    const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id)];
-    if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
-    return r;
-  })):`<p class="sub" style="padding:14px 0">${T('no_subjects_yet')}</p>`;
+  const canW=W.includes(me.role);
+  const tn=(id,tname)=>{
+    const p=(D.pf||[]).find(x=>x.id===id);
+    if(p)return esc(p.full_name);
+    if(tname)return esc(tname);
+    return id?'✔':'<span class="sub">— غير محدد —</span>';
+  };
+  if(!clsList||!clsList.length){
+    const allSubs=(D.sub||[]);
+    if(allSubs.length){
+      $('#subArea').innerHTML=tbl(
+        [T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],
+        allSubs.map(x=>{
+          const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id,x.teacher_name)];
+          if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
+          return r;
+        })
+      );
+      return;
+    }
+    $('#subArea').innerHTML=`<p class="sub">${T('add_class_first')}</p>`;
+    return;
+  }
+  if(!selClass||!clsList.some(c=>c.id===selClass)){
+    selClass=clsList[0].id;
+    setLS('selClass',selClass);
+  }
+  const rows=(D.sub||[]).filter(x=>x.class_id===selClass);
+  $('#subArea').innerHTML=rows.length?tbl(
+    [T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],
+    rows.map(x=>{
+      const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id,x.teacher_name)];
+      if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
+      return r;
+    })
+  ):`<p class="sub" style="padding:14px 0">${T('no_subjects_yet')}</p>`;
 }
 function editSubject(id){
   const x=id?D.sub.find(y=>y.id===id):{},teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
