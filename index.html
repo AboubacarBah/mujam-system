@@ -1476,8 +1476,6 @@ function exportCSV(filename,headers,rows){
   a.click();
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
 }
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=filename;a.click();
-}
 
 function calcStudentAbsenceStats(sid){
   const recs=(D.att||[]).filter(a=>a.student_id===sid&&a.class_id);
