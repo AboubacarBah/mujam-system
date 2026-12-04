@@ -2354,6 +2354,133 @@ async function delCurr(subj,monthName,itemId){
   drawCurr();
 }
 
+/* ---------- تسجيل الطالب وتجهيز حسابه وإرسال بيانات الدخول تلقائياً ---------- */
+function generateTempPassword(len){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#$';
+  let out='';
+  for(let i=0;i<(len||10);i++){
+    out+=chars.charAt(Math.floor(Math.random()*chars.length));
+  }
+  return out;
+}
+
+function openProvisionAccountModal(studentId, defaultRole){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const stObj=(D.st||[]).find(x=>x.id===studentId)||null;
+  const roleType=defaultRole||'student';
+  const suggestedEmail=(stObj&&stObj.email)||'';
+  const suggestedName=(stObj&&stObj.name)||'';
+  const tempPass=generateTempPassword(10);
+
+  form(
+    roleType==='parent'
+      ? `🔑 تجهيز حساب ولي أمر وإرسال بيانات الدخول — ${esc(suggestedName)}`
+      : `🔑 تسجيل حساب طالب وإرسال بيانات الدخول — ${esc(suggestedName)}`,
+    [
+      {k:'full_name',l:'الاسم الكامل لصاحب الحساب *',v:suggestedName,req:1},
+      {k:'email',l:'البريد الإلكتروني (سيُرسل إليه رابط الدخول وكلمة المرور) *',t:'email',v:suggestedEmail,req:1},
+      {k:'temp_password',l:'كلمة المرور الأولية *',v:tempPass,req:1},
+      {k:'phone',l:T('phone'),t:'tel',v:(stObj&&stObj.phone)||''}
+    ],
+    async v=>{
+      if(!needNet())return;
+      const emailClean=String(v.email||'').trim().toLowerCase();
+      const passClean=String(v.temp_password||'').trim();
+      if(passClean.length<6)return notifyOp('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل','err');
+
+      let provisionStatus='queued_no_edge';
+      let createdUserId=(stObj&&stObj.user_id)||null;
+
+      try{
+        if(typeof sb.functions !== 'undefined' && sb.functions.invoke){
+          const fnRes=await sb.functions.invoke('provision-user-account',{
+            body:{
+              email:emailClean,
+              password:passClean,
+              full_name:v.full_name,
+              phone:v.phone||'',
+              role:roleType,
+              student_id:stObj?stObj.id:null,
+              branch_id:(stObj&&stObj.branch_id)||me.branch_id||null,
+              login_url:location.origin+location.pathname,
+              org_name:orgTitle()
+            }
+          });
+          if(!fnRes.error && fnRes.data && !fnRes.data.error){
+            provisionStatus='auth_and_email_sent';
+            if(fnRes.data.user_id)createdUserId=fnRes.data.user_id;
+          }
+        }
+      }catch(e){}
+
+      if(provisionStatus!=='auth_and_email_sent'){
+        try{
+          const rpcRes=await sb.rpc('admin_create_or_link_account',{
+            p_email:emailClean,
+            p_password:passClean,
+            p_full_name:v.full_name,
+            p_phone:v.phone||'',
+            p_role:roleType,
+            p_student_id:stObj?stObj.id:null,
+            p_branch_id:(stObj&&stObj.branch_id)||me.branch_id||null
+          });
+          if(!rpcRes.error){
+            provisionStatus='rpc_linked';
+            if(rpcRes.data&&rpcRes.data.user_id)createdUserId=rpcRes.data.user_id;
+          }
+        }catch(e){}
+      }
+
+      if(stObj){
+        const updatedSt=Object.assign({},stObj,{
+          email:emailClean,
+          phone:v.phone||stObj.phone||null,
+          user_id:createdUserId||stObj.user_id||null
+        });
+        await save('students',updatedSt);
+        const idx=(D.st||[]).findIndex(x=>x.id===stObj.id);
+        if(idx>=0)D.st[idx]=updatedSt;
+      }
+
+      const msgBody=`مرحبًا ${v.full_name}، تم تجهيز حسابك في ${orgTitle()}.
+رابط الدخول: ${location.origin+location.pathname}
+البريد الإلكتروني: ${emailClean}
+كلمة المرور الأولية: ${passClean}
+يُنصح بتغيير كلمة المرور بعد أول تسجيل دخول.`;
+      try{
+        await save('email_logs',{
+          id:crypto.randomUUID(),
+          rule_id:'admin_account_provision',
+          schedule_type:'account_credentials',
+          target_group:roleType==='parent'?'students_parents':'students_parents',
+          subject:`بيانات الدخول إلى ${orgTitle()}`,
+          body:msgBody,
+          recipients_count:1,
+          recipients_sample:[emailClean],
+          created_by:me.id,
+          sent_at:new Date().toISOString()
+        });
+      }catch(e){}
+
+      const statusNote=provisionStatus==='auth_and_email_sent'
+        ? '<div class="badge" style="margin-bottom:8px">✅ تم إنشاء الحساب وإرسال البريد تلقائياً عبر الدالة الخلفية</div>'
+        : '<div class="badge w" style="margin-bottom:8px">📩 تم حفظ بيانات الحساب وتسجيل الإشعار في سجل الإيميل (فعّل Edge Function: provision-user-account للإرسال التلقائي المباشر عبر SMTP)</div>';
+
+      showModal('📋 بيانات الدخول الجاهزة للتسليم / الإرسال',`
+        ${statusNote}
+        <div class="det-grid">
+          <div class="det-box"><span>الاسم</span><b>${esc(v.full_name)}</b></div>
+          <div class="det-box"><span>الصفة</span><b>${roleLabel(roleType)}</b></div>
+          <div class="det-box"><span>البريد الإلكتروني</span><b style="direction:ltr;display:block">${esc(emailClean)}</b></div>
+          <div class="det-box"><span>كلمة المرور الأولية</span><b style="direction:ltr;display:block">${esc(passClean)}</b></div>
+        </div>
+        <textarea rows="5" readonly style="font-size:.8rem">${esc(msgBody)}</textarea>
+        <button type="button" class="s" style="width:100%;justify-content:center" onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(msgBody)}).then(()=>notifyOp('✅ تم نسخ بيانات الدخول ✓','ok'))">📋 نسخ رسالة بيانات الدخول</button>
+      `);
+    }
+  );
+}
+
 /* ---------- صفحات الطلاب والطالبات ---------- */
 async function vStudentsM(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
@@ -2435,6 +2562,7 @@ function drawStudentDir(gender){
       <div class="st-foot">
         <button class="i sm" onclick="viewStudent('${s.id}')">👁️ ${T('view')}</button>
         <div style="display:flex;gap:4px">
+          ${canW?`<button class="y sm" title="تجهيز حساب وإرسال بيانات الدخول" onclick="openProvisionAccountModal('${s.id}','student')">🔑</button>`:''}
           ${s.photo_path?`<button class="s sm" onclick="viewPhoto('${esc(s.photo_path)}')">📎</button>`:''}
           ${canW?`<button class="o sm" onclick="editStudent('${s.id}','${gender}')">✏️ ${T('edit')}</button>`:''}
           ${canW?`<button class="d sm" onclick="deleteStudent('${s.id}','${gender}')">🗑️</button>`:''}
@@ -3060,9 +3188,11 @@ async function vMyStudy(){
   if(navigator.onLine){
     try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
   }
-  if(!st.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">لم يُربط حسابك بسجل طالب بعد. تواصل مع إدارة المجمع.</p></div>`;
+  const scopedList=getScopedStudents();
+  if(!scopedList.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">لم يُربط حسابك بسجل طالب بعد. تواصل مع إدارة المجمع.</p></div>`;
   const money=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
-  return st.map(k=>{
+  return scopedList.map(k=>{
+
     const c=cl.find(x=>x.id===k.class_id)||{},b=br.find(x=>x.id===k.branch_id)||{};
     const subs=sub.filter(x=>x.class_id===k.class_id);
     const a=att.filter(x=>x.student_id===k.id&&x.class_id),cnt={P:0,L:0,E:0,A:0};
@@ -3923,3 +4053,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.ad
 </script>
 </body>
 </html>
+
+
+/* ============================================================================
+   دليل الإرسال التلقائي الحقيقي عبر Supabase Edge Function + SQL:
+   1) أنشئ Edge Function باسم: provision-user-account
+      تستخدم SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY لإنشاء المستخدم عبر:
+      supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name, phone, requested_role: role } })
+      وتربط students.user_id ثم ترسل الإيميل عبر SMTP/Resend.
+   ============================================================================ */
