@@ -20,7 +20,7 @@ header{background:linear-gradient(135deg,#064e3b 0%,#065f46 70%,#0f3d3e 100%);co
 .logo-box img,.logo-box svg{width:100%!important;height:100%!important;max-width:42px!important;max-height:42px!important;object-fit:contain!important;display:block}
 .brand-txt{flex:1;min-width:0}
 .brand-txt h1{font-size:.86rem;margin:0;line-height:1.35;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.h-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.16);font-size:.72rem}
+.h-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.16);font-size:.72rem;flex-wrap:wrap}
 .role-tag{color:#fde68a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .bd{font-size:.66rem;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:2px 8px;white-space:nowrap}
@@ -138,7 +138,6 @@ tr:nth-child(even) td{background:#f8fafc}
   .brk td{background:#fef3c7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
-/* ---------- الصفحة التعريفية العامة والمعرض ---------- */
 .public-home{max-width:1180px;margin:0 auto;padding:18px 14px 34px}
 .public-home *{box-sizing:border-box}
 .public-hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(25px,5vw,58px);color:#fff;background:radial-gradient(circle at 12% 15%,rgba(217,119,6,.22),transparent 27%),linear-gradient(125deg,#052e25,#065f46 72%,#0f3d3e);box-shadow:0 15px 35px rgba(6,78,59,.17)}
@@ -226,7 +225,6 @@ tr:nth-child(even) td{background:#f8fafc}
  .public-bottom{flex-direction:column;text-align:center}
 }
 
-/* ---------- البث المباشر والدردشة الداخلية ---------- */
 .live-box{border:2px solid var(--p);border-radius:18px;padding:15px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);margin-bottom:14px;box-shadow:0 6px 18px rgba(6,78,59,.08);overflow:hidden}
 .live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;padding:8px;border-radius:12px;background:#f1f5f9;border:1px solid #e2e8f0}
 @media(max-width:600px){.live-stats{grid-template-columns:1fr}}
@@ -234,7 +232,6 @@ tr:nth-child(even) td{background:#f8fafc}
 .live-stat-i{width:30px;height:30px;border-radius:8px;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:.9rem;flex-shrink:0}
 .live-stat-b span{display:block;font-size:.67rem;color:var(--m);font-weight:700}
 .live-stat-b b{display:block;font-size:.8rem;color:#0f172a}
-.live-url-trunc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:5px 10px;margin-bottom:9px;font-size:.74rem;color:#1e3a8a;font-weight:700}
 .live-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;border:1.5px solid var(--b);margin-top:10px}
 .live-frame iframe,.live-frame video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .chat-wrap{display:grid;grid-template-columns:280px 1fr;gap:12px;min-height:420px}
@@ -251,11 +248,8 @@ tr:nth-child(even) td{background:#f8fafc}
 .chat-form{display:flex;gap:8px;align-items:center}
 .chat-form input{margin:0;flex:1}
 
-
-/* ---------- نظام الإشعارات البريدية المجدولة ---------- */
 .alert-card{border:1.5px solid var(--b);border-radius:14px;padding:12px;background:#f8fafc;margin-bottom:10px}
 .alert-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-
 </style>
 </head>
 <body>
@@ -295,7 +289,7 @@ let LANG=localStorage.getItem('mj_lang')||'ar';
 const I18N={
   ar:{
     menu:'القائمة',online:'متصل',offline:'بدون إنترنت',motto:'علم - عمل - تقدم',
-    year_sub:'العام الدراسي: 2026 - 2027م • فرع فاسيا',
+    year_sub:'العام الدراسي: 2026 - 2027م',
     g_main:'الرئيسية والمتابعة',g_edu:'الاختبارات والنتائج والتعليم',g_users:'دليل المستخدمين',g_fin:'المالية والإدارة',
     dashboard:'لوحة القيادة',homepage_admin:'إدارة الصفحة الرئيسية للمجمع',
     attendance:'حضور الدارسين',prof_att:'حضور المعلمين',exams:'رصد الدرجات',
@@ -325,7 +319,7 @@ const I18N={
     col_count:'العدد',col_type:'النوع',col_label:'البيان',col_amount:'المبلغ (GNF)',col_date:'التاريخ',
     col_receipt:'إيصال / حذف',col_father:'الأب',col_mother:'الأم',col_guardian:'ولي الأمر',col_address:'الحي / العنوان',
     col_age:'الفئة العمرية',col_children:'الأبناء',col_role:'الصفة',
-    sec_men:'فرع فاسيا: قسم الرجال (8h00 - 13h30)',sec_women:'فرع فاسيا: قسم النسوة (14h00 - 18h00)',
+    sec_men:'قسم الرجال (8h00 - 13h30)',sec_women:'قسم النسوة (14h00 - 18h00)',
     period_1:'الفترة الأولى',period_2:'الفترة الثانية',sem_1:'الفصل الأول',sem_2:'الفصل الثاني',
     break_lbl:'الاسـتـراحـة',edu_head:'أمين التعليم: أ/ محمد صالح إبراهيم باه',
     curr_banner:'منهج التدريس المعتمد — التربية الإسلامية',curr_sub:'منهج',
@@ -376,7 +370,7 @@ const I18N={
     student_encouragement:'رسائل تشجيع ومتابعة للطلاب',
     send_now:'إرسال الآن',edit_tpl:'تعديل القالب',
     recipient_grp:'الفئة المستهدفة',
-    grp_teachers:'المدرسون والمدرسات',grp_students_parents:'الطلاب وأولياء الأمور',grp_all:'الجميع (مدرسون + طلاب + أولياء أمور)',
+    grp_teachers:'المدرسون والمدرسات',grp_students_parents:'الطلاب وأولياء الأمور',grp_all:'جميع الفروع (مدرسون + طلاب + أولياء أمور)',
     subj_lbl:'عنوان الرسالة *',body_lbl:'نص الرسالة *',
     sent_count:'عدد المستلمين',last_sent:'آخر إرسال',never_sent:'لم يُرسل بعد',
     queue_saved:'تمت جدولة/تسجيل الإشعار وإضافته لصندوق الإرسال بنجاح ✓',
@@ -385,7 +379,7 @@ const I18N={
   },
   fr:{
     menu:'Menu',online:'En ligne',offline:'Hors ligne',motto:'Science - Travail - Progrès',
-    year_sub:'Année scolaire : 2026 - 2027 • Centre Fassia',
+    year_sub:'Année scolaire : 2026 - 2027',
     g_main:'Accueil & Suivi',g_edu:'Notes, Bulletins & Cours',g_users:'Effectifs & Personnel',g_fin:'Finance & Administration',
     dashboard:'Tableau de Bord',homepage_admin:'Gestion de la Page d’Accueil',
     attendance:'Présence - Élèves',prof_att:'Présence - Profs',exams:'Saisie des Notes',
@@ -415,7 +409,7 @@ const I18N={
     col_count:'Effectif',col_type:'Type',col_label:'Libellé',col_amount:'Montant (GNF)',col_date:'Date',
     col_receipt:'Reçu / Suppr.',col_father:'Père',col_mother:'Mère',col_guardian:'Tuteur',col_address:'Quartier / Adresse',
     col_age:'Tranche d’âge',col_children:'Enfants',col_role:'Rôle',
-    sec_men:'Centre Fassia : Section Hommes (8h00 - 13h30)',sec_women:'Centre Fassia : Section Femmes (14h00 - 18h00)',
+    sec_men:'Section Hommes (8h00 - 13h30)',sec_women:'Section Femmes (14h00 - 18h00)',
     period_1:'Première Période',period_2:'Deuxième Période',sem_1:'Semestre 1',sem_2:'Semestre 2',
     break_lbl:'PAUSE / RÉCRÉATION',edu_head:'Directeur Pédagogique : M. Mohamed Salih Ibrahim Bah',
     curr_banner:'Programme Officiel — Éducation Islamique',curr_sub:'Programme',
@@ -475,7 +469,7 @@ const I18N={
   },
   en:{
     menu:'Menu',online:'Online',offline:'Offline',motto:'Science - Work - Progress',
-    year_sub:'Academic Year: 2026 - 2027 • Fassia Branch',
+    year_sub:'Academic Year: 2026 - 2027',
     g_main:'Dashboard & Attendance',g_edu:'Grades, Bulletins & Courses',g_users:'Directory',g_fin:'Finance & Admin',
     dashboard:'Dashboard',homepage_admin:'Homepage Management',
     attendance:'Student Attendance',prof_att:'Teacher Attendance',exams:'Grade Entry',
@@ -505,7 +499,7 @@ const I18N={
     col_count:'Count',col_type:'Type',col_label:'Description',col_amount:'Amount (GNF)',col_date:'Date',
     col_receipt:'Receipt / Del',col_father:'Father',col_mother:'Mother',col_guardian:'Guardian',col_address:'Address',
     col_age:'Age Group',col_children:'Children',col_role:'Role',
-    sec_men:'Fassia Branch: Men Section (8h00 - 13h30)',sec_women:'Fassia Branch: Women Section (14h00 - 18h00)',
+    sec_men:'Men Section (8h00 - 13h30)',sec_women:'Women Section (14h00 - 18h00)',
     period_1:'First Term',period_2:'Second Term',sem_1:'Semester 1',sem_2:'Semester 2',
     break_lbl:'BREAK / RECESS',edu_head:'Education Director: Mr. Mohamed Salih Ibrahim Bah',
     curr_banner:'Official Curriculum — Islamic Education',curr_sub:'Curriculum',
@@ -573,6 +567,40 @@ function orgTitle(){
   return LANG==='fr'?ORG_FR:(LANG==='en'?ORG_EN:(cfg.org_name||ORG));
 }
 function setLang(l){LANG=l;localStorage.setItem('mj_lang',l);document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');boot()}
+
+/* ---------- مساعدات الفروع الديناميكية ---------- */
+function getActiveBranchId(){
+  if(me&&me.role==='general_manager'){
+    const saved=localStorage.getItem('mj_active_branch')||'';
+    if(saved)return saved;
+    return me.branch_id||'';
+  }
+  return (me&&me.branch_id)||localStorage.getItem('mj_active_branch')||'';
+}
+function setActiveBranchId(bid){
+  if(bid)localStorage.setItem('mj_active_branch',bid);
+  else localStorage.removeItem('mj_active_branch');
+}
+function getActiveBranch(){
+  const bid=getActiveBranchId();
+  const list=D.br||LS('t_branches')||[];
+  return list.find(b=>b.id===bid)||list.find(b=>b.code==='fasia'||/fasia|فاسيا/i.test(b.name||''))||list[0]||null;
+}
+function isCurrentBranchFasia(){
+  const br=getActiveBranch();
+  if(!br)return true;
+  return br.code==='fasia'||/fasia|فاسيا/i.test(br.name||'');
+}
+function getYearSubText(){
+  const br=getActiveBranch();
+  const base=T('year_sub');
+  return br&&br.name?`${base} • ${esc(br.name)}`:base;
+}
+function getSectionHeaderText(dept){
+  const br=getActiveBranch();
+  const prefix=br&&br.name?`${esc(br.name)} : `:'';
+  return prefix+(dept==='women'?T('sec_women'):T('sec_men'));
+}
 
 const ROLES_I18N={
   ar:{general_manager:'المدير العام',branch_manager:'مدير الفروع',education_manager:'مدير التعليم',finance_manager:'مدير المالية',teacher:'معلم / معلمة',student:'طالب / طالبة',parent:'ولي أمر',pending:'بانتظار التفعيل'},
@@ -998,9 +1026,9 @@ const DEFAULT_HP_CFG={
 const DEFAULT_SECTION_ORDER=['hero','mission','vision','audience','achievement','programs','gallery','contact','closing'];
 const DEFAULT_SECTION_VIS={hero:true,mission:true,vision:true,audience:true,achievement:true,programs:true,gallery:true,contact:true,closing:true};
 const DEFAULT_CONTACT={
-  address_ar:'فرع فاسيا • جمهورية غينيا',
-  address_fr:'Centre Fassia • République de Guinée',
-  address_en:'Fassia Branch • Republic of Guinea',
+  address_ar:'المجمع المدرسي • جمهورية غينيا',
+  address_fr:'Complexe Scolaire • République de Guinée',
+  address_en:'School Complex • Republic of Guinea',
   phone:'',
   email:'',
   hero_image_url:''
@@ -1097,29 +1125,42 @@ function copyRegLink(){
 
 const MASTER_SCHED={
   men:{
-    title:'جدول الحصص للسنة الدراسية 2026 - 2027م • فرع فاسيا: قسم الرجال',
+    title:'جدول الحصص للسنة الدراسية 2026 - 2027م • قسم الرجال',
     cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
     rows:[
       {time:'8h00<br>9h00',cells:[['القرآن الكريم / التوحيد','أ/ تيجان جالو'],['القراءة','أ/ محمد موسى باري'],['المحادثة','أ/ الحسن جالو'],['القراءة والحساب / قواعد الإملاء','أ/ حامد باه'],['النحو والصرف','أ/ محمد إبراهيم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد عالم جالو'],['التوحيد والفقه / الحديث والسيرة','أ/ محمد عالم جالو']]},
       {time:'9h00<br>10h00',cells:[['المحادثة','أ/ الحسن جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['القرآن الكريم','أ/ تيجان جالو'],['المحادثة والخط','أ/ محمد موسى باري'],['التوحيد والفقه / الحديث والسيرة','أ/ الحالم جالو'],['النحو والصرف','أ/ حامد باه'],['النصوص والمطالعة / الإملاء والإنشاء','أ/ أبوبكر صو']]},
       {time:'10h00<br>11h00',cells:[['الخط والحساب','أ/ حامد باه'],['القرآن الكريم / التوحيد','أ/ تيجان جالو'],['القراءة','أ/ الحسن جالو'],['نحو صرف','أ/ محمد إبراهيم جالو'],['القرآن والتجويد / التفسير','أ/ سليمان باري'],['التوحيد والفقه / الحديث والسيرة','أ/ محمد عالم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو']]},
       {time:'11h00<br>11h30',isBreak:true,label:'الاسـتـراحـة'},
-      {time:'11h30<br>12h30',cells:[['القراءة','أ/ إبراهيم جالو'],['الحديث / الفقه','أ/ موسى باري'],['الحديث','أ/ حامد باه'],['القرآن والتجويد / الفقه','أ/ محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['القرآن والتجويد / التفسير','أ/ سليمان باري'],['النحو والصرف','أ/ إبراهيم جالو']]},
-      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','أ/ موسى باري'],['المحادثة','أ/ محمد إبراهيم جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['الحديث / التوحيد','أ/ محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد نودياه'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['الآن والتجويد / التفسير','أ/ سليمان باري']]}
+      {time:'11h30<br>12h30',cells:[['القراءة','أ/ إبراهيم جالو'],['الحديث / الفقه','أ/ موسى باري'],['الحديث','أ/ حامد باه'],['القرآن والتجويد / الفقه','أ/ محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['الآن والتجويد / التفسير','أ/ سليمان باري'],['النحو والصرف','أ/ إبراهيم جالو']]},
+      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','أ/ موسى باري'],['المحادثة','أ/ محمد إبراهيم جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['الحديث / التوحيد','أ/ محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد نودياه'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['القرآن والتجويد / التفسير','أ/ سليمان باري']]}
     ]
   },
   women:{
-    title:'جدول الحصص للسنة الدراسية 2026 - 2027م • فرع فاسيا: قسم النسوة',
+    title:'جدول الحصص للسنة الدراسية 2026 - 2027م • قسم النسوة',
     cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
     rows:[
       {time:'14h00<br>15h00',cells:[['القرآن والحديث / التوحيد والفقه','أ/ الحسن جالو'],['المحادثة','أ/ محمد حالم جالو'],['المحادثة','أ/ محمد ملل جالو'],['القراءة','أ/ محمد إبراهيم'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ الحسن جالو'],['النصوص والمطالعة','أ/ محمد نودو باه'],['التوحيد والفقه','أ/ سليمان باري']]},
       {time:'15h00<br>16h00',cells:[['المحادثة','أ/ محمد ملل جالو'],['القراءة','أ/ محمد ملل جالو'],['القرآن والحديث','أ/ الحسن جالو'],['الخط والمحادثة','أ/ إبراهيم جالو'],['النصوص والمطالعة / التوحيد والفقه','أ/ موسى باري'],['النحو والصرف','أ/ محمد عبد الرحمن جالو'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو']]},
-      {time:'16h00<br>17h00',cells:[['الخط والحساب','أ/ إبراهيم جالو'],['القرآن والحديث','أ/ مريم باري'],['القراءة','أ/ محمد حالم جالو'],['النحو والصرف','أ/ محمد بوبو جالو'],['القرآن والتجويد والتفسير / الحديث والسيرة','أ/ سليمان باري'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو'],['النحو والصرف','أ/ محمد بوبو صو']]},
+      {time:'16h00<br>17h00',cells:[['الخط والحساب','أ/ إبراهيم جالو'],['القرآن والحديث','أ/ مريم باري'],['القراءة','أ/ محمد حالم جالو'],['النحو والصرف','أ/ محمد بوبو جالو'],['الآن والتجويد والتفسير / الحديث والسيرة','أ/ سليمان باري'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو'],['النحو والصرف','أ/ محمد بوبو صو']]},
       {time:'17h00<br>17h15',isBreak:true,label:'الاسـتـراحـة'},
       {time:'17h15<br>18h00',cells:[['القراءة','أ/ محمد عالم جالو'],['الخط والحساب','أ/ موسى باري'],['القراءة','أ/ محمد ملل جالو'],['القرآن والحديث','أ/ مريم باري'],['النحو والصرف / قواعد الإملاء','أ/ إبراهيم جالو'],['التوحيد والفقه','أ/ محمد إبراهيم جالو'],['القرآن والتجويد والفقه','أ/ سليمان باري']]}
     ]
   }
 };
+
+function getTemplateScheduleForActiveBranch(dept){
+  const base=MASTER_SCHED[dept]||MASTER_SCHED.men;
+  if(isCurrentBranchFasia())return base;
+  return Object.assign({},base,{
+    rows:base.rows.map(r=>{
+      if(r.isBreak)return r;
+      return Object.assign({},r,{
+        cells:r.cells.map(c=>[c[0],''])
+      });
+    })
+  });
+}
 
 const MASTER_CURR={
   'الشعبة الأولى':{
@@ -1309,10 +1350,10 @@ async function pull(t){
 const REJ={};
 function friendlyErr(e){
   const c=e.code||'',m=e.message||'';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'تعذر الحفظ المباشر من المتصفح بسبب سياسة الأمان RLS في قاعدة البيانات (تأكد من نشر دالة provision-user-account أو سياسات الصلاحيات في Supabase)';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'تعذر الحفظ المباشر من المتصفح بسبب سياسة الأمان RLS في قاعدة البيانات';
   if(c==='23505')return 'قيمة مكررة: هذا الرقم أو المعرّف مسجّل لسجل آخر';
   if(c==='23503')return 'السجل مرتبط بعنصر غير موجود (فصل أو طالب أو فرع)';
-  if(['PGRST204','PGRST205','PGRST202','42703','42P01','42883'].includes(c))return 'قاعدة البيانات غير محدّثة (عمود أو جدول أو دالة ناقصة). نفّذ ملف SQL ثم أعد المحاولة. التفاصيل: '+m;
+  if(['PGRST204','PGRST205','PGRST202','42703','42P01','42883'].includes(c))return 'قاعدة البيانات غير محدّثة. نفّذ ملف SQL ثم أعد المحاولة. التفاصيل: '+m;
   return m||'خطأ غير معروف';
 }
 async function save(t,row){
@@ -1372,7 +1413,7 @@ async function flush(){
     if(error&&o.row&&o.t==='students'&&error.message&&error.message.includes('column')){
       const core={id:o.row.id,name:o.row.name,father_name:o.row.father_name,mother_name:o.row.mother_name,guardian_name:o.row.guardian_name,phone:o.row.phone,neighborhood:o.row.neighborhood,resident_type:o.row.resident_type,arabic_level:o.row.arabic_level,class_id:o.row.class_id,branch_id:o.row.branch_id,photo_path:o.row.photo_path};
       const res2=await sb.from('students').upsert(core);
-      error=res2.error;if(!error)toast('⚠️ حُفظت البيانات الأساسية للطالب فقط: قاعدة البيانات تفتقد أعمدة (الجنس/الفئة العمرية/الرقم التسجيلي/Global ID). نفّذ ملف SQL ثم أعد حفظ هذه البيانات.');
+      error=res2.error;
     }
     if(error){
       if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
@@ -1427,16 +1468,17 @@ function calcStudentAbsenceStats(sid){
   return {total,absent,pct,critical:total>=3&&pct>=30};
 }
 function getHighAbsenceStudents(){
-  return (D.st||[]).map(st=>{
+  return getScopedStudents().map(st=>{
     const stats=calcStudentAbsenceStats(st.id);
     return Object.assign({},st,{absStats:stats});
   }).filter(x=>x.absStats.critical);
 }
 
 function classPicker(onchangeFn){
-  if(!D.cl||!D.cl.length)return '<p class="sub">—</p>';
-  if(!selClass||!D.cl.some(c=>c.id===selClass)){selClass=D.cl[0].id;setLS('selClass',selClass)}
-  return `<select onchange="selClass=this.value;setLS('selClass',selClass);${onchangeFn}">${D.cl.map(c=>`<option value="${c.id}" ${c.id===selClass?'selected':''}>${esc(c.name)} (${c.section==='women'?T('women_sec'):T('men_sec')})</option>`).join('')}</select>`;
+  const list=getScopedClasses();
+  if(!list||!list.length)return '<p class="sub">—</p>';
+  if(!selClass||!list.some(c=>c.id===selClass)){selClass=list[0].id;setLS('selClass',selClass)}
+  return `<select onchange="selClass=this.value;setLS('selClass',selClass);${onchangeFn}">${list.map(c=>`<option value="${c.id}" ${c.id===selClass?'selected':''}>${esc(c.name)} (${c.section==='women'?T('women_sec'):T('men_sec')})</option>`).join('')}</select>`;
 }
 
 function loginView(mode){
@@ -1571,6 +1613,14 @@ async function boot(){
   if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';return}
   if(!selDate)selDate=LS('selDate')||new Date().toISOString().split('T')[0];
 
+  const brList=await pull('branches');
+  D.br=brList;
+  if(!localStorage.getItem('mj_active_branch')&&me.branch_id){
+    setActiveBranchId(me.branch_id);
+  }else if(!getActiveBranchId()&&brList.length){
+    setActiveBranchId(brList[0].id);
+  }
+
   const groups=NAV_GROUPS[me.role]||NAV_GROUPS.pending;
   const firstScreen=groups[0].items[0][0];
   const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
@@ -1581,6 +1631,11 @@ async function boot(){
    <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
    <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`:'');
 
+  const activeBr=getActiveBranch();
+  const branchSwitcherHtml=(me.role==='general_manager'&&brList.length>1)
+    ?`<select class="lang-sel" onchange="setActiveBranchId(this.value);go(screen||'dashboard')">${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`
+    :(activeBr?`<span class="bd">${esc(activeBr.name)}</span>`:'');
+
   $('#app').innerHTML=`<header>
     <div class="h-top">
       <div class="logo-box">${renderLogo()}</div>
@@ -1590,6 +1645,7 @@ async function boot(){
     <div class="h-sub">
       <span class="role-tag">${T('motto')} • ${roleLabel(me.role)}</span>
       <div class="h-actions">
+        ${branchSwitcherHtml}
         <span class="bd" id="bd"></span>
         <select class="lang-sel" onchange="setLang(this.value)">
           <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
@@ -1608,13 +1664,13 @@ async function boot(){
 async function checkSchema(){
   if(!navigator.onLine||!me||!W.includes(me.role)||window.__schemaChecked)return;
   window.__schemaChecked=1;
-  const checks=[['students','gender,matricule,age_group,global_id,section'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','teacher_id,teacher_name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind'],['profiles','email,section']];
+  const checks=[['students','gender,matricule,age_group,global_id,branch_id'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','teacher_id,teacher_name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind,branch_id'],['profiles','email,section,branch_id']];
   const bad=[];
   for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);if(error)bad.push(t)}
   if(bad.length){
     const b=document.createElement('div');b.id='schemaWarn';
     b.style.cssText='background:#fef3c7;border:2px solid #d97706;border-radius:12px;padding:10px 14px;margin:10px;font-size:.85rem;line-height:1.7';
-    b.innerHTML='⚠️ <b>قاعدة البيانات تحتاج تحديثاً</b> — جداول/أعمدة ناقصة: '+esc(bad.join('، '))+'<br>نفّذ ملف <b>supabase_all_in_one.sql</b> ثم <b>supabase_final_patch.sql</b> في SQL Editor، ثم حدّث الصفحة.';
+    b.innerHTML='⚠️ <b>قاعدة البيانات تحتاج تحديثاً</b> — جداول/أعمدة ناقصة: '+esc(bad.join('، '))+'<br>نفّذ ملف SQL في SQL Editor ثم حدّث الصفحة.';
     const m=document.getElementById('main');if(m&&m.parentNode)m.parentNode.insertBefore(b,m);
   }
 }
@@ -1641,7 +1697,7 @@ async function go(s){
   }catch(e){m.innerHTML='<div class="card"><p>'+esc(e.message||e)+'</p></div>'}
 }
 
-/* ---------- لوحة «إدارة الصفحة الرئيسية للمجمع» (للمدير العام فقط) ---------- */
+/* ---------- إدارة الصفحة الرئيسية للمجمع ---------- */
 let hpEditorLang='ar';
 async function vHomepageAdmin(){
   if(!me||me.role!=='general_manager')return `<div class="card"><h2>${T('no_perm')}</h2></div>`;
@@ -1934,31 +1990,34 @@ async function vDashboard(){
   const [st,cl,pf,att,fin,gr]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance'),pull('grades')]);
   D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;D.gr=gr;
   const apps=['general_manager','education_manager'].includes(me.role)?await pull('teacher_applications'):[];
+  const scopedSt=getScopedStudents();
+  const scopedCl=getScopedClasses();
+  const scopedFin=getScopedFinance();
   const ym=new Date().toISOString().slice(0,7),attM=att.filter(a=>a.class_id&&String(a.session_date||'').startsWith(ym));
   const attRate=attM.length?Math.round(attM.filter(a=>a.status==='P'||a.status==='L').length/attM.length*100):null;
   const pendG=W.includes(me.role)?gr.filter(g=>g.score!=null&&!isGradeApproved(g)).length:0;
   const pendA=apps.filter(a=>a.status==='submitted'||a.status==='needs_docs').length;
-  const noClass=st.filter(s=>!s.class_id).length,newSt=st.filter(s=>s.resident_type!=='old').length;
+  const noClass=scopedSt.filter(s=>!s.class_id).length,newSt=scopedSt.filter(s=>s.resident_type!=='old').length;
   const men=filterStudentsByGender('male').length;
   const women=filterStudentsByGender('female').length;
-  const teachers=pf.filter(p=>p.role==='teacher'&&p.status==='active').length;
-  const income=fin.filter(x=>x.kind==='payment').reduce((a,b)=>a+Number(b.amount||0),0);
-  const expense=fin.filter(x=>x.kind==='expense').reduce((a,b)=>a+Number(b.amount||0),0);
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active').length;
+  const income=scopedFin.filter(x=>x.kind==='payment').reduce((a,b)=>a+Number(b.amount||0),0);
+  const expense=scopedFin.filter(x=>x.kind==='expense').reduce((a,b)=>a+Number(b.amount||0),0);
 
   return `<div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <div style="width:58px;height:58px;flex-shrink:0;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center">${renderLogo()}</div>
-      <div><h2 style="margin:0;color:var(--navy)">📊 ${T('dashboard')}</h2><div class="sub">${T('year_sub')}</div></div>
+      <div><h2 style="margin:0;color:var(--navy)">📊 ${T('dashboard')}</h2><div class="sub">${getYearSubText()}</div></div>
     </div>
     <div class="kpis">
       <div class="kpi" style="cursor:pointer" onclick="go('students_m')"><b>${men}</b><span class="sub">👨 ${T('kpi_men')}</span></div>
       <div class="kpi" style="cursor:pointer" onclick="go('students_f')"><b style="color:var(--navy)">${women}</b><span class="sub">👩 ${T('kpi_women')}</span></div>
       <div class="kpi" style="cursor:pointer" onclick="go('teachers')"><b style="color:var(--g)">${teachers}</b><span class="sub">👨‍🏫 ${T('kpi_teachers')}</span></div>
-      <div class="kpi" style="cursor:pointer" onclick="go('classes')"><b style="color:#15803d">${cl.length}</b><span class="sub">🏫 ${T('kpi_classes')}</span></div>
+      <div class="kpi" style="cursor:pointer" onclick="go('classes')"><b style="color:#15803d">${scopedCl.length}</b><span class="sub">🏫 ${T('kpi_classes')}</span></div>
     </div>
     <div class="kpis">
       <div class="kpi"><b>${newSt}</b><span class="sub">🆕 ${T('kpi_new')}</span></div>
-      <div class="kpi"><b>${st.length-newSt}</b><span class="sub">🔁 ${T('kpi_old')}</span></div>
+      <div class="kpi"><b>${scopedSt.length-newSt}</b><span class="sub">🔁 ${T('kpi_old')}</span></div>
       <div class="kpi"><b style="color:#1d4ed8">${attRate===null?'—':attRate+'%'}</b><span class="sub">✅ ${T('kpi_att_rate')}</span></div>
       <div class="kpi"><b style="color:${noClass?'#b91c1c':'#15803d'}">${noClass}</b><span class="sub">⚠️ ${T('kpi_no_cls')}</span></div>
     </div>
@@ -1982,14 +2041,16 @@ async function vDashboard(){
   </div>`;
 }
 
-/* ---------- الجدول الدراسي الشامل (مع تعديل وحذف للمدير العام ومدير التعليم ومدير الفرع) ---------- */
+/* ---------- الجدول الدراسي الشامل (ديناميكي حسب الفرع: فاسيا بأسماء مدرسيه، والفروع الأخرى بجدول فارغ للمدرسين) ---------- */
 function canEditSchedRow(r){
   if(!me||!W.includes(me.role))return false;
   if(me.role==='general_manager'||me.role==='education_manager')return true;
   if(me.role==='branch_manager'){
+    const bid=getActiveBranchId();
+    if(r.branch_id)return r.branch_id===bid;
     if(!r.class_id)return true;
     const cls=(D.cl||[]).find(c=>c.id===r.class_id);
-    return Boolean(cls&&cls.branch_id===me.branch_id);
+    return Boolean(cls&&cls.branch_id===bid);
   }
   return false;
 }
@@ -2001,8 +2062,8 @@ async function vSchedule(){
     <button class="o" onclick="window.print()">🖨️ ${T('print')}</button>
   </div></div>
   <div class="np" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-    <button class="${schedDept==='men'?'':'o'}" style="justify-content:center" onclick="schedDept='men';setLS('schedDept','men');go('schedule')">👨 ${T('sec_men')}</button>
-    <button class="${schedDept==='women'?'':'o'}" style="justify-content:center" onclick="schedDept='women';setLS('schedDept','women');go('schedule')">👩 ${T('sec_women')}</button>
+    <button class="${schedDept==='men'?'':'o'}" style="justify-content:center" onclick="schedDept='men';setLS('schedDept','men');go('schedule')">👨 ${getSectionHeaderText('men')}</button>
+    <button class="${schedDept==='women'?'':'o'}" style="justify-content:center" onclick="schedDept='women';setLS('schedDept','women');go('schedule')">👩 ${getSectionHeaderText('women')}</button>
   </div>
   <div id="schedArea"></div></div>`;
 }
@@ -2015,8 +2076,18 @@ function isMineName(cell){
 function extraSchedHtml(){
   const mine=me.role==='teacher',nm=r=>{const p=(D.pf||[]).find(x=>x.id===r.teacher_id);return esc(p?p.full_name:r.teacher_name)};
   const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
-  const own=['student','parent'].includes(me.role)?new Set((D.st||[]).map(s=>s.class_id)):null;
-  let rows=(D.sc||[]).filter(r=>r.source!=='official').filter(r=>mine?r.teacher_id===me.id:own?own.has(r.class_id):true);
+  const own=['student','parent'].includes(me.role)?new Set(getScopedStudents().map(s=>s.class_id)):null;
+  const activeBid=getActiveBranchId();
+  let rows=(D.sc||[]).filter(r=>r.source!=='official').filter(r=>{
+    if(mine)return r.teacher_id===me.id;
+    if(own)return own.has(r.class_id);
+    if(activeBid){
+      if(r.branch_id)return r.branch_id===activeBid;
+      const cls=(D.cl||[]).find(c=>c.id===r.class_id);
+      if(cls&&cls.branch_id)return cls.branch_id===activeBid;
+    }
+    return true;
+  });
   if(!rows.length)return '';
   const anyCanEdit=W.includes(me.role)&&rows.some(canEditSchedRow);
   return `<h3 style="margin:14px 0 6px;font-size:.95rem">${T('schedule')} (+)</h3>`+tbl([T('col_class'),T('col_time'),T('col_subj'),T('col_teacher'),...(anyCanEdit?[`<span class="np">${T('col_actions')}</span>`]:[])],rows.map(r=>{
@@ -2032,33 +2103,36 @@ function extraSchedHtml(){
 function editSched(id){
   const r=(D.sc||[]).find(x=>x.id===id);
   if(!r||!canEditSchedRow(r))return notifyOp(T('no_perm'),'err');
-  const allowedCls=me.role==='branch_manager'?(D.cl||[]).filter(c=>c.branch_id===me.branch_id):(D.cl||[]);
-  const teachers=(D.pf||[]).filter(p=>p.role==='teacher'&&p.status==='active');
+  const allowedCls=getScopedClasses();
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
   form(`✏️ ${T('edit')}`,[
     {k:'class_id',l:T('col_class'),o:[['',r.class_label?'— '+tSchedCol(r.class_label)+' —':T('none_opt')],...allowedCls.map(c=>[c.id,c.name])],v:r.class_id||''},
     {k:'time_slot',l:`${T('col_time')} *`,v:r.time_slot||'',req:1},
     {k:'subject_name',l:`${T('col_subj')} *`,v:r.subject_name||'',req:1},
-    {k:'teacher_id',l:T('col_teacher'),o:[[ '',T('none_opt')],...teachers.map(p=>[p.id,p.full_name])],v:r.teacher_id||''},
+    {k:'teacher_id',l:T('col_teacher'),o:[['',T('none_opt')],...teachers.map(p=>[p.id,p.full_name])],v:r.teacher_id||''},
     {k:'teacher_name',l:T('name'),v:r.teacher_name||''}
   ],async v=>{
     const t=teachers.find(p=>p.id===v.teacher_id);
-    const updated=Object.assign({},r,{class_id:v.class_id||null,time_slot:v.time_slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:v.teacher_name});
+    const updated=Object.assign({},r,{class_id:v.class_id||null,branch_id:r.branch_id||getActiveBranchId()||null,time_slot:v.time_slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:v.teacher_name});
     await save('schedules',updated);
     const idx=D.sc.findIndex(x=>x.id===id);if(idx>=0)D.sc[idx]=updated;
     notifyOp(T('saved_ok'),'ok');drawSched();
   });
 }
 const schedKey=t=>String(t||'').replace(/<br\s*\/?>/gi,' ').replace(/\s+/g,' ').trim();
-const officialSched=()=>(D.sc||[]).filter(r=>r.source==='official'&&r.dept===schedDept);
-const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:x.teacher_name};
+const officialSched=()=>{
+  const bid=getActiveBranchId();
+  return (D.sc||[]).filter(r=>r.source==='official'&&r.dept===schedDept&&(!bid||!r.branch_id||r.branch_id===bid));
+};
+const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:(x.teacher_name||'')};
 async function importOfficialSched(){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   if(!confirm(T('sched_fixed_msg')))return;
-  const data=MASTER_SCHED[schedDept],rows=[];
+  const data=getTemplateScheduleForActiveBranch(schedDept),rows=[],bid=getActiveBranchId()||null;
   data.rows.forEach(r=>{
     if(r.isBreak)return;
     const slot=schedKey(r.time).split(' ').join(' - ');
-    r.cells.forEach((c,i)=>{const label=schedKey(data.cols[i]);rows.push({id:detId('sc|'+schedDept+'|'+label+'|'+slot),class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:c[0],teacher_name:c[1]})});
+    r.cells.forEach((c,i)=>{const label=schedKey(data.cols[i]);rows.push({id:detId('sc|'+(bid||'global')+'|'+schedDept+'|'+label+'|'+slot),branch_id:bid,class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:c[0],teacher_name:c[1]})});
   });
   await saveMany('schedules',rows);
   D.sc=LS('t_schedules')||D.sc;
@@ -2066,15 +2140,16 @@ async function importOfficialSched(){
 }
 function addSchedCell(i,slot){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
-  const data=MASTER_SCHED[schedDept],label=schedKey(data.cols[i]);
-  const teachers=(D.pf||[]).filter(p=>p.role==='teacher'&&p.status==='active');
+  const data=getTemplateScheduleForActiveBranch(schedDept),label=schedKey(data.cols[i]);
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
+  const defaultCell=data.rows.find(r=>!r.isBreak&&schedKey(r.time).split(' ').join(' - ')===slot)?.cells[i]||['',''];
   form(`➕ ${esc(tSchedCol(label))} — ${esc(slot)}`,[
-    {k:'subject_name',l:`${T('col_subj')} *`,req:1},
+    {k:'subject_name',l:`${T('col_subj')} *`,v:defaultCell[0]||'',req:1},
     {k:'teacher_id',l:T('col_teacher'),o:[['',T('none_opt')],...teachers.map(p=>[p.id,p.full_name])],v:''},
-    {k:'teacher_name',l:T('name')}
+    {k:'teacher_name',l:T('name'),v:defaultCell[1]||''}
   ],async v=>{
-    const t=teachers.find(p=>p.id===v.teacher_id);
-    const row={id:detId('sc|'+schedDept+'|'+label+'|'+slot),class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:(v.teacher_name||'')};
+    const t=teachers.find(p=>p.id===v.teacher_id),bid=getActiveBranchId()||null;
+    const row={id:detId('sc|'+(bid||'global')+'|'+schedDept+'|'+label+'|'+slot),branch_id:bid,class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:(v.teacher_name||'')};
     D.sc=(D.sc||[]).filter(x=>x.id!==row.id).concat(row);
     await save('schedules',row);notifyOp(T('saved_ok'),'ok');drawSched();
   });
@@ -2082,15 +2157,16 @@ function addSchedCell(i,slot){
 function schedGridHtml(data){
   const canEdit=W.includes(me.role),rows=officialSched(),labels=data.cols.map(schedKey);
   const get=(lab,slot)=>rows.find(r=>r.class_label===lab&&r.time_slot===slot);
-  const schedTitle=schedDept==='men'?T('sec_men'):T('sec_women');
-  const head=`<thead><tr><th colspan="${labels.length+2}" style="background:#047857;font-size:.9rem">${esc(schedTitle)}</th></tr><tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr></thead>`;
+  const schedTitle=getSectionHeaderText(schedDept);
+  const head=`<thead><tr><th colspan="${labels.length+2}" style="background:#047857;font-size:.9rem">${schedTitle}</th></tr><tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr></thead>`;
   const body=data.rows.map(r=>{
     if(r.isBreak)return `<tr class="brk"><td>${r.time}</td><td colspan="${labels.length+1}">☕ ${T('break_lbl')}</td></tr>`;
     const slot=schedKey(r.time).split(' ').join(' - ');
     return `<tr><td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td><td style="font-weight:800;background:#f8fafc"><div class="cell-subj">${T('col_subj')}</div><div class="cell-prof">${T('col_teacher')}</div></td>${labels.map((lab,i)=>{
       const x=get(lab,slot);
       if(!x)return `<td>${canEdit?`<button class="o sm np" onclick="addSchedCell(${i},'${slot}')">➕</button>`:'—'}</td>`;
-      return `<td${isMineName(schedTeacher(x))?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(tAcademic(x.subject_name))}</div><div class="cell-prof">${esc(schedTeacher(x))}</div>${canEditSchedRow(x)?`<div class="np" style="margin-top:4px;white-space:nowrap"><button class="o sm" onclick="editSched('${x.id}')">✏️</button> <button class="d sm" onclick="delSched('${x.id}')">🗑️</button></div>`:''}</td>`;
+      const profName=schedTeacher(x);
+      return `<td${isMineName(profName)?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(tAcademic(x.subject_name))}</div><div class="cell-prof">${profName?esc(profName):'<span class="sub">—</span>'}</div>${canEditSchedRow(x)?`<div class="np" style="margin-top:4px;white-space:nowrap"><button class="o sm" onclick="editSched('${x.id}')">✏️</button> <button class="d sm" onclick="delSched('${x.id}')">🗑️</button></div>`:''}</td>`;
     }).join('')}</tr>`;
   }).join('');
   return `<div class="tw"><table>${head}<tbody>${body}</tbody></table></div><div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
@@ -2101,10 +2177,10 @@ async function delSched(id){
   if(await delRec('schedules',id)){D.sc=D.sc.filter(x=>x.id!==id);drawSched()}
 }
 function drawSched(){
-  const data=MASTER_SCHED[schedDept]||MASTER_SCHED.men;
-  const schedTitle=schedDept==='men'?T('sec_men'):T('sec_women');
+  const data=getTemplateScheduleForActiveBranch(schedDept);
+  const schedTitle=getSectionHeaderText(schedDept);
   const headerHtml=`<thead>
-    <tr><th colspan="${data.cols.length+2}" style="background:#047857;font-size:.9rem">${esc(schedTitle)}</th></tr>
+    <tr><th colspan="${data.cols.length+2}" style="background:#047857;font-size:.9rem">${schedTitle}</th></tr>
     <tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr>
   </thead>`;
   const bodyRows=data.rows.map(r=>{
@@ -2112,7 +2188,7 @@ function drawSched(){
     return `<tr>
       <td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td>
       <td style="font-weight:800;background:#f8fafc"><div class="cell-subj">${T('col_subj')}</div><div class="cell-prof">${T('col_teacher')}</div></td>
-      ${r.cells.map(c=>`<td${isMineName(c[1])?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(tAcademic(c[0]))}</div><div class="cell-prof">${esc(c[1])}</div></td>`).join('')}
+      ${r.cells.map(c=>`<td${isMineName(c[1])?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(tAcademic(c[0]))}</div><div class="cell-prof">${c[1]?esc(c[1]):'<span class="sub">—</span>'}</div></td>`).join('')}
     </tr>`;
   }).join('');
   const importBar=W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">${T('sched_fixed_msg')}</span><button class="y" onclick="importOfficialSched()">✏️ ${T('convert_sched')}</button></div>`:'';
@@ -2123,41 +2199,31 @@ function drawSched(){
 function addSched(){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
-  const allowedSubs=(D.sub||[]).filter(x=>{
-    if(me.role!=='branch_manager')return true;
-    const cls=(D.cl||[]).find(c=>c.id===x.class_id);
-    return Boolean(cls&&cls.branch_id===me.branch_id);
-  });
+  const allowedCls=getScopedClasses();
+  const allowedClsIds=new Set(allowedCls.map(c=>c.id));
+  const allowedSubs=(D.sub||[]).filter(x=>!x.class_id||allowedClsIds.has(x.class_id));
   if(!allowedSubs.length)return notifyOp(T('no_subjects_yet'),'err');
   form(`+ ${T('add')}`,[
     {k:'sid',l:`${T('col_subj')} *`,o:allowedSubs.map(x=>{const t=(D.pf||[]).find(p=>p.id===x.teacher_id);return[x.id,cn(x.class_id)+' — '+tAcademic(x.name)+(t?' — '+t.full_name:'')]}),req:1},
     {k:'time',l:`${T('col_time')} *`,req:1}
   ],async v=>{
     const sb_=allowedSubs.find(x=>x.id===v.sid),t=(D.pf||[]).find(p=>p.id===sb_.teacher_id);
-    const row={id:crypto.randomUUID(),class_id:sb_.class_id,time_slot:v.time,subject_name:sb_.name,teacher_id:sb_.teacher_id||null,teacher_name:t?t.full_name:''};
+    const cls=(D.cl||[]).find(c=>c.id===sb_.class_id);
+    const row={id:crypto.randomUUID(),branch_id:(cls&&cls.branch_id)||getActiveBranchId()||null,class_id:sb_.class_id,time_slot:v.time,subject_name:sb_.name,teacher_id:sb_.teacher_id||null,teacher_name:t?t.full_name:''};
     D.sc.push(row);await save('schedules',row);notifyOp(T('saved_ok'),'ok');drawSched();
   });
 }
 
-/* ---------- المنهج الدراسي الشامل (التصميم الشبكي الأصلي + تعديل وحذف وإضافة) ---------- */
+/* ---------- المنهج الدراسي الشامل (مشترك للمجمع) ---------- */
 function canEditCurrRow(r){
   if(!me||!W.includes(me.role))return false;
-  if(me.role==='general_manager'||me.role==='education_manager')return true;
-  if(me.role==='branch_manager'){
-    if(!r.class_id)return true;
-    const cls=(D.cl||[]).find(c=>c.id===r.class_id);
-    return Boolean(cls&&cls.branch_id===me.branch_id);
-  }
-  return false;
+  return true;
 }
 
 function getAllowedCurrClassId(){
-  if(!D.cl||!D.cl.length)return null;
-  if(me.role==='branch_manager'){
-    const mineCls=D.cl.find(c=>c.id===selClass&&c.branch_id===me.branch_id)||D.cl.find(c=>c.branch_id===me.branch_id);
-    return mineCls?mineCls.id:null;
-  }
-  return selClass||(D.cl[0]&&D.cl[0].id)||null;
+  const list=getScopedClasses();
+  if(!list||!list.length)return null;
+  return list.find(c=>c.id===selClass)?.id||list[0].id||null;
 }
 
 async function vCurriculum(){
@@ -2390,6 +2456,7 @@ function openProvisionAccountModal(studentId, defaultRole){
 
       let provisionStatus='queued_no_edge';
       let createdUserId=(stObj&&stObj.user_id)||null;
+      const targetBranchId=(stObj&&stObj.branch_id)||getActiveBranchId()||me.branch_id||null;
 
       try{
         if(typeof sb.functions !== 'undefined' && sb.functions.invoke){
@@ -2401,7 +2468,7 @@ function openProvisionAccountModal(studentId, defaultRole){
               phone:v.phone||'',
               role:roleType,
               student_id:stObj?stObj.id:null,
-              branch_id:(stObj&&stObj.branch_id)||me.branch_id||null,
+              branch_id:targetBranchId,
               login_url:location.origin+location.pathname,
               org_name:orgTitle()
             }
@@ -2422,7 +2489,7 @@ function openProvisionAccountModal(studentId, defaultRole){
             p_phone:v.phone||'',
             p_role:roleType,
             p_student_id:stObj?stObj.id:null,
-            p_branch_id:(stObj&&stObj.branch_id)||me.branch_id||null
+            p_branch_id:targetBranchId
           });
           if(!rpcRes.error){
             provisionStatus='rpc_linked';
@@ -2493,7 +2560,7 @@ function openProvisionAccountModal(studentId, defaultRole){
 
       const statusNote=provisionStatus==='auth_and_email_sent'
         ? '<div class="badge" style="margin-bottom:8px">✅ تم إنشاء الحساب وإرسال البريد تلقائياً عبر الدالة الخلفية</div>'
-        : '<div class="badge w" style="margin-bottom:8px">📩 تم حفظ بيانات الحساب وتسجيل الإشعار في سجل الإيميل (فعّل Edge Function: provision-user-account للإرسال التلقائي المباشر عبر SMTP)</div>';
+        : '<div class="badge w" style="margin-bottom:8px">📩 تم حفظ بيانات الحساب وتسجيل الإشعار في سجل الإيميل</div>';
 
       showModal('📋 بيانات الدخول الجاهزة للتسليم / الإرسال',`
         ${statusNote}
@@ -2510,21 +2577,56 @@ function openProvisionAccountModal(studentId, defaultRole){
   );
 }
 
+/* ---------- عزل البيانات حسب الفرع والصفة ---------- */
+function getScopedClasses(){
+  const list=D.cl||[];
+  const bid=getActiveBranchId();
+  if(!me)return list;
+  if(['student','parent'].includes(me.role)){
+    const stClsIds=new Set(getScopedStudents().map(s=>s.class_id).filter(Boolean));
+    return stClsIds.size?list.filter(c=>stClsIds.has(c.id)):list;
+  }
+  if(!bid)return list;
+  const scoped=list.filter(c=>c.branch_id===bid);
+  return scoped.length||me.role==='branch_manager'?scoped:list;
+}
+
+function getScopedTeachers(){
+  const list=D.pf||[];
+  const bid=getActiveBranchId();
+  if(!me||!bid)return list;
+  if(me.role==='branch_manager'){
+    return list.filter(p=>p.branch_id===bid);
+  }
+  const hasBr=list.some(p=>p.branch_id===bid&&(p.role==='teacher'||p.requested_role==='teacher'));
+  return hasBr?list.filter(p=>!p.branch_id||p.branch_id===bid):list;
+}
+
+function getScopedFinance(){
+  const list=D.fin||[];
+  const bid=getActiveBranchId();
+  if(!me||!bid)return list;
+  const stIds=new Set((D.st||[]).filter(s=>s.branch_id===bid).map(s=>s.id));
+  return list.filter(f=>f.branch_id===bid||(f.student_id&&stIds.has(f.student_id)));
+}
+
 /* ---------- صفحات الطلاب والطالبات ---------- */
 async function vStudentsM(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
+  const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👨 ${T('students_m')} <span class="badge n" id="cnt">0</span></h2>
   <div class="toolbar np">${W.includes(me.role)?`<button onclick="editStudent(null,'male')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('male')">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('male')">
-  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('male')"><option value="">${T('all_classes')}</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('male')"><option value="">${T('all_classes')}</option>${clsList.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
 }
 async function vStudentsF(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
+  const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👩 ${T('students_f')} <span class="badge w" id="cnt">0</span></h2>
   <div class="toolbar np">${W.includes(me.role)?`<button class="y" onclick="editStudent(null,'female')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('female')">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('female')">
-  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+  <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${clsList.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
 }
 
@@ -2553,6 +2655,11 @@ function getScopedStudents(){
   }
   if(me && me.role === 'parent'){
     return list.filter(isLinkedParentStudentRecord);
+  }
+  const bid=getActiveBranchId();
+  if(bid){
+    const clsIds=new Set((D.cl||[]).filter(c=>c.branch_id===bid).map(c=>c.id));
+    return list.filter(s=>s.branch_id===bid||(s.class_id&&clsIds.has(s.class_id)));
   }
   return list;
 }
@@ -2635,6 +2742,7 @@ function editStudent(id,defaultGender){
   const rawS=id?D.st.find(x=>x.id===id):null;
   const normLvlVal=v=>v==='سبق له دراسة العربية'?'studied':(v==='مبتدئ (لم يدرس العربية)'?'beginner':(v||'beginner'));
   const s=rawS?Object.assign({},rawS,{arabic_level:normLvlVal(rawS.arabic_level)}):{gender:defaultGender||'male',age_group:'21 - 30 سنة',resident_type:'new',arabic_level:'beginner'};
+  const clsOptions=getScopedClasses();
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
     {k:'matricule',l:'Matricule / الرقم التسجيلي (اتركه فارغاً للترقيم التلقائي الفريد)',v:s.matricule||''},
     {k:'global_id',l:'Global ID',v:s.global_id},
@@ -2648,7 +2756,7 @@ function editStudent(id,defaultGender){
     {k:'neighborhood',l:'Quartier / العنوان',v:s.neighborhood},
     {k:'resident_type',l:'Statut / حالة الطالب',o:[['new',T('st_new')],['old',T('st_old')]],v:s.resident_type||'new'},
     {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:[['beginner',tLvl('beginner')],['studied',tLvl('studied')]],v:s.arabic_level||'beginner'},
-    {k:'class_id',l:'Classe / الفصل',o:[['','—'],...D.cl.map(c=>[c.id,c.name])],v:s.class_id||''},
+    {k:'class_id',l:'Classe / الفصل',o:[['','—'],...clsOptions.map(c=>[c.id,c.name])],v:s.class_id||''},
     {k:'photo',l:'Photo / PDF',t:'file'}
   ],async v=>{
     const cls=D.cl.find(c=>c.id===v.class_id),photo=v.photo;delete v.photo;
@@ -2668,7 +2776,7 @@ function editStudent(id,defaultGender){
     const validAge=AGE_GROUPS.includes(v.age_group)?v.age_group:AGE_GROUPS[2];
     const validLvl=['beginner','studied'].includes(v.arabic_level)?v.arabic_level:'beginner';
     const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),age_group:validAge,arabic_level:validLvl,matricule:matClean||null,global_id:gidClean||null,class_id:v.class_id||null});
-    row.branch_id=s.branch_id||(cls&&cls.branch_id)||me.branch_id||(D.br[0]&&D.br[0].id);
+    row.branch_id=(cls&&cls.branch_id)||getActiveBranchId()||s.branch_id||me.branch_id||(D.br[0]&&D.br[0].id);
     if(!row.branch_id)return alert('No branch');
     if(photo&&navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}
     await save('students',row);
@@ -2690,7 +2798,7 @@ async function signPhotos(){
   (data||[]).forEach(d=>{if(d.signedUrl)els.filter(e=>e.dataset.p===d.path).forEach(e=>e.innerHTML=`<img src="${d.signedUrl}">`)});
 }
 
-/* ---------- باقي الصفحات ---------- */
+/* ---------- كشوف النتائج والشهادات ---------- */
 async function vBulletins(){
   const [st,cl,sub,gr,att]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;
@@ -2706,8 +2814,9 @@ async function vBulletins(){
   </div></div><div id="bulArea"></div></div>`;
 }
 function drawBulletin(){
-  if(!D.cl||!D.cl.length)return;
-  const cls=D.cl.find(c=>c.id===selClass)||{};
+  const clsList=getScopedClasses();
+  if(!clsList||!clsList.length)return;
+  const cls=clsList.find(c=>c.id===selClass)||{};
   const scopedSt=getScopedStudents();
   const list=(me && me.role === 'student' ? scopedSt : scopedSt.filter(s=>s.class_id===selClass)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   const selEl=$('#bulStSel');
@@ -2765,7 +2874,7 @@ function drawBulletin(){
   </div>`;
 }
 
-/* ---------- لوحة الشرف والسلوك (مع إمكانية التعديل للمدير والمعلم) ---------- */
+/* ---------- لوحة الشرف والسلوك ---------- */
 let HONOR_NOTES=LS('honor_notes')||{};
 async function vHonor(){
   const [st,cl,sub,gr,att,cd]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance'),pull('conduct')]);
@@ -2801,11 +2910,12 @@ function editHonorConduct(sid,defaultConduct,defaultNote){
 }
 async function resetHonorConduct(sid){
   const r=conductRow(selClass,selTerm,sid);if(!r)return;
-  if(await delRec('conduct',r.id)){D.cd=(D.cd||[]).filter(x=>x.id!==r.id);drawHonor()}
+  if(await delRec('conduct',r.id)){D.cd=D.cd.filter(x=>x.id!==r.id);drawHonor()}
 }
 function drawHonor(){
-  if(!D.cl||!D.cl.length)return;
-  const cls=D.cl.find(c=>c.id===selClass)||{};
+  const clsList=getScopedClasses();
+  if(!clsList||!clsList.length)return;
+  const cls=clsList.find(c=>c.id===selClass)||{};
   const honorSource=(me && me.role === 'student') ? getScopedStudents() : getScopedStudents().filter(s=>s.class_id===selClass);
   const canEditHonor=WT.includes(me.role);
   const ranked=honorSource.map(st=>{
@@ -2836,7 +2946,7 @@ function calcTeacherAbsences(tid){
   return (D.att||[]).filter(x=>!x.class_id&&x.student_id===tid&&x.status==='A').length;
 }
 function drawProfAtt(){
-  const teachers=D.pf.filter(p=>p.role==='teacher'&&p.status==='active');
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
   const map={};D.att.filter(x=>x.session_date===selDate&&!x.class_id).forEach(x=>map[x.student_id]=x);
   const stName={P:T('present'),L:T('late'),E:T('excused'),A:T('absent')};
   $('#profAttArea').innerHTML=(teachers.length?`<div class="pl">${teachers.map((t,i)=>{
@@ -2856,7 +2966,7 @@ function drawProfAtt(){
 async function setProfAtt(tid,status){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>!x.class_id&&x.session_date===selDate&&x.student_id===tid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('pa|'+selDate+'|'+tid),class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('pa|'+selDate+'|'+tid),branch_id:getActiveBranchId()||null,class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   const prof=(D.pf||[]).find(p=>p.id===tid)||{};
@@ -2866,6 +2976,7 @@ async function setProfAtt(tid,status){
   drawProfAtt();
 }
 
+/* ---------- المالية والرسوم والإيصالات ---------- */
 async function vFinance(){
   const [fin,st]=await Promise.all([pull('finance'),pull('students')]);D.fin=fin;D.st=st;
   return `<div class="card"><div class="card-h"><h2>💰 ${T('finance')}</h2>
@@ -2873,7 +2984,7 @@ async function vFinance(){
   <div id="finArea"></div></div>`;
 }
 function drawFinance(){
-  const list=(D.fin||[]).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+  const list=getScopedFinance().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
   const inc=list.filter(x=>x.kind==='payment').reduce((a,b)=>a+Number(b.amount||0),0);
   const exp=list.filter(x=>x.kind==='expense').reduce((a,b)=>a+Number(b.amount||0),0);
   const canW=WF.includes(me.role);
@@ -2893,12 +3004,14 @@ function drawFinance(){
     }));
 }
 function addFin(kind){
+  const scopedSt=getScopedStudents();
   form(kind==='payment'?'+ Paiement':'+ Dépense',[
-    ...(kind==='payment'?[{k:'student_id',l:'Étudiant',o:[['','—'],...(D.st||[]).map(s=>[s.id,`${s.matricule||''} ${s.name}`])]}]:[]),
+    ...(kind==='payment'?[{k:'student_id',l:'Étudiant',o:[['','—'],...scopedSt.map(s=>[s.id,`${s.matricule||''} ${s.name}`])]}]:[]),
     {k:'amount',l:'Montant (GNF) *',t:'number',req:1},
     {k:'note',l:'Libellé *',req:1}
   ],async v=>{
-    const row={id:crypto.randomUUID(),kind,student_id:v.student_id||null,amount:Number(v.amount)||0,note:v.note,recorded_by:me.id,created_at:new Date().toISOString()};
+    const stObj=scopedSt.find(s=>s.id===v.student_id);
+    const row={id:crypto.randomUUID(),branch_id:(stObj&&stObj.branch_id)||getActiveBranchId()||null,kind,student_id:v.student_id||null,amount:Number(v.amount)||0,note:v.note,recorded_by:me.id,created_at:new Date().toISOString()};
     D.fin.push(row);await save('finance',row);notifyOp('✅ تم تسجيل العملية المالية وحفظها بنجاح ✓','ok');drawFinance();
   });
 }
@@ -2922,6 +3035,7 @@ function printReceipt(id){
 }
 async function delFin(id){if(await delRec('finance',id))go('finance')}
 
+/* ---------- أولياء الأمور ---------- */
 async function vParents(){
   const [pf,st,br]=await Promise.all([pull('profiles'),pull('students'),pull('branches')]);D.pf=pf;D.st=st;D.br=br;
   try{const r=await sb.from('parent_students').select('*');D.ps=r.data||[]}catch(e){D.ps=D.ps||[]}
@@ -2929,9 +3043,11 @@ async function vParents(){
 }
 function drawParents(){
   const q=($('#pq').value||'').trim();
-  const regParents=D.pf.filter(p=>p.role==='parent'||p.requested_role==='parent');
+  const scopedSt=getScopedStudents();
+  const bid=getActiveBranchId();
+  const regParents=D.pf.filter(p=>(p.role==='parent'||p.requested_role==='parent')&&(!bid||!p.branch_id||p.branch_id===bid));
   const guardianMap={};
-  D.st.forEach(s=>{if(s.guardian_name){const k=s.guardian_name+'_'+(s.phone||'');if(!guardianMap[k])guardianMap[k]={name:s.guardian_name,phone:s.phone,kids:[]};guardianMap[k].kids.push(s.name)}});
+  scopedSt.forEach(s=>{if(s.guardian_name){const k=s.guardian_name+'_'+(s.phone||'');if(!guardianMap[k])guardianMap[k]={name:s.guardian_name,phone:s.phone,kids:[]};guardianMap[k].kids.push(s.name)}});
   const autoList=Object.values(guardianMap);
   const canW=W.includes(me.role);
   const fReg=regParents.filter(p=>[p.full_name,p.phone].join(' ').includes(q));
@@ -2943,7 +3059,8 @@ function drawParents(){
 }
 
 function linkChild(pid){
-  form('ربط ابن/ابنة بولي الأمر',[{k:'sid',l:'الطالب / الطالبة *',o:D.st.map(s=>[s.id,s.name+(s.guardian_name?' (ولي: '+s.guardian_name+')':'')]),req:1}],async v=>{
+  const scopedSt=getScopedStudents();
+  form('ربط ابن/ابنة بولي الأمر',[{k:'sid',l:'الطالب / الطالبة *',o:scopedSt.map(s=>[s.id,s.name+(s.guardian_name?' (ولي: '+s.guardian_name+')':'')]),req:1}],async v=>{
     if(!needNet())return;
     const {error}=await sb.from('parent_students').insert({parent_id:pid,student_id:v.sid});
     if(error)return notifyOp(error.code==='23505'?'مرتبط من قبل':error.message,'err');
@@ -2956,6 +3073,7 @@ async function unlinkChild(pid,sid){
   if(error)return notifyOp(error.message,'err');go('parents');
 }
 
+/* ---------- المعلمون والمعلمات ---------- */
 async function vTeachers(){
   const [pf,br,dc]=await Promise.all([pull('profiles'),pull('branches'),pull('teacher_documents')]);D.pf=pf;D.br=br;D.dc=dc;
   return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="badge n" id="tcnt">0</span></h2><div class="toolbar np"><button class="o" onclick="exportTeachersCSV()">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div><input class="np" id="tq" placeholder="${T('search')}" oninput="drawTeachers()"><div id="tl"></div></div>`;
@@ -2963,9 +3081,9 @@ async function vTeachers(){
 function drawTeachers(){
   const q=($('#tq').value||'').trim();
   const bn=id=>(D.br.find(b=>b.id===id)||{}).name||'-';
-  const list=D.pf.filter(p=>(p.role==='teacher'||p.requested_role==='teacher')&&[p.full_name,p.phone].join(' ').includes(q));
+  const list=getScopedTeachers().filter(p=>(p.role==='teacher'||p.requested_role==='teacher')&&[p.full_name,p.phone].join(' ').includes(q));
   $('#tcnt').textContent=list.length;
-  const canW=me.role==='general_manager'||me.role==='education_manager';
+  const canW=me.role==='general_manager'||me.role==='education_manager'||me.role==='branch_manager';
   $('#tl').innerHTML=(list.length?`<div class="pl">${list.map(p=>{
     const docs=D.dc.filter(d=>d.user_id===p.id);
     return `<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'} • ${esc(bn(p.branch_id))} • Docs: ${docs.length}</div></div>
@@ -2985,9 +3103,10 @@ function viewTeacherDocs(uid){
 }
 function exportTeachersCSV(){
   const bn=id=>(D.br.find(b=>b.id===id)||{}).name||'-';
-  exportCSV('enseignants.csv',['Name','Phone','Branch','Status'],D.pf.filter(p=>p.role==='teacher'||p.requested_role==='teacher').map(p=>[p.full_name,p.phone,bn(p.branch_id),p.status]));
+  exportCSV('enseignants.csv',['Name','Phone','Branch','Status'],getScopedTeachers().filter(p=>p.role==='teacher'||p.requested_role==='teacher').map(p=>[p.full_name,p.phone,bn(p.branch_id),p.status]));
 }
 
+/* ---------- حضور الدارسين ---------- */
 async function vAttendance(){
   const [st,cl,att]=await Promise.all([pull('students'),pull('classes'),pull('attendance')]);
   D.st=st;D.cl=cl;D.att=att;
@@ -2996,9 +3115,10 @@ async function vAttendance(){
   <div class="np">${classPicker('drawAtt()')}<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="attDateInp" style="margin:0;flex:1" value="${selDate}" onchange="selDate=this.value;setLS('selDate',selDate);drawAtt()"><button type="button" class="s sm" onclick="selDate=new Date().toISOString().split('T')[0];setLS('selDate',selDate);$('#attDateInp').value=selDate;drawAtt()">📅 اليوم</button></div></div><div id="attArea"></div></div>`;
 }
 function drawAtt(){
-  if(!D.cl||!D.cl.length)return;
-  const list=D.st.filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
-  const cls=D.cl.find(c=>c.id===selClass)||{};
+  const clsList=getScopedClasses();
+  if(!clsList||!clsList.length)return;
+  const list=getScopedStudents().filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const cls=clsList.find(c=>c.id===selClass)||{};
   let p=0,l=0,e=0,a=0;
   const map={};D.att.filter(x=>x.class_id===selClass&&x.session_date===selDate).forEach(x=>map[x.student_id]=x);
   list.forEach(s=>{const st=(map[s.id]&&map[s.id].status)||'P';if(st==='P')p++;else if(st==='L')l++;else if(st==='E')e++;else a++});
@@ -3026,11 +3146,11 @@ function drawAtt(){
 async function setAtt(sid,status,silent){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>x.class_id===selClass&&x.session_date===selDate&&x.student_id===sid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('a|'+selClass+'|'+selDate+'|'+sid),class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
+  const stObj=(D.st||[]).find(s=>s.id===sid)||{};
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('a|'+selClass+'|'+selDate+'|'+sid),branch_id:stObj.branch_id||getActiveBranchId()||null,class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   if(!silent){
-    const stObj=(D.st||[]).find(s=>s.id===sid)||{};
     const lbl={P:T('present'),L:T('late'),E:T('excused'),A:T('absent')}[status]||status;
     const stats=calcStudentAbsenceStats(sid);
     if(stats.critical){
@@ -3042,16 +3162,17 @@ async function setAtt(sid,status,silent){
   drawAtt();
 }
 async function markAllAtt(){
-  const list=D.st.filter(s=>s.class_id===selClass);
+  const list=getScopedStudents().filter(s=>s.class_id===selClass);
   for(const s of list)await setAtt(s.id,'P',true);
   notifyOp(`✅ تم تحضير جميع طلاب الفصل (${list.length}) بنجاح ✓`,'ok');
 }
 function exportAttCSV(){
-  const cls=D.cl.find(c=>c.id===selClass)||{};
+  const cls=getScopedClasses().find(c=>c.id===selClass)||{};
   const map={};D.att.filter(x=>x.class_id===selClass&&x.session_date===selDate).forEach(x=>map[x.student_id]=x.status);
-  exportCSV(`presence_${cls.name}_${selDate}.csv`,['Class','Date','Matricule','Name','Status'],D.st.filter(s=>s.class_id===selClass).map(s=>[cls.name,selDate,s.matricule,s.name,map[s.id]||'P']));
+  exportCSV(`presence_${cls.name}_${selDate}.csv`,['Class','Date','Matricule','Name','Status'],getScopedStudents().filter(s=>s.class_id===selClass).map(s=>[cls.name,selDate,s.matricule,s.name,map[s.id]||'P']));
 }
 
+/* ---------- رصد الدرجات ---------- */
 async function vExams(){
   const [st,cl,sub,gr]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;
@@ -3068,9 +3189,10 @@ function isGradeApproved(g){
   return g.approved===true || g.status==='approved';
 }
 function drawExams(){
-  if(!D.cl||!D.cl.length)return;
-  const cls=D.cl.find(c=>c.id===selClass)||{};
-  const list=D.st.filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const clsList=getScopedClasses();
+  if(!clsList||!clsList.length)return;
+  const cls=clsList.find(c=>c.id===selClass)||{};
+  const list=getScopedStudents().filter(s=>s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   let subs=D.sub.filter(x=>x.class_id===selClass);
   if(!subs.length)subs=[{id:'def_q',name:'القرآن والتجويد',max_score:20,virtual:1},{id:'def_h',name:'الحديث الشريف',max_score:20,virtual:1},{id:'def_f',name:'التوحيد والفقه',max_score:20,virtual:1}];
   if(!list.length){$('#examsArea').innerHTML='<p class="sub" style="text-align:center;padding:16px">0</p>';return}
@@ -3181,20 +3303,22 @@ async function approveClassGrades(){
   drawExams();
 }
 function exportGradesCSV(){
-  const cls=D.cl.find(c=>c.id===selClass)||{};
+  const cls=getScopedClasses().find(c=>c.id===selClass)||{};
   let subs=D.sub.filter(x=>x.class_id===selClass);if(!subs.length)subs=[{name:'القرآن والتجويد'},{name:'الحديث الشريف'},{name:'التوحيد والفقه'}];
-  exportCSV(`notes_${cls.name}_${selTerm}.csv`,['Matricule','Name',...subs.map(s=>s.name),'Total'],D.st.filter(s=>s.class_id===selClass).map(st=>{
+  exportCSV(`notes_${cls.name}_${selTerm}.csv`,['Matricule','Name',...subs.map(s=>s.name),'Total'],getScopedStudents().filter(s=>s.class_id===selClass).map(st=>{
     let sum=0;const vals=subs.map(sbj=>{const g=D.gr.find(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===st.id&&x.subject_name===sbj.name);if(g&&g.score!=null){sum+=Number(g.score);return g.score}return ''});
     return [st.matricule,st.name,...vals,sum];
   }));
 }
 
+/* ---------- الفصول الدراسية ---------- */
 async function vClasses(){
   const [cl,br,st]=await Promise.all([pull('classes'),pull('branches'),pull('students')]);D.cl=cl;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
   const canW=W.includes(me.role);
+  const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>🏫 ${T('classes')}</h2><div class="toolbar np">${canW?`<button onclick="editClass()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div><div class="pt">${printHead(T('classes'))}</div>
-  ${tbl([T('col_class'),T('col_level'),T('col_section'),T('col_branch'),T('col_count'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],cl.map(c=>{
+  ${tbl([T('col_class'),T('col_level'),T('col_section'),T('col_branch'),T('col_count'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],clsList.map(c=>{
     const r=[`<b>${esc(c.name)}</b>`,esc(tStage(c.stage)),c.section==='women'?T('women_sec'):T('men_sec'),esc(bn(c.branch_id)),st.filter(s=>s.class_id===c.id).length];
     if(canW)r.push(`<span class="np"><button class="o sm" onclick="editClass('${c.id}')">✏️</button> <button class="d sm" onclick="delClass('${c.id}')">🗑️</button></span>`);
     return r;
@@ -3206,11 +3330,12 @@ function editClass(id){
     {k:'name',l:'Classe *',v:c.name,req:1},
     {k:'stage',l:'Niveau',o:['الشعب التأسيسية','المرحلة الإعدادية','المرحلة الثانوية'].map(x=>[x,x]),v:c.stage||'الشعب التأسيسية'},
     {k:'section',l:'Section',o:[['men','H / رجال'],['women','F / نسوة']],v:c.section||'men'},
-    {k:'branch_id',l:'Centre',o:D.br.map(b=>[b.id,b.name]),v:c.branch_id||me.branch_id}
+    {k:'branch_id',l:'Centre',o:D.br.map(b=>[b.id,b.name]),v:c.branch_id||getActiveBranchId()||me.branch_id}
   ],async v=>{await save('classes',Object.assign({},c,{id:c.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ بيانات الفصل الدراسي بنجاح ✓','ok');go('classes')});
 }
 async function delClass(id){if(await delRec('classes',id))go('classes')}
 
+/* ---------- ملفي الدراسي / أبنائي ---------- */
 async function vMyStudy(){
   const [st,cl,sub,att,fin,br]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('attendance'),pull('finance'),pull('branches')]);
   D.st=st;
@@ -3218,10 +3343,9 @@ async function vMyStudy(){
     try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
   }
   const scopedList=getScopedStudents();
-  if(!scopedList.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">لم يُربط حسابك بسجل طالب بعد. تواصل مع إدارة المجمع.</p></div>`;
+  if(!scopedList.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">${T('no_student_link')}</p></div>`;
   const money=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
   return scopedList.map(k=>{
-
     const c=cl.find(x=>x.id===k.class_id)||{},b=br.find(x=>x.id===k.branch_id)||{};
     const subs=sub.filter(x=>x.class_id===k.class_id);
     const a=att.filter(x=>x.student_id===k.id&&x.class_id),cnt={P:0,L:0,E:0,A:0};
@@ -3231,15 +3355,16 @@ async function vMyStudy(){
     const pays=fin.filter(x=>x.kind==='payment'&&x.student_id===k.id).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
     const h=t=>`<h3 style="margin:14px 0 6px;font-size:.92rem;color:var(--p)">${t}</h3>`;
     return `<div class="card"><h2>🎓 ${esc(k.name)}</h2>
-    <div class="sub">${esc(c.name||'بلا فصل')}${b.name?' • '+esc(b.name):''} • ${k.gender==='female'?'طالبة':'طالب'}${k.matricule?' • '+esc(k.matricule):''}</div>
+    <div class="sub">${esc(c.name||T('no_class_lbl'))}${b.name?' • '+esc(b.name):''} • ${k.gender==='female'?T('female_st_lbl'):T('male_st_lbl')}${k.matricule?' • '+esc(k.matricule):''}</div>
     <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="o sm" onclick="go('bulletins')">📜 ${T('bulletins')}</button><button class="o sm" onclick="go('schedule')">🗓️ ${T('schedule')}</button><button class="o sm" onclick="go('curriculum')">📚 ${T('curriculum')}</button></div>
-    ${h('المواد والمعلمون')}${subs.length?tbl(['المادة','المعلم'],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):'<p class="sub">لم تُسجَّل مواد لهذا الفصل بعد.</p>'}
-    ${h('الحضور')}${a.length?`<div>حاضر <b>${cnt.P}</b> • متأخر <b>${cnt.L}</b> • بعذر <b>${cnt.E}</b> • غائب <b>${cnt.A}</b> — نسبة الحضور <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">آخر أيام الغياب: ${abs.join('، ')}</div>`:''}`:'<p class="sub">لا يوجد حضور مسجّل بعد.</p>'}
-    ${h('المدفوعات')}${pays.length?`<div>المجموع المدفوع: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl(['التاريخ','المبلغ','ملاحظة'],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):'<p class="sub">لا توجد مدفوعات مسجّلة.</p>'}
+    ${h(T('subjects_teachers'))}${subs.length?tbl([T('col_subj'),T('col_teacher')],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):`<p class="sub">${T('no_subjects_cls')}</p>`}
+    ${h(T('att_summary'))}${a.length?`<div>${T('present')} <b>${cnt.P}</b> • ${T('late')} <b>${cnt.L}</b> • ${T('excused')} <b>${cnt.E}</b> • ${T('absent')} <b>${cnt.A}</b> — ${T('kpi_att_rate')} <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">${T('last_abs_days')}: ${abs.join('، ')}</div>`:''}`:`<p class="sub">${T('no_att_rec')}</p>`}
+    ${h(T('payments_lbl'))}${pays.length?`<div>${T('total_paid')}: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl([T('col_date'),T('col_amount'),T('col_label')],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):`<p class="sub">${T('no_pay_rec')}</p>`}
     </div>`;
   }).join('');
 }
 
+/* ---------- فروع المجمع ---------- */
 async function vBranches(){
   const [br,cl,st]=await Promise.all([pull('branches'),pull('classes'),pull('students')]);D.br=br;
   const canW=me.role==='general_manager';
@@ -3248,7 +3373,7 @@ async function vBranches(){
     const r=[`<b>${esc(b.name)}</b>`,cl.filter(c=>c.branch_id===b.id).length,st.filter(s=>s.branch_id===b.id).length];
     if(canW)r.push(`<span class="np"><button class="o sm" onclick="editBranch('${b.id}')">✏️</button> <button class="d sm" onclick="delBranch('${b.id}')">🗑️</button></span>`);
     return r;
-  }))}${br.length?'':'<p class="sub">لا توجد فروع. اضغط «إضافة».</p>'}</div>`;
+  }))}${br.length?'':`<p class="sub">${T('no_branches_msg')}</p>`}</div>`;
 }
 function editBranch(id){
   const b=id?D.br.find(x=>x.id===id):{};
@@ -3257,27 +3382,30 @@ function editBranch(id){
 }
 async function delBranch(id){if(await delRec('branches',id))go('branches')}
 
+/* ---------- المواد الدراسية ---------- */
 async function vSubjects(){
   const [cl,sub,pf]=await Promise.all([pull('classes'),pull('subjects'),pull('profiles')]);D.cl=cl;D.sub=sub;D.pf=pf;
   return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${W.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawSubjects()')}</div><div id="subArea"></div></div>`;
 }
 function drawSubjects(){
-  if(!D.cl||!D.cl.length){$('#subArea').innerHTML='<p class="sub">أضف فصلاً أولاً من صفحة الفصول.</p>';return}
+  const clsList=getScopedClasses();
+  if(!clsList||!clsList.length){$('#subArea').innerHTML=`<p class="sub">${T('add_class_first')}</p>`;return}
   const canW=W.includes(me.role),tn=id=>{const p=D.pf.find(x=>x.id===id);return p?esc(p.full_name):(id?'✔':'<span class="sub">— غير محدد —</span>')};
   const rows=D.sub.filter(x=>x.class_id===selClass);
   $('#subArea').innerHTML=rows.length?tbl([T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],rows.map(x=>{
     const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id)];
     if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
     return r;
-  })):'<p class="sub" style="padding:14px 0">لا توجد مواد لهذا الفصل.</p>';
+  })):`<p class="sub" style="padding:14px 0">${T('no_subjects_yet')}</p>`;
 }
 function editSubject(id){
-  const x=id?D.sub.find(y=>y.id===id):{},teachers=D.pf.filter(p=>p.role==='teacher'&&p.status==='active');
+  const x=id?D.sub.find(y=>y.id===id):{},teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
+  const clsList=getScopedClasses();
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
     {k:'name',l:'اسم المادة *',v:x.name,req:1},
     {k:'max_score',l:'الدرجة العظمى',t:'number',v:x.max_score||20},
-    {k:'class_id',l:'الفصل',o:D.cl.map(c=>[c.id,c.name]),v:x.class_id||selClass},
+    {k:'class_id',l:'الفصل',o:clsList.map(c=>[c.id,c.name]),v:x.class_id||selClass},
     {k:'teacher_id',l:'المعلم المكلّف',o:[['','— بدون —'],...teachers.map(p=>[p.id,p.full_name])],v:x.teacher_id||''}
   ],async v=>{
     const row=Object.assign({},x,{id:x.id||crypto.randomUUID()},v,{max_score:Number(v.max_score)||20,teacher_id:v.teacher_id||null,teacher_name:((D.pf.find(p=>p.id===v.teacher_id)||{}).full_name)||null});
@@ -3287,6 +3415,7 @@ function editSubject(id){
 }
 async function delSubject(id){if(await delRec('subjects',id)){D.sub=D.sub.filter(x=>x.id!==id);drawSubjects()}}
 
+/* ---------- طلبات التوظيف ---------- */
 async function vApps(){
   if(!navigator.onLine)return '<div class="card"><p>Offline</p></div>';
   const [ap,pf,dc]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents')]);
@@ -3297,9 +3426,10 @@ async function vApps(){
     ${a.status!=='approved'?`<div><button class="sm" onclick="approve('${a.id}')">✅</button> <button class="o sm" onclick="decide('${a.id}','needs_docs')">↩</button> <button class="d sm" onclick="decide('${a.id}','rejected')">❌</button></div>`:''}</div>`}).join(''):'<p class="sub">0</p>'}</div>`;
 }
 async function openDoc(p){if(!needNet())return;const {data}=await sb.storage.from('documents').createSignedUrl(p,300);if(data)window.open(data.signedUrl,'_blank')}
-async function approve(id){if(!needNet())return;const br=await pull('branches'),{error}=await sb.rpc('approve_teacher',{app_id:id,branch:me.branch_id||(br[0]&&br[0].id)});if(error)return alert(error.message);go('apps')}
+async function approve(id){if(!needNet())return;const br=await pull('branches'),{error}=await sb.rpc('approve_teacher',{app_id:id,branch:getActiveBranchId()||me.branch_id||(br[0]&&br[0].id)});if(error)return alert(error.message);go('apps')}
 async function decide(id,status){if(!needNet())return;const note=prompt('Note:');if(note===null)return;await sb.from('teacher_applications').update({status,admin_note:note}).eq('id',id);go('apps')}
 
+/* ---------- طلب التسجيل للمستخدمين المعلّقين ---------- */
 async function vJoin(){
   if(me.requested_role!=='teacher')return `<div class="card"><h2>⏳ En attente / بانتظار التفعيل</h2><button onclick="refreshMe()">🔄</button></div>`;
   if(!navigator.onLine)return '<div class="card"><p>Offline</p></div>';
@@ -3317,11 +3447,12 @@ async function delDoc(id,p){await sb.storage.from('documents').remove([p]);await
 async function resubmit(){await sb.from('teacher_applications').update({status:'submitted'}).eq('user_id',me.id);go('join')}
 async function refreshMe(){if(needNet())boot()}
 
+/* ---------- الصلاحيات والحسابات ---------- */
 async function vUsers(){
   const [pf,br,st]=await Promise.all([pull('profiles'),pull('branches'),pull('students')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div>
-  <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)}</div></div>
+  <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)} • ${esc(bn(p.branch_id))}</div></div>
   <div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button></div></div>`).join('')}</div>
   <div class="pt">${printHead(T('users'))}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],pf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div></div>`;
 }
@@ -3331,9 +3462,11 @@ function editUser(id){
   async v=>{if(!needNet())return;const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:v.status,new_branch:v.branch||null,new_section:v.section||null});if(error)return notifyOp(error.message,'err');if(v.student_link){const r=await sb.from('students').update({user_id:id}).eq('id',v.student_link);if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err')}notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');go(screen)});
 }
 
+/* ---------- حسابي ---------- */
 async function vMe(){
   const rej=LS('rej')||[];
-  return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)} • 📱 ${esc(me.phone)}</span></p>
+  const activeBr=getActiveBranch();
+  return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)}${activeBr?' • '+esc(activeBr.name):''} • 📱 ${esc(me.phone)}</span></p>
   <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button>${W.includes(me.role)?`<button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>`:''}${me.role==='general_manager'?`<button class="i" onclick="go('homepage_admin')">🌐 ${T('homepage_admin')}</button>`:''}<button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
   ${rej.length?`${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">Clear</button>`:''}</div>
   ${me.role==='general_manager'?`<div class="card"><h2>🎨 Logo & Nom</h2><div class="print-logo-wrap" style="margin:0 0 8px">${renderLogo()}</div><button onclick="editBrand()">Modifier / تعديل</button></div>`:''}`;
@@ -3346,7 +3479,7 @@ function editBrand(){
   });
 }
 
-/* ---------- الصفحة الرئيسية العامة الشاملة للزوار (بدون زر التقارير العامة) ---------- */
+/* ---------- الصفحة الرئيسية العامة الشاملة للزوار ---------- */
 function buildPublicHomeHtml(isPreview){
   const c=HP_CFG[LANG]||HP_CFG.ar;
   const isAr=LANG==='ar';
@@ -3416,7 +3549,7 @@ function buildPublicHomeHtml(isPreview){
           <div class="public-seal"><div class="public-seal-inner">
             <div class="logo-box">${renderLogo()}</div>
             <strong>${isAr?'علم • عمل • تقدم':(LANG==='fr'?'Science • Travail • Progrès':'Knowledge • Work • Progress')}</strong>
-            <small>${esc(addrVal||(isAr?'فرع فاسيا • غينيا':LANG==='fr'?'Centre Fassia • Guinée':'Fassia Branch • Guinea'))}</small>
+            <small>${esc(addrVal||(isAr?'المجمع المدرسي • غينيا':LANG==='fr'?'Complexe Scolaire • Guinée':'School Complex • Guinea'))}</small>
           </div></div>
         </div>
       </section>
@@ -3543,8 +3676,7 @@ function openComplexHome(){
   badge();
 }
 
-
-/* ---------- البث المباشر (Live Class) ---------- */
+/* ---------- البث المباشر ---------- */
 function toLiveEmbedUrl(url){
   const u=String(url||'').trim();
   if(!u)return '';
@@ -3583,13 +3715,14 @@ function getLiveMeta(s){
   }
 
   let studentCount=0;
+  const scopedSt=getScopedStudents();
   if(s.class_id){
-    studentCount=(D.st||[]).filter(st=>st.class_id===s.class_id).length;
+    studentCount=scopedSt.filter(st=>st.class_id===s.class_id).length;
   }else if(sec==='men'||sec==='women'){
     const secClsIds=new Set((D.cl||[]).filter(c=>c.section===sec).map(c=>c.id));
-    studentCount=(D.st||[]).filter(st=>(st.class_id&&secClsIds.has(st.class_id))||(sec==='women'?st.gender==='female':st.gender==='male')).length;
+    studentCount=scopedSt.filter(st=>(st.class_id&&secClsIds.has(st.class_id))||(sec==='women'?st.gender==='female':st.gender==='male')).length;
   }else{
-    studentCount=(D.st||[]).length;
+    studentCount=scopedSt.length;
   }
 
   return {
@@ -3683,19 +3816,21 @@ async function vLiveClass(){
 function editLiveStream(id){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
   const cur=id?(D.lv||[]).find(x=>x.id===id):{is_active:true,section:'all',instructor_name:me.full_name||''};
+  const clsList=getScopedClasses();
   form(id?`✏️ ${T('live_add')}`:`📡 ${T('live_add')}`,[
     {k:'title',l:T('live_topic_lbl'),v:(cur&&cur.title)||'',req:1},
     {k:'stream_url',l:T('live_url_lbl'),v:(cur&&cur.stream_url)||'',req:1},
-    {k:'class_id',l:T('live_cls_lbl'),o:[['',T('none_opt')],...(D.cl||[]).map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
+    {k:'class_id',l:T('live_cls_lbl'),o:[['',T('none_opt')],...clsList.map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
     {k:'session_time',l:T('live_time_lbl'),v:(cur&&cur.session_time)||''},
     {k:'instructor_name',l:T('live_teacher_lbl'),v:(cur&&cur.instructor_name)||me.full_name||''},
     {k:'section',l:T('live_sec_lbl'),o:[['all',T('all_sec')],['men',T('men_sec')],['women',T('women_sec')]],v:(cur&&cur.section)||'all'},
     {k:'is_active',l:T('col_status'),o:[['true','🟢 '+T('live_active')],['false',T('live_inactive')]],v:String((cur&&cur.is_active)!==false)}
   ],async v=>{
-    const selCls=(D.cl||[]).find(c=>c.id===v.class_id)||null;
+    const selCls=clsList.find(c=>c.id===v.class_id)||null;
     const autoSec=(v.section&&v.section!=='all')?v.section:((selCls&&selCls.section)||'all');
     const row={
       id:(cur&&cur.id)||crypto.randomUUID(),
+      branch_id:(selCls&&selCls.branch_id)||getActiveBranchId()||null,
       title:v.title,
       stream_url:v.stream_url,
       instructor_name:v.instructor_name||me.full_name||'',
@@ -3718,7 +3853,7 @@ async function delLiveStream(id){
   if(await delRec('live_classes',id)){D.lv=(D.lv||[]).filter(x=>x.id!==id);go('live_class')}
 }
 
-/* ---------- الدردشة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب + الرسائل الجماعية) ---------- */
+/* ---------- الدردشة الداخلية ---------- */
 let activeChatPeerId=LS('activeChatPeerId')||'';
 
 async function vChat(){
@@ -3802,12 +3937,13 @@ async function getBroadcastEligibleUsers(){
   }
 
   if(me.role==='branch_manager'){
-    const brClassIds=new Set((cl||[]).filter(c=>c.branch_id===me.branch_id).map(c=>c.id));
-    const brStudentIds=new Set((st||[]).filter(s=>s.branch_id===me.branch_id||(s.class_id&&brClassIds.has(s.class_id))).map(s=>s.id));
+    const bid=getActiveBranchId();
+    const brClassIds=new Set((cl||[]).filter(c=>c.branch_id===bid).map(c=>c.id));
+    const brStudentIds=new Set((st||[]).filter(s=>s.branch_id===bid||(s.class_id&&brClassIds.has(s.class_id))).map(s=>s.id));
     const brStudentUserIds=new Set((st||[]).filter(s=>brStudentIds.has(s.id)&&s.user_id).map(s=>s.user_id));
     const brParentIds=new Set((psList||[]).filter(x=>brStudentIds.has(x.student_id)).map(x=>x.parent_id));
     const brUsers=activeOthers.filter(p=>{
-      if(p.branch_id&&me.branch_id)return p.branch_id===me.branch_id;
+      if(p.branch_id&&bid)return p.branch_id===bid;
       if(p.role==='student')return brStudentUserIds.has(p.id);
       if(p.role==='parent')return brParentIds.has(p.id);
       return false;
@@ -3898,7 +4034,7 @@ async function sendChatMessage(){
   go('chat');
 }
 
-/* ---------- الإشعارات المجدولة عبر الإيميل (الأحد • الرسوم • التشجيع) ---------- */
+/* ---------- الإشعارات المجدولة عبر الإيميل ---------- */
 const DEFAULT_EMAIL_RULES=[
   {
     id:'rule_sunday_early',
@@ -3940,13 +4076,13 @@ const DEFAULT_EMAIL_RULES=[
 
 function getRecipientEmails(targetGroup){
   const emails=new Set();
-  const pfList=D.pf||[];
-  const stList=D.st||[];
+  const pfList=getScopedTeachers();
+  const stList=getScopedStudents();
   if(targetGroup==='teachers'||targetGroup==='all'){
     pfList.filter(p=>p.role==='teacher'&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
   }
   if(targetGroup==='students_parents'||targetGroup==='all'){
-    pfList.filter(p=>['student','parent'].includes(p.role)&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
+    (D.pf||[]).filter(p=>['student','parent'].includes(p.role)&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
     stList.filter(s=>s.email).forEach(s=>emails.add(String(s.email).trim().toLowerCase()));
   }
   return Array.from(emails);
