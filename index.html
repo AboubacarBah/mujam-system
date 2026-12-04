@@ -1664,7 +1664,7 @@ async function boot(){
 async function checkSchema(){
   if(!navigator.onLine||!me||!W.includes(me.role)||window.__schemaChecked)return;
   window.__schemaChecked=1;
-  const checks=[['students','gender,matricule,age_group,global_id,branch_id'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','teacher_id,teacher_name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind,branch_id'],['profiles','email,section,branch_id']];
+  const checks=[['students','gender,matricule,age_group,global_id,branch_id'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','id,name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind,branch_id'],['profiles','email,section,branch_id']];
   const bad=[];
   for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);if(error)bad.push(t)}
   if(bad.length){
