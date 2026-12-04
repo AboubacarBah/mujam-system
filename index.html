@@ -2761,7 +2761,7 @@ function editStudent(id,defaultGender){
     {k:'neighborhood',l:'Quartier / العنوان',v:s.neighborhood},
     {k:'resident_type',l:'Statut / حالة الطالب',o:[['new',T('st_new')],['old',T('st_old')]],v:s.resident_type||'new'},
     {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:[['beginner',tLvl('beginner')],['studied',tLvl('studied')]],v:s.arabic_level||'beginner'},
-    {k:'class_id',l:'Classe / الفصل',o:[['','—'],...clsOptions.map(c=>[c.id,c.name])],v:s.class_id||''},
+    {k:'class_id',l:'Classe / الفصل',o:[['','—'],...clsOptions.map(c=>[c.id,`${c.name} (${c.section==='women'?T('women_sec'):T('men_sec')})`])],v:s.class_id||''},
     {k:'photo',l:'Photo / PDF',t:'file'}
   ],async v=>{
     const cls=D.cl.find(c=>c.id===v.class_id),photo=v.photo;delete v.photo;
