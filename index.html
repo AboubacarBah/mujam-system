@@ -4436,6 +4436,26 @@ async function triggerEmailRuleNow(ruleId){
 
 
 /* ---------- السجل الدراسي الكامل والترقية وإيقاف القيد المؤقت والإعادة ---------- */
+function calcTermAndCumulativeAverages(stages){
+  let cumSum=0, cumMax=0;
+  const stageStats=stages.map(st=>{
+    let t1Sum=0, t1Max=0, t2Sum=0, t2Max=0, stSum=0, stMax=0;
+    (st.grades||[]).forEach(g=>{
+      const sc=Number(g.score||0), mx=Number(g.max_score||20);
+      stSum+=sc; stMax+=mx;
+      cumSum+=sc; cumMax+=mx;
+      if(g.term==='term2'){t2Sum+=sc; t2Max+=mx;}
+      else{t1Sum+=sc; t1Max+=mx;}
+    });
+    const t1Avg=t1Max>0?Math.round((t1Sum/t1Max)*100):null;
+    const t2Avg=t2Max>0?Math.round((t2Sum/t2Max)*100):null;
+    const stageAvg=stMax>0?Math.round((stSum/stMax)*100):null;
+    return {t1Sum,t1Max,t1Avg,t2Sum,t2Max,t2Avg,stSum,stMax,stageAvg};
+  });
+  const cumulativeAvg=cumMax>0?Math.round((cumSum/cumMax)*100):null;
+  return {cumSum,cumMax,cumulativeAvg,stageStats};
+}
+
 async function openStudentTranscriptModal(sid, selectedStageFilter){
   if(!D.gr)D.gr=await pull('grades');
   if(!D.sh)D.sh=await pull('student_academic_history');
@@ -4445,23 +4465,24 @@ async function openStudentTranscriptModal(sid, selectedStageFilter){
   if(!s)return;
   const activeFilter=selectedStageFilter||'ALL';
   const shownStages=activeFilter==='ALL'?stages:stages.filter(x=>x.stage_level===activeFilter);
+  const {cumSum,cumMax,cumulativeAvg,stageStats}=calcTermAndCumulativeAverages(stages);
   const canW=W.includes(me.role);
   const stageBtns=[`<button type="button" class="chip ${activeFilter==='ALL'?'on':''}" onclick="openStudentTranscriptModal('${sid}','ALL')">جميع المراحل (${stages.length})</button>`,
     ...stages.map(st=>`<button type="button" class="chip ${activeFilter===st.stage_level?'on':''}" onclick="openStudentTranscriptModal('${sid}','${esc(st.stage_level)}')">${esc(st.stage_level)}</button>`)
   ].join('');
 
   const stagesHtml=shownStages.map((st,idx)=>{
-    let sum=0,maxSum=0;
+    const realIdx=stages.findIndex(x=>x.key===st.key);
+    const stStat=stageStats[realIdx]||{t1Sum:0,t1Max:0,t1Avg:null,t2Sum:0,t2Max:0,t2Avg:null,stSum:0,stMax:0,stageAvg:null};
     const rowsHtml=st.grades.length?tbl(
       ['#',T('col_subj'),'الفترة',T('col_max'),T('col_note'),T('col_mention')],
       st.grades.map((g,i)=>{
         const sc=Number(g.score||0),mx=Number(g.max_score||20);
-        sum+=sc;maxSum+=mx;
         const pct=mx?Math.round((sc/mx)*100):0;
         return [i+1,`<b>${esc(g.subject_name)}</b>`,g.term==='term2'?T('period_2'):T('period_1'),mx,`<b>${sc}</b>`,estGrade(pct)[0]];
       })
     ):`<p class="sub" style="padding:8px 0">${T('no_history_yet')}</p>`;
-    const totalPct=maxSum?Math.round((sum/maxSum)*100):0;
+
     return `<div class="bul-box" style="margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1.5px solid var(--g);padding-bottom:6px;margin-bottom:8px">
         <div>
@@ -4472,14 +4493,21 @@ async function openStudentTranscriptModal(sid, selectedStageFilter){
         <span class="badge ${st.status_note.includes('متوقف')?'w':st.status_note.includes('متخرج')?'i':''}">${esc(st.status_note)}</span>
       </div>
       ${rowsHtml}
-      ${maxSum>0?`<div class="bul-meta" style="margin-top:8px;background:#ecfdf5;border-color:#047857">
-        <div><span class="sub">${T('col_total')}:</span> <b>${sum} / ${maxSum}</b></div>
-        <div><span class="sub">المعدل:</span> <b>${totalPct}%</b></div>
-        <div><span class="sub">${T('col_mention')}:</span> <b>${estGrade(totalPct)[0]}</b></div>
-        <div><span class="sub">التاريخ:</span> <b>${esc(st.promoted_at||'مستمر')}</b></div>
+      ${stStat.stMax>0?`<div class="bul-meta" style="margin-top:8px;background:#ecfdf5;border-color:#047857">
+        <div><span class="sub">معدل ${T('period_1')}:</span> <b>${stStat.t1Avg===null?'—':stStat.t1Avg+'%'}</b> <span class="sub">(${stStat.t1Sum}/${stStat.t1Max})</span></div>
+        <div><span class="sub">معدل ${T('period_2')}:</span> <b>${stStat.t2Avg===null?'—':stStat.t2Avg+'%'}</b> <span class="sub">(${stStat.t2Sum}/${stStat.t2Max})</span></div>
+        <div><span class="sub">معدل المرحلة / الفصلي:</span> <b>${stStat.stageAvg===null?'—':stStat.stageAvg+'%'}</b> <span class="sub">(${stStat.stSum}/${stStat.stMax})</span></div>
+        <div><span class="sub">${T('col_mention')}:</span> <b>${stStat.stageAvg===null?'—':estGrade(stStat.stageAvg)[0]}</b></div>
       </div>`:''}
     </div>`;
   }).join('');
+
+  const cumSummaryHtml=cumulativeAvg!==null?`<div class="bul-meta" style="margin-bottom:10px;background:#eff6ff;border-color:#1d4ed8">
+    <div><span class="sub">المعدل التراكمي العام:</span> <b style="color:var(--navy)">${cumulativeAvg}%</b></div>
+    <div><span class="sub">مجموع الدرجات التراكمي:</span> <b>${cumSum} / ${cumMax}</b></div>
+    <div><span class="sub">التقدير التراكمي:</span> <b>${estGrade(cumulativeAvg)[0]}</b></div>
+    <div><span class="sub">عدد المراحل المحفوظة:</span> <b>${stages.length}</b></div>
+  </div>`:'';
 
   const printBannerTitle=activeFilter==='ALL'
     ?`السجل الدراسي الشامل لجميع المراحل — ${esc(s.name)}`
@@ -4494,6 +4522,7 @@ async function openStudentTranscriptModal(sid, selectedStageFilter){
         ${canW&&isStudentActive(s)?`<button type="button" class="y sm" onclick="promoteStudentModal('${sid}')">⬆️ ${T('promote_st')}</button>`:''}
       </div>
     </div>
+    ${cumSummaryHtml}
     <div class="chips np">${stageBtns}</div>
     <div id="transcriptPrintZone">${stagesHtml}</div>
   `);
@@ -4503,24 +4532,26 @@ function printTranscriptArea(sid, filterLvl){
   const {student:s,stages}=getStudentTranscriptData(sid);
   if(!s)return;
   const shown=filterLvl==='ALL'?stages:stages.filter(x=>x.stage_level===filterLvl);
+  const {cumSum,cumMax,cumulativeAvg,stageStats}=calcTermAndCumulativeAverages(stages);
   const title=filterLvl==='ALL'?`السجل الدراسي الشامل لجميع المراحل — ${s.name}`:`كشف السجل الدراسي (${filterLvl}) — ${s.name}`;
   const w=window.open('','_blank');
   if(!w)return window.print();
   const bodyHtml=shown.map((st,idx)=>{
-    let sum=0,maxSum=0;
+    const realIdx=stages.findIndex(x=>x.key===st.key);
+    const stStat=stageStats[realIdx]||{t1Sum:0,t1Max:0,t1Avg:null,t2Sum:0,t2Max:0,t2Avg:null,stSum:0,stMax:0,stageAvg:null};
     const trs=st.grades.map((g,i)=>{
       const sc=Number(g.score||0),mx=Number(g.max_score||20);
-      sum+=sc;maxSum+=mx;
       const pct=mx?Math.round((sc/mx)*100):0;
       return `<tr><td>${i+1}</td><td>${esc(g.subject_name)}</td><td>${g.term==='term2'?T('period_2'):T('period_1')}</td><td>${mx}</td><td><b>${sc}</b></td><td>${estGrade(pct)[0]}</td></tr>`;
     }).join('');
     return `<div style="border:1.5px solid #1e3a8a;border-radius:10px;padding:10px;margin-bottom:12px">
       <div style="font-weight:800;color:#064e3b;margin-bottom:6px">${idx+1}. ${esc(st.stage_level)} — الفصل: ${esc(st.class_name)} (${esc(st.academic_year)}) [${esc(st.status_note)}]</div>
       ${st.grades.length?`<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#064e3b;color:#fff"><th style="border:1px solid #666;padding:5px">#</th><th style="border:1px solid #666;padding:5px">${T('col_subj')}</th><th style="border:1px solid #666;padding:5px">الفترة</th><th style="border:1px solid #666;padding:5px">${T('col_max')}</th><th style="border:1px solid #666;padding:5px">${T('col_note')}</th><th style="border:1px solid #666;padding:5px">${T('col_mention')}</th></tr></thead><tbody>${trs}</tbody></table>`:'<p>لا توجد درجات مسجلة في هذه المرحلة.</p>'}
-      ${maxSum>0?`<div style="margin-top:6px;font-weight:800">المجموع: ${sum} / ${maxSum} • المعدل: ${Math.round((sum/maxSum)*100)}%</div>`:''}
+      ${stStat.stMax>0?`<div style="margin-top:6px;font-weight:800">معدل الفترة الأولى: ${stStat.t1Avg===null?'—':stStat.t1Avg+'%'} • معدل الفترة الثانية: ${stStat.t2Avg===null?'—':stStat.t2Avg+'%'} • معدل المرحلة: ${stStat.stageAvg===null?'—':stStat.stageAvg+'%'} (${stStat.stSum}/${stStat.stMax})</div>`:''}
     </div>`;
   }).join('');
-  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:16px;color:#0f172a}td,th{border:1px solid #666;padding:5px;text-align:center}.print-banner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:2px solid #064e3b;padding-bottom:8px;margin-bottom:10px;text-align:center}.print-logo-wrap svg,.print-logo-wrap img{width:62px;height:62px}</style></head><body>${printHead(esc(title))}<div style="margin-bottom:10px;font-size:13px"><b>الاسم:</b> ${esc(s.name)} • <b>الرقم التسجيلي:</b> ${esc(s.matricule||'-')} • <b>الحالة:</b> ${getStudentLifecycleStatus(s)==='paused'?T('st_status_paused'):getStudentLifecycleStatus(s)==='graduated'?T('st_status_graduated'):T('st_status_active')}</div>${bodyHtml}</body></html>`);
+  const cumBanner=cumulativeAvg!==null?`<div style="margin-bottom:10px;padding:8px;border:1px solid #1d4ed8;background:#eff6ff;border-radius:8px;font-size:12.5px;font-weight:800">المعدل التراكمي العام: ${cumulativeAvg}% (${cumSum} / ${cumMax}) • التقدير: ${estGrade(cumulativeAvg)[0]}</div>`:'';
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:16px;color:#0f172a}td,th{border:1px solid #666;padding:5px;text-align:center}.print-banner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:2px solid #064e3b;padding-bottom:8px;margin-bottom:10px;text-align:center}.print-logo-wrap svg,.print-logo-wrap img{width:62px;height:62px}</style></head><body>${printHead(esc(title))}<div style="margin-bottom:10px;font-size:13px"><b>الاسم:</b> ${esc(s.name)} • <b>الرقم التسجيلي:</b> ${esc(s.matricule||'-')} • <b>الحالة:</b> ${getStudentLifecycleStatus(s)==='paused'?T('st_status_paused'):getStudentLifecycleStatus(s)==='graduated'?T('st_status_graduated'):T('st_status_active')}</div>${cumBanner}${bodyHtml}</body></html>`);
   w.document.close();
   setTimeout(()=>{w.focus();w.print()},350);
 }
