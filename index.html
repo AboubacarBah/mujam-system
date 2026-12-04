@@ -4127,8 +4127,51 @@ async function delLiveStream(id){
   if(await delRec('live_classes',id)){D.lv=(D.lv||[]).filter(x=>x.id!==id);go('live_class')}
 }
 
-/* ---------- الدردشة الداخلية ---------- */
+/* ---------- الدردشة الداخلية (صوت • فيديو • تعديل • حذف لي / للجميع) ---------- */
 let activeChatPeerId=LS('activeChatPeerId')||'';
+let __mediaRecorder=null, __audioChunks=[], __isRecordingAudio=false;
+let __hiddenMsgIds=new Set(LS('hidden_chat_msgs')||[]);
+
+function isChatModerator(){
+  if(!me)return false;
+  return ['general_manager','branch_manager','education_manager'].includes(me.role);
+}
+function isMsgDeletedForEveryone(m){
+  return Boolean(m&&(m.deleted_for_everyone===true||m.is_deleted_for_everyone===true));
+}
+function isMsgHiddenForMe(m){
+  if(!m||!me)return false;
+  if(__hiddenMsgIds.has(String(m.id)))return true;
+  if(Array.isArray(m.deleted_for_users)&&m.deleted_for_users.includes(me.id))return true;
+  return false;
+}
+function canEditChatMsg(m){
+  if(!m||!me||isMsgDeletedForEveryone(m))return false;
+  return String(m.sender_id)===String(me.id);
+}
+function canDeleteChatMsgForEveryone(m){
+  if(!m||!me||isMsgDeletedForEveryone(m))return false;
+  if(String(m.sender_id)===String(me.id))return true;
+  return isChatModerator();
+}
+function renderChatMessageContent(m){
+  if(isMsgDeletedForEveryone(m)){
+    const byMod=m.deleted_by&&String(m.deleted_by)!==String(m.sender_id);
+    return `<div style="font-style:italic;opacity:.85;font-size:.8rem">🚫 ${byMod?'تم حذف هذه الرسالة من قِبل الإدارة / المشرف':'تم حذف هذه الرسالة للجميع'}</div>`;
+  }
+  const mType=m.media_type||'text';
+  const mUrl=String(m.media_url||'').trim();
+  const caption=String(m.body||'').trim();
+  let mediaPart='';
+  if(mType==='audio'&&mUrl){
+    mediaPart=`<div style="margin-bottom:${caption?'6px':'0'}"><audio src="${esc(mUrl)}" controls preload="metadata" style="max-width:100%;height:34px;display:block"></audio></div>`;
+  }else if(mType==='video'&&mUrl){
+    mediaPart=`<div style="margin-bottom:${caption?'6px':'0'}"><video src="${esc(mUrl)}" controls playsinline preload="metadata" style="max-width:100%;max-height:220px;border-radius:8px;background:#000;display:block"></video></div>`;
+  }
+  const textPart=caption?`<div>${esc(caption)}</div>`:'';
+  const editedTag=m.edited_at?` <span style="font-size:.66rem;opacity:.75">(معدّلة)</span>`:'';
+  return `${mediaPart}${textPart}${editedTag}`;
+}
 
 async function vChat(){
   const [pf,msgs]=await Promise.all([pull('profiles'),pull('messages')]);
@@ -4145,8 +4188,9 @@ async function vChat(){
   }
   const selectedPeer=peers.find(p=>p.id===activeChatPeerId)||null;
   const thread=(msgs||[]).filter(m=>
-    (m.sender_id===me.id&&m.receiver_id===activeChatPeerId)||
-    (m.sender_id===activeChatPeerId&&m.receiver_id===me.id)
+    !isMsgHiddenForMe(m)&&
+    ((m.sender_id===me.id&&m.receiver_id===activeChatPeerId)||
+     (m.sender_id===activeChatPeerId&&m.receiver_id===me.id))
   ).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
 
   return `<div class="card">
@@ -4160,7 +4204,7 @@ async function vChat(){
       <div class="chat-side">
         <div class="sub" style="font-weight:800;margin-bottom:8px">${T('chat_select_peer')} (${peers.length})</div>
         ${peers.length?peers.map(p=>{
-          const unread=(msgs||[]).filter(m=>m.sender_id===p.id&&m.receiver_id===me.id&&!m.read_at).length;
+          const unread=(msgs||[]).filter(m=>!isMsgHiddenForMe(m)&&m.sender_id===p.id&&m.receiver_id===me.id&&!m.read_at).length;
           return `<button type="button" class="chat-peer ${p.id===activeChatPeerId?'on':''}" onclick="selectChatPeer('${p.id}')">
             <span><b>${esc(p.full_name||p.email||'—')}</b><div class="sub">${roleLabel(p.role)}</div></span>
             ${unread?`<span class="badge r">${unread}</span>`:''}
@@ -4174,20 +4218,207 @@ async function vChat(){
         </div>
         <div class="chat-msgs" id="chatMsgsBox">
           ${thread.length?thread.map(m=>{
-            const mine=m.sender_id===me.id;
+            const mine=String(m.sender_id)===String(me.id);
+            const canEdit=canEditChatMsg(m);
+            const canDelAll=canDeleteChatMsgForEveryone(m);
+            const showActions=!isMsgDeletedForEveryone(m);
+            const senderName=mine?esc(me.full_name||''):esc((selectedPeer&&selectedPeer.full_name)||'');
             return `<div class="msg-b ${mine?'msg-me':'msg-other'}">
-              <div>${esc(m.body||'')}</div>
-              <div class="msg-meta">${mine?esc(me.full_name||''):esc((selectedPeer&&selectedPeer.full_name)||'')} • ${esc(String(m.created_at||'').replace('T',' ').slice(0,16))}</div>
+              ${renderChatMessageContent(m)}
+              <div class="msg-meta">${senderName} • ${esc(String(m.created_at||'').replace('T',' ').slice(0,16))}</div>
+              ${showActions?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;padding-top:4px;border-top:1px dashed rgba(148,163,184,.35)">
+                ${canEdit?`<button type="button" class="o sm" style="padding:2px 6px;font-size:.68rem" onclick="editChatMessage('${m.id}')">✏️ تعديل</button>`:''}
+                <button type="button" class="o sm" style="padding:2px 6px;font-size:.68rem" onclick="deleteChatMessageForMe('${m.id}')">حذف لي</button>
+                ${canDelAll?`<button type="button" class="d sm" style="padding:2px 6px;font-size:.68rem" onclick="deleteChatMessageForEveryone('${m.id}')">🗑️ حذف للجميع</button>`:''}
+              </div>`:''}
             </div>`;
           }).join(''):`<p class="sub" style="text-align:center;margin:auto">${T('chat_empty')}</p>`}
         </div>
-        ${selectedPeer?`<form class="chat-form" onsubmit="event.preventDefault();sendChatMessage()">
-          <input id="chatInput" type="text" placeholder="${T('chat_type_msg')}" autocomplete="off">
-          <button type="submit">➤ ${T('chat_send')}</button>
-        </form>`:''}
+        ${selectedPeer?`<div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+            <button type="button" class="s sm" id="voiceRecBtn" onclick="toggleVoiceRecording()">🎤 تسجيل صوت</button>
+            <button type="button" class="o sm" onclick="pickAudioFileModal()">🎵 إرفاق صوت</button>
+            <button type="button" class="i sm" onclick="pickVideoFileModal()">🎬 إرسال فيديو</button>
+          </div>
+          <form class="chat-form" onsubmit="event.preventDefault();sendChatMessage()">
+            <input id="chatInput" type="text" placeholder="${T('chat_type_msg')}" autocomplete="off">
+            <button type="submit">➤ ${T('chat_send')}</button>
+          </form>
+        </div>`:''}
       </div>
     </div>
   </div>`;
+}
+
+async function uploadChatMediaBlob(blobOrFile, kind){
+  if(!needNet())return null;
+  const isAudio=kind==='audio';
+  const rawExt=blobOrFile.name
+    ? ext(blobOrFile)
+    : (blobOrFile.type&&blobOrFile.type.includes('ogg')?'ogg':(blobOrFile.type&&blobOrFile.type.includes('mp4')?'mp4':'webm'));
+  const fileExt=rawExt||(isAudio?'webm':'mp4');
+  const path=`chat/${me.id}/${Date.now()}_${crypto.randomUUID().slice(0,8)}.${fileExt}`;
+  const {error}=await sb.storage.from('branding').upload(path,blobOrFile,{upsert:true,contentType:blobOrFile.type||(isAudio?'audio/webm':'video/mp4')});
+  if(error){
+    notifyOp('⚠️ تعذر رفع الملف الصوتي/المرئي: '+friendlyErr(error),'err');
+    return null;
+  }
+  return `${URL_}/storage/v1/object/public/branding/${path}`;
+}
+
+async function toggleVoiceRecording(){
+  if(!activeChatPeerId)return;
+  const btn=$('#voiceRecBtn');
+  if(!__isRecordingAudio){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      return pickAudioFileModal();
+    }
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      __audioChunks=[];
+      __mediaRecorder=new MediaRecorder(stream);
+      __mediaRecorder.ondataavailable=ev=>{
+        if(ev.data&&ev.data.size>0)__audioChunks.push(ev.data);
+      };
+      __mediaRecorder.onstop=async ()=>{
+        stream.getTracks().forEach(tr=>tr.stop());
+        __isRecordingAudio=false;
+        if(btn){btn.textContent='🎤 تسجيل صوت';btn.classList.remove('d');btn.classList.add('s');}
+        const blob=new Blob(__audioChunks,{type:(__audioChunks[0]&&__audioChunks[0].type)||'audio/webm'});
+        if(!blob.size)return notifyOp('⚠️ لم يتم التقاط صوت','warn');
+        notifyOp('⏳ جاري رفع المقطع الصوتي...','ok');
+        const url=await uploadChatMediaBlob(blob,'audio');
+        if(!url)return;
+        const caption=($('#chatInput')&&$('#chatInput').value.trim())||'';
+        if($('#chatInput'))$('#chatInput').value='';
+        const row={
+          id:crypto.randomUUID(),
+          sender_id:me.id,
+          receiver_id:activeChatPeerId,
+          body:caption,
+          media_type:'audio',
+          media_url:url,
+          created_at:new Date().toISOString()
+        };
+        D.msgs=(D.msgs||[]).concat(row);
+        await save('messages',row);
+        notifyOp('✅ تم إرسال المقطع الصوتي ✓','ok');
+        go('chat');
+      };
+      __mediaRecorder.start();
+      __isRecordingAudio=true;
+      if(btn){btn.textContent='⏹️ إيقاف وإرسال الصوت';btn.classList.remove('s');btn.classList.add('d');}
+      notifyOp('🎙️ جاري التسجيل الصوتي... اضغط إيقاف عند الانتهاء','ok');
+    }catch(e){
+      notifyOp('⚠️ تعذر الوصول للميكروفون، يمكنك إرفاق ملف صوتي بدلاً من ذلك','warn');
+      pickAudioFileModal();
+    }
+  }else if(__mediaRecorder&&__mediaRecorder.state!=='inactive'){
+    __mediaRecorder.stop();
+  }
+}
+
+function pickAudioFileModal(){
+  if(!activeChatPeerId)return;
+  form('🎵 إرسال مقطع صوتي',[
+    {k:'file',l:'اختر ملف صوتي *',t:'file',req:1},
+    {k:'caption',l:'تعليق نصي (اختياري)',v:''}
+  ],async v=>{
+    if(!v.file)return;
+    const url=await uploadChatMediaBlob(v.file,'audio');
+    if(!url)return;
+    const row={
+      id:crypto.randomUUID(),
+      sender_id:me.id,
+      receiver_id:activeChatPeerId,
+      body:v.caption||'',
+      media_type:'audio',
+      media_url:url,
+      created_at:new Date().toISOString()
+    };
+    D.msgs=(D.msgs||[]).concat(row);
+    await save('messages',row);
+    notifyOp('✅ تم إرسال المقطع الصوتي ✓','ok');
+    go('chat');
+  });
+}
+
+function pickVideoFileModal(){
+  if(!activeChatPeerId)return;
+  form('🎬 إرسال مقطع فيديو',[
+    {k:'file',l:'اختر ملف فيديو *',t:'file',req:1},
+    {k:'caption',l:'تعليق نصي (اختياري)',v:''}
+  ],async v=>{
+    if(!v.file)return;
+    const url=await uploadChatMediaBlob(v.file,'video');
+    if(!url)return;
+    const row={
+      id:crypto.randomUUID(),
+      sender_id:me.id,
+      receiver_id:activeChatPeerId,
+      body:v.caption||'',
+      media_type:'video',
+      media_url:url,
+      created_at:new Date().toISOString()
+    };
+    D.msgs=(D.msgs||[]).concat(row);
+    await save('messages',row);
+    notifyOp('✅ تم إرسال الفيديو ✓','ok');
+    go('chat');
+  });
+}
+
+function editChatMessage(msgId){
+  const m=(D.msgs||[]).find(x=>String(x.id)===String(msgId));
+  if(!m||!canEditChatMsg(m))return notifyOp(T('no_perm'),'err');
+  form('✏️ تعديل الرسالة',[
+    {k:'body',l:'نص الرسالة *',t:'textarea',v:m.body||'',req:1}
+  ],async v=>{
+    const updated=Object.assign({},m,{
+      body:v.body,
+      edited_at:new Date().toISOString()
+    });
+    D.msgs=(D.msgs||[]).map(x=>String(x.id)===String(msgId)?updated:x);
+    await save('messages',updated);
+    notifyOp('✅ تم تعديل الرسالة ✓','ok');
+    go('chat');
+  });
+}
+
+async function deleteChatMessageForMe(msgId){
+  const m=(D.msgs||[]).find(x=>String(x.id)===String(msgId));
+  if(!m)return;
+  __hiddenMsgIds.add(String(msgId));
+  setLS('hidden_chat_msgs',Array.from(__hiddenMsgIds));
+  const curHidden=Array.isArray(m.deleted_for_users)?m.deleted_for_users.slice():[];
+  if(!curHidden.includes(me.id))curHidden.push(me.id);
+  const updated=Object.assign({},m,{deleted_for_users:curHidden});
+  D.msgs=(D.msgs||[]).map(x=>String(x.id)===String(msgId)?updated:x);
+  try{
+    if(navigator.onLine){
+      await sb.from('messages').update({deleted_for_users:curHidden}).eq('id',msgId);
+    }
+  }catch(e){}
+  notifyOp('🗑️ تم حذف الرسالة من جهتك ✓','del');
+  go('chat');
+}
+
+async function deleteChatMessageForEveryone(msgId){
+  const m=(D.msgs||[]).find(x=>String(x.id)===String(msgId));
+  if(!m||!canDeleteChatMsgForEveryone(m))return notifyOp(T('no_perm'),'err');
+  playTone('warn');
+  if(!confirm('هل تريد حذف هذه الرسالة للجميع؟'))return;
+  const updated=Object.assign({},m,{
+    body:'',
+    media_url:null,
+    deleted_for_everyone:true,
+    deleted_by:me.id,
+    deleted_at:new Date().toISOString()
+  });
+  D.msgs=(D.msgs||[]).map(x=>String(x.id)===String(msgId)?updated:x);
+  await save('messages',updated);
+  notifyOp('🗑️ تم حذف الرسالة للجميع ✓','del');
+  go('chat');
 }
 
 async function getBroadcastEligibleUsers(){
@@ -4300,6 +4531,7 @@ async function sendChatMessage(){
     sender_id:me.id,
     receiver_id:activeChatPeerId,
     body:txt,
+    media_type:'text',
     created_at:new Date().toISOString()
   };
   D.msgs=(D.msgs||[]).concat(row);
