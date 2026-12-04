@@ -357,6 +357,9 @@ const I18N={
     broadcast_teachers:'المدرسون والمدرسات',
     broadcast_msg_lbl:'نص الرسالة الجماعية *',
     broadcast_sent:'تم إرسال الرسالة الجماعية بنجاح إلى',
+    broadcast_scope_gm:'نطاق الإرسال: جميع الفروع والمستخدمين الفعّالين',
+    broadcast_scope_bm:'نطاق الإرسال: جميع مستخدمي فرعك فقط',
+    broadcast_scope_t:'نطاق الإرسال: طلاب وأولياء أمور فصولك فقط',
     email_alerts:'الإشعارات البريدية المجدولة',
     alerts_title:'الإشعارات والتذكيرات عبر الإيميل (الأحد • الرسوم • التشجيع)',
     alerts_desc:'إعداد وتخصيص وإرسال إشعارات كل يوم أحد للمدرسين والطلاب، وتذكير الرسوم الشهري، ورسائل تشجيع الطلاب عبر البريد الإلكتروني.',
@@ -443,6 +446,9 @@ const I18N={
     broadcast_teachers:'Enseignants',
     broadcast_msg_lbl:'Contenu du message groupé *',
     broadcast_sent:'Message groupé envoyé avec succès à',
+    broadcast_scope_gm:'Portée : tous les centres et utilisateurs actifs',
+    broadcast_scope_bm:'Portée : uniquement les utilisateurs de votre centre',
+    broadcast_scope_t:'Portée : uniquement les élèves et parents de vos classes',
     email_alerts:'Notifications Email Planifiées',
     alerts_title:'Notifications & Rappels Email (Dimanche • Frais • Encouragement)',
     alerts_desc:'Configurer et envoyer les rappels du dimanche aux enseignants et élèves, le rappel mensuel des frais et les messages d’encouragement par e-mail.',
@@ -529,6 +535,9 @@ const I18N={
     broadcast_teachers:'Teachers & Staff',
     broadcast_msg_lbl:'Group Message Body *',
     broadcast_sent:'Group message sent successfully to',
+    broadcast_scope_gm:'Scope: All branches and active users',
+    broadcast_scope_bm:'Scope: Users in your branch only',
+    broadcast_scope_t:'Scope: Students and parents in your classes only',
     email_alerts:'Scheduled Email Alerts',
     alerts_title:'Email Notifications & Reminders (Sunday • Fees • Encouragement)',
     alerts_desc:'Configure and send Sunday early-arrival reminders, monthly tuition fee reminders, and student encouragement emails.',
@@ -3515,18 +3524,79 @@ async function vChat(){
   </div>`;
 }
 
-function openGroupBroadcastModal(){
+async function getBroadcastEligibleUsers(){
+  const [pf,st,cl,sub,sc]=await Promise.all([
+    pull('profiles'),
+    pull('students'),
+    pull('classes'),
+    pull('subjects'),
+    pull('schedules')
+  ]);
+  D.pf=pf;D.st=st;D.cl=cl;D.sub=sub;D.sc=sc;
+  let psList=D.ps||[];
+  if(navigator.onLine){
+    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data)){psList=r.data;D.ps=psList}}catch(e){}
+  }
+
+  const activeOthers=(pf||[]).filter(p=>p.id!==me.id&&p.status==='active');
+
+  if(me.role==='general_manager'){
+    return {users:activeOthers,scopeText:T('broadcast_scope_gm')};
+  }
+
+  if(me.role==='branch_manager'){
+    const brClassIds=new Set((cl||[]).filter(c=>c.branch_id===me.branch_id).map(c=>c.id));
+    const brStudentIds=new Set((st||[]).filter(s=>s.branch_id===me.branch_id||(s.class_id&&brClassIds.has(s.class_id))).map(s=>s.id));
+    const brStudentUserIds=new Set((st||[]).filter(s=>brStudentIds.has(s.id)&&s.user_id).map(s=>s.user_id));
+    const brParentIds=new Set((psList||[]).filter(x=>brStudentIds.has(x.student_id)).map(x=>x.parent_id));
+    const brUsers=activeOthers.filter(p=>{
+      if(p.branch_id&&me.branch_id)return p.branch_id===me.branch_id;
+      if(p.role==='student')return brStudentUserIds.has(p.id);
+      if(p.role==='parent')return brParentIds.has(p.id);
+      return false;
+    });
+    return {users:brUsers,scopeText:T('broadcast_scope_bm')};
+  }
+
+  if(me.role==='teacher'){
+    const myClassIds=new Set();
+    (sub||[]).forEach(x=>{if(x.teacher_id===me.id&&x.class_id)myClassIds.add(x.class_id)});
+    (sc||[]).forEach(r=>{
+      if(r.class_id&&(r.teacher_id===me.id||isMineName(r.teacher_name||'')))myClassIds.add(r.class_id);
+    });
+    const myStudents=(st||[]).filter(s=>s.class_id&&myClassIds.has(s.class_id));
+    const myStudentIds=new Set(myStudents.map(s=>s.id));
+    const myStudentUserIds=new Set(myStudents.filter(s=>s.user_id).map(s=>s.user_id));
+    const myStudentNames=new Set(myStudents.map(s=>String(s.name||'').trim()).filter(Boolean));
+    const myParentIds=new Set((psList||[]).filter(x=>myStudentIds.has(x.student_id)).map(x=>x.parent_id));
+
+    const tUsers=activeOthers.filter(p=>{
+      if(p.role==='student'){
+        return myStudentUserIds.has(p.id)||(p.full_name&&myStudentNames.has(String(p.full_name).trim()));
+      }
+      if(p.role==='parent'){
+        return myParentIds.has(p.id);
+      }
+      return false;
+    });
+    return {users:tUsers,scopeText:T('broadcast_scope_t')};
+  }
+
+  return {users:activeOthers,scopeText:T('broadcast_scope_gm')};
+}
+
+async function openGroupBroadcastModal(){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
-  form(T('broadcast_title'),[
+  const {users:eligible,scopeText}=await getBroadcastEligibleUsers();
+  form(`${T('broadcast_title')} <div class="sub" style="margin-top:4px">${esc(scopeText)} (${eligible.length})</div>`,[
     {k:'grp',l:T('broadcast_grp'),o:[
       ['all_users',T('broadcast_all_users')],
       ['students_parents',T('broadcast_st_par')],
       ['teachers',T('broadcast_teachers')]
-    ],v:'all_users'},
+    ],v:me.role==='teacher'?'students_parents':'all_users'},
     {k:'body',l:T('broadcast_msg_lbl'),t:'textarea',req:1}
   ],async v=>{
-    const allActive=(D.pf||[]).filter(p=>p.id!==me.id&&p.status==='active');
-    const targets=allActive.filter(p=>{
+    const targets=eligible.filter(p=>{
       if(v.grp==='teachers')return p.role==='teacher';
       if(v.grp==='students_parents')return ['student','parent'].includes(p.role);
       return true;
