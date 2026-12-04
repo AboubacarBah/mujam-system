@@ -3460,8 +3460,7 @@ async function vLiveClass(){
       }else if(isMeetingLink){
         const joinTxt=LANG==='fr'?'🎥 Rejoindre la session en direct':LANG==='en'?'🎥 Join Live Session':'🎥 الانضمام إلى البث / الدرس المباشر';
         playerHtml=`<div style="margin-top:10px;padding:12px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;text-align:center">
-          <div class="live-url-trunc" title="${esc(rawUrl)}">${esc(rawUrl)}</div>
-          <button type="button" class="y" style="padding:10px 18px;font-size:.9rem;justify-content:center;width:100%" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${joinTxt} ↗</button>
+          <button type="button" class="y" style="padding:11px 18px;font-size:.92rem;justify-content:center;width:100%" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${joinTxt} ↗</button>
         </div>`;
       }else if(isDirectVideo){
         playerHtml=`<div class="live-frame"><video src="${esc(rawUrl)}" controls playsinline></video></div>`;
