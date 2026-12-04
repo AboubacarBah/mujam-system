@@ -227,7 +227,14 @@ tr:nth-child(even) td{background:#f8fafc}
 }
 
 /* ---------- البث المباشر والدردشة الداخلية ---------- */
-.live-box{border:2px solid var(--p);border-radius:16px;padding:14px;background:#f8fafc;margin-bottom:12px}
+.live-box{border:2px solid var(--p);border-radius:18px;padding:15px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);margin-bottom:14px;box-shadow:0 6px 18px rgba(6,78,59,.08);overflow:hidden}
+.live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;padding:8px;border-radius:12px;background:#f1f5f9;border:1px solid #e2e8f0}
+@media(max-width:600px){.live-stats{grid-template-columns:1fr}}
+.live-stat{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;display:flex;align-items:center;gap:8px}
+.live-stat-i{width:30px;height:30px;border-radius:8px;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:.9rem;flex-shrink:0}
+.live-stat-b span{display:block;font-size:.67rem;color:var(--m);font-weight:700}
+.live-stat-b b{display:block;font-size:.8rem;color:#0f172a}
+.live-url-trunc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:5px 10px;margin-bottom:9px;font-size:.74rem;color:#1e3a8a;font-weight:700}
 .live-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;border:1.5px solid var(--b);margin-top:10px}
 .live-frame iframe,.live-frame video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .chat-wrap{display:grid;grid-template-columns:280px 1fr;gap:12px;min-height:420px}
@@ -346,6 +353,7 @@ const I18N={
     live_add:'إعداد / تحديث بث مباشر',live_url_lbl:'رابط البث المباشر (YouTube / Jitsi / Zoom / رابط فيديو) *',
     live_topic_lbl:'عنوان الدرس أو البث *',live_sec_lbl:'القسم المستهدف',
     live_cls_lbl:'الفصل / الشعبة (اختياري)',live_open_ext:'فتح في نافذة مستقلة ↗',
+    live_time_lbl:'وقت الحصة',live_students_lbl:'عدد الطلاب',live_teacher_lbl:'أستاذ الحلقة',
     chat_title:'المراسلة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب)',
     chat_select_peer:'اختر محادثة أو شخصاً للتواصل',chat_type_msg:'اكتب رسالتك هنا...',
     chat_send:'إرسال',chat_empty:'لا توجد رسائل بعد في هذه المحادثة. ابدأ بإرسال رسالة.',
@@ -435,6 +443,7 @@ const I18N={
     live_add:'Configurer / Mettre à jour le direct',live_url_lbl:'Lien du direct (YouTube / Jitsi / Zoom / Vidéo) *',
     live_topic_lbl:'Titre du cours ou de la diffusion *',live_sec_lbl:'Section cible',
     live_cls_lbl:'Classe / Section (optionnel)',live_open_ext:'Ouvrir dans un nouvel onglet ↗',
+    live_time_lbl:'Horaire de la séance',live_students_lbl:'Nombre d’élèves',live_teacher_lbl:'Enseignant de la séance',
     chat_title:'Messagerie Interne (Direction & Enseignants avec Parents & Élèves)',
     chat_select_peer:'Choisissez un contact pour discuter',chat_type_msg:'Écrivez votre message ici...',
     chat_send:'Envoyer',chat_empty:'Aucun message dans cette conversation. Commencez à écrire.',
@@ -524,6 +533,7 @@ const I18N={
     live_add:'Set / Update Live Stream',live_url_lbl:'Live Stream URL (YouTube / Jitsi / Zoom / Video URL) *',
     live_topic_lbl:'Class or Broadcast Title *',live_sec_lbl:'Target Section',
     live_cls_lbl:'Class / Division (optional)',live_open_ext:'Open in New Tab ↗',
+    live_time_lbl:'Session Time',live_students_lbl:'Students Count',live_teacher_lbl:'Session Teacher',
     chat_title:'Internal Messaging (Management & Teachers with Parents & Students)',
     chat_select_peer:'Select a contact to chat',chat_type_msg:'Type your message here...',
     chat_send:'Send',chat_empty:'No messages yet in this chat. Send the first message.',
@@ -3369,9 +3379,61 @@ function toLiveEmbedUrl(url){
   return u;
 }
 
+function getLiveMeta(s){
+  const cls=(D.cl||[]).find(c=>c.id===s.class_id)||null;
+  const sec=s.section||(cls&&cls.section)||'all';
+  const fallbackTime=sec==='women'?'14h00 - 18h00':sec==='men'?'08h00 - 13h30':'08h00 - 18h00';
+
+  let sessionTime=String(s.session_time||'').trim();
+  let teacherName=String(s.instructor_name||'').trim();
+
+  if(s.class_id){
+    const clsScheds=(D.sc||[]).filter(r=>r.class_id===s.class_id);
+    if(!sessionTime&&clsScheds.length){
+      sessionTime=clsScheds.map(r=>r.time_slot).filter(Boolean).join(' • ');
+    }
+    if(!teacherName&&clsScheds.length){
+      const firstSc=clsScheds[0];
+      const pfObj=(D.pf||[]).find(p=>p.id===firstSc.teacher_id);
+      teacherName=(pfObj&&pfObj.full_name)||firstSc.teacher_name||'';
+    }
+    if(!teacherName){
+      const clsSub=(D.sub||[]).find(x=>x.class_id===s.class_id&&(x.teacher_id||x.teacher_name));
+      if(clsSub){
+        const pfObj=(D.pf||[]).find(p=>p.id===clsSub.teacher_id);
+        teacherName=(pfObj&&pfObj.full_name)||clsSub.teacher_name||'';
+      }
+    }
+  }
+
+  let studentCount=0;
+  if(s.class_id){
+    studentCount=(D.st||[]).filter(st=>st.class_id===s.class_id).length;
+  }else if(sec==='men'||sec==='women'){
+    const secClsIds=new Set((D.cl||[]).filter(c=>c.section===sec).map(c=>c.id));
+    studentCount=(D.st||[]).filter(st=>(st.class_id&&secClsIds.has(st.class_id))||(sec==='women'?st.gender==='female':st.gender==='male')).length;
+  }else{
+    studentCount=(D.st||[]).length;
+  }
+
+  return {
+    cls,
+    sessionTime:sessionTime||fallbackTime,
+    teacherName:teacherName||'—',
+    studentCount
+  };
+}
+
 async function vLiveClass(){
-  const [cl,lv]=await Promise.all([pull('classes'),pull('live_classes')]);
-  D.cl=cl;D.lv=lv;
+  const [cl,lv,st,sc,sub,pf]=await Promise.all([
+    pull('classes'),
+    pull('live_classes'),
+    pull('students'),
+    pull('schedules'),
+    pull('subjects'),
+    pull('profiles')
+  ]);
+  D.cl=cl;D.lv=lv;D.st=st;D.sc=sc;D.sub=sub;D.pf=pf;
   const canManage=WT.includes(me.role);
   const streams=(lv||[]).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
 
@@ -3384,21 +3446,22 @@ async function vLiveClass(){
     </div>
     <p class="sub" style="margin-bottom:12px">${T('live_desc')}</p>
     ${streams.length?streams.map(s=>{
-      const cls=(cl||[]).find(c=>c.id===s.class_id);
+      const meta=getLiveMeta(s);
       const secTxt=s.section==='women'?T('women_sec'):s.section==='men'?T('men_sec'):T('all_sec');
       const rawUrl=String(s.stream_url||'').trim();
       const isMeetingLink=/(?:zoom\.us|meet\.google\.com|teams\.microsoft\.com|jitsi)/i.test(rawUrl);
       const isDirectVideo=/\.(mp4|webm|m3u8)(\?.*)?$/i.test(rawUrl);
       const embedUrl=toLiveEmbedUrl(rawUrl);
+      const stUnit=LANG==='fr'?'élèves':LANG==='en'?'students':'طالب / طالبة';
 
       let playerHtml='';
       if(s.is_active===false){
         playerHtml=`<div class="sub" style="padding:10px;background:#f1f5f9;border-radius:10px;margin-top:8px">${T('live_inactive')}</div>`;
       }else if(isMeetingLink){
         const joinTxt=LANG==='fr'?'🎥 Rejoindre la session en direct':LANG==='en'?'🎥 Join Live Session':'🎥 الانضمام إلى البث / الدرس المباشر';
-        playerHtml=`<div style="margin-top:12px;padding:14px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;text-align:center">
-          <div class="sub" style="margin-bottom:8px;color:#1e3a8a;font-weight:700">${esc(rawUrl)}</div>
-          <button type="button" class="y" style="padding:10px 18px;font-size:.9rem;justify-content:center" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${joinTxt} ↗</button>
+        playerHtml=`<div style="margin-top:10px;padding:12px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;text-align:center">
+          <div class="live-url-trunc" title="${esc(rawUrl)}">${esc(rawUrl)}</div>
+          <button type="button" class="y" style="padding:10px 18px;font-size:.9rem;justify-content:center;width:100%" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${joinTxt} ↗</button>
         </div>`;
       }else if(isDirectVideo){
         playerHtml=`<div class="live-frame"><video src="${esc(rawUrl)}" controls playsinline></video></div>`;
@@ -3411,9 +3474,8 @@ async function vLiveClass(){
           <div>
             <span class="badge ${s.is_active!==false?'':'gray'}">${s.is_active!==false?'🟢 '+T('live_active'):T('live_inactive')}</span>
             <span class="badge i">${esc(secTxt)}</span>
-            ${cls?`<span class="badge n">${esc(cls.name)}</span>`:''}
+            ${meta.cls?`<span class="badge n">🏫 ${esc(meta.cls.name)}</span>`:''}
             <h3 style="margin:6px 0 2px;color:var(--p)">${esc(s.title||'')}</h3>
-            ${s.instructor_name?`<div class="sub">👨‍🏫 ${esc(s.instructor_name)}</div>`:''}
           </div>
           <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
             ${rawUrl?`<button type="button" class="s sm" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${T('live_open_ext')}</button>`:''}
@@ -3421,6 +3483,22 @@ async function vLiveClass(){
             ${canManage?`<button type="button" class="d sm" onclick="delLiveStream('${s.id}')">🗑️ ${T('del')}</button>`:''}
           </div>
         </div>
+
+        <div class="live-stats">
+          <div class="live-stat">
+            <div class="live-stat-i">🕒</div>
+            <div class="live-stat-b"><span>${T('live_time_lbl')}</span><b>${esc(meta.sessionTime)}</b></div>
+          </div>
+          <div class="live-stat">
+            <div class="live-stat-i">👥</div>
+            <div class="live-stat-b"><span>${T('live_students_lbl')}</span><b>${meta.studentCount} ${stUnit}</b></div>
+          </div>
+          <div class="live-stat">
+            <div class="live-stat-i">👨‍🏫</div>
+            <div class="live-stat-b"><span>${T('live_teacher_lbl')}</span><b>${esc(meta.teacherName)}</b></div>
+          </div>
+        </div>
+
         ${playerHtml}
       </div>`;
     }).join(''):`<div class="live-box"><p class="sub" style="text-align:center;margin:8px 0">${T('live_inactive')}</p></div>`}
@@ -3433,17 +3511,21 @@ function editLiveStream(id){
   form(id?`✏️ ${T('live_add')}`:`📡 ${T('live_add')}`,[
     {k:'title',l:T('live_topic_lbl'),v:(cur&&cur.title)||'',req:1},
     {k:'stream_url',l:T('live_url_lbl'),v:(cur&&cur.stream_url)||'',req:1},
-    {k:'instructor_name',l:T('col_teacher'),v:(cur&&cur.instructor_name)||me.full_name||''},
-    {k:'section',l:T('live_sec_lbl'),o:[['all',T('all_sec')],['men',T('men_sec')],['women',T('women_sec')]],v:(cur&&cur.section)||'all'},
     {k:'class_id',l:T('live_cls_lbl'),o:[['',T('none_opt')],...(D.cl||[]).map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
+    {k:'session_time',l:T('live_time_lbl'),v:(cur&&cur.session_time)||''},
+    {k:'instructor_name',l:T('live_teacher_lbl'),v:(cur&&cur.instructor_name)||me.full_name||''},
+    {k:'section',l:T('live_sec_lbl'),o:[['all',T('all_sec')],['men',T('men_sec')],['women',T('women_sec')]],v:(cur&&cur.section)||'all'},
     {k:'is_active',l:T('col_status'),o:[['true','🟢 '+T('live_active')],['false',T('live_inactive')]],v:String((cur&&cur.is_active)!==false)}
   ],async v=>{
+    const selCls=(D.cl||[]).find(c=>c.id===v.class_id)||null;
+    const autoSec=(v.section&&v.section!=='all')?v.section:((selCls&&selCls.section)||'all');
     const row={
       id:(cur&&cur.id)||crypto.randomUUID(),
       title:v.title,
       stream_url:v.stream_url,
       instructor_name:v.instructor_name||me.full_name||'',
-      section:v.section||'all',
+      session_time:v.session_time||null,
+      section:autoSec,
       class_id:v.class_id||null,
       is_active:v.is_active==='true',
       created_by:me.id,
