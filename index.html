@@ -1309,7 +1309,7 @@ async function pull(t){
 const REJ={};
 function friendlyErr(e){
   const c=e.code||'',m=e.message||'';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'ليست لديك صلاحية لحفظ هذا السجل (تأكد من دورك ومن تكليفك بالفصل والمادة)';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'تعذر الحفظ المباشر من المتصفح بسبب سياسة الأمان RLS في قاعدة البيانات (تأكد من نشر دالة provision-user-account أو سياسات الصلاحيات في Supabase)';
   if(c==='23505')return 'قيمة مكررة: هذا الرقم أو المعرّف مسجّل لسجل آخر';
   if(c==='23503')return 'السجل مرتبط بعنصر غير موجود (فصل أو طالب أو فرع)';
   if(['PGRST204','PGRST205','PGRST202','42703','42P01','42883'].includes(c))return 'قاعدة البيانات غير محدّثة (عمود أو جدول أو دالة ناقصة). نفّذ ملف SQL ثم أعد المحاولة. التفاصيل: '+m;
@@ -2431,35 +2431,64 @@ function openProvisionAccountModal(studentId, defaultRole){
         }catch(e){}
       }
 
+      const msgBody=`مرحبًا ${v.full_name}، تم تجهيز حسابك في ${orgTitle()}.
+رابط الدخول: ${location.origin+location.pathname}
+البريد الإلكتروني: ${emailClean}
+كلمة المرور الأولية: ${passClean}
+يُنصح بتغيير كلمة المرور بعد أول تسجيل دخول.`;
+
       if(stObj){
         const updatedSt=Object.assign({},stObj,{
           email:emailClean,
           phone:v.phone||stObj.phone||null,
           user_id:createdUserId||stObj.user_id||null
         });
-        await save('students',updatedSt);
+        const a=LS('t_students')||[];
+        const ai=a.findIndex(x=>x.id===updatedSt.id);
+        if(ai<0)a.push(updatedSt);else a[ai]=Object.assign(a[ai],updatedSt);
+        setLS('t_students',a);
         const idx=(D.st||[]).findIndex(x=>x.id===stObj.id);
         if(idx>=0)D.st[idx]=updatedSt;
+
+        if(provisionStatus==='queued_no_edge'){
+          try{
+            const {error:stErr}=await sb.from('students').update({
+              email:emailClean,
+              phone:v.phone||stObj.phone||null,
+              user_id:createdUserId||stObj.user_id||null
+            }).eq('id',stObj.id);
+            if(stErr){
+              outbox.push({uid:crypto.randomUUID(),t:'students',row:updatedSt});
+              setLS('outbox',outbox);
+              badge();
+            }
+          }catch(e){
+            outbox.push({uid:crypto.randomUUID(),t:'students',row:updatedSt});
+            setLS('outbox',outbox);
+            badge();
+          }
+        }
       }
 
-      const msgBody=`مرحبًا ${v.full_name}، تم تجهيز حسابك في ${orgTitle()}.
-رابط الدخول: ${location.origin+location.pathname}
-البريد الإلكتروني: ${emailClean}
-كلمة المرور الأولية: ${passClean}
-يُنصح بتغيير كلمة المرور بعد أول تسجيل دخول.`;
       try{
-        await save('email_logs',{
+        const logRow={
           id:crypto.randomUUID(),
           rule_id:'admin_account_provision',
           schedule_type:'account_credentials',
-          target_group:roleType==='parent'?'students_parents':'students_parents',
+          target_group:'students_parents',
           subject:`بيانات الدخول إلى ${orgTitle()}`,
           body:msgBody,
           recipients_count:1,
           recipients_sample:[emailClean],
           created_by:me.id,
           sent_at:new Date().toISOString()
-        });
+        };
+        const lgArr=LS('t_email_logs')||[];
+        lgArr.push(logRow);
+        setLS('t_email_logs',lgArr);
+        if(navigator.onLine){
+          await sb.from('email_logs').upsert(logRow);
+        }
       }catch(e){}
 
       const statusNote=provisionStatus==='auth_and_email_sent'
