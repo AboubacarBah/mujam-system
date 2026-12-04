@@ -2374,16 +2374,29 @@ async function vStudentsF(){
 
 function isCurrentStudentRecord(s){
   if(!me || me.role !== 'student' || !s) return false;
-  if(s.id === me.id || s.user_id === me.id || s.profile_id === me.id) return true;
+  if(s.user_id && s.user_id === me.id) return true;
+  if(s.profile_id && s.profile_id === me.id) return true;
+  if(s.id === me.id) return true;
   if(me.email && s.email && String(s.email).trim().toLowerCase() === String(me.email).trim().toLowerCase()) return true;
-  if(me.full_name && s.name && String(s.name).trim() === String(me.full_name).trim()) return true;
   return false;
 }
+
+function isLinkedParentStudentRecord(s){
+  if(!me || me.role !== 'parent' || !s) return false;
+  const psList = D.ps || [];
+  if(psList.some(x => x.parent_id === me.id && x.student_id === s.id)) return true;
+  if(me.phone && s.phone && String(s.phone).trim() === String(me.phone).trim()) return true;
+  if(me.full_name && s.guardian_name && String(s.guardian_name).trim() === String(me.full_name).trim()) return true;
+  return false;
+}
+
 function getScopedStudents(){
   const list = D.st || [];
   if(me && me.role === 'student'){
-    const own = list.filter(isCurrentStudentRecord);
-    return own.length ? own : [];
+    return list.filter(isCurrentStudentRecord);
+  }
+  if(me && me.role === 'parent'){
+    return list.filter(isLinkedParentStudentRecord);
   }
   return list;
 }
@@ -3043,6 +3056,10 @@ async function delClass(id){if(await delRec('classes',id))go('classes')}
 
 async function vMyStudy(){
   const [st,cl,sub,att,fin,br]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('attendance'),pull('finance'),pull('branches')]);
+  D.st=st;
+  if(navigator.onLine){
+    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
+  }
   if(!st.length)return `<div class="card"><h2>🎓 ${T('mystudy')}</h2><p class="sub" style="padding:10px 0">لم يُربط حسابك بسجل طالب بعد. تواصل مع إدارة المجمع.</p></div>`;
   const money=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
   return st.map(k=>{
