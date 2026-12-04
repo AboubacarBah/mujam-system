@@ -225,6 +225,30 @@ tr:nth-child(even) td{background:#f8fafc}
  .public-outcome .medal{margin:auto;grid-row:1}
  .public-bottom{flex-direction:column;text-align:center}
 }
+
+/* ---------- البث المباشر والدردشة الداخلية ---------- */
+.live-box{border:2px solid var(--p);border-radius:16px;padding:14px;background:#f8fafc;margin-bottom:12px}
+.live-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;border:1.5px solid var(--b);margin-top:10px}
+.live-frame iframe,.live-frame video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.chat-wrap{display:grid;grid-template-columns:280px 1fr;gap:12px;min-height:420px}
+@media(max-width:760px){.chat-wrap{grid-template-columns:1fr;min-height:auto}}
+.chat-side{border:1.5px solid var(--b);border-radius:14px;padding:10px;background:#f8fafc;max-height:460px;overflow-y:auto}
+.chat-peer{width:100%;text-align:start;background:#fff;color:#0f172a;border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin-bottom:6px;justify-content:space-between}
+.chat-peer.on{background:var(--ps);border-color:var(--pl);color:var(--p)}
+.chat-panel{border:1.5px solid var(--b);border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:420px}
+.chat-msgs{flex:1;overflow-y:auto;max-height:330px;padding:6px;display:flex;flex-direction:column;gap:8px;background:#f8fafc;border-radius:10px;border:1px solid var(--b);margin-bottom:10px}
+.msg-b{max-width:82%;padding:8px 12px;border-radius:12px;font-size:.82rem;line-height:1.55;word-break:break-word}
+.msg-me{align-self:flex-start;background:#064e3b;color:#fff;border-bottom-start-radius:3px}
+.msg-other{align-self:flex-end;background:#fff;color:#0f172a;border:1px solid var(--b);border-bottom-end-radius:3px}
+.msg-meta{font-size:.66rem;opacity:.78;margin-top:4px}
+.chat-form{display:flex;gap:8px;align-items:center}
+.chat-form input{margin:0;flex:1}
+
+
+/* ---------- نظام الإشعارات البريدية المجدولة ---------- */
+.alert-card{border:1.5px solid var(--b);border-radius:14px;padding:12px;background:#f8fafc;margin-bottom:10px}
+.alert-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+
 </style>
 </head>
 <body>
@@ -314,7 +338,31 @@ const I18N={
     no_subjects_cls:'لم تُسجَّل مواد لهذا الفصل بعد.',no_att_rec:'لا يوجد حضور مسجّل بعد.',no_pay_rec:'لا توجد مدفوعات مسجّلة.',
     total_paid:'المجموع المدفوع',last_abs_days:'آخر أيام الغياب',no_class_lbl:'بلا فصل',
     male_st_lbl:'طالب',female_st_lbl:'طالبة',no_branches_msg:'لا توجد فروع. اضغط «إضافة».',
-    add_class_first:'أضف فصلاً أولاً من صفحة الفصول.',no_subjects_yet:'لا توجد مواد لهذا الفصل.'
+    add_class_first:'أضف فصلاً أولاً من صفحة الفصول.',no_subjects_yet:'لا توجد مواد لهذا الفصل.',
+    live_class:'البث المباشر',chat:'الرسائل والدردشة',
+    live_title:'البث المباشر والدروس عن بُعد',
+    live_desc:'متابعة الدروس الحية والبث المباشر عند تعذر الحضور الميداني لأي ظرف طارئ أو انتخابي أو أمني.',
+    live_active:'البث مباشر الآن',live_inactive:'لا يوجد بث نشط حالياً',
+    live_add:'إعداد / تحديث بث مباشر',live_url_lbl:'رابط البث المباشر (YouTube / Jitsi / Zoom / رابط فيديو) *',
+    live_topic_lbl:'عنوان الدرس أو البث *',live_sec_lbl:'القسم المستهدف',
+    live_cls_lbl:'الفصل / الشعبة (اختياري)',live_open_ext:'فتح في نافذة مستقلة ↗',
+    chat_title:'المراسلة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب)',
+    chat_select_peer:'اختر محادثة أو شخصاً للتواصل',chat_type_msg:'اكتب رسالتك هنا...',
+    chat_send:'إرسال',chat_empty:'لا توجد رسائل بعد في هذه المحادثة. ابدأ بإرسال رسالة.',
+    email_alerts:'الإشعارات البريدية المجدولة',
+    alerts_title:'الإشعارات والتذكيرات عبر الإيميل (الأحد • الرسوم • التشجيع)',
+    alerts_desc:'إعداد وتخصيص وإرسال إشعارات كل يوم أحد للمدرسين والطلاب، وتذكير الرسوم الشهري، ورسائل تشجيع الطلاب عبر البريد الإلكتروني.',
+    sunday_reminder:'إشعار كل يوم أحد (الحضور المبكر والطلاب)',
+    monthly_fees:'تذكير شهري بدفع الرسوم الدراسية',
+    student_encouragement:'رسائل تشجيع ومتابعة للطلاب',
+    send_now:'إرسال الآن',edit_tpl:'تعديل القالب',
+    recipient_grp:'الفئة المستهدفة',
+    grp_teachers:'المدرسون والمدرسات',grp_students_parents:'الطلاب وأولياء الأمور',grp_all:'الجميع (مدرسون + طلاب + أولياء أمور)',
+    subj_lbl:'عنوان الرسالة *',body_lbl:'نص الرسالة *',
+    sent_count:'عدد المستلمين',last_sent:'آخر إرسال',never_sent:'لم يُرسل بعد',
+    queue_saved:'تمت جدولة/تسجيل الإشعار وإضافته لصندوق الإرسال بنجاح ✓',
+    recent_logs:'سجل الإشعارات المرسلة والمجدولة',
+    no_email_addr:'تنبيه: لا توجد عناوين بريد إلكتروني مسجّلة في الفئة المختارة بعد'
   },
   fr:{
     menu:'Menu',online:'En ligne',offline:'Hors ligne',motto:'Science - Travail - Progrès',
@@ -368,7 +416,31 @@ const I18N={
     no_subjects_cls:'Aucune matière enregistrée pour cette classe.',no_att_rec:'Aucune présence enregistrée.',no_pay_rec:'Aucun paiement enregistré.',
     total_paid:'Total payé',last_abs_days:'Derniers jours d’absence',no_class_lbl:'Sans classe',
     male_st_lbl:'Étudiant',female_st_lbl:'Étudiante',no_branches_msg:'Aucun centre trouvé. Cliquez sur « Ajouter ».',
-    add_class_first:'Ajoutez d’abord une classe dans la page Classes.',no_subjects_yet:'Aucune matière pour cette classe.'
+    add_class_first:'Ajoutez d’abord une classe dans la page Classes.',no_subjects_yet:'Aucune matière pour cette classe.',
+    live_class:'Cours en Direct',chat:'Messagerie & Chat',
+    live_title:'Diffusion en Direct & Cours à Distance',
+    live_desc:'Suivi des cours en direct lorsque la présence sur place est interrompue pour des raisons électorales, sécuritaires ou exceptionnelles.',
+    live_active:'En direct maintenant',live_inactive:'Aucun direct actif pour le moment',
+    live_add:'Configurer / Mettre à jour le direct',live_url_lbl:'Lien du direct (YouTube / Jitsi / Zoom / Vidéo) *',
+    live_topic_lbl:'Titre du cours ou de la diffusion *',live_sec_lbl:'Section cible',
+    live_cls_lbl:'Classe / Section (optionnel)',live_open_ext:'Ouvrir dans un nouvel onglet ↗',
+    chat_title:'Messagerie Interne (Direction & Enseignants avec Parents & Élèves)',
+    chat_select_peer:'Choisissez un contact pour discuter',chat_type_msg:'Écrivez votre message ici...',
+    chat_send:'Envoyer',chat_empty:'Aucun message dans cette conversation. Commencez à écrire.',
+    email_alerts:'Notifications Email Planifiées',
+    alerts_title:'Notifications & Rappels Email (Dimanche • Frais • Encouragement)',
+    alerts_desc:'Configurer et envoyer les rappels du dimanche aux enseignants et élèves, le rappel mensuel des frais et les messages d’encouragement par e-mail.',
+    sunday_reminder:'Rappel du dimanche (arrivée matinale & élèves)',
+    monthly_fees:'Rappel mensuel de paiement des frais',
+    student_encouragement:'Messages d’encouragement aux élèves',
+    send_now:'Envoyer maintenant',edit_tpl:'Modifier le modèle',
+    recipient_grp:'Groupe cible',
+    grp_teachers:'Enseignants',grp_students_parents:'Élèves et parents',grp_all:'Tous (enseignants, élèves et parents)',
+    subj_lbl:'Objet *',body_lbl:'Contenu du message *',
+    sent_count:'Destinataires',last_sent:'Dernier envoi',never_sent:'Jamais envoyé',
+    queue_saved:'Notification enregistrée et mise en file d’envoi avec succès ✓',
+    recent_logs:'Historique des notifications envoyées et planifiées',
+    no_email_addr:'Attention : aucune adresse e-mail trouvée pour ce groupe'
   },
   en:{
     menu:'Menu',online:'Online',offline:'Offline',motto:'Science - Work - Progress',
@@ -422,7 +494,31 @@ const I18N={
     no_subjects_cls:'No subjects recorded for this class yet.',no_att_rec:'No attendance recorded yet.',no_pay_rec:'No payments recorded yet.',
     total_paid:'Total Paid',last_abs_days:'Recent Absence Dates',no_class_lbl:'Unassigned',
     male_st_lbl:'Male Student',female_st_lbl:'Female Student',no_branches_msg:'No branches found. Click "Add New".',
-    add_class_first:'Add a class first from the Classes page.',no_subjects_yet:'No subjects for this class yet.'
+    add_class_first:'Add a class first from the Classes page.',no_subjects_yet:'No subjects for this class yet.',
+    live_class:'Live Class',chat:'Messages & Chat',
+    live_title:'Live Broadcast & Remote Classes',
+    live_desc:'Continue learning remotely via live broadcast when in-person classes are disrupted by elections, unrest, or emergencies.',
+    live_active:'Live Now',live_inactive:'No active stream right now',
+    live_add:'Set / Update Live Stream',live_url_lbl:'Live Stream URL (YouTube / Jitsi / Zoom / Video URL) *',
+    live_topic_lbl:'Class or Broadcast Title *',live_sec_lbl:'Target Section',
+    live_cls_lbl:'Class / Division (optional)',live_open_ext:'Open in New Tab ↗',
+    chat_title:'Internal Messaging (Management & Teachers with Parents & Students)',
+    chat_select_peer:'Select a contact to chat',chat_type_msg:'Type your message here...',
+    chat_send:'Send',chat_empty:'No messages yet in this chat. Send the first message.',
+    email_alerts:'Scheduled Email Alerts',
+    alerts_title:'Email Notifications & Reminders (Sunday • Fees • Encouragement)',
+    alerts_desc:'Configure and send Sunday early-arrival reminders, monthly tuition fee reminders, and student encouragement emails.',
+    sunday_reminder:'Every Sunday Reminder (Early Arrival & Students)',
+    monthly_fees:'Monthly Tuition Fee Reminder',
+    student_encouragement:'Student Encouragement Messages',
+    send_now:'Send Now',edit_tpl:'Edit Template',
+    recipient_grp:'Target Group',
+    grp_teachers:'Teachers & Staff',grp_students_parents:'Students & Parents',grp_all:'Everyone (Teachers, Students & Parents)',
+    subj_lbl:'Subject *',body_lbl:'Message Body *',
+    sent_count:'Recipients',last_sent:'Last Sent',never_sent:'Not sent yet',
+    queue_saved:'Alert saved and queued for delivery ✓',
+    recent_logs:'Sent & Scheduled Alert Logs',
+    no_email_addr:'Notice: No email addresses found for the selected recipient group'
   }
 };
 const T=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.ar[k]||k;
@@ -596,41 +692,41 @@ const WT=['general_manager','education_manager','branch_manager','teacher'];
 const WF=['general_manager','finance_manager','branch_manager'];
 const NAV_GROUPS={
   general_manager:[
-    {g:'g_main',items:[['dashboard','📊'],['homepage_admin','🌐'],['attendance','✅'],['prof_att','👨‍🏫']]},
+    {g:'g_main',items:[['dashboard','📊'],['homepage_admin','🌐'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['finance','💰'],['apps','📋'],['users','🔑'],['branches','🏢'],['me','⚙️']]}
+    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['apps','📋'],['users','🔑'],['branches','🏢'],['me','⚙️']]}
   ],
   education_manager:[
-    {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
+    {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
     {g:'g_fin',items:[['apps','📋'],['me','⚙️']]}
   ],
   branch_manager:[
-    {g:'g_main',items:[['dashboard','📊'],['attendance','✅'],['prof_att','👨‍🏫']]},
+    {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['finance','💰'],['me','⚙️']]}
+    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
   ],
   finance_manager:[
     {g:'g_main',items:[['dashboard','📊']]},
-    {g:'g_fin',items:[['finance','💰'],['me','⚙️']]},
+    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪']]}
   ],
   teacher:[
-    {g:'g_main',items:[['attendance','✅']]},
+    {g:'g_main',items:[['live_class','📡'],['chat','💬'],['attendance','✅']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
   student:[
-    {g:'g_main',items:[['mystudy','🎓']]},
+    {g:'g_main',items:[['mystudy','🎓'],['live_class','📡'],['chat','💬']]},
     {g:'g_edu',items:[['bulletins','📜'],['curriculum','📚'],['schedule','🗓️'],['honor','🏆']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
   parent:[
-    {g:'g_main',items:[['mystudy','🎓']]},
+    {g:'g_main',items:[['mystudy','🎓'],['live_class','📡'],['chat','💬']]},
     {g:'g_edu',items:[['bulletins','📜'],['schedule','🗓️'],['curriculum','📚']]},
     {g:'g_fin',items:[['me','⚙️']]}
   ],
@@ -1465,7 +1561,7 @@ async function boot(){
 async function checkSchema(){
   if(!navigator.onLine||!me||!W.includes(me.role)||window.__schemaChecked)return;
   window.__schemaChecked=1;
-  const checks=[['students','gender,matricule,age_group,global_id,section'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','teacher_id,teacher_name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['finance','kind'],['profiles','email,section']];
+  const checks=[['students','gender,matricule,age_group,global_id,section'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['subjects','teacher_id,teacher_name'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind'],['profiles','email,section']];
   const bad=[];
   for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);if(error)bad.push(t)}
   if(bad.length){
@@ -3218,6 +3314,357 @@ function buildPublicHomeHtml(isPreview){
 function openComplexHome(){
   $('#app').innerHTML=buildPublicHomeHtml(false);
   badge();
+}
+
+
+/* ---------- البث المباشر (Live Class) ---------- */
+function toLiveEmbedUrl(url){
+  const u=String(url||'').trim();
+  if(!u)return '';
+  const ytMatch=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/live\/)([A-Za-z0-9_-]{6,})/);
+  if(ytMatch)return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0`;
+  const vmMatch=u.match(/vimeo\.com\/(\d+)/);
+  if(vmMatch)return `https://player.vimeo.com/video/${vmMatch[1]}`;
+  return u;
+}
+
+async function vLiveClass(){
+  const [cl,lv]=await Promise.all([pull('classes'),pull('live_classes')]);
+  D.cl=cl;D.lv=lv;
+  const canManage=WT.includes(me.role);
+  const streams=(lv||[]).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
+
+  return `<div class="card">
+    <div class="card-h">
+      <h2>📡 ${T('live_title')}</h2>
+      <div class="toolbar np">
+        ${canManage?`<button class="y" onclick="editLiveStream(null)">+ ${T('live_add')}</button>`:''}
+      </div>
+    </div>
+    <p class="sub" style="margin-bottom:12px">${T('live_desc')}</p>
+    ${streams.length?streams.map(s=>{
+      const cls=(cl||[]).find(c=>c.id===s.class_id);
+      const secTxt=s.section==='women'?T('women_sec'):s.section==='men'?T('men_sec'):T('all_sec');
+      const embedUrl=toLiveEmbedUrl(s.stream_url);
+      const isDirectVideo=/\.(mp4|webm|m3u8)(\?.*)?$/i.test(String(s.stream_url||''));
+      const playerHtml=s.is_active!==false
+        ?(isDirectVideo
+            ?`<div class="live-frame"><video src="${esc(s.stream_url)}" controls playsinline></video></div>`
+            :`<div class="live-frame"><iframe src="${esc(embedUrl)}" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe></div>`)
+        :`<div class="sub" style="padding:10px;background:#f1f5f9;border-radius:10px;margin-top:8px">${T('live_inactive')}</div>`;
+      return `<div class="live-box">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+          <div>
+            <span class="badge ${s.is_active!==false?'':'gray'}">${s.is_active!==false?'🟢 '+T('live_active'):T('live_inactive')}</span>
+            <span class="badge i">${esc(secTxt)}</span>
+            ${cls?`<span class="badge n">${esc(cls.name)}</span>`:''}
+            <h3 style="margin:6px 0 2px;color:var(--p)">${esc(s.title||'')}</h3>
+            ${s.instructor_name?`<div class="sub">👨‍🏫 ${esc(s.instructor_name)}</div>`:''}
+          </div>
+          <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
+            ${s.stream_url?`<button type="button" class="s sm" onclick="window.open('${esc(s.stream_url)}','_blank')">${T('live_open_ext')}</button>`:''}
+            ${canManage?`<button type="button" class="o sm" onclick="editLiveStream('${s.id}')">✏️ ${T('edit')}</button>`:''}
+            ${canManage?`<button type="button" class="d sm" onclick="delLiveStream('${s.id}')">🗑️ ${T('del')}</button>`:''}
+          </div>
+        </div>
+        ${playerHtml}
+      </div>`;
+    }).join(''):`<div class="live-box"><p class="sub" style="text-align:center;margin:8px 0">${T('live_inactive')}</p></div>`}
+  </div>`;
+}
+
+function editLiveStream(id){
+  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const cur=id?(D.lv||[]).find(x=>x.id===id):{is_active:true,section:'all',instructor_name:me.full_name||''};
+  form(id?`✏️ ${T('live_add')}`:`📡 ${T('live_add')}`,[
+    {k:'title',l:T('live_topic_lbl'),v:(cur&&cur.title)||'',req:1},
+    {k:'stream_url',l:T('live_url_lbl'),v:(cur&&cur.stream_url)||'',req:1},
+    {k:'instructor_name',l:T('col_teacher'),v:(cur&&cur.instructor_name)||me.full_name||''},
+    {k:'section',l:T('live_sec_lbl'),o:[['all',T('all_sec')],['men',T('men_sec')],['women',T('women_sec')]],v:(cur&&cur.section)||'all'},
+    {k:'class_id',l:T('live_cls_lbl'),o:[['',T('none_opt')],...(D.cl||[]).map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
+    {k:'is_active',l:T('col_status'),o:[['true','🟢 '+T('live_active')],['false',T('live_inactive')]],v:String((cur&&cur.is_active)!==false)}
+  ],async v=>{
+    const row={
+      id:(cur&&cur.id)||crypto.randomUUID(),
+      title:v.title,
+      stream_url:v.stream_url,
+      instructor_name:v.instructor_name||me.full_name||'',
+      section:v.section||'all',
+      class_id:v.class_id||null,
+      is_active:v.is_active==='true',
+      created_by:me.id,
+      updated_at:new Date().toISOString()
+    };
+    D.lv=(D.lv||[]).filter(x=>x.id!==row.id).concat(row);
+    await save('live_classes',row);
+    notifyOp(T('saved_ok'),'ok');
+    go('live_class');
+  });
+}
+
+async function delLiveStream(id){
+  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
+  if(await delRec('live_classes',id)){D.lv=(D.lv||[]).filter(x=>x.id!==id);go('live_class')}
+}
+
+/* ---------- الدردشة الداخلية (المدير والمعلم مع أولياء الأمور والطلاب) ---------- */
+let activeChatPeerId=LS('activeChatPeerId')||'';
+
+async function vChat(){
+  const [pf,msgs]=await Promise.all([pull('profiles'),pull('messages')]);
+  D.pf=pf;D.msgs=msgs;
+  const isStaff=WT.includes(me.role);
+  const peers=(pf||[]).filter(p=>{
+    if(p.id===me.id||p.status!=='active')return false;
+    if(isStaff)return ['student','parent','teacher','general_manager','education_manager','branch_manager'].includes(p.role);
+    return ['general_manager','education_manager','branch_manager','teacher'].includes(p.role);
+  });
+  if(!activeChatPeerId||!peers.some(p=>p.id===activeChatPeerId)){
+    activeChatPeerId=(peers[0]&&peers[0].id)||'';
+    setLS('activeChatPeerId',activeChatPeerId);
+  }
+  const selectedPeer=peers.find(p=>p.id===activeChatPeerId)||null;
+  const thread=(msgs||[]).filter(m=>
+    (m.sender_id===me.id&&m.receiver_id===activeChatPeerId)||
+    (m.sender_id===activeChatPeerId&&m.receiver_id===me.id)
+  ).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+
+  return `<div class="card">
+    <div class="card-h"><h2>💬 ${T('chat_title')}</h2></div>
+    <div class="chat-wrap">
+      <div class="chat-side">
+        <div class="sub" style="font-weight:800;margin-bottom:8px">${T('chat_select_peer')} (${peers.length})</div>
+        ${peers.length?peers.map(p=>{
+          const unread=(msgs||[]).filter(m=>m.sender_id===p.id&&m.receiver_id===me.id&&!m.read_at).length;
+          return `<button type="button" class="chat-peer ${p.id===activeChatPeerId?'on':''}" onclick="selectChatPeer('${p.id}')">
+            <span><b>${esc(p.full_name||p.email||'—')}</b><div class="sub">${roleLabel(p.role)}</div></span>
+            ${unread?`<span class="badge r">${unread}</span>`:''}
+          </button>`;
+        }).join(''):'<p class="sub">—</p>'}
+      </div>
+      <div class="chat-panel">
+        <div style="border-bottom:1px solid var(--b);padding-bottom:8px;margin-bottom:8px">
+          <b>${selectedPeer?esc(selectedPeer.full_name||selectedPeer.email):T('chat_select_peer')}</b>
+          ${selectedPeer?`<span class="badge i" style="margin-inline-start:6px">${roleLabel(selectedPeer.role)}</span>`:''}
+        </div>
+        <div class="chat-msgs" id="chatMsgsBox">
+          ${thread.length?thread.map(m=>{
+            const mine=m.sender_id===me.id;
+            return `<div class="msg-b ${mine?'msg-me':'msg-other'}">
+              <div>${esc(m.body||'')}</div>
+              <div class="msg-meta">${mine?esc(me.full_name||''):esc((selectedPeer&&selectedPeer.full_name)||'')} • ${esc(String(m.created_at||'').replace('T',' ').slice(0,16))}</div>
+            </div>`;
+          }).join(''):`<p class="sub" style="text-align:center;margin:auto">${T('chat_empty')}</p>`}
+        </div>
+        ${selectedPeer?`<form class="chat-form" onsubmit="event.preventDefault();sendChatMessage()">
+          <input id="chatInput" type="text" placeholder="${T('chat_type_msg')}" autocomplete="off">
+          <button type="submit">➤ ${T('chat_send')}</button>
+        </form>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function selectChatPeer(pid){
+  activeChatPeerId=pid;
+  setLS('activeChatPeerId',pid);
+  go('chat');
+}
+
+async function sendChatMessage(){
+  const inp=$('#chatInput');
+  if(!inp||!activeChatPeerId)return;
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const row={
+    id:crypto.randomUUID(),
+    sender_id:me.id,
+    receiver_id:activeChatPeerId,
+    body:txt,
+    created_at:new Date().toISOString()
+  };
+  D.msgs=(D.msgs||[]).concat(row);
+  inp.value='';
+  await save('messages',row);
+  go('chat');
+}
+
+
+/* ---------- الإشعارات المجدولة عبر الإيميل (الأحد • الرسوم • التشجيع) ---------- */
+const DEFAULT_EMAIL_RULES=[
+  {
+    id:'rule_sunday_early',
+    schedule_type:'weekly_sunday',
+    target_group:'all',
+    enabled:true,
+    subject_ar:'تذكير يوم الأحد: الحضور المبكر والاستعداد للدراسة',
+    body_ar:'السلام عليكم ورحمة الله وبركاته، نذكّركم ببداية الأسبوع الدراسي يوم الأحد، وندعو المدرسين إلى الحضور المبكر والطلاب إلى الانتظام (أو متابعة البث المباشر في المنصة عند تعذر الحضور الميداني).',
+    subject_fr:'Rappel du dimanche : arrivée matinale et reprise des cours',
+    body_fr:'Bonjour, nous vous rappelons la reprise de la semaine scolaire ce dimanche. Merci aux enseignants pour l’arrivée matinale et aux élèves pour leur assiduité (ou le suivi en direct sur la plateforme).',
+    subject_en:'Sunday Reminder: Early Arrival & Weekly Classes',
+    body_en:'Hello, a reminder that the school week starts on Sunday. Teachers are reminded of early arrival and students of punctuality (or joining the live class on the platform if in-person attendance is interrupted).'
+  },
+  {
+    id:'rule_monthly_fees',
+    schedule_type:'monthly_fees',
+    target_group:'students_parents',
+    enabled:true,
+    subject_ar:'تذكير شهري بدفع الرسوم الدراسية ومراجعة الإيصالات',
+    body_ar:'السلام عليكم ورحمة الله وبركاته، نذكّركم بموعد سداد الرسوم الدراسية الشهرية للمجمع، ويمكنكم مراجعة كشف المدفوعات والإيصالات داخل حسابكم على المنصة.',
+    subject_fr:'Rappel mensuel : paiement des frais de scolarité',
+    body_fr:'Bonjour, ceci est un rappel mensuel concernant le règlement des frais de scolarité. Vous pouvez consulter vos paiements et reçus sur la plateforme.',
+    subject_en:'Monthly Reminder: Tuition Fee Payment',
+    body_en:'Hello, this is a monthly reminder regarding tuition fee payments. You can check your payment records and receipts inside the platform.'
+  },
+  {
+    id:'rule_encouragement',
+    schedule_type:'encouragement',
+    target_group:'students_parents',
+    enabled:true,
+    subject_ar:'رسالة تشجيع ومتابعة: استمر في طلب العلم ولا تتوقف',
+    body_ar:'أبناءنا وبناتنا الطلاب والطالبات، العلم نور لا ينقطع؛ واصلوا اجتهادكم ومراجعتكم لدروسكم في القرآن واللغة العربية والعلوم الشرعية، فثمرة العلم باقية بإذن الله.',
+    subject_fr:'Message d’encouragement : poursuivez votre chemin vers le savoir',
+    body_fr:'Chers élèves, la recherche du savoir est un chemin continu. Poursuivez vos efforts et vos révisions ; la science utile porte toujours ses fruits.',
+    subject_en:'Encouragement Message: Keep Moving Forward in Learning',
+    body_en:'Dear students, seeking knowledge is a lifelong journey. Keep up your study and revision; beneficial knowledge always bears fruit.'
+  }
+];
+
+function getRecipientEmails(targetGroup){
+  const emails=new Set();
+  const pfList=D.pf||[];
+  const stList=D.st||[];
+  if(targetGroup==='teachers'||targetGroup==='all'){
+    pfList.filter(p=>p.role==='teacher'&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
+  }
+  if(targetGroup==='students_parents'||targetGroup==='all'){
+    pfList.filter(p=>['student','parent'].includes(p.role)&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
+    stList.filter(s=>s.email).forEach(s=>emails.add(String(s.email).trim().toLowerCase()));
+  }
+  return Array.from(emails);
+}
+
+function getRuleTitle(r){
+  if(r.schedule_type==='weekly_sunday')return T('sunday_reminder');
+  if(r.schedule_type==='monthly_fees')return T('monthly_fees');
+  return T('student_encouragement');
+}
+
+function getTargetLabel(grp){
+  if(grp==='teachers')return T('grp_teachers');
+  if(grp==='students_parents')return T('grp_students_parents');
+  return T('grp_all');
+}
+
+async function vEmailAlerts(){
+  if(!W.includes(me.role))return `<div class="card"><h2>${T('no_perm')}</h2></div>`;
+  const [pf,st,rulesRows,logsRows]=await Promise.all([
+    pull('profiles'),
+    pull('students'),
+    pull('email_schedules'),
+    pull('email_logs')
+  ]);
+  D.pf=pf;D.st=st;
+  const rules=(rulesRows&&rulesRows.length)?rulesRows:DEFAULT_EMAIL_RULES.slice();
+  D.emailRules=rules;
+  const logs=(logsRows||[]).slice().sort((a,b)=>String(b.sent_at||b.created_at||'').localeCompare(String(a.sent_at||a.created_at||'')));
+
+  return `<div class="card">
+    <div class="card-h"><h2>📧 ${T('alerts_title')}</h2></div>
+    <p class="sub" style="margin-bottom:12px">${T('alerts_desc')}</p>
+    ${rules.map(r=>{
+      const subj=getLocalizedField(r,'subject')||r.subject_ar||r.subject_fr||r.subject_en||'';
+      const body=getLocalizedField(r,'body')||r.body_ar||r.body_fr||r.body_en||'';
+      const recCount=getRecipientEmails(r.target_group||'all').length;
+      const lastLog=logs.find(x=>x.rule_id===r.id||x.schedule_type===r.schedule_type);
+      return `<div class="alert-card">
+        <div class="alert-head">
+          <div>
+            <b>${esc(getRuleTitle(r))}</b>
+            <span class="badge i">${esc(getTargetLabel(r.target_group||'all'))}</span>
+            <span class="badge gray">${T('sent_count')}: ${recCount}</span>
+          </div>
+          <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="o sm" onclick="editEmailRule('${r.id}')">✏️ ${T('edit_tpl')}</button>
+            <button type="button" class="y sm" onclick="triggerEmailRuleNow('${r.id}')">📨 ${T('send_now')}</button>
+          </div>
+        </div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--navy)">${esc(subj)}</div>
+        <div class="sub" style="margin-top:4px">${esc(body)}</div>
+        <div class="sub" style="margin-top:6px">${T('last_sent')}: <b>${lastLog?esc(String(lastLog.sent_at||lastLog.created_at||'').replace('T',' ').slice(0,16)):T('never_sent')}</b></div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>🗂️ ${T('recent_logs')} (${logs.length})</h2></div>
+    ${logs.length?tbl(
+      ['#',T('col_type'),T('subj_lbl').replace(' *',''),T('sent_count'),T('col_date')],
+      logs.slice(0,25).map((lg,i)=>[
+        i+1,
+        esc(lg.schedule_type||'-'),
+        `<b>${esc(lg.subject||'')}</b>`,
+        Number(lg.recipients_count||0),
+        esc(String(lg.sent_at||lg.created_at||'').replace('T',' ').slice(0,16))
+      ])
+    ):'<p class="sub">—</p>'}
+  </div>`;
+}
+
+function editEmailRule(ruleId){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const rules=(D.emailRules&&D.emailRules.length)?D.emailRules:DEFAULT_EMAIL_RULES;
+  const r=rules.find(x=>x.id===ruleId);
+  if(!r)return;
+  form(`✏️ ${T('edit_tpl')} — ${esc(getRuleTitle(r))}`,[
+    {k:'target_group',l:T('recipient_grp'),o:[['all',T('grp_all')],['teachers',T('grp_teachers')],['students_parents',T('grp_students_parents')]],v:r.target_group||'all'},
+    {k:'subject_ar',l:'العنوان (عربي) *',v:r.subject_ar||'',req:1},
+    {k:'body_ar',l:'النص (عربي) *',t:'textarea',v:r.body_ar||'',req:1},
+    {k:'subject_fr',l:'Objet (FR)',v:r.subject_fr||''},
+    {k:'body_fr',l:'Message (FR)',t:'textarea',v:r.body_fr||''},
+    {k:'subject_en',l:'Subject (EN)',v:r.subject_en||''},
+    {k:'body_en',l:'Message (EN)',t:'textarea',v:r.body_en||''}
+  ],async v=>{
+    const updated=Object.assign({},r,{
+      target_group:v.target_group,
+      subject_ar:v.subject_ar,
+      body_ar:v.body_ar,
+      subject_fr:v.subject_fr||v.subject_ar,
+      body_fr:v.body_fr||v.body_ar,
+      subject_en:v.subject_en||v.subject_ar,
+      body_en:v.body_en||v.body_ar
+    });
+    D.emailRules=rules.map(x=>x.id===r.id?updated:x);
+    await save('email_schedules',updated);
+    notifyOp(T('saved_ok'),'ok');
+    go('email_alerts');
+  });
+}
+
+async function triggerEmailRuleNow(ruleId){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const rules=(D.emailRules&&D.emailRules.length)?D.emailRules:DEFAULT_EMAIL_RULES;
+  const r=rules.find(x=>x.id===ruleId);
+  if(!r)return;
+  const recipients=getRecipientEmails(r.target_group||'all');
+  if(!recipients.length)return notifyOp(T('no_email_addr'),'warn');
+  const subj=getLocalizedField(r,'subject')||r.subject_ar||r.subject_fr||r.subject_en||'';
+  const body=getLocalizedField(r,'body')||r.body_ar||r.body_fr||r.body_en||'';
+  const logRow={
+    id:crypto.randomUUID(),
+    rule_id:r.id,
+    schedule_type:r.schedule_type,
+    target_group:r.target_group||'all',
+    subject:subj,
+    body:body,
+    recipients_count:recipients.length,
+    recipients_sample:recipients.slice(0,50),
+    created_by:me.id,
+    sent_at:new Date().toISOString()
+  };
+  await save('email_logs',logRow);
+  notifyOp(`${T('queue_saved')} (${recipients.length})`,'ok');
+  go('email_alerts');
 }
 
 const V={dashboard:vDashboard,homepage_admin:vHomepageAdmin,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
