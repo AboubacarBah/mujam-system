@@ -2967,14 +2967,16 @@ async function signPhotos(){
 async function vBulletins(){
   const [st,cl,sub,gr,att]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;
+  const term1Lbl=LANG==='fr'?'Semestre 1':LANG==='en'?'Semester 1':'الفصل الأول';
+  const term2Lbl=LANG==='fr'?'Semestre 2':LANG==='en'?'Semester 2':'الفصل الثاني';
   return `<div class="card"><div class="card-h"><h2>📜 ${T('bulletins')}</h2>
   <div class="toolbar np"><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('selStudent="";drawBulletin()')}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <div><select id="bulStSel" onchange="selStudent=this.value;setLS('selStudent',selStudent);drawBulletin()"></select></div>
     <div><select onchange="selTerm=this.value;setLS('selTerm',selTerm);drawBulletin()">
-      <option value="term1" ${selTerm==='term1'?'selected':''}>Semestre 1 / الفصل الأول</option>
-      <option value="term2" ${selTerm==='term2'?'selected':''}>Semestre 2 / الفصل الثاني</option>
+      <option value="term1" ${selTerm==='term1'?'selected':''}>${term1Lbl}</option>
+      <option value="term2" ${selTerm==='term2'?'selected':''}>${term2Lbl}</option>
     </select></div>
   </div></div><div id="bulArea"></div></div>`;
 }
@@ -2994,6 +2996,7 @@ function drawBulletin(){
   let tot=0,maxTot=0;
   const isStaff=WT.includes(me.role);
   let hasUnapproved=false;
+  const pendLbl=LANG==='fr'?'En attente':LANG==='en'?'Pending':'قيد الاعتماد';
   const rows=subs.map((sbj,i)=>{
     const g=D.gr.find(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===st.id&&x.subject_name===sbj.name);
     const approved=isGradeApproved(g);
@@ -3002,43 +3005,84 @@ function drawBulletin(){
     const sc=canShow?Number(g.score):null;
     const mx=Number(sbj.max_score||20);maxTot+=mx;if(sc!=null)tot+=sc;
     const pct=sc!=null?Math.round(sc/mx*100):0;
-    const statusTxt=(g&&g.score!=null&&!approved)?' <span class="badge w">قيد الاعتماد</span>':'';
-    return [i+1,`<b>${esc(sbj.name)}</b>${statusTxt}`,mx,sc!=null?`<b>${sc}</b>`:'-',sc!=null?estGrade(pct)[0]:'-'];
+    const statusTxt=(g&&g.score!=null&&!approved)?` <span class="badge w">${pendLbl}</span>`:'';
+    return [i+1,`<b>${esc(tAcademic(sbj.name))}</b>${statusTxt}`,mx,sc!=null?`<b>${sc}</b>`:'-',sc!=null?estGrade(pct)[0]:'-'];
   });
   const avgPct=maxTot?Math.round(tot/maxTot*100):0;
   const absStats=calcStudentAbsenceStats(st.id);
   const absences=absStats.absent;
-  const bulNotice=(hasUnapproved&&!isStaff)?`<div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:8px 10px;border-radius:8px;font-size:.8rem;font-weight:700;margin-bottom:8px">⏳ بعض الدرجات ما زالت قيد المراجعة والاعتماد من الإدارة، وستظهر هنا فور اعتمادها.</div>`:'';
-  const bulAbsWarn=absStats.critical?`<div style="background:#fee2e2;border:1.5px solid #dc2626;color:#991b1b;padding:9px 11px;border-radius:8px;font-size:.82rem;font-weight:800;margin-bottom:8px">⚠️ تحذير هام: بلغت نسبة غياب الطالب ${absStats.pct}% (${absStats.absent} من أصل ${absStats.total} حصة) — تجاوزت الحد المسموح (30%).</div>`:'';
+
+  const LBL={
+    ar:{
+      sheetTitle:'كشف الدرجات',
+      term1:'الفصل الأول',term2:'الفصل الثاني',
+      matricule:'الرقم التسجيلي',name:'الاسم الكامل',sex:'الجنس',male:'ذكر',female:'أنثى',
+      cls:'الفصل',parents:'الوالدان',address:'العنوان',globalId:'المعرّف الموحد',absences:'الغيابات',
+      total:'المجموع',avg:'المعدل',mention:'التقدير',dir:'الإدارة التعليمية',dirVal:'أمين التعليم',
+      unapprovedNotice:'⏳ بعض الدرجات ما زالت قيد المراجعة والاعتماد من الإدارة، وستظهر هنا فور اعتمادها.',
+      absWarn:`⚠️ تحذير هام: بلغت نسبة غياب الطالب ${absStats.pct}% (${absStats.absent} من أصل ${absStats.total} حصة) — تجاوزت الحد المسموح (30%).`
+    },
+    fr:{
+      sheetTitle:'Bulletin de Notes',
+      term1:'Semestre 1',term2:'Semestre 2',
+      matricule:'Matricule',name:'Nom complet',sex:'Sexe',male:'Masculin',female:'Féminin',
+      cls:'Classe',parents:'Parents',address:'Adresse',globalId:'Identifiant global',absences:'Absences',
+      total:'Total',avg:'Moyenne',mention:'Mention',dir:'Direction',dirVal:'Directeur Pédagogique',
+      unapprovedNotice:'⏳ Certaines notes sont en cours de validation par l’administration et apparaîtront après approbation.',
+      absWarn:`⚠️ Attention : le taux d’absence de l’élève a atteint ${absStats.pct}% (${absStats.absent} sur ${absStats.total} séances), dépassant le seuil de 30%.`
+    },
+    en:{
+      sheetTitle:'Report Card',
+      term1:'Term 1',term2:'Term 2',
+      matricule:'Matricule',name:'Full Name',sex:'Gender',male:'Male',female:'Female',
+      cls:'Class',parents:'Parents',address:'Address',globalId:'Global ID',absences:'Absences',
+      total:'Total',avg:'Average',mention:'Grade',dir:'Administration',dirVal:'Education Director',
+      unapprovedNotice:'⏳ Some grades are pending administrative approval and will appear once approved.',
+      absWarn:`⚠️ Warning: Student absence rate reached ${absStats.pct}% (${absStats.absent} of ${absStats.total} sessions), exceeding the 30% limit.`
+    }
+  }[LANG]||{
+    sheetTitle:'كشف الدرجات',
+    term1:'الفصل الأول',term2:'الفصل الثاني',
+    matricule:'الرقم التسجيلي',name:'الاسم الكامل',sex:'الجنس',male:'ذكر',female:'أنثى',
+    cls:'الفصل',parents:'الوالدان',address:'العنوان',globalId:'المعرّف الموحد',absences:'الغيابات',
+    total:'المجموع',avg:'المعدل',mention:'التقدير',dir:'الإدارة التعليمية',dirVal:'أمين التعليم',
+    unapprovedNotice:'⏳ بعض الدرجات ما زالت قيد المراجعة والاعتماد من الإدارة، وستظهر هنا فور اعتمادها.',
+    absWarn:`⚠️ تحذير هام: بلغت نسبة غياب الطالب ${absStats.pct}% (${absStats.absent} من أصل ${absStats.total} حصة) — تجاوزت الحد المسموح (30%).`
+  };
+
+  const bulNotice=(hasUnapproved&&!isStaff)?`<div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:8px 10px;border-radius:8px;font-size:.8rem;font-weight:700;margin-bottom:8px">${LBL.unapprovedNotice}</div>`:'';
+  const bulAbsWarn=absStats.critical?`<div style="background:#fee2e2;border:1.5px solid #dc2626;color:#991b1b;padding:9px 11px;border-radius:8px;font-size:.82rem;font-weight:800;margin-bottom:8px">${LBL.absWarn}</div>`:'';
+  const sexVal=st.gender==='female'?LBL.female:LBL.male;
+  const termVal=selTerm==='term1'?LBL.term1:LBL.term2;
+
   $('#bulArea').innerHTML=`${bulNotice}${bulAbsWarn}<div class="bul-box">
     <div class="bul-top">
-      <div><b style="color:#064e3b">جمهورية غينيا</b><div style="font-size:11px;color:#b45309;font-weight:700">عمل - عدالة - تضامن</div></div>
+      <div><b style="color:#064e3b">${T('rep_name')}</b><div style="font-size:11px;color:#b45309;font-weight:700">${T('rep_motto')}</div></div>
       <div class="print-logo-wrap">${renderLogo()}</div>
       <div><b style="color:#1e3a8a">${esc(orgTitle())}</b><div style="font-size:11px;color:#064e3b;font-weight:700">${T('motto')}</div></div>
     </div>
     <div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:var(--navy)">
-      Bulletin de Notes • 2026 - 2027 • ${selTerm==='term1'?'Semestre 1 / الفصل الأول':'Semestre 2 / الفصل الثاني'}
+      ${LBL.sheetTitle} • 2026 - 2027 • ${termVal}
     </div>
     <div class="bul-meta">
-      <div><span class="sub">Matricule:</span> <b>${esc(st.matricule||'-')}</b></div>
-      <div><span class="sub">${T('name')}:</span> <b>${esc(st.name)}</b></div>
-      <div><span class="sub">Sexe:</span> <b>${st.gender==='female'?'F':'M'}</b></div>
-      <div><span class="sub">Classe:</span> <b>${esc(cls.name)}</b></div>
-      <div><span class="sub">Parents:</span> <b>${esc(st.father_name||'-')} / ${esc(st.mother_name||'-')}</b></div>
-      <div><span class="sub">Adresse:</span> <b>${esc(st.neighborhood||'-')}</b></div>
-      <div><span class="sub">Global ID:</span> <b>${esc(st.global_id||'-')}</b></div>
-      <div><span class="sub">Absences:</span> <b>${absences}</b></div>
+      <div><span class="sub">${LBL.matricule}:</span> <b>${esc(st.matricule||'-')}</b></div>
+      <div><span class="sub">${LBL.name}:</span> <b>${esc(st.name)}</b></div>
+      <div><span class="sub">${LBL.sex}:</span> <b>${sexVal}</b></div>
+      <div><span class="sub">${LBL.cls}:</span> <b>${esc(tSchedCol(cls.name||'-'))}</b></div>
+      <div><span class="sub">${LBL.parents}:</span> <b>${esc(st.father_name||'-')} / ${esc(st.mother_name||'-')}</b></div>
+      <div><span class="sub">${LBL.address}:</span> <b>${esc(st.neighborhood||'-')}</b></div>
+      <div><span class="sub">${LBL.globalId}:</span> <b>${esc(st.global_id||'-')}</b></div>
+      <div><span class="sub">${LBL.absences}:</span> <b>${absences}</b></div>
     </div>
     ${tbl(['#',T('col_subj'),T('col_max'),T('col_note'),T('col_mention')],rows)}
     <div class="bul-meta" style="margin-top:10px;background:#ecfdf5;border-color:#047857">
-      <div><span class="sub">Total:</span> <b>${tot} / ${maxTot}</b></div>
-      <div><span class="sub">Moyenne:</span> <b>${avgPct}%</b></div>
-      <div><span class="sub">Mention:</span> <b>${estGrade(avgPct)[0]}</b></div>
-      <div><span class="sub">Direction:</span> <b>أمين التعليم</b></div>
+      <div><span class="sub">${LBL.total}:</span> <b>${tot} / ${maxTot}</b></div>
+      <div><span class="sub">${LBL.avg}:</span> <b>${avgPct}%</b></div>
+      <div><span class="sub">${LBL.mention}:</span> <b>${estGrade(avgPct)[0]}</b></div>
+      <div><span class="sub">${LBL.dir}:</span> <b>${LBL.dirVal}</b></div>
     </div>
   </div>`;
 }
-
 /* ---------- لوحة الشرف والسلوك ---------- */
 let HONOR_NOTES=LS('honor_notes')||{};
 async function vHonor(){
