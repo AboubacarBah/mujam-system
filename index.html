@@ -1543,8 +1543,14 @@ function loginView(mode){
     <label>تأكيد كلمة المرور</label><input id="npw2" type="password" autocomplete="new-password">
     <button style="width:100%;justify-content:center" onclick="doUpdatePass()">✓ حفظ كلمة المرور</button>`;
   }
+  const lBack = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
+  const lRef = LANG==='fr'?'Actualiser':LANG==='en'?'Refresh':'تحديث';
   $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
-  <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select></div></header>
+  <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+    <button type="button" class="o sm" style="padding:5px 8px;font-size:.72rem;font-weight:800" onclick="handleGlobalBack()">↩ ${lBack}</button>
+    <button type="button" class="s sm" style="padding:5px 8px;font-size:.72rem;font-weight:800" onclick="handleGlobalRefresh()">🔄 ${lRef}</button>
+    <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select>
+  </div></div></header>
   <main><div class="card login">${body}</div></main>`;
 }
 async function doLogin(){
@@ -1650,9 +1656,10 @@ async function boot(){
 
   const groups=NAV_GROUPS[me.role]||NAV_GROUPS.pending;
   const firstScreen=groups[0].items[0][0];
+  const canSeeReports = ['general_manager','education_manager','finance_manager'].includes(me.role);
   const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
   const dropHtml=groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${T(k)}</span></button>`).join('')).join('')+
-  (['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<div class="nav-grp">📊 ${reportsLabel}</div>
+  (canSeeReports?`<div class="nav-grp">📊 ${reportsLabel}</div>
    <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
   (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
    <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
@@ -1663,11 +1670,17 @@ async function boot(){
     ?`<select class="lang-sel" onchange="setActiveBranchId(this.value);go(screen||'dashboard')">${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`
     :(activeBr?`<span class="bd">${esc(activeBr.name)}</span>`:'');
 
+  const backTxt = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
+  const refTxt = LANG==='fr'?'Actualiser':LANG==='en'?'Refresh':'تحديث';
   $('#app').innerHTML=`<header>
     <div class="h-top">
       <div class="logo-box">${renderLogo()}</div>
       <div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
-      <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
+      <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+        <button type="button" class="o sm" style="padding:6px 8px;font-size:.75rem;font-weight:800;white-space:nowrap" onclick="handleGlobalBack()" title="${backTxt}">↩ ${backTxt}</button>
+        <button type="button" class="s sm" style="padding:6px 8px;font-size:.75rem;font-weight:800;white-space:nowrap" onclick="handleGlobalRefresh()" title="${refTxt}">🔄 ${refTxt}</button>
+        <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
+      </div>
     </div>
     <div class="h-sub">
       <span class="role-tag">${T('motto')} • ${roleLabel(me.role)}</span>
@@ -1702,8 +1715,46 @@ async function checkSchema(){
   }
 }
 
-async function go(s){
+const BRANCH_RESTRICTED_SCREENS=['branches','users','homepage_admin'];
+let navHistory=[];
+function pushNavHistory(s){
+  if(!s)return;
+  if(!navHistory.length||navHistory[navHistory.length-1]!==s){
+    navHistory.push(s);
+    if(navHistory.length>40)navHistory.shift();
+  }
+}
+function handleGlobalBack(){
+  closeNav();
+  if(me&&navHistory.length>1){
+    navHistory.pop();
+    const prev=navHistory[navHistory.length-1];
+    if(prev){go(prev,true);return;}
+  }
+  if(window.history.length>1){
+    window.history.back();
+  }else if(me){
+    const groups=NAV_GROUPS[me.role]||NAV_GROUPS.pending;
+    go(groups[0].items[0][0],true);
+  }else{
+    openComplexHome();
+  }
+}
+function handleGlobalRefresh(){
+  closeNav();
+  if(me&&screen){
+    go(screen,true);
+  }else{
+    boot();
+  }
+}
+
+async function go(s, skipHistory){
   if(s==='homepage_admin'&&(!me||me.role!=='general_manager'))return notifyOp(T('no_perm'),'err');
+  if(me&&me.role==='branch_manager'&&BRANCH_RESTRICTED_SCREENS.includes(s)){
+    return notifyOp(T('no_perm'),'err');
+  }
+  if(!skipHistory)pushNavHistory(s);
   screen=s;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('on',b.id==='n_'+s));
   const m=$('#main');m.innerHTML='<p class="sub" style="text-align:center;padding:24px">…</p>';
   try{
@@ -3622,15 +3673,35 @@ function editBranch(id){
 }
 async function delBranch(id){if(await delRec('branches',id))go('branches')}
 
-/* ---------- المواد الدراسية ---------- */
+/* ---------- المواد الدراسية (معزولة بالكامل حسب الفرع) ---------- */
+function getScopedSubjects(){
+  const list=D.sub||[];
+  const bid=getActiveBranchId();
+  const brClsIds=new Set((D.cl||[]).filter(c=>!bid||String(c.branch_id)===String(bid)).map(c=>String(c.id)));
+  if(!bid)return list;
+  return list.filter(x=>{
+    if(x.branch_id)return String(x.branch_id)===String(bid);
+    if(x.class_id)return brClsIds.has(String(x.class_id));
+    return false;
+  });
+}
+function canManageBranchSubject(x){
+  if(!me||!WT.includes(me.role))return false;
+  if(me.role==='general_manager'||me.role==='education_manager')return true;
+  const bid=getActiveBranchId();
+  if(!bid)return false;
+  if(x&&x.branch_id)return String(x.branch_id)===String(bid);
+  const brClsIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
+  if(x&&x.class_id)return brClsIds.has(String(x.class_id));
+  return me.role==='branch_manager';
+}
 async function vSubjects(){
   const [cl,sub,pf]=await Promise.all([pull('classes'),pull('subjects'),pull('profiles')]);D.cl=cl;D.sub=sub;D.pf=pf;
-  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${W.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${WT.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawSubjects()')}</div><div id="subArea"></div></div>`;
 }
 function drawSubjects(){
   const clsList=getScopedClasses();
-  const canW=W.includes(me.role);
   const tn=(id,tname)=>{
     const p=(D.pf||[]).find(x=>x.id===id);
     if(p)return esc(p.full_name);
@@ -3638,19 +3709,7 @@ function drawSubjects(){
     return id?'✔':'<span class="sub">— غير محدد —</span>';
   };
   if(!clsList||!clsList.length){
-    const allSubs=(D.sub||[]);
-    if(allSubs.length){
-      $('#subArea').innerHTML=`<div class="pt">${printHead(T('subjects'))}</div>`+tbl(
-        [T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],
-        allSubs.map(x=>{
-          const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id,x.teacher_name)];
-          if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
-          return r;
-        })
-      );
-      return;
-    }
-    $('#subArea').innerHTML=`<p class="sub">${T('add_class_first')}</p>`;
+    $('#subArea').innerHTML=`<p class="sub" style="padding:14px 0">${T('add_class_first')}</p>`;
     return;
   }
   if(!selClass||!clsList.some(c=>c.id===selClass)){
@@ -3659,31 +3718,50 @@ function drawSubjects(){
   }
   const curCls=clsList.find(c=>c.id===selClass)||{};
   const printTitle=T('subjects')+(curCls.name?' — '+esc(curCls.name):'');
-  const rows=(D.sub||[]).filter(x=>x.class_id===selClass);
+  const rows=getScopedSubjects().filter(x=>String(x.class_id)===String(selClass));
+  const anyW=WT.includes(me.role)&&rows.some(canManageBranchSubject);
   $('#subArea').innerHTML=`<div class="pt">${printHead(printTitle)}</div>`+(rows.length?tbl(
-    [T('col_subj'),T('col_max'),T('col_teacher'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],
+    [T('col_subj'),T('col_max'),T('col_teacher'),...(anyW?[`<span class="np">${T('col_actions')}</span>`]:[])],
     rows.map(x=>{
       const r=[`<b>${esc(x.name)}</b>`,x.max_score||20,tn(x.teacher_id,x.teacher_name)];
-      if(canW)r.push(`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`);
+      if(anyW)r.push(canManageBranchSubject(x)?`<span class="np"><button class="o sm" onclick="editSubject('${x.id}')">✏️</button> <button class="d sm" onclick="delSubject('${x.id}')">🗑️</button></span>`:'<span class="sub">—</span>');
       return r;
     })
   ):`<p class="sub" style="padding:14px 0">${T('no_subjects_yet')}</p>`);
 }
 function editSubject(id){
-  const x=id?D.sub.find(y=>y.id===id):{},teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
+  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const x=id?(D.sub||[]).find(y=>y.id===id):{};
+  if(id&&!canManageBranchSubject(x))return notifyOp(T('no_perm'),'err');
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
   const clsList=getScopedClasses();
+  if(!clsList.length)return notifyOp(T('add_class_first'),'err');
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
     {k:'name',l:'اسم المادة *',v:x.name,req:1},
     {k:'max_score',l:'الدرجة العظمى',t:'number',v:x.max_score||20},
     {k:'class_id',l:'الفصل',o:clsList.map(c=>[c.id,c.name]),v:x.class_id||selClass},
     {k:'teacher_id',l:'المعلم المكلّف',o:[['','— بدون —'],...teachers.map(p=>[p.id,p.full_name])],v:x.teacher_id||''}
   ],async v=>{
-    const row=Object.assign({},x,{id:x.id||crypto.randomUUID()},v,{max_score:Number(v.max_score)||20,teacher_id:v.teacher_id||null,teacher_name:((D.pf.find(p=>p.id===v.teacher_id)||{}).full_name)||null});
+    const chosenCls=clsList.find(c=>String(c.id)===String(v.class_id||selClass))||{};
+    const rowBranchId=chosenCls.branch_id||getActiveBranchId()||null;
+    const row=Object.assign({},x,{
+      id:x.id||crypto.randomUUID(),
+      branch_id:rowBranchId,
+      name:v.name,
+      max_score:Number(v.max_score)||20,
+      class_id:chosenCls.id||(v.class_id||selClass||null),
+      teacher_id:v.teacher_id||null,
+      teacher_name:(((D.pf||[]).find(p=>p.id===v.teacher_id)||{}).full_name)||null
+    });
     const i=D.sub.findIndex(y=>y.id===row.id);i<0?D.sub.push(row):D.sub[i]=row;
-    await save('subjects',row);notifyOp('✅ تم حفظ المادة ✓','ok');drawSubjects();
+    await save('subjects',row);notifyOp('✅ تم حفظ المادة في الفرع المحدد ✓','ok');drawSubjects();
   });
 }
-async function delSubject(id){if(await delRec('subjects',id)){D.sub=D.sub.filter(x=>x.id!==id);drawSubjects()}}
+async function delSubject(id){
+  const x=(D.sub||[]).find(y=>y.id===id);
+  if(!x||!canManageBranchSubject(x))return notifyOp(T('no_perm'),'err');
+  if(await delRec('subjects',id)){D.sub=D.sub.filter(x=>x.id!==id);drawSubjects()}
+}
 
 /* ---------- طلبات التوظيف ---------- */
 async function vApps(){
@@ -3959,11 +4037,15 @@ function buildPublicHomeHtml(isPreview){
       <div class="h-top">
         <div class="logo-box">${renderLogo()}</div>
         <div class="brand-txt"><h1>${esc(c.title)}</h1></div>
-        <select class="lang-sel" onchange="setLang(this.value)">
-          <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
-          <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
-          <option value="en" ${LANG==='en'?'selected':''}>EN</option>
-        </select>
+        <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+          <button type="button" class="o sm" style="padding:5px 8px;font-size:.72rem;font-weight:800" onclick="handleGlobalBack()">↩ ${isAr?'رجوع':LANG==='fr'?'Retour':'Back'}</button>
+          <button type="button" class="s sm" style="padding:5px 8px;font-size:.72rem;font-weight:800" onclick="handleGlobalRefresh()">🔄 ${isAr?'تحديث':LANG==='fr'?'Actualiser':'Refresh'}</button>
+          <select class="lang-sel" onchange="setLang(this.value)">
+            <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
+            <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
+            <option value="en" ${LANG==='en'?'selected':''}>EN</option>
+          </select>
+        </div>
       </div>
       <div class="h-sub"><span class="role-tag">${esc(c.subtitle)}</span><span class="bd" id="bd"></span></div>
     </header>
@@ -4206,17 +4288,36 @@ function renderChatMessageContent(m){
   return `${mediaPart}${textPart}${editedTag}`;
 }
 
+function userBelongsToActiveBranch(p, brClassIds, brStudentUserIds, brParentIds){
+  const bid=getActiveBranchId();
+  if(!bid||!p)return true;
+  if(p.branch_id)return String(p.branch_id)===String(bid);
+  if(p.role==='student'&&brStudentUserIds&&brStudentUserIds.has(String(p.id)))return true;
+  if(p.role==='parent'&&brParentIds&&brParentIds.has(String(p.id)))return true;
+  return false;
+}
+
 async function vChat(){
-  const [pf,msgs]=await Promise.all([pull('profiles'),pull('messages')]);
-  D.pf=pf;D.msgs=msgs;
-  const isStaff=WT.includes(me.role);
+  const [pf,msgs,cl,st]=await Promise.all([pull('profiles'),pull('messages'),pull('classes'),pull('students')]);
+  D.pf=pf;D.msgs=msgs;D.cl=cl;D.st=st;
+  let psList=D.ps||[];
+  if(navigator.onLine){
+    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data)){psList=r.data;D.ps=psList}}catch(e){}
+  }
   const activeBid=getActiveBranchId();
+  const brClassIds=new Set((cl||[]).filter(c=>!activeBid||String(c.branch_id)===String(activeBid)).map(c=>String(c.id)));
+  const brStudentRows=(st||[]).filter(s=>!activeBid||String(s.branch_id)===String(activeBid)||(s.class_id&&brClassIds.has(String(s.class_id))));
+  const brStudentIds=new Set(brStudentRows.map(s=>String(s.id)));
+  const brStudentUserIds=new Set(brStudentRows.map(s=>String(s.user_id||'')).filter(Boolean));
+  const brParentIds=new Set((psList||[]).filter(x=>brStudentIds.has(String(x.student_id))).map(x=>String(x.parent_id)));
+
+  const isStaff=WT.includes(me.role);
   const peers=(pf||[]).filter(p=>{
     if(p.id===me.id||p.status!=='active')return false;
     if(isStaff&&!['student','parent','teacher','general_manager','education_manager','branch_manager'].includes(p.role))return false;
     if(!isStaff&&!['general_manager','education_manager','branch_manager','teacher'].includes(p.role))return false;
-    if(activeBid&&p.branch_id&&me.role!=='general_manager'){
-      return String(p.branch_id)===String(activeBid);
+    if(activeBid){
+      return userBelongsToActiveBranch(p,brClassIds,brStudentUserIds,brParentIds);
     }
     return true;
   });
@@ -4225,11 +4326,16 @@ async function vChat(){
     setLS('activeChatPeerId',activeChatPeerId);
   }
   const selectedPeer=peers.find(p=>p.id===activeChatPeerId)||null;
-  const thread=(msgs||[]).filter(m=>
-    !isMsgHiddenForMe(m)&&
-    ((m.sender_id===me.id&&m.receiver_id===activeChatPeerId)||
-     (m.sender_id===activeChatPeerId&&m.receiver_id===me.id))
-  ).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const thread=(msgs||[]).filter(m=>{
+    if(isMsgHiddenForMe(m))return false;
+    const isPair=(String(m.sender_id)===String(me.id)&&String(m.receiver_id)===String(activeChatPeerId))||
+                 (String(m.sender_id)===String(activeChatPeerId)&&String(m.receiver_id)===String(me.id));
+    if(!isPair)return false;
+    if(activeBid&&m.branch_id){
+      return String(m.branch_id)===String(activeBid);
+    }
+    return true;
+  }).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
 
   return `<div class="card">
     <div class="card-h">
@@ -4331,6 +4437,7 @@ async function toggleVoiceRecording(){
         if($('#chatInput'))$('#chatInput').value='';
         const row={
           id:crypto.randomUUID(),
+          branch_id:getActiveBranchId()||null,
           sender_id:me.id,
           receiver_id:activeChatPeerId,
           body:caption,
@@ -4539,8 +4646,10 @@ async function openGroupBroadcastModal(){
     });
     if(!targets.length)return notifyOp(T('no_email_addr'),'warn');
     const nowIso=new Date().toISOString();
+    const activeBid=getActiveBranchId()||null;
     const rows=targets.map(t=>({
       id:crypto.randomUUID(),
+      branch_id:t.branch_id||activeBid,
       sender_id:me.id,
       receiver_id:t.id,
       body:v.body,

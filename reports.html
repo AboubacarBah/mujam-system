@@ -153,9 +153,10 @@
     </div>
   </div>
   <div class="toolbar">
+    <button class="btn-light" onclick="goBackSafe()" id="backBtn">↩ رجوع</button>
+    <button class="btn-primary" onclick="loadData()" id="topRefreshBtn">🔄 تحديث</button>
     <button class="btn-light" onclick="toggleLang()" id="langBtn">Français</button>
     <button class="btn-gold" onclick="window.print()" id="printBtn">🖨️ طباعة التقرير</button>
-    <button class="btn-light" onclick="history.back()" id="backBtn">عودة</button>
   </div>
 </header>
 
@@ -457,6 +458,49 @@
       </tr>
     `).join('');
   }
+
+  function goBackSafe() {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = 'index.html';
+    }
+  }
+
+  async function enforceBranchScopeInReports() {
+    try {
+      const { data: sessionData } = await db.auth.getSession();
+      const u = sessionData && sessionData.session ? sessionData.session.user : null;
+      if (!u) return { role: null, branchId: null };
+      const { data: prof } = await db.from('profiles').select('id, role, branch_id, status').eq('id', u.id).maybeSingle();
+      if (!prof) return { role: null, branchId: null };
+      if (prof.role === 'branch_manager') {
+        alert('ليس لديك صلاحية الوصول إلى صفحة التقارير الشاملة للمجمع');
+        window.location.href = 'index.html';
+        return { blocked: true };
+      }
+      return { role: prof.role, branchId: prof.branch_id || null };
+    } catch (e) {
+      return { role: null, branchId: null };
+    }
+  }
+
+  // Wrap loadData to enforce role/branch scoping strictly
+  const __origLoadData = loadData;
+  loadData = async function() {
+    const scope = await enforceBranchScopeInReports();
+    if (scope && scope.blocked) return;
+    await __origLoadData();
+    const select = document.getElementById('branchFilter');
+    if (select && scope && scope.role !== 'general_manager' && scope.branchId) {
+      select.value = scope.branchId;
+      select.disabled = true;
+      [...select.options].forEach(opt => {
+        if (opt.value !== scope.branchId) opt.remove();
+      });
+      renderData();
+    }
+  };
 
   loadData();
 </script>
