@@ -5206,6 +5206,168 @@ function printOrDownloadStudentCardPdf(studentId, cardId){
   window.print();
 }
 
+
+function ensureJsPdfLoaded(){
+  return new Promise((resolve, reject) => {
+    if (window.jspdf && window.jspdf.jsPDF) return resolve(window.jspdf.jsPDF);
+    if (window.jsPDF) return resolve(window.jsPDF);
+    const existing = document.getElementById('jspdfCdnScript');
+    if (existing) {
+      existing.addEventListener('load', () => resolve((window.jspdf && window.jspdf.jsPDF) || window.jsPDF));
+      existing.addEventListener('error', reject);
+      return;
+    }
+    const s = document.createElement('script');
+    s.id = 'jspdfCdnScript';
+    s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+    s.async = true;
+    s.onload = () => resolve((window.jspdf && window.jspdf.jsPDF) || window.jsPDF);
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function downloadStudentCardPdfFile(studentId, cardId){
+  const s = (D.st||[]).find(x=>x.id===studentId) || (LS('t_students')||[]).find(x=>x.id===studentId);
+  if(!s) return notifyOp('⚠️ تعذر العثور على ملف الطالب','err');
+  const list = LS('t_student_cards') || [];
+  const cardObj = list.find(c=>c.id===cardId) || getActiveStudentCard(s.id);
+  if(!cardObj) return notifyOp('⚠️ لم يتم إصدار بطاقة فعالة لهذا الطالب بعد','warn');
+
+  const safeSlug = String(cardObj.card_no || s.matricule || s.id || 'student-card').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  const fileName = `carte-etudiant-${safeSlug}.pdf`;
+
+  notifyOp('⏳ جاري تجهيز ملف PDF للبطاقة...','ok');
+
+  try {
+    const scale = 2;
+    const wPx = 820;
+    const hPx = 310;
+    const canvas = document.createElement('canvas');
+    canvas.width = wPx * scale;
+    canvas.height = hPx * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, wPx, hPx);
+
+    const cls = (D.cl||[]).find(c=>c.id===s.class_id) || {};
+    const br = (D.br||[]).find(b=>b.id===s.branch_id) || {};
+    const branchName = br.name || cardObj.branch_name || '-';
+    const stageTxt = cls.stage || cardObj.stage_label || getStudentCurrentStageLevel(s) || '-';
+    const levelTxt = getStudentCurrentStageLevel(s) || '-';
+    const secTxt = cls.section==='women' ? T('women_sec') : T('men_sec');
+    const acadYear = cardObj.academic_year || '2026 - 2027';
+    const gid = getStudentGlobalId(s);
+
+    const drawCardBox = (x, y, w, h, titleTop, rowsArr, footerLeft, footerRight) => {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(x, y, w, h, 14); else ctx.rect(x, y, w, h);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(x + 2, y + 2, w - 4, 42);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(x + 2, y + 42, w - 4, 3);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 12px Tahoma, Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(titleTop, x + w - 14, y + 20);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '10px Tahoma, Arial, sans-serif';
+      ctx.fillText(ORG, x + w - 14, y + 35);
+
+      let ry = y + 66;
+      ctx.textAlign = 'right';
+      rowsArr.forEach(([lbl, val]) => {
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 11px Tahoma, Arial, sans-serif';
+        ctx.fillText(String(lbl || ''), x + w - 14, ry);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11.5px Tahoma, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(String(val || '-'), x + 14, ry);
+        ctx.textAlign = 'right';
+        ry += 24;
+      });
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(x + 2, y + h - 28, w - 4, 26);
+      ctx.fillStyle = '#064e3b';
+      ctx.font = 'bold 10.5px Tahoma, Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(footerLeft, x + w - 14, y + h - 11);
+      ctx.fillStyle = '#b91c1c';
+      ctx.textAlign = 'left';
+      ctx.fillText(footerRight, x + 14, y + h - 11);
+      ctx.restore();
+    };
+
+    drawCardBox(
+      10, 12, 392, 286,
+      "بطاقة طالب رسمية • CARTE D'ÉTUDIANT",
+      [
+        ['الاسم / Nom :', s.name || '-'],
+        ['الرقم (Matricule) :', s.matricule || '-'],
+        ['رقم البطاقة :', cardObj.card_no || '-'],
+        ['المرحلة :', stageTxt],
+        ['المستوى / القسم :', `${levelTxt} • ${secTxt}`],
+        ['الفرع / العام :', `${branchName} • ${acadYear}`]
+      ],
+      `إصدار: ${cardObj.issue_date || '-'}`,
+      `انتهاء: ${cardObj.expiry_date || '-'}`
+    );
+
+    drawCardBox(
+      418, 12, 392, 286,
+      'الوجه الخلفي للبطاقة • VERSO DE LA CARTE',
+      [
+        ['المعرّف الموحد (Global ID) :', gid],
+        ['الفرع :', branchName],
+        ['العام الدراسي :', acadYear],
+        ['رقم البطاقة :', cardObj.card_no || '-'],
+        ['الحالة :', cardObj.status === 'active' ? 'سارية / Valide' : 'مؤرشفة'],
+        ['ملاحظة :', 'وثيقة تعريف رسمية خاصة بالطالب']
+      ],
+      'التحقق الإلكتروني مفعل',
+      `حتى: ${cardObj.expiry_date || '-'}`
+    );
+
+    const imgData = canvas.toDataURL('image/png', 1.0);
+    const JsPdfCtor = await ensureJsPdfLoaded();
+    const doc = new JsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 12;
+    const availW = pageW - margin * 2;
+    const ratio = canvas.height / canvas.width;
+    let drawW = availW;
+    let drawH = drawW * ratio;
+    if (drawH > pageH - margin * 2) {
+      drawH = pageH - margin * 2;
+      drawW = drawH / ratio;
+    }
+    const offsetX = (pageW - drawW) / 2;
+    const offsetY = (pageH - drawH) / 2;
+
+    doc.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH);
+    doc.save(fileName);
+    notifyOp(`✅ تم تحميل البطاقة بصيغة PDF (${fileName}) ✓`,'ok');
+  } catch (err) {
+    notifyOp('📄 تعذر التحميل المباشر لملف PDF؛ سيتم فتح نافذة الحفظ كـ PDF','warn');
+    printOrDownloadStudentCardPdf(studentId, cardId);
+  }
+}
+
 function openStudentCardPreviewModal(studentId, cardId){
   const s=(D.st||[]).find(x=>x.id===studentId)||(LS('t_students')||[]).find(x=>x.id===studentId);
   if(!s)return;
@@ -5230,7 +5392,8 @@ function openStudentCardPreviewModal(studentId, cardId){
 
   showModal(`🪪 بطاقة الطالب (Carte d'étudiant) — ${esc(s.name)}`,`
     <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-      <button type="button" class="y sm" onclick="printOrDownloadStudentCardPdf('${s.id}','${activeCard.id}')">🖨️ طباعة / تنزيل PDF</button>
+      <button type="button" class="y sm" onclick="downloadStudentCardPdfFile('${s.id}','${activeCard.id}')">⬇️ تحميل PDF</button>
+      <button type="button" class="o sm" onclick="printOrDownloadStudentCardPdf('${s.id}','${activeCard.id}')">🖨️ طباعة</button>
       ${canIssue?`<button type="button" class="s sm" onclick="openIssueStudentCardModal('${s.id}',true)">🔄 تجديد البطاقة</button>`:''}
     </div>
     ${renderStudentCardFrontAndBackHtml(s,activeCard)}
