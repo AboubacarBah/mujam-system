@@ -127,7 +127,9 @@ tr:nth-child(even) td{background:#f8fafc}
 .card img:not(.no-box){max-width:88px!important;max-height:88px!important;object-fit:contain!important;border-radius:10px}
 
 @media print{
-  header,.nav-drop,.np,.pl,.mb{display:none!important}
+  header,.nav-drop,.np,.pl{display:none!important}
+  .mb{position:static!important;background:none!important;padding:0!important;display:block!important}
+  .md{box-shadow:none!important;border:0!important;max-height:none!important;max-width:100%!important;padding:0!important}
   body{background:#fff!important;padding:0!important;margin:0!important}
   .card,.bul-box{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
   .pt{display:block!important}
@@ -569,13 +571,17 @@ function orgTitle(){
 function setLang(l){LANG=l;localStorage.setItem('mj_lang',l);document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');boot()}
 
 /* ---------- مساعدات الفروع الديناميكية ---------- */
+function isComplexWideRole(role){
+  return ['general_manager','finance_manager','education_manager'].includes(role);
+}
+
 function getActiveBranchId(){
   const list=D.br||LS('t_branches')||[];
-  if(me&&me.role==='general_manager'){
+  if(me&&isComplexWideRole(me.role)){
     const saved=localStorage.getItem('mj_active_branch')||'';
+    if(saved==='ALL')return '';
     if(saved&&list.some(b=>b.id===saved))return saved;
-    if(me.branch_id&&list.some(b=>b.id===me.branch_id))return me.branch_id;
-    return (list[0]&&list[0].id)||'';
+    return '';
   }
   const uBranch=(me&&me.branch_id)||localStorage.getItem('mj_active_branch')||'';
   if(uBranch&&list.some(b=>b.id===uBranch))return uBranch;
@@ -796,9 +802,7 @@ const NAV_GROUPS={
     {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
   ],
   finance_manager:[
-    {g:'g_main',items:[['dashboard','📊']]},
-    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]},
-    {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪']]}
+    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
   ],
   cashier:[
     {g:'g_main',items:[['dashboard','📊']]},
@@ -1693,10 +1697,12 @@ async function boot(){
 
   const brList=await pull('branches');
   D.br=brList;
-  if(!localStorage.getItem('mj_active_branch')&&me.branch_id){
-    setActiveBranchId(me.branch_id);
-  }else if(!getActiveBranchId()&&brList.length){
-    setActiveBranchId(brList[0].id);
+  if(!isComplexWideRole(me.role)){
+    if(!localStorage.getItem('mj_active_branch')&&me.branch_id){
+      setActiveBranchId(me.branch_id);
+    }else if(!getActiveBranchId()&&brList.length){
+      setActiveBranchId(brList[0].id);
+    }
   }
 
   const groups=NAV_GROUPS[me.role]||NAV_GROUPS.pending;
@@ -1711,8 +1717,9 @@ async function boot(){
    <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`:'');
 
   const activeBr=getActiveBranch();
-  const branchSwitcherHtml=(me.role==='general_manager'&&brList.length>1)
-    ?`<select class="lang-sel" onchange="setActiveBranchId(this.value);go(screen||'dashboard')">${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`
+  const allBranchesLabel = LANG==='fr'?'Tous les centres':LANG==='en'?'All Branches':'كل الفروع';
+  const branchSwitcherHtml=(isComplexWideRole(me.role)&&brList.length>0)
+    ?`<select class="lang-sel" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId()===''?'selected':''}>${allBranchesLabel}</option>${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`
     :(activeBr?`<span class="bd">${esc(activeBr.name)}</span>`:'');
 
   const backTxt = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
@@ -1790,9 +1797,19 @@ function handleGlobalRefresh(){
   }
 }
 
+const FINANCE_ONLY_SCREENS=['finance','email_alerts','me'];
+const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','users','branches'];
+
 async function go(s, skipHistory){
-  if(s==='homepage_admin'&&(!me||me.role!=='general_manager'))return notifyOp(T('no_perm'),'err');
-  if(me&&me.role==='branch_manager'&&BRANCH_RESTRICTED_SCREENS.includes(s)){
+  if(!me)return;
+  if(s==='homepage_admin'&&me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
+  if(me.role==='finance_manager'&&!FINANCE_ONLY_SCREENS.includes(s)){
+    return notifyOp('⚠️ صلاحيات مدير المالية مقتصرة على الشؤون المالية والإيصالات في جميع الفروع والمراحل','err');
+  }
+  if(me.role==='education_manager'&&EDUCATION_BLOCKED_SCREENS.includes(s)){
+    return notifyOp('⚠️ صلاحيات مدير التعليم مقتصرة على الشؤون التعليمية والأكاديمية في جميع الفروع والمراحل','err');
+  }
+  if(me.role==='branch_manager'&&BRANCH_RESTRICTED_SCREENS.includes(s)){
     return notifyOp(T('no_perm'),'err');
   }
   if(!skipHistory)pushNavHistory(s);
@@ -2106,6 +2123,7 @@ async function deleteHomepageMedia(id){
 
 /* ---------- لوحة القيادة ---------- */
 async function vDashboard(){
+  if(me&&me.role==='finance_manager'){return vFinance();}
   const [st,cl,pf,att,fin,gr]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance'),pull('grades')]);
   D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;D.gr=gr;
   const apps=['general_manager','education_manager'].includes(me.role)?await pull('teacher_applications'):[];
@@ -2736,7 +2754,7 @@ function getScopedFinance(){
   const list=D.fin||[];
   const bid=getActiveBranchId();
   if(!me)return [];
-  if(me.role==='general_manager'&&!bid)return list;
+  if(isComplexWideRole(me.role)&&!bid)return list;
   if(!bid)return [];
   const brStIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)).map(s=>String(s.id)));
   const brUserIds=new Set((D.pf||[]).filter(p=>String(p.branch_id)===String(bid)).map(p=>String(p.id)));
@@ -3722,32 +3740,71 @@ function openReceiptViewerModal(rcpId, mode){
       <button type="button" class="${rcpDesignMode==='a4'?'':'o'} sm" onclick="openReceiptViewerModal('${rcp.id}','a4')">📄 إيصال رسمي A4</button>
       <button type="button" class="${rcpDesignMode==='compact'?'y':'o'} sm" onclick="openReceiptViewerModal('${rcp.id}','compact')">📱 إيصال مختصر (WhatsApp)</button>
       <button type="button" class="o sm" onclick="printSingleReceiptWindow('${rcp.id}')">🖨️ طباعة / PDF</button>
-      <button type="button" class="s sm" onclick="shareReceiptWhatsApp('${rcp.id}')">📲 إرسال WhatsApp</button>
+      <button type="button" class="s sm" onclick="sendReceiptPdfToWhatsApp('${rcp.id}')">PDF / 📲 إرسال WhatsApp</button>
     </div>
     ${renderReceiptDocumentHtml(rcp, rcpDesignMode)}
   `);
 }
 
-function printSingleReceiptWindow(rcpId){
-  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
-  if(!rcp)return;
-  const w=window.open('','_blank');
-  if(!w)return window.print();
-  const isCompact=rcpDesignMode==='compact';
-  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(rcp.receipt_no)}</title><style>
+function buildReceiptPrintDocumentHtml(rcp, mode){
+  const isCompact=(mode||rcpDesignMode)==='compact';
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(rcp.receipt_no)}</title><style>
     @page{size:${isCompact?'80mm auto':'A4 portrait'};margin:8mm}
-    body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:6px;color:#0f172a;background:#fff}
+    body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:8px;color:#0f172a;background:#fff}
     .det-grid{display:grid;grid-template-columns:${isCompact?'1fr':'1fr 1fr'};gap:6px;margin-bottom:8px}
     .det-box{background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:11px}
     .det-box span{display:block;font-size:10px;color:#475569}
     .tw table{width:100%;border-collapse:collapse;font-size:11px}
     th,td{border:1px solid #64748b;padding:5px;text-align:center}
     th{background:#1e3a8a;color:#fff}
-    .np{display:none}
+    .np{display:none!important}
     .sub{font-size:10.5px;color:#475569}
-  </style></head><body>${renderReceiptDocumentHtml(rcp,rcpDesignMode)}</body></html>`);
-  w.document.close();
-  setTimeout(()=>{w.focus();w.print()},300);
+  </style></head><body>${renderReceiptDocumentHtml(rcp,mode||rcpDesignMode)}</body></html>`;
+}
+
+function triggerInPagePrintForReceipt(rcp){
+  let frame=document.getElementById('rcpPrintFrame');
+  if(!frame){
+    frame=document.createElement('iframe');
+    frame.id='rcpPrintFrame';
+    frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(frame);
+  }
+  const doc=frame.contentDocument||frame.contentWindow.document;
+  doc.open();
+  doc.write(buildReceiptPrintDocumentHtml(rcp,rcpDesignMode));
+  doc.close();
+  setTimeout(()=>{
+    try{
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    }catch(e){
+      window.print();
+    }
+  },250);
+}
+
+function printSingleReceiptWindow(rcpId){
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return notifyOp('⚠️ تعذر العثور على الإيصال للطباعة','err');
+  try{
+    const w=window.open('','_blank');
+    if(w&&w.document){
+      w.document.open();
+      w.document.write(buildReceiptPrintDocumentHtml(rcp,rcpDesignMode));
+      w.document.close();
+      setTimeout(()=>{try{w.focus();w.print()}catch(e){triggerInPagePrintForReceipt(rcp)}},300);
+      return;
+    }
+  }catch(e){}
+  triggerInPagePrintForReceipt(rcp);
+}
+
+async function sendReceiptPdfToWhatsApp(rcpId){
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return notifyOp('⚠️ تعذر العثور على الإيصال','err');
+  notifyOp('📄 تم فتح نافذة الطباعة / الحفظ بصيغة PDF — اختر (حفظ كـ PDF / Save as PDF) ثم أرفق ملف PDF في واتساب','ok');
+  printSingleReceiptWindow(rcpId);
 }
 
 function shareReceiptWhatsApp(rcpId){
@@ -4185,7 +4242,10 @@ window.saveReceiptSettingsModal=async function(bid){
 function drawReceiptsManagementSection(){
   const allRcp=(D.rcp||[]).filter(r=>{
     if(!me)return false;
-    if(me.role==='general_manager')return true;
+    if(isComplexWideRole(me.role)){
+      const bid=getActiveBranchId();
+      return !bid||String(r.branch_id)===String(bid);
+    }
     const bid=getActiveBranchId();
     return bid&&String(r.branch_id)===String(bid);
   });
@@ -4223,7 +4283,7 @@ function drawReceiptsManagementSection(){
         <option value="check" ${rcpSearchMode==='check'?'selected':''}>شيك</option>
         <option value="other" ${rcpSearchMode==='other'?'selected':''}>أخرى</option>
       </select>
-      ${me.role==='general_manager'?`<select style="margin:0" onchange="rcpSearchBranch=this.value;drawFinance()">
+      ${isComplexWideRole(me.role)?`<select style="margin:0" onchange="rcpSearchBranch=this.value;drawFinance()">
         <option value="" ${rcpSearchBranch===''?'selected':''}>كل الفروع</option>
         ${brOptions.map(b=>`<option value="${b.id}" ${String(rcpSearchBranch)===String(b.id)?'selected':''}>${esc(b.name)}</option>`).join('')}
       </select>`:''}
