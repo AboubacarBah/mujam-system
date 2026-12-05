@@ -1162,8 +1162,12 @@ const MASTER_SCHED={
 
 function getTemplateScheduleForActiveBranch(dept){
   const base=MASTER_SCHED[dept]||MASTER_SCHED.men;
-  if(isCurrentBranchFasia())return base;
+  const cols=base.cols.slice();
+  if(isCurrentBranchFasia()){
+    return Object.assign({},base,{cols});
+  }
   return Object.assign({},base,{
+    cols,
     rows:base.rows.map(r=>{
       if(r.isBreak)return r;
       return Object.assign({},r,{
