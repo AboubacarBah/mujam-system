@@ -1709,7 +1709,7 @@ async function boot(){
 async function checkSchema(){
   if(!navigator.onLine||!me||!W.includes(me.role)||window.__schemaChecked)return;
   window.__schemaChecked=1;
-  const checks=[['students','gender,matricule,age_group,global_id,branch_id'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind,branch_id'],['profiles','email,section,branch_id']];
+  const checks=[['students','gender,matricule,age_group,global_id,branch_id'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['finance','kind'],['profiles','email,section,branch_id']];
   const bad=[];
   for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);if(error)bad.push(t)}
   if(bad.length){
@@ -2704,6 +2704,8 @@ function getScopedFinance(){
   const bid=getActiveBranchId();
   if(!me||!bid)return list;
   const stIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)).map(s=>String(s.id)));
+  const hasBranchCol=list.some(f=>f&&Object.prototype.hasOwnProperty.call(f,'branch_id')&&f.branch_id);
+  if(!hasBranchCol)return list;
   return list.filter(f=>String(f.branch_id)===String(bid)||(f.student_id&&stIds.has(String(f.student_id))));
 }
 
@@ -3300,7 +3302,27 @@ function addFin(kind){
   ],async v=>{
     const stObj=scopedSt.find(s=>s.id===v.student_id);
     const row={id:crypto.randomUUID(),branch_id:(stObj&&stObj.branch_id)||getActiveBranchId()||null,kind,student_id:v.student_id||null,amount:Number(v.amount)||0,note:v.note,recorded_by:me.id,created_at:new Date().toISOString()};
-    D.fin.push(row);await save('finance',row);notifyOp('✅ تم تسجيل العملية المالية وحفظها بنجاح ✓','ok');drawFinance();
+    D.fin.push(row);
+    try{
+      await save('finance',row);
+    }catch(err){
+      if(String(err.message||'').includes('branch_id')){
+        const {branch_id,...rowWithoutBranch}=row;
+        const idx=D.fin.findIndex(x=>x.id===row.id);
+        if(idx>=0)D.fin[idx]=rowWithoutBranch;
+        const a=LS('t_finance')||[];
+        const ai=a.findIndex(x=>x.id===row.id);
+        if(ai>=0)a[ai]=rowWithoutBranch;
+        setLS('t_finance',a);
+        if(navigator.onLine){
+          const {error}=await sb.from('finance').upsert(rowWithoutBranch);
+          if(error)throw new Error('لم يُحفظ: '+friendlyErr(error));
+        }
+      }else{
+        throw err;
+      }
+    }
+    notifyOp('✅ تم تسجيل العملية المالية وحفظها بنجاح ✓','ok');drawFinance();
   });
 }
 function printReceipt(id){
