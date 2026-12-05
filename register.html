@@ -407,8 +407,15 @@ function applyLang(l){
   const regLbls = [d.lblName, d.lblPhone, lblBranch, d.lblRole, d.lblGender, null, d.lblAge, d.lblStStatus, d.lblFather, d.lblAddr, d.lblEmail, d.lblPass];
   labels.forEach((lb, idx) => { if(regLbls[idx]) lb.textContent = regLbls[idx]; });
   const brSelEl = document.getElementById('regBranch');
-  if(brSelEl && brSelEl.options[0]){
-    brSelEl.options[0].text = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
+  if(brSelEl){
+    const curSelected = brSelEl.value;
+    if(brSelEl.options && brSelEl.options.length <= 1){
+      loadBranchesIntoReg().then(() => {
+        if(curSelected) brSelEl.value = curSelected;
+      });
+    }else if(brSelEl.options && brSelEl.options[0]){
+      brSelEl.options[0].text = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
+    }
   }
 
   const roleSel = document.getElementById('regRole');
@@ -430,24 +437,37 @@ function applyLang(l){
   if(fBack) fBack.textContent = d.backLogin;
 }
 
+const FALLBACK_BRANCHES = [
+  { id: '11111111-1111-4111-8111-111111111101', name: 'دار السلام' },
+  { id: '11111111-1111-4111-8111-111111111102', name: 'بامبتو' },
+  { id: '11111111-1111-4111-8111-111111111103', name: 'هينداي' },
+  { id: '11111111-1111-4111-8111-111111111104', name: 'كيتايا' },
+  { id: '11111111-1111-4111-8111-111111111105', name: 'فرع فاسيا' }
+];
+
 async function loadBranchesIntoReg(){
   const sel = document.getElementById('regBranch');
   if(!sel) return;
+  const prevVal = sel.value;
   let branches = [];
   try{
     const cached = JSON.parse(localStorage.getItem('mj_t_branches') || '[]');
     if(Array.isArray(cached) && cached.length) branches = cached;
   }catch(e){}
   try{
-    const { data, error } = await sb.from('branches').select('id, name').order('name', { ascending: true });
+    const { data, error } = await sb.from('branches').select('id, name');
     if(!error && Array.isArray(data) && data.length){
       branches = data;
       localStorage.setItem('mj_t_branches', JSON.stringify(data));
     }
   }catch(e){}
+  if(!branches.length) branches = FALLBACK_BRANCHES;
   const lang = document.documentElement.lang || 'ar';
   const ph = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
   sel.innerHTML = `<option value="">${ph}</option>` + branches.map(b => `<option value="${String(b.id).replace(/"/g,'&quot;')}">${String(b.name||'').replace(/</g,'&lt;')}</option>`).join('');
+  if(prevVal && branches.some(b => String(b.id) === String(prevVal))){
+    sel.value = prevVal;
+  }
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
