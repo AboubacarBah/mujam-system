@@ -570,12 +570,16 @@ function setLang(l){LANG=l;localStorage.setItem('mj_lang',l);document.documentEl
 
 /* ---------- مساعدات الفروع الديناميكية ---------- */
 function getActiveBranchId(){
+  const list=D.br||LS('t_branches')||[];
   if(me&&me.role==='general_manager'){
     const saved=localStorage.getItem('mj_active_branch')||'';
-    if(saved)return saved;
-    return me.branch_id||'';
+    if(saved&&list.some(b=>b.id===saved))return saved;
+    if(me.branch_id&&list.some(b=>b.id===me.branch_id))return me.branch_id;
+    return (list[0]&&list[0].id)||'';
   }
-  return (me&&me.branch_id)||localStorage.getItem('mj_active_branch')||'';
+  const uBranch=(me&&me.branch_id)||localStorage.getItem('mj_active_branch')||'';
+  if(uBranch&&list.some(b=>b.id===uBranch))return uBranch;
+  return uBranch||(list[0]&&list[0].id)||'';
 }
 function setActiveBranchId(bid){
   if(bid)localStorage.setItem('mj_active_branch',bid);
@@ -584,11 +588,11 @@ function setActiveBranchId(bid){
 function getActiveBranch(){
   const bid=getActiveBranchId();
   const list=D.br||LS('t_branches')||[];
-  return list.find(b=>b.id===bid)||list.find(b=>b.code==='fasia'||/fasia|فاسيا/i.test(b.name||''))||list[0]||null;
+  return list.find(b=>b.id===bid)||list[0]||null;
 }
 function isCurrentBranchFasia(){
   const br=getActiveBranch();
-  if(!br)return true;
+  if(!br)return false;
   return br.code==='fasia'||/fasia|فاسيا/i.test(br.name||'');
 }
 function getYearSubText(){
@@ -600,6 +604,12 @@ function getSectionHeaderText(dept){
   const br=getActiveBranch();
   const prefix=br&&br.name?`${esc(br.name)} : `:'';
   return prefix+(dept==='women'?T('sec_women'):T('sec_men'));
+}
+function belongsToActiveBranch(recordBranchId){
+  const bid=getActiveBranchId();
+  if(!bid)return true;
+  if(!recordBranchId)return false;
+  return String(recordBranchId)===String(bid);
 }
 
 const ROLES_I18N={
@@ -2139,7 +2149,14 @@ function editSched(id){
 const schedKey=t=>String(t||'').replace(/<br\s*\/?>/gi,' ').replace(/\s+/g,' ').trim();
 const officialSched=()=>{
   const bid=getActiveBranchId();
-  return (D.sc||[]).filter(r=>r.source==='official'&&r.dept===schedDept&&(!bid||!r.branch_id||r.branch_id===bid));
+  const brClassIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
+  return (D.sc||[]).filter(r=>{
+    if(r.source!=='official'||r.dept!==schedDept)return false;
+    if(!bid)return true;
+    if(r.branch_id)return String(r.branch_id)===String(bid);
+    if(r.class_id)return brClassIds.has(String(r.class_id));
+    return false;
+  });
 };
 const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:(x.teacher_name||'')};
 async function importOfficialSched(){
@@ -2217,8 +2234,8 @@ function addSched(){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
   const allowedCls=getScopedClasses();
-  const allowedClsIds=new Set(allowedCls.map(c=>c.id));
-  const allowedSubs=(D.sub||[]).filter(x=>!x.class_id||allowedClsIds.has(x.class_id));
+  const allowedClsIds=new Set(allowedCls.map(c=>String(c.id)));
+  const allowedSubs=(D.sub||[]).filter(x=>x.class_id&&allowedClsIds.has(String(x.class_id)));
   if(!allowedSubs.length)return notifyOp(T('no_subjects_yet'),'err');
   form(`+ ${T('add')}`,[
     {k:'sid',l:`${T('col_subj')} *`,o:allowedSubs.map(x=>{const t=(D.pf||[]).find(p=>p.id===x.teacher_id);return[x.id,cn(x.class_id)+' — '+tAcademic(x.name)+(t?' — '+t.full_name:'')]}),req:1},
@@ -2604,27 +2621,34 @@ function getScopedClasses(){
     return stClsIds.size?list.filter(c=>stClsIds.has(c.id)):list;
   }
   if(!bid)return list;
-  const scoped=list.filter(c=>c.branch_id===bid);
-  return scoped.length||me.role==='branch_manager'?scoped:list;
+  return list.filter(c=>String(c.branch_id)===String(bid));
 }
 
 function getScopedTeachers(){
   const list=D.pf||[];
   const bid=getActiveBranchId();
   if(!me||!bid)return list;
-  if(me.role==='branch_manager'){
-    return list.filter(p=>p.branch_id===bid);
-  }
-  const hasBr=list.some(p=>p.branch_id===bid&&(p.role==='teacher'||p.requested_role==='teacher'));
-  return hasBr?list.filter(p=>!p.branch_id||p.branch_id===bid):list;
+  const brClassIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
+  const brStudentUserIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)||(s.class_id&&brClassIds.has(String(s.class_id)))).map(s=>String(s.user_id||'')).filter(Boolean));
+  const brTeacherIdsFromSub=new Set((D.sub||[]).filter(x=>x.class_id&&brClassIds.has(String(x.class_id))&&x.teacher_id).map(x=>String(x.teacher_id)));
+  const brTeacherIdsFromSched=new Set((D.sc||[]).filter(r=>(r.branch_id&&String(r.branch_id)===String(bid))||(r.class_id&&brClassIds.has(String(r.class_id)))).map(r=>String(r.teacher_id||'')).filter(Boolean));
+
+  return list.filter(p=>{
+    if(p.branch_id&&String(p.branch_id)===String(bid))return true;
+    if(!p.branch_id){
+      if(p.role==='student'&&brStudentUserIds.has(String(p.id)))return true;
+      if(p.role==='teacher'&&(brTeacherIdsFromSub.has(String(p.id))||brTeacherIdsFromSched.has(String(p.id))))return true;
+    }
+    return false;
+  });
 }
 
 function getScopedFinance(){
   const list=D.fin||[];
   const bid=getActiveBranchId();
   if(!me||!bid)return list;
-  const stIds=new Set((D.st||[]).filter(s=>s.branch_id===bid).map(s=>s.id));
-  return list.filter(f=>f.branch_id===bid||(f.student_id&&stIds.has(f.student_id)));
+  const stIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)).map(s=>String(s.id)));
+  return list.filter(f=>String(f.branch_id)===String(bid)||(f.student_id&&stIds.has(String(f.student_id))));
 }
 
 /* ---------- صفحات الطلاب والطالبات ---------- */
@@ -2790,8 +2814,8 @@ function getScopedStudents(){
   }
   const bid=getActiveBranchId();
   if(bid){
-    const clsIds=new Set((D.cl||[]).filter(c=>c.branch_id===bid).map(c=>c.id));
-    return list.filter(s=>s.branch_id===bid||(s.class_id&&clsIds.has(s.class_id)));
+    const clsIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
+    return list.filter(s=>String(s.branch_id)===String(bid)||(s.class_id&&clsIds.has(String(s.class_id))));
   }
   return list;
 }
@@ -3146,7 +3170,8 @@ function drawHonor(){
 
 /* ---------- حضور المعلمين وإحصاء عدد الغياب ---------- */
 async function vProfAtt(){
-  const [pf,att]=await Promise.all([pull('profiles'),pull('attendance')]);D.pf=pf;D.att=att;
+  const [pf,att,cl,st,sc,sub]=await Promise.all([pull('profiles'),pull('attendance'),pull('classes'),pull('students'),pull('schedules'),pull('subjects')]);
+  D.pf=pf;D.att=att;D.cl=cl;D.st=st;D.sc=sc;D.sub=sub;
   return `<div class="card"><div class="card-h"><h2>👨‍🏫 ${T('prof_att')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><div class="np"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="profDateInp" style="margin:0;flex:1" value="${selDate}" onchange="selDate=this.value;setLS('selDate',selDate);drawProfAtt()"><button type="button" class="s sm" onclick="selDate=new Date().toISOString().split('T')[0];setLS('selDate',selDate);$('#profDateInp').value=selDate;drawProfAtt()">📅 اليوم</button></div></div><div id="profAttArea"></div></div>`;
 }
 function calcTeacherAbsences(tid){
@@ -3252,7 +3277,7 @@ function drawParents(){
   const q=($('#pq').value||'').trim();
   const scopedSt=getScopedStudents();
   const bid=getActiveBranchId();
-  const regParents=D.pf.filter(p=>(p.role==='parent'||p.requested_role==='parent')&&(!bid||!p.branch_id||p.branch_id===bid));
+  const regParents=D.pf.filter(p=>(p.role==='parent'||p.requested_role==='parent')&&(!bid||String(p.branch_id)===String(bid)));
   const guardianMap={};
   scopedSt.forEach(s=>{if(s.guardian_name){const k=s.guardian_name+'_'+(s.phone||'');if(!guardianMap[k])guardianMap[k]={name:s.guardian_name,phone:s.phone,kids:[]};guardianMap[k].kids.push(s.name)}});
   const autoList=Object.values(guardianMap);
@@ -3282,7 +3307,8 @@ async function unlinkChild(pid,sid){
 
 /* ---------- المعلمون والمعلمات ---------- */
 async function vTeachers(){
-  const [pf,br,dc]=await Promise.all([pull('profiles'),pull('branches'),pull('teacher_documents')]);D.pf=pf;D.br=br;D.dc=dc;
+  const [pf,br,dc,cl,st,sc,sub]=await Promise.all([pull('profiles'),pull('branches'),pull('teacher_documents'),pull('classes'),pull('students'),pull('schedules'),pull('subjects')]);
+  D.pf=pf;D.br=br;D.dc=dc;D.cl=cl;D.st=st;D.sc=sc;D.sub=sub;
   return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="badge n" id="tcnt">0</span></h2><div class="toolbar np"><button class="o" onclick="exportTeachersCSV()">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div><input class="np" id="tq" placeholder="${T('search')}" oninput="drawTeachers()"><div id="tl"></div></div>`;
 }
 function drawTeachers(){
@@ -4018,7 +4044,14 @@ async function vLiveClass(){
   ]);
   D.cl=cl;D.lv=lv;D.st=st;D.sc=sc;D.sub=sub;D.pf=pf;
   const canManage=WT.includes(me.role);
-  const streams=(lv||[]).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
+  const bid=getActiveBranchId();
+  const brClassIds=new Set((cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
+  const streams=(lv||[]).filter(s=>{
+    if(!bid)return true;
+    if(s.branch_id)return String(s.branch_id)===String(bid);
+    if(s.class_id)return brClassIds.has(String(s.class_id));
+    return false;
+  }).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
 
   return `<div class="card">
     <div class="card-h">
@@ -4177,10 +4210,15 @@ async function vChat(){
   const [pf,msgs]=await Promise.all([pull('profiles'),pull('messages')]);
   D.pf=pf;D.msgs=msgs;
   const isStaff=WT.includes(me.role);
+  const activeBid=getActiveBranchId();
   const peers=(pf||[]).filter(p=>{
     if(p.id===me.id||p.status!=='active')return false;
-    if(isStaff)return ['student','parent','teacher','general_manager','education_manager','branch_manager'].includes(p.role);
-    return ['general_manager','education_manager','branch_manager','teacher'].includes(p.role);
+    if(isStaff&&!['student','parent','teacher','general_manager','education_manager','branch_manager'].includes(p.role))return false;
+    if(!isStaff&&!['general_manager','education_manager','branch_manager','teacher'].includes(p.role))return false;
+    if(activeBid&&p.branch_id&&me.role!=='general_manager'){
+      return String(p.branch_id)===String(activeBid);
+    }
+    return true;
   });
   if(!activeChatPeerId||!peers.some(p=>p.id===activeChatPeerId)){
     activeChatPeerId=(peers[0]&&peers[0].id)||'';
