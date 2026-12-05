@@ -402,10 +402,25 @@ function applyLang(l){
   setPh('#regFather', d.phFather);
   setPh('#regAddr', d.phAddr);
 
-  const labels = document.querySelectorAll('#panelReg label');
   const lblBranch = lang === 'fr' ? 'Centre / Branche *' : lang === 'en' ? 'Branch / Center *' : 'الفرع / المركز *';
-  const regLbls = [d.lblName, d.lblPhone, lblBranch, d.lblRole, d.lblGender, null, d.lblAge, d.lblStStatus, d.lblFather, d.lblAddr, d.lblEmail, d.lblPass];
-  labels.forEach((lb, idx) => { if(regLbls[idx]) lb.textContent = regLbls[idx]; });
+  const setLabelFor = (inputId, text) => {
+    const inp = document.getElementById(inputId);
+    if(!inp) return;
+    const parentDiv = inp.parentElement;
+    const lb = parentDiv ? parentDiv.querySelector('label') : null;
+    if(lb) lb.textContent = text;
+  };
+  setLabelFor('regName', d.lblName);
+  setLabelFor('regPhone', d.lblPhone);
+  setLabelFor('regBranch', lblBranch);
+  setLabelFor('regRole', d.lblRole);
+  setLabelFor('regGender', d.lblGender);
+  setLabelFor('regAge', d.lblAge);
+  setLabelFor('regStStatus', d.lblStStatus);
+  setLabelFor('regFather', d.lblFather);
+  setLabelFor('regAddr', d.lblAddr);
+  setLabelFor('regEmail', d.lblEmail);
+  setLabelFor('regPass', d.lblPass);
   const brSelEl = document.getElementById('regBranch');
   if(brSelEl){
     const curSelected = brSelEl.value;
