@@ -1578,10 +1578,13 @@ function loginView(mode){
     <button class="s" style="width:100%;justify-content:center;margin-top:10px" onclick="window.open(regPortalUrl(),'_blank')">🔗 ${T('reg_portal')}</button>
     <button class="o" style="width:100%;justify-content:center;margin-top:8px" onclick="openComplexHome()">🏛️ ${LANG==='fr'?'Accueil du Complexe':LANG==='en'?'Complex Home':'الصفحة الرئيسية للمجمع'}</button>`;
   }else if(mode==='reg'){
+    const regBranches=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
+    const brOptsHtml=regBranches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
     body=`<h2>📝 ${T('register')}</h2>
     <label>${T('name')} *</label><input id="rn">
     <label>${T('phone')} *</label><input id="rp" type="tel">
-    <label>Rôle / الصفة</label><select id="rr"><option value="teacher">${roleLabel('teacher')}</option><option value="student">${roleLabel('student')}</option><option value="parent">${roleLabel('parent')}</option></select>
+    <label>${T('col_branch')} / Centre *</label><select id="rbr"><option value="">${LANG==='fr'?'— Choisir le centre —':LANG==='en'?'— Select branch —':'— اختر الفرع —'}</option>${brOptsHtml}</select>
+    <label>Rôle / الصفة</label><select id="rr"><option value="student">${roleLabel('student')}</option><option value="teacher">${roleLabel('teacher')}</option><option value="parent">${roleLabel('parent')}</option></select>
     <label>${T('email')} *</label><input id="em" type="email">
     <label>${T('pass')} (6+) *</label><input id="pw" type="password">
     <button style="width:100%;justify-content:center" onclick="doReg()">${T('register')}</button>
@@ -1619,13 +1622,47 @@ async function doLogin(){
 async function doReg(){
   if(!needNet())return;
   const n=$('#rn').value.trim(),ph=$('#rp').value.trim(),em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
+  const reqRole=$('#rr').value;
+  const chosenBr=$('#rbr')?$('#rbr').value.trim():'';
+  const availableBr=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
   if(!n||!ph||!em||pw.length<6)return alert('*');
+  if(availableBr.length&&!chosenBr){
+    return notifyOp(LANG==='fr'?'⚠️ Veuillez choisir le centre / branche':LANG==='en'?'⚠️ Please select a branch':'⚠️ يُرجى اختيار الفرع المطلوب التسجيل فيه','err');
+  }
   try{
     const {data:profMatch}=await sb.from('profiles').select('id,email').eq('email',em).maybeSingle();
     if(profMatch){return notifyOp('⚠️ هذا البريد الإلكتروني مسجل مسبقاً في النظام — لا يُسمح بتكرار الإيميل','err');}
   }catch(e){}
-  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:n,phone:ph,requested_role:$('#rr').value}}});
+  const meta={full_name:n,phone:ph,requested_role:reqRole};
+  if(chosenBr)meta.branch_id=chosenBr;
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:meta}});
   if(error)return alert(error.message);
+  const uid=(data&&data.user&&data.user.id)||null;
+  if(uid&&chosenBr){
+    try{await sb.from('profiles').update({branch_id:chosenBr}).eq('id',uid);}catch(e){}
+  }
+  if(reqRole==='student'&&chosenBr){
+    const stId=uid||crypto.randomUUID();
+    const stRow={
+      id:stId,
+      user_id:uid||null,
+      branch_id:chosenBr,
+      name:n,
+      phone:ph,
+      email:em,
+      gender:'male',
+      resident_type:'new',
+      arabic_level:'beginner',
+      study_status:'active'
+    };
+    const stLocal=LS('t_students')||[];
+    const idx=stLocal.findIndex(x=>x.id===stId||(uid&&x.user_id===uid));
+    if(idx<0)stLocal.push(stRow);else stLocal[idx]=Object.assign(stLocal[idx],stRow);
+    setLS('t_students',stLocal);
+    if(navigator.onLine){
+      try{await sb.from('students').upsert(stRow);}catch(e){}
+    }
+  }
   if(data.session)boot();else{alert('OK: '+em);loginView('login')}
 }
 async function doForgot(){
@@ -1699,6 +1736,7 @@ async function boot(){
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
   if(await checkPublicQrVerify())return;
   await pullHomepageState();
+  try{const brInit=await pull('branches');if(Array.isArray(brInit)&&brInit.length)D.br=brInit;}catch(e){}
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
   if(window.__recovery){
     try{await sb.auth.getSession()}catch(e){}
