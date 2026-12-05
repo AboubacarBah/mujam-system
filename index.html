@@ -128,8 +128,8 @@ tr:nth-child(even) td{background:#f8fafc}
 
 @media print{
   header,.nav-drop,.np,.pl{display:none!important}
-  .mb{position:static!important;background:none!important;padding:0!important;display:block!important}
-  .md{box-shadow:none!important;border:0!important;max-height:none!important;max-width:100%!important;padding:0!important}
+  .mb{position:static!important;background:none!important;padding:0!important;display:block!important;inset:auto!important}
+  .md{box-shadow:none!important;border:0!important;max-height:none!important;max-width:100%!important;padding:0!important;overflow:visible!important}
   body{background:#fff!important;padding:0!important;margin:0!important}
   .card,.bul-box{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
   .pt{display:block!important}
@@ -897,6 +897,25 @@ function notifyOp(m,type){
   clearTimeout(toast.t);
   toast.t=setTimeout(()=>t.remove(),6500);
 }
+
+function safePrint(){
+  const prevScrollY = window.scrollY || window.pageYOffset || 0;
+  const prevModalHtml = ($('#fm') && $('#fm').innerHTML) || '';
+  const prevScreen = screen || '';
+  try{
+    window.print();
+  }catch(e){}
+  setTimeout(()=>{
+    if(me && prevScreen && screen !== prevScreen){
+      go(prevScreen, true);
+    }
+    if(prevModalHtml && $('#fm') && !$('#fm').innerHTML.trim()){
+      $('#fm').innerHTML = prevModalHtml;
+    }
+    try{window.scrollTo(0, prevScrollY);}catch(e){}
+  }, 150);
+}
+
 function toast(m){
   const isErr=String(m).includes('خطأ')||String(m).includes('Error')||String(m).includes('تنبيه')||String(m).includes('صلاحية');
   notifyOp(m,isErr?'err':'ok');
@@ -1164,12 +1183,12 @@ const MASTER_SCHED={
     title:'جدول الحصص للسنة الدراسية 2026 - 2027م • قسم الرجال',
     cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية<br>فصل أ','الشعبة الثانية<br>فصل ب','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
     rows:[
-      {time:'8h00<br>9h00',cells:[['القرآن الكريم / التوحيد','أ/ تيجان جالو'],['القراءة','أ/ محمد موسى باري'],['المحادثة','أ/ الحسن جالو'],['المحادثة','أ/ الحسن جالو'],['القراءة والحساب / قواعد الإملاء','أ/ حامد باه'],['النحو والصرف','أ/ محمد إبراهيم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد عالم جالو'],['التوحيد والفقه / الحديث والسيرة','أ/ محمد عالم جالو']]},
-      {time:'9h00<br>10h00',cells:[['المحادثة','أ/ الحسن جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['القرآن الكريم','أ/ تيجان جالو'],['القرآن الكريم','أ/ تيجان جالو'],['المحادثة والخط','أ/ محمد موسى باري'],['التوحيد والفقه / الحديث والسيرة','أ/ الحالم جالو'],['النحو والصرف','أ/ حامد باه'],['النصوص والمطالعة / الإملاء والإنشاء','أ/ أبوبكر صو']]},
-      {time:'10h00<br>11h00',cells:[['الخط والحساب','أ/ حامد باه'],['القرآن الكريم / التوحيد','أ/ تيجان جالو'],['القراءة','أ/ الحسن جالو'],['القراءة','أ/ الحسن جالو'],['نحو صرف','أ/ محمد إبراهيم جالو'],['القرآن والتجويد / التفسير','أ/ سليمان باري'],['التوحيد والفقه / الحديث والسيرة','أ/ محمد عالم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو']]},
+      {time:'8h00<br>9h00',cells:[['القرآن الكريم / التوحيد','أ. تيجان جالو'],['المحادثة','محمد موسى جالو'],['المحادثة','أ. الحسن جالو'],['المحادثة','أبوبكر صو'],['القراءة والحساب / قواعد الإملاء','حامد باه'],['النحو والصرف','محمد إبراهيم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','عبد العزيز باه'],['القرآن والتجويد والتفسير','أ. سليمان باري']]},
+      {time:'9h00<br>10h00',cells:[['المحادثة','الحسن جالو'],['الخط والحساب','محمد ملل جالو'],['القرآن الكريم','أ. تيجان جالو'],['القرآن الكريم','أبوبكر باه'],['المحادثة والخط','محمد موسى باري'],['التوحيد والفقه / الحديث والسيرة','أبوبكر صو'],['النحو والصرف','حامد باه'],['النصوص والمطالعة / الإملاء والإنشاء','عبد العزيز باه']]},
+      {time:'10h00<br>11h00',cells:[['الخط والحساب','حامد باه'],['القرآن الكريم / التوحيد','تيجان جالو'],['القراءة','أ. محمد إبراهيم'],['القراءة','أ. محمد ملل جالو'],['نحو صرف','عبد العزيز باه'],['القرآن والتجويد / التفسير','أ. سليمان باري'],['التوحيد والفقه / الحديث والسيرة','محمد سالم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','محمد بريد صو']]},
       {time:'11h00<br>11h30',isBreak:true,label:'الاسـتـراحـة'},
-      {time:'11h30<br>12h30',cells:[['القراءة','أ/ إبراهيم جالو'],['الحديث / الفقه','أ/ موسى باري'],['الحديث','أ/ حامد باه'],['الحديث','أ/ حامد باه'],['القرآن والتجويد / الفقه','أ/ محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['الآن والتجويد / التفسير','أ/ سليمان باري'],['النحو والصرف','أ/ إبراهيم جالو']]},
-      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','أ/ موسى باري'],['المحادثة','أ/ محمد إبراهيم جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['الخط والحساب','أ/ محمد ملل جالو'],['الحديث / التوحيد','أ/ محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ/ محمد نودياه'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ محمد بوبو صو'],['القرآن والتجويد / التفسير','أ/ سليمان باري']]}
+      {time:'11h30<br>12h30',cells:[['القراءة','إبراهيم جالو'],['الحديث / الفقه','محمد موسى باري'],['الحديث','محمد سالم جالو'],['الخط والحساب','أبوبكر صو'],['القرآن والتجويد / الفقه','محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','محمد بريد صو'],['القرآن والتجويد / التفسير','أبوبكر باه'],['النحو والصرف','إبراهيم جالو']]},
+      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','محمد موسى باري'],['القراءة','إبراهيم جالو'],['الخط والحساب','محمد ملل جالو'],['الحديث','أبوبكر باه'],['الحديث / التوحيد','محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','محمد إبراهيم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','محمد بريد صو'],['التوحيد والفقه والحديث والتفسير','أ. أبوبكر صو']]}
     ]
   },
   women:{
@@ -2212,7 +2231,7 @@ async function vSchedule(){
   return `<div class="card"><div class="card-h"><h2>🗓️ ${T('schedule')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
-    <button class="o" onclick="window.print()">🖨️ ${T('print')}</button>
+    <button class="o" onclick="safePrint()">🖨️ ${T('print')}</button>
   </div></div>
   <div class="np" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
     <button class="${schedDept==='men'?'':'o'}" style="justify-content:center" onclick="schedDept='men';setLS('schedDept','men');go('schedule')">👨 ${getSectionHeaderText('men')}</button>
@@ -2391,7 +2410,7 @@ async function vCurriculum(){
   return `<div class="card"><div class="card-h"><h2>📚 ${T('curriculum')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addCurr()">+ ${T('add')}</button>`:''}
-    <button class="o" onclick="window.print()">🖨️ ${T('print')}</button>
+    <button class="o" onclick="safePrint()">🖨️ ${T('print')}</button>
   </div></div>
   <div class="chips np">${stages.map(st=>`<button class="chip ${st===currStage?'on':''}" onclick="currStage='${esc(st)}';setLS('currStage',currStage);drawCurr()">${esc(tStage(st))}</button>`).join('')}</div>
   <div id="currArea"></div></div>`;
@@ -2848,7 +2867,7 @@ async function vStudentsM(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
   const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👨 ${T('students_m')} <span class="badge n" id="cnt">0</span></h2>
-  <div class="toolbar np">${W.includes(me.role)?`<button onclick="editStudent(null,'male')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('male')">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${W.includes(me.role)?`<button onclick="editStudent(null,'male')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('male')">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('male')">
   <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('male')"><option value="">${T('all_classes')}</option>${clsList.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
@@ -2857,7 +2876,7 @@ async function vStudentsF(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
   const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👩 ${T('students_f')} <span class="badge w" id="cnt">0</span></h2>
-  <div class="toolbar np">${W.includes(me.role)?`<button class="y" onclick="editStudent(null,'female')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('female')">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${W.includes(me.role)?`<button class="y" onclick="editStudent(null,'female')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('female')">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('female')">
   <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${clsList.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
@@ -3271,7 +3290,7 @@ async function vBulletins(){
   const term1Lbl=LANG==='fr'?'Semestre 1':LANG==='en'?'Semester 1':'الفصل الأول';
   const term2Lbl=LANG==='fr'?'Semestre 2':LANG==='en'?'Semester 2':'الفصل الثاني';
   return `<div class="card"><div class="card-h"><h2>📜 ${T('bulletins')}</h2>
-  <div class="toolbar np"><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np"><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('selStudent="";drawBulletin()')}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <div><select id="bulStSel" onchange="selStudent=this.value;setLS('selStudent',selStudent);drawBulletin()"></select></div>
@@ -3390,7 +3409,7 @@ async function vHonor(){
   const [st,cl,sub,gr,att,cd]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance'),pull('conduct')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;D.cd=cd;
   migrateLocalConduct();
-  return `<div class="card"><div class="card-h"><h2>🏆 ${T('honor')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><div class="np">${classPicker('drawHonor()')}</div><div id="honorArea"></div></div>`;
+  return `<div class="card"><div class="card-h"><h2>🏆 ${T('honor')}</h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div><div class="np">${classPicker('drawHonor()')}</div><div id="honorArea"></div></div>`;
 }
 function conductRow(cid,term,sid){return (D.cd||[]).find(x=>x.class_id===cid&&x.term===term&&x.student_id===sid)}
 async function migrateLocalConduct(){
@@ -3451,7 +3470,7 @@ function drawHonor(){
 async function vProfAtt(){
   const [pf,att,cl,st,sc,sub]=await Promise.all([pull('profiles'),pull('attendance'),pull('classes'),pull('students'),pull('schedules'),pull('subjects')]);
   D.pf=pf;D.att=att;D.cl=cl;D.st=st;D.sc=sc;D.sub=sub;
-  return `<div class="card"><div class="card-h"><h2>👨‍🏫 ${T('prof_att')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><div class="np"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="profDateInp" style="margin:0;flex:1" value="${selDate}" onchange="selDate=this.value;setLS('selDate',selDate);drawProfAtt()"><button type="button" class="s sm" onclick="selDate=new Date().toISOString().split('T')[0];setLS('selDate',selDate);$('#profDateInp').value=selDate;drawProfAtt()">📅 اليوم</button></div></div><div id="profAttArea"></div></div>`;
+  return `<div class="card"><div class="card-h"><h2>👨‍🏫 ${T('prof_att')}</h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div><div class="np"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="profDateInp" style="margin:0;flex:1" value="${selDate}" onchange="selDate=this.value;setLS('selDate',selDate);drawProfAtt()"><button type="button" class="s sm" onclick="selDate=new Date().toISOString().split('T')[0];setLS('selDate',selDate);$('#profDateInp').value=selDate;drawProfAtt()">📅 اليوم</button></div></div><div id="profAttArea"></div></div>`;
 }
 function calcTeacherAbsences(tid){
   return (D.att||[]).filter(x=>!x.class_id&&x.student_id===tid&&x.status==='A').length;
@@ -4421,7 +4440,7 @@ function drawReceiptsManagementSection(){
 async function vFinance(){
   await loadReceiptsAndSettings();
   return `<div class="card"><div class="card-h"><h2>💰 ${T('finance')}</h2>
-  <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ Paiement / قبض</button><button class="y" onclick="addFin(\'expense\')">+ Dépense / صرف</button><button type="button" class="i" onclick="openCreateCustomReceiptModal(\'\')">🧾 إنشاء إيصال</button><button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button>':''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ Paiement / قبض</button><button class="y" onclick="addFin(\'expense\')">+ Dépense / صرف</button><button type="button" class="i" onclick="openCreateCustomReceiptModal(\'\')">🧾 إنشاء إيصال</button><button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button>':''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div id="finArea"></div></div><div id="receiptsMgmtArea"></div>`;
 }
 function drawFinance(){
@@ -4512,7 +4531,7 @@ function printReceipt(id){
       <div class="det-box"><span>Montant</span><b>${Number(f.amount||0).toLocaleString()} GNF</b></div>
     </div>
     <p class="sub">${esc(f.note)}</p>
-    <button style="width:100%;justify-content:center" onclick="window.print()">🖨️ ${T('print')}</button>
+    <button style="width:100%;justify-content:center" onclick="safePrint()">🖨️ ${T('print')}</button>
   `);
 }
 async function delFin(id){
@@ -4525,7 +4544,7 @@ async function delFin(id){
 async function vParents(){
   const [pf,st,br]=await Promise.all([pull('profiles'),pull('students'),pull('branches')]);D.pf=pf;D.st=st;D.br=br;
   try{const r=await sb.from('parent_students').select('*');D.ps=r.data||[]}catch(e){D.ps=D.ps||[]}
-  return `<div class="card"><div class="card-h"><h2>👪 ${T('parents')} <span class="badge n" id="pcnt">0</span></h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div><input class="np" id="pq" placeholder="${T('search')}" oninput="drawParents()"><div id="pl"></div></div>`;
+  return `<div class="card"><div class="card-h"><h2>👪 ${T('parents')} <span class="badge n" id="pcnt">0</span></h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div><input class="np" id="pq" placeholder="${T('search')}" oninput="drawParents()"><div id="pl"></div></div>`;
 }
 function drawParents(){
   const q=($('#pq').value||'').trim();
@@ -4563,7 +4582,7 @@ async function unlinkChild(pid,sid){
 async function vTeachers(){
   const [pf,br,dc,cl,st,sc,sub]=await Promise.all([pull('profiles'),pull('branches'),pull('teacher_documents'),pull('classes'),pull('students'),pull('schedules'),pull('subjects')]);
   D.pf=pf;D.br=br;D.dc=dc;D.cl=cl;D.st=st;D.sc=sc;D.sub=sub;
-  return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="badge n" id="tcnt">0</span></h2><div class="toolbar np"><button class="o" onclick="exportTeachersCSV()">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div><input class="np" id="tq" placeholder="${T('search')}" oninput="drawTeachers()"><div id="tl"></div></div>`;
+  return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="badge n" id="tcnt">0</span></h2><div class="toolbar np"><button class="o" onclick="exportTeachersCSV()">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div><input class="np" id="tq" placeholder="${T('search')}" oninput="drawTeachers()"><div id="tl"></div></div>`;
 }
 function drawTeachers(){
   const q=($('#tq').value||'').trim();
@@ -4598,7 +4617,7 @@ async function vAttendance(){
   const [st,cl,att]=await Promise.all([pull('students'),pull('classes'),pull('attendance')]);
   D.st=st;D.cl=cl;D.att=att;
   return `<div class="card"><div class="card-h"><h2>✅ ${T('attendance')}</h2>
-  <div class="toolbar np">${WT.includes(me.role)?`<button class="s" onclick="markAllAtt()">${T('mark_all')}</button>`:''}<button class="o" onclick="exportAttCSV()">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${WT.includes(me.role)?`<button class="s" onclick="markAllAtt()">${T('mark_all')}</button>`:''}<button class="o" onclick="exportAttCSV()">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawAtt()')}<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="attDateInp" style="margin:0;flex:1" value="${selDate}" onchange="selDate=this.value;setLS('selDate',selDate);drawAtt()"><button type="button" class="s sm" onclick="selDate=new Date().toISOString().split('T')[0];setLS('selDate',selDate);$('#attDateInp').value=selDate;drawAtt()">📅 اليوم</button></div></div><div id="attArea"></div></div>`;
 }
 function drawAtt(){
@@ -4664,7 +4683,7 @@ async function vExams(){
   const [st,cl,sub,gr]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;
   return `<div class="card"><div class="card-h"><h2>📝 ${T('exams')}</h2>
-  <div class="toolbar np">${WT.includes(me.role)?`<button class="y" onclick="addSubj()">+ ${T('add')}</button>`:''}<button class="o" onclick="exportGradesCSV()">📥 ${T('export')}</button><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${WT.includes(me.role)?`<button class="y" onclick="addSubj()">+ ${T('add')}</button>`:''}<button class="o" onclick="exportGradesCSV()">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawExams()')}<select onchange="selTerm=this.value;setLS('selTerm',selTerm);drawExams()">
     <option value="term1" ${selTerm==='term1'?'selected':''}>${T('period_1')}</option>
     <option value="term2" ${selTerm==='term2'?'selected':''}>${T('period_2')}</option>
@@ -4810,7 +4829,7 @@ async function vClasses(){
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
   const canW=W.includes(me.role);
   const clsList=getScopedClasses();
-  return `<div class="card"><div class="card-h"><h2>🏫 ${T('classes')}</h2><div class="toolbar np">${canW?`<button onclick="editClass()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div><div class="pt">${printHead(T('classes'))}</div>
+  return `<div class="card"><div class="card-h"><h2>🏫 ${T('classes')}</h2><div class="toolbar np">${canW?`<button onclick="editClass()">+ ${T('add')}</button>`:''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div><div class="pt">${printHead(T('classes'))}</div>
   ${tbl([T('col_class'),T('col_level'),T('col_section'),T('col_branch'),T('col_count'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],clsList.map(c=>{
     const r=[`<b>${esc(c.name)}</b>`,esc(tStage(c.stage)),c.section==='women'?T('women_sec'):T('men_sec'),esc(bn(c.branch_id)),st.filter(s=>s.class_id===c.id).length];
     if(canW)r.push(`<span class="np"><button class="o sm" onclick="editClass('${c.id}')">✏️</button> <button class="d sm" onclick="delClass('${c.id}')">🗑️</button></span>`);
@@ -5372,7 +5391,7 @@ function openStudentDossierModal(studentId){
 async function vBranches(){
   const [br,cl,st]=await Promise.all([pull('branches'),pull('classes'),pull('students')]);D.br=br;
   const canW=me.role==='general_manager';
-  return `<div class="card"><div class="card-h"><h2>🏢 ${T('branches')}</h2><div class="toolbar np">${canW?`<button onclick="editBranch()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  return `<div class="card"><div class="card-h"><h2>🏢 ${T('branches')}</h2><div class="toolbar np">${canW?`<button onclick="editBranch()">+ ${T('add')}</button>`:''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   ${tbl([T('col_branch'),T('classes'),T('col_count'),...(canW?[`<span class="np">${T('col_actions')}</span>`]:[])],br.map(b=>{
     const r=[`<b>${esc(b.name)}</b>`,cl.filter(c=>c.branch_id===b.id).length,st.filter(s=>s.branch_id===b.id).length];
     if(canW)r.push(`<span class="np"><button class="o sm" onclick="editBranch('${b.id}')">✏️</button> <button class="d sm" onclick="delBranch('${b.id}')">🗑️</button></span>`);
@@ -5410,7 +5429,7 @@ function canManageBranchSubject(x){
 }
 async function vSubjects(){
   const [cl,sub,pf]=await Promise.all([pull('classes'),pull('subjects'),pull('profiles')]);D.cl=cl;D.sub=sub;D.pf=pf;
-  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${WT.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${WT.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawSubjects()')}</div><div id="subArea"></div></div>`;
 }
 function drawSubjects(){
@@ -5512,7 +5531,7 @@ async function refreshMe(){if(needNet())boot()}
 async function vUsers(){
   const [pf,br,st]=await Promise.all([pull('profiles'),pull('branches'),pull('students')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
-  return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}</h2><button class="o np" onclick="window.print()">🖨️ ${T('print')}</button></div>
+  return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}</h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
   <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)} • ${esc(bn(p.branch_id))}</div></div>
   <div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button></div></div>`).join('')}</div>
   <div class="pt">${printHead(T('users'))}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],pf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div></div>`;
@@ -6910,7 +6929,7 @@ async function vPausedStudents(){
   return `<div class="card">
     <div class="card-h">
       <h2>⏸️ ${T('paused_students')} <span class="badge w">${pausedList.length}</span></h2>
-      <div class="toolbar np"><button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div>
+      <div class="toolbar np"><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div>
     </div>
     <p class="sub" style="margin-bottom:12px">قائمة مستقلة بالطلاب المتوقفين عن الدراسة مؤقتاً — جميع درجاتهم وسجلاتهم محفوظة بالكامل ويمكن إعادتهم للدراسة في أي وقت.</p>
     <div class="pt">${printHead(T('paused_students'))}</div>
