@@ -1704,22 +1704,12 @@ async function boot(){
   <main id="main" onclick="closeNav()"></main>`;
 
   badge();flush();go(screen&&groups.some(g=>g.items.some(i=>i[0]===screen))?screen:firstScreen);
-  const oldSw=document.getElementById('schemaWarn');if(oldSw)oldSw.remove();window.__schemaChecked=0;checkSchema();
+  const oldSw=document.getElementById('schemaWarn');if(oldSw)oldSw.remove();
 }
 async function checkSchema(){
-  if(!navigator.onLine||!me||!W.includes(me.role)||window.__schemaChecked)return;
-  window.__schemaChecked=1;
-  const checks=[['students','gender,matricule,age_group,global_id,branch_id'],['grades','approved,subject_name,class_id,recorded_by'],['attendance','session_date,recorded_by'],['schedules','teacher_id,source,dept,class_label'],['curriculum','source,target_id,deleted'],['conduct','id'],['live_classes','id,title,stream_url,is_active'],['messages','id,sender_id,receiver_id,body'],['email_schedules','id,schedule_type,target_group'],['email_logs','id,schedule_type,recipients_count'],['profiles','email,section,branch_id']];
-  const bad=[];
-  for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);if(error)bad.push(t)}
-  const finRes=await sb.from('finance').select('*').limit(1);
-  if(finRes.error)bad.push('finance');
-  if(bad.length){
-    const b=document.createElement('div');b.id='schemaWarn';
-    b.style.cssText='background:#fef3c7;border:2px solid #d97706;border-radius:12px;padding:10px 14px;margin:10px;font-size:.85rem;line-height:1.7';
-    b.innerHTML='⚠️ <b>قاعدة البيانات تحتاج تحديثاً</b> — جداول/أعمدة ناقصة: '+esc(bad.join('، '))+'<br>نفّذ ملف SQL في SQL Editor ثم حدّث الصفحة.';
-    const m=document.getElementById('main');if(m&&m.parentNode)m.parentNode.insertBefore(b,m);
-  }
+  const oldSw=document.getElementById('schemaWarn');
+  if(oldSw)oldSw.remove();
+  return;
 }
 const BRANCH_RESTRICTED_SCREENS=['branches','users','homepage_admin'];
 let navHistory=[];
@@ -3269,7 +3259,7 @@ async function setProfAtt(tid,status){
 
 /* ---------- المالية والرسوم والإيصالات ---------- */
 async function vFinance(){
-  const [fin,st]=await Promise.all([pull('finance'),pull('students')]);D.fin=fin;D.st=st;
+  const [fin,st]=await Promise.all([pull('finance'),pull('students')]);D.fin=Array.isArray(fin)?fin:[];D.st=Array.isArray(st)?st:[];
   return `<div class="card"><div class="card-h"><h2>💰 ${T('finance')}</h2>
   <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ Paiement / قبض</button><button class="y" onclick="addFin(\'expense\')">+ Dépense / صرف</button>':''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
   <div id="finArea"></div></div>`;
