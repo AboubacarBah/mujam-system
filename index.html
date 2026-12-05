@@ -5575,10 +5575,16 @@ async function refreshMe(){if(needNet())boot()}
 async function vUsers(){
   const [pf,br,st]=await Promise.all([pull('profiles'),pull('branches'),pull('students')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'-';
-  return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}</h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
-  <div class="pl">${pf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)} • ${esc(bn(p.branch_id))}</div></div>
+  const bid=getActiveBranchId();
+  const isGM=(me.role==='general_manager');
+  const scopedPf=(isGM && !bid)
+    ? pf
+    : pf.filter(p=>bid && String(p.branch_id)===String(bid));
+  const titleSuffix=bid?` — ${esc(bn(bid))}`:(isGM?' — كل الفروع':'');
+  return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}${titleSuffix} <span class="badge n">${scopedPf.length}</span></h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
+  <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)} • ${esc(bn(p.branch_id))}</div></div>
   <div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button></div></div>`).join('')}</div>
-  <div class="pt">${printHead(T('users'))}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],pf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div></div>`;
+  <div class="pt">${printHead(T('users')+titleSuffix)}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],scopedPf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div></div>`;
 }
 function editUser(id){
   const p=D.pf.find(x=>x.id===id);
