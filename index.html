@@ -4120,6 +4120,51 @@ function getLiveMeta(s){
   };
 }
 
+function getTeacherAssignedClassIds(teacherId, teacherName){
+  const ids=new Set();
+  (D.sub||[]).forEach(x=>{
+    if(x.class_id && String(x.teacher_id)===String(teacherId))ids.add(String(x.class_id));
+  });
+  (D.sc||[]).forEach(r=>{
+    if(r.class_id && (String(r.teacher_id)===String(teacherId) || (r.teacher_name && isMineName(r.teacher_name)))){
+      ids.add(String(r.class_id));
+    }
+  });
+  if(!ids.size && teacherName){
+    (D.sub||[]).forEach(x=>{
+      if(x.class_id && x.teacher_name && nzName(x.teacher_name)===nzName(teacherName)){
+        ids.add(String(x.class_id));
+      }
+    });
+  }
+  return ids;
+}
+
+function canViewLiveStream(s){
+  if(!me||!s)return false;
+  if(['general_manager','branch_manager','education_manager'].includes(me.role)){
+    return true;
+  }
+  const hasClass=Boolean(s.class_id);
+  if(me.role==='teacher'){
+    if(!hasClass)return true;
+    if(s.created_by && String(s.created_by)===String(me.id))return true;
+    const assignedCls=getTeacherAssignedClassIds(me.id, me.full_name);
+    return assignedCls.has(String(s.class_id));
+  }
+  if(me.role==='student'){
+    if(!hasClass)return true;
+    const mySts=(D.st||[]).filter(isCurrentStudentRecord);
+    return mySts.some(st=>st.class_id && String(st.class_id)===String(s.class_id));
+  }
+  if(me.role==='parent'){
+    if(!hasClass)return true;
+    const kids=(D.st||[]).filter(isLinkedParentStudentRecord);
+    return kids.some(st=>st.class_id && String(st.class_id)===String(s.class_id));
+  }
+  return !hasClass;
+}
+
 async function vLiveClass(){
   const [cl,lv,st,sc,sub,pf]=await Promise.all([
     pull('classes'),
@@ -4130,15 +4175,20 @@ async function vLiveClass(){
     pull('profiles')
   ]);
   D.cl=cl;D.lv=lv;D.st=st;D.sc=sc;D.sub=sub;D.pf=pf;
+  if(me && me.role==='parent' && navigator.onLine){
+    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
+  }
   const canManage=WT.includes(me.role);
   const bid=getActiveBranchId();
   const brClassIds=new Set((cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
   const streams=(lv||[]).filter(s=>{
-    if(!bid)return true;
-    if(s.branch_id)return String(s.branch_id)===String(bid);
-    if(s.class_id)return brClassIds.has(String(s.class_id));
-    return false;
-  }).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
+    if(bid){
+      if(s.branch_id)return String(s.branch_id)===String(bid);
+      if(s.class_id)return brClassIds.has(String(s.class_id));
+      return false;
+    }
+    return true;
+  }).filter(canViewLiveStream).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
 
   return `<div class="card">
     <div class="card-h">
@@ -4156,6 +4206,9 @@ async function vLiveClass(){
       const isDirectVideo=/\.(mp4|webm|m3u8)(\?.*)?$/i.test(rawUrl);
       const embedUrl=toLiveEmbedUrl(rawUrl);
       const stUnit=LANG==='fr'?'élèves':LANG==='en'?'students':'طالب / طالبة';
+      const scopeBadge=meta.cls
+        ?`<span class="badge n">🏫 ${esc(meta.cls.name)} (خاص بالفصل فقط)</span>`
+        :`<span class="badge gray">🌐 عام للقسم / الفرع</span>`;
 
       let playerHtml='';
       if(s.is_active===false){
@@ -4176,7 +4229,7 @@ async function vLiveClass(){
           <div>
             <span class="badge ${s.is_active!==false?'':'gray'}">${s.is_active!==false?'🟢 '+T('live_active'):T('live_inactive')}</span>
             <span class="badge i">${esc(secTxt)}</span>
-            ${meta.cls?`<span class="badge n">🏫 ${esc(meta.cls.name)}</span>`:''}
+            ${scopeBadge}
             <h3 style="margin:6px 0 2px;color:var(--p)">${esc(s.title||'')}</h3>
           </div>
           <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
@@ -4214,7 +4267,7 @@ function editLiveStream(id){
   form(id?`✏️ ${T('live_add')}`:`📡 ${T('live_add')}`,[
     {k:'title',l:T('live_topic_lbl'),v:(cur&&cur.title)||'',req:1},
     {k:'stream_url',l:T('live_url_lbl'),v:(cur&&cur.stream_url)||'',req:1},
-    {k:'class_id',l:T('live_cls_lbl'),o:[['',T('none_opt')],...clsList.map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
+    {k:'class_id',l:'الفصل / الشعبة (عند اختيار فصل تظهر الحلقة لطلاب ومدرسي هذا الفصل فقط)',o:[['','— عام للقسم / الفرع (بدون تخصيص فصل) —'],...clsList.map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
     {k:'session_time',l:T('live_time_lbl'),v:(cur&&cur.session_time)||''},
     {k:'instructor_name',l:T('live_teacher_lbl'),v:(cur&&cur.instructor_name)||me.full_name||''},
     {k:'section',l:T('live_sec_lbl'),o:[['all',T('all_sec')],['men',T('men_sec')],['women',T('women_sec')]],v:(cur&&cur.section)||'all'},
@@ -4232,11 +4285,32 @@ function editLiveStream(id){
       section:autoSec,
       class_id:v.class_id||null,
       is_active:v.is_active==='true',
-      created_by:me.id,
+      created_by:(cur&&cur.created_by)||me.id,
       updated_at:new Date().toISOString()
     };
     D.lv=(D.lv||[]).filter(x=>x.id!==row.id).concat(row);
-    await save('live_classes',row);
+    const a=LS('t_live_classes')||[];
+    const ai=a.findIndex(x=>x.id===row.id);
+    if(ai<0)a.push(row);else a[ai]=Object.assign(a[ai],row);
+    setLS('t_live_classes',a);
+    if(navigator.onLine){
+      let {error}=await sb.from('live_classes').upsert(row);
+      if(error&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache'))){
+        const {branch_id,...fallbackRow}=row;
+        const res2=await sb.from('live_classes').upsert(fallbackRow);
+        error=res2.error;
+      }
+      if(error){
+        outbox.push({uid:crypto.randomUUID(),t:'live_classes',row});
+        setLS('outbox',outbox);badge();
+        notifyOp('⚠️ تم الحفظ محلياً وسيتم التزامن: '+friendlyErr(error),'warn');
+        go('live_class');
+        return;
+      }
+    }else{
+      outbox.push({uid:crypto.randomUUID(),t:'live_classes',row});
+      setLS('outbox',outbox);badge();
+    }
     notifyOp(T('saved_ok'),'ok');
     go('live_class');
   });
