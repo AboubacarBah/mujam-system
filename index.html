@@ -4883,11 +4883,11 @@ async function vMyStudy(){
    ============================================================================ */
 const DEFAULT_DOC_TYPES=[
   {id:'birth_cert',ar:'شهادة الميلاد',fr:'Acte de naissance',required:true},
-  {id:'id_photos_4',ar:'أربع صور شخصية حديثة',fr:'Quatre photos d'identité',required:true},
-  {id:'national_id',ar:'نسخة من بطاقة التعريف إن وجدت',fr:'Copie de la carte d'identité (si disponible)',required:false},
+  {id:'id_photos_4',ar:'أربع صور شخصية حديثة',fr:"Quatre photos d'identité",required:true},
+  {id:'national_id',ar:'نسخة من بطاقة التعريف إن وجدت',fr:"Copie de la carte d'identité (si disponible)",required:false},
   {id:'prev_certs',ar:'الشهادات الدراسية السابقة',fr:'Certificats scolaires antérieurs',required:false},
   {id:'prev_transcripts',ar:'كشوف الدرجات السابقة',fr:'Relevés de notes antérieurs',required:false},
-  {id:'transfer_cert',ar:'شهادة الانتقال من المؤسسة السابقة إن وجدت',fr:'Certificat de transfert de l'établissement précédent (si disponible)',required:false},
+  {id:'transfer_cert',ar:'شهادة الانتقال من المؤسسة السابقة إن وجدت',fr:"Certificat de transfert de l'établissement précédent (si disponible)",required:false},
   {id:'other_admin_docs',ar:'الوثائق الأخرى التي تطلبها الإدارة',fr:'Autres documents administratifs demandés',required:false}
 ];
 
@@ -4919,7 +4919,7 @@ function checkStudentCardEligibility(s){
   if(!s||!String(s.matricule||'').trim())missing.push('الرقم الجامعي أو المدرسي / Matricule');
   if(!s||!String(s.class_id||'').trim())missing.push('الفصل الدراسي / Classe');
   if(!s||!String(s.branch_id||'').trim())missing.push('الفرع / Branche');
-  if(!s||!String(s.photo_path||'').trim())missing.push('الصورة الشخصية / Photo d'identité');
+  if(!s||!String(s.photo_path||'').trim())missing.push('الصورة الشخصية / Photo d\'identité');
   return {eligible:missing.length===0,missing};
 }
 
@@ -4976,7 +4976,7 @@ function openIssueStudentCardModal(studentId, isRenewal){
   const todayStr=new Date().toISOString().split('T')[0];
   const defaultExpiry='2027-07-31';
 
-  form(isRenewal?'🔄 تجديد بطاقة الطالب لعام دراسي جديد':'🪪 إصدار بطاقة الطالب (Générer la carte d'étudiant)',[
+  form(isRenewal?'🔄 تجديد بطاقة الطالب لعام دراسي جديد':'🪪 إصدار بطاقة الطالب (Générer la carte d\'étudiant)',[
     {k:'name_fr',l:'الاسم الكامل بالحروف اللاتينية (Français) *',v:(existingActive&&existingActive.name_fr)||s.name||'',req:1},
     {k:'academic_year',l:'العام الدراسي / Année scolaire *',v:(existingActive&&existingActive.academic_year)||'2026 - 2027',req:1},
     {k:'issue_date',l:'تاريخ إصدار البطاقة *',t:'date',v:todayStr,req:1},
