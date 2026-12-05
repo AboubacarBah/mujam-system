@@ -613,9 +613,9 @@ function belongsToActiveBranch(recordBranchId){
 }
 
 const ROLES_I18N={
-  ar:{general_manager:'المدير العام',branch_manager:'مدير الفروع',education_manager:'مدير التعليم',finance_manager:'مدير المالية',teacher:'معلم / معلمة',student:'طالب / طالبة',parent:'ولي أمر',pending:'بانتظار التفعيل'},
-  fr:{general_manager:'Directeur Général',branch_manager:'Directeur des Centres',education_manager:'Directeur Pédagogique',finance_manager:'Directeur Financier',teacher:'Enseignant(e)',student:'Étudiant(e)',parent:'Parent d’élève',pending:'En attente'},
-  en:{general_manager:'General Manager',branch_manager:'Branch Manager',education_manager:'Education Manager',finance_manager:'Finance Manager',teacher:'Teacher',student:'Student',parent:'Parent',pending:'Pending'}
+  ar:{general_manager:'المدير العام',branch_manager:'مدير الفروع',education_manager:'مدير التعليم',finance_manager:'مدير المالية',cashier:'أمين الصندوق',teacher:'معلم / معلمة',student:'طالب / طالبة',parent:'ولي أمر',pending:'بانتظار التفعيل'},
+  fr:{general_manager:'Directeur Général',branch_manager:'Directeur des Centres',education_manager:'Directeur Pédagogique',finance_manager:'Directeur Financier',cashier:'Caissier',teacher:'Enseignant(e)',student:'Étudiant(e)',parent:'Parent d’élève',pending:'En attente'},
+  en:{general_manager:'General Manager',branch_manager:'Branch Manager',education_manager:'Education Manager',finance_manager:'Finance Manager',cashier:'Cashier',teacher:'Teacher',student:'Student',parent:'Parent',pending:'Pending'}
 };
 const roleLabel=r=>(ROLES_I18N[LANG]&&ROLES_I18N[LANG][r])||ROLES_I18N.ar[r]||r;
 
@@ -775,7 +775,7 @@ function tSchedCol(col){
 
 const W=['general_manager','education_manager','branch_manager'];
 const WT=['general_manager','education_manager','branch_manager','teacher'];
-const WF=['general_manager','finance_manager','branch_manager'];
+const WF=['general_manager','finance_manager','branch_manager','cashier'];
 const NAV_GROUPS={
   general_manager:[
     {g:'g_main',items:[['dashboard','📊'],['homepage_admin','🌐'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
@@ -799,6 +799,11 @@ const NAV_GROUPS={
     {g:'g_main',items:[['dashboard','📊']]},
     {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['parents','👪']]}
+  ],
+  cashier:[
+    {g:'g_main',items:[['dashboard','📊']]},
+    {g:'g_fin',items:[['finance','💰'],['me','⚙️']]},
+    {g:'g_users',items:[['students_m','👨'],['students_f','👩']]}
   ],
   teacher:[
     {g:'g_main',items:[['live_class','📡'],['chat','💬'],['attendance','✅']]},
@@ -1611,9 +1616,44 @@ async function logout(){
 function toggleNav(){const d=$('#navDrop');if(d)d.classList.toggle('open')}
 function closeNav(){const d=$('#navDrop');if(d)d.classList.remove('open')}
 
+async function checkPublicQrVerify(){
+  const params=new URLSearchParams(location.search);
+  const verCode=params.get('verify_receipt');
+  if(!verCode)return false;
+  let rcp=(LS('t_payment_receipts')||[]).find(x=>String(x.receipt_no)===String(verCode)||String(x.id)===String(verCode));
+  if(!rcp&&navigator.onLine){
+    try{
+      const {data}=await sb.from('payment_receipts').select('id,receipt_no,issue_date,student_name,branch_name,amount_paid,status,cancel_reason').eq('receipt_no',verCode).maybeSingle();
+      if(data)rcp=data;
+    }catch(e){}
+  }
+  const isCanc=rcp&&rcp.status==='cancelled';
+  $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(ORG)}</h1></div></div></header>
+  <main><div class="card" style="max-width:520px;margin:20px auto;border:2px solid ${!rcp?'#d97706':isCanc?'#dc2626':'#064e3b'}">
+    <h2 style="justify-content:center;color:var(--navy)">🔍 التحقق من صحة الإيصال / Vérification du reçu</h2>
+    ${rcp?`
+      <div style="text-align:center;margin:12px 0">
+        <span class="badge ${isCanc?'r':''}" style="font-size:.95rem;padding:6px 16px">${isCanc?'❌ ملغى / ANNULÉ':'✅ صحيح / VALIDE'}</span>
+      </div>
+      <div class="det-grid">
+        <div class="det-box"><span>رقم الإيصال / N° Reçu</span><b>${esc(rcp.receipt_no)}</b></div>
+        <div class="det-box"><span>تاريخ الإصدار / Date d'émission</span><b>${esc(rcp.issue_date||'-')}</b></div>
+        <div class="det-box"><span>المؤسسة / Établissement</span><b>${esc(ORG)}</b></div>
+        <div class="det-box"><span>الفرع / Branche</span><b>${esc(rcp.branch_name||'-')}</b></div>
+        <div class="det-box"><span>اسم الطالب / Nom de l'élève</span><b>${esc(rcp.student_name||'-')}</b></div>
+        <div class="det-box"><span>المبلغ المدفوع / Montant payé</span><b>${Number(rcp.amount_paid||0).toLocaleString()} GNF</b></div>
+      </div>
+      ${isCanc&&rcp.cancel_reason?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px;font-size:.82rem;color:#991b1b"><b>سبب الإلغاء / Motif :</b> ${esc(rcp.cancel_reason)}</div>`:''}
+    `:`<p style="text-align:center;color:#991b1b;font-weight:700">⚠️ لم يتم العثور على إيصال مطابق للرمز: ${esc(verCode)}</p>`}
+    <button class="o" style="width:100%;justify-content:center;margin-top:12px" onclick="location.href=location.pathname">🏛️ العودة إلى الرئيسية / Accueil</button>
+  </div></main>`;
+  return true;
+}
+
 async function boot(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
+  if(await checkPublicQrVerify())return;
   await pullHomepageState();
   const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
   if(window.__recovery){
@@ -1703,7 +1743,12 @@ async function boot(){
   <div class="nav-drop" id="navDrop">${dropHtml}</div>
   <main id="main" onclick="closeNav()"></main>`;
 
-  badge();flush();go(screen&&groups.some(g=>g.items.some(i=>i[0]===screen))?screen:firstScreen);
+  badge();flush();
+  await loadReceiptsAndSettings();
+  const params=new URLSearchParams(location.search);
+  const verCode=params.get('verify_receipt');
+  go(screen&&groups.some(g=>g.items.some(i=>i[0]===screen))?screen:firstScreen);
+  if(verCode){setTimeout(()=>openReceiptVerificationModal(verCode),300);}
   const oldSw=document.getElementById('schemaWarn');if(oldSw)oldSw.remove();
 }
 async function checkSchema(){
@@ -2196,13 +2241,10 @@ function editSched(id){
 const schedKey=t=>String(t||'').replace(/<br\s*\/?>/gi,' ').replace(/\s+/g,' ').trim();
 const officialSched=()=>{
   const bid=getActiveBranchId();
-  const brClassIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
   return (D.sc||[]).filter(r=>{
     if(r.source!=='official'||r.dept!==schedDept)return false;
-    if(!bid)return true;
-    if(r.branch_id)return String(r.branch_id)===String(bid);
-    if(r.class_id)return brClassIds.has(String(r.class_id));
-    return false;
+    if(!bid)return false;
+    return String(r.branch_id||'')===String(bid);
   });
 };
 const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:(x.teacher_name||'')};
@@ -2693,11 +2735,78 @@ function getScopedTeachers(){
 function getScopedFinance(){
   const list=D.fin||[];
   const bid=getActiveBranchId();
-  if(!me||!bid)return list;
-  const stIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)).map(s=>String(s.id)));
-  const hasBranchCol=list.some(f=>f&&Object.prototype.hasOwnProperty.call(f,'branch_id')&&f.branch_id);
-  if(!hasBranchCol)return list;
-  return list.filter(f=>String(f.branch_id)===String(bid)||(f.student_id&&stIds.has(String(f.student_id))));
+  if(!me)return [];
+  if(me.role==='general_manager'&&!bid)return list;
+  if(!bid)return [];
+  const brStIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)).map(s=>String(s.id)));
+  const brUserIds=new Set((D.pf||[]).filter(p=>String(p.branch_id)===String(bid)).map(p=>String(p.id)));
+  return list.filter(f=>{
+    if(!f)return false;
+    if(f.branch_id)return String(f.branch_id)===String(bid);
+    if(f.student_id&&brStIds.has(String(f.student_id)))return true;
+    if(f.recorded_by&&brUserIds.has(String(f.recorded_by)))return true;
+    return false;
+  });
+}
+
+function getScopedReceipts(){
+  const list=D.rcp||[];
+  const bid=getActiveBranchId();
+  if(!me)return [];
+  if(me.role==='general_manager'&&!bid)return list;
+  if(!bid)return [];
+  const brStIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)).map(s=>String(s.id)));
+  return list.filter(r=>{
+    if(!r)return false;
+    if(r.branch_id)return String(r.branch_id)===String(bid);
+    if(r.student_id&&brStIds.has(String(r.student_id)))return true;
+    return false;
+  });
+}
+
+function getBranchReceiptSettings(bid){
+  const targetBid=bid||getActiveBranchId()||'central';
+  const allCfg=D.rcpCfg||(LS('rcp_settings_map')||{});
+  const def={
+    branch_id:targetBid,
+    use_central_identity:false,
+    logo_url:'',
+    signature_url:'',
+    cachet_url:'',
+    sig_pos:'bottom-left',
+    sig_scale:100,
+    cachet_pos:'bottom-right',
+    cachet_scale:100,
+    address_ar:'',
+    address_fr:'',
+    phone:'',
+    email:'',
+    website:'',
+    thank_ar:'شكرًا لكم على ثقتكم بمجمعنا.',
+    thank_fr:'Merci pour votre confiance.',
+    custom_items:[
+      'رسوم التسجيل | Frais d\'inscription',
+      'الرسوم الدراسية | Frais de scolarité',
+      'رسوم النقل | Transport',
+      'رسوم الإطعام | Restauration',
+      'رسوم أخرى | Autres frais'
+    ]
+  };
+  const saved=(allCfg&&allCfg[targetBid])||{};
+  const central=(allCfg&&allCfg['central'])||{};
+  if(saved.use_central_identity&&targetBid!=='central'){
+    return Object.assign({},def,central,saved,{
+      logo_url:saved.logo_url||central.logo_url||'',
+      signature_url:saved.signature_url||central.signature_url||'',
+      cachet_url:saved.cachet_url||central.cachet_url||'',
+      address_ar:saved.address_ar||central.address_ar||'',
+      address_fr:saved.address_fr||central.address_fr||'',
+      phone:saved.phone||central.phone||'',
+      email:saved.email||central.email||'',
+      website:saved.website||central.website||''
+    });
+  }
+  return Object.assign({},def,saved);
 }
 
 /* ---------- صفحات الطلاب والطالبات ---------- */
@@ -2864,7 +2973,7 @@ function getScopedStudents(){
   const bid=getActiveBranchId();
   if(bid){
     const clsIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
-    return list.filter(s=>String(s.branch_id)===String(bid)||(s.class_id&&clsIds.has(String(s.class_id))));
+    return list.filter(s=>String(s.branch_id)===String(bid)||(!s.branch_id&&s.class_id&&clsIds.has(String(s.class_id))));
   }
   return list;
 }
@@ -3257,12 +3366,900 @@ async function setProfAtt(tid,status){
   drawProfAtt();
 }
 
+
+/* ============================================================================
+   نظام الإيصالات المالية المتكامل (AR / FR) + إعدادات الإيصالات + التحقق QR
+   ============================================================================ */
+let rcpDesignMode='a4'; // 'a4' | 'compact'
+let rcpSearchQuery='';
+let rcpSearchDate='';
+let rcpSearchMode='';
+let rcpSearchBranch='';
+
+const DEFAULT_FEE_LINES=[
+  {key:'registration',ar:'رسوم التسجيل',fr:'Frais d\'inscription'},
+  {key:'tuition',ar:'الرسوم الدراسية',fr:'Frais de scolarité'},
+  {key:'transport',ar:'رسوم النقل',fr:'Transport'},
+  {key:'catering',ar:'رسوم الإطعام',fr:'Restauration'},
+  {key:'other',ar:'رسوم أخرى',fr:'Autres frais'}
+];
+
+const AR_UNITS=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+const AR_TEENS=['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const AR_TENS=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+const AR_HUNDREDS=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+
+function numberToArabicWords(n){
+  let num=Math.floor(Math.abs(Number(n)||0));
+  if(num===0)return 'صفر فرنك غيني';
+  function groupToAr(x){
+    x=x%1000;
+    if(!x)return '';
+    const h=Math.floor(x/100);
+    const rem=x%100;
+    const parts=[];
+    if(h)parts.push(AR_HUNDREDS[h]);
+    if(rem>0&&rem<10)parts.push(AR_UNITS[rem]);
+    else if(rem>=10&&rem<20)parts.push(AR_TEENS[rem-10]);
+    else if(rem>=20){
+      const t=Math.floor(rem/10),u=rem%10;
+      if(u)parts.push(AR_UNITS[u]);
+      parts.push(AR_TENS[t]);
+    }
+    return parts.join(' و');
+  }
+  const billions=Math.floor(num/1e9);
+  const millions=Math.floor((num%1e9)/1e6);
+  const thousands=Math.floor((num%1e6)/1e3);
+  const rest=num%1e3;
+  const out=[];
+  if(billions)out.push(billions===1?'مليار':billions===2?'ملياران':`${groupToAr(billions)} ${billions<=10?'مليارات':'مليار'}`);
+  if(millions)out.push(millions===1?'مليون':millions===2?'مليونان':`${groupToAr(millions)} ${millions<=10?'ملايين':'مليون'}`);
+  if(thousands)out.push(thousands===1?'ألف':thousands===2?'ألفان':`${groupToAr(thousands)} ${thousands<=10?'آلاف':'ألف'}`);
+  if(rest)out.push(groupToAr(rest));
+  return out.join(' و')+' فرنك غيني';
+}
+
+const FR_UNITS=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf'];
+const FR_TEENS=['dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const FR_TENS=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+
+function numberToFrenchWords(n){
+  let num=Math.floor(Math.abs(Number(n)||0));
+  if(num===0)return 'zéro franc guinéen';
+  function under100(x){
+    if(x<10)return FR_UNITS[x];
+    if(x<20)return FR_TEENS[x-10];
+    if(x<70){
+      const t=Math.floor(x/10),u=x%10;
+      if(u===1)return FR_TENS[t]+' et un';
+      return FR_TENS[t]+(u?'-'+FR_UNITS[u]:'');
+    }
+    if(x<80){
+      const rem=x-60;
+      if(rem===11)return 'soixante et onze';
+      return 'soixante-'+(rem<10?FR_UNITS[rem]:FR_TEENS[rem-10]);
+    }
+    const rem=x-80;
+    if(rem===0)return 'quatre-vingts';
+    return 'quatre-vingt-'+(rem<10?FR_UNITS[rem]:FR_TEENS[rem-10]);
+  }
+  function under1000(x){
+    x=x%1000;
+    if(!x)return '';
+    const h=Math.floor(x/100),rem=x%100;
+    let hStr='';
+    if(h===1)hStr='cent';
+    else if(h>1)hStr=FR_UNITS[h]+' cent'+(rem===0?'s':'');
+    return (hStr+(rem?' '+under100(rem):'')).trim();
+  }
+  const billions=Math.floor(num/1e9);
+  const millions=Math.floor((num%1e9)/1e6);
+  const thousands=Math.floor((num%1e6)/1e3);
+  const rest=num%1e3;
+  const parts=[];
+  if(billions)parts.push((billions>1?under1000(billions)+' ':'')+(billions>1?'milliards':'milliard'));
+  if(millions)parts.push((millions>1?under1000(millions)+' ':'')+(millions>1?'millions':'million'));
+  if(thousands)parts.push((thousands>1?under1000(thousands)+' ':'')+'mille');
+  if(rest)parts.push(under1000(rest));
+  const txt=parts.join(' ').trim();
+  return txt+' '+(num>1?'francs guinéens':'franc guinéen');
+}
+
+function generateUniqueReceiptNumber(branchId){
+  const br=(D.br||[]).find(b=>String(b.id)===String(branchId));
+  const code=((br&&(br.code||br.name))||'MJD').replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase()||'MJD';
+  const yr='2627';
+  const existing=new Set((D.rcp||[]).map(r=>String(r.receipt_no||'').trim()));
+  let seq=(D.rcp||[]).length+1;
+  let candidate='';
+  do{
+    candidate=`RCU-${code}-${yr}-${String(seq).padStart(5,'0')}`;
+    seq++;
+  }while(existing.has(candidate));
+  return candidate;
+}
+
+async function loadReceiptsAndSettings(){
+  const [rcpRows, stRows, clRows, brRows, finRows, cfgRows]=await Promise.all([
+    pull('payment_receipts'),
+    pull('students'),
+    pull('classes'),
+    pull('branches'),
+    pull('finance'),
+    pull('receipt_settings')
+  ]);
+  D.rcp=Array.isArray(rcpRows)?rcpRows:[];
+  D.st=Array.isArray(stRows)?stRows:[];
+  D.cl=Array.isArray(clRows)?clRows:[];
+  D.br=Array.isArray(brRows)?brRows:[];
+  D.fin=Array.isArray(finRows)?finRows:[];
+
+  const map=Object.assign({},LS('rcp_settings_map')||{});
+  if(Array.isArray(cfgRows)&&cfgRows.length){
+    cfgRows.forEach(row=>{
+      if(row&&row.branch_id){
+        map[row.branch_id]=Object.assign({},map[row.branch_id]||{},row,row.config||{});
+      }
+    });
+  }
+  D.rcpCfg=map;
+  setLS('rcp_settings_map',map);
+}
+
+function getPaymentMethodLabel(mode){
+  const m={
+    cash:'نقدًا (Espèces)',
+    bank_transfer:'تحويل بنكي (Virement bancaire)',
+    mobile_money:'Mobile Money',
+    check:'شيك (Chèque)',
+    other:'طرق أخرى (Autres)'
+  };
+  return m[mode]||mode||'نقدًا (Espèces)';
+}
+
+function buildQrSvgDataUrl(text){
+  const str=String(text||'');
+  let hash=2166136261;
+  for(let i=0;i<str.length;i++){
+    hash^=str.charCodeAt(i);
+    hash=Math.imul(hash,16777619);
+  }
+  const n=21, cell=6, pad=12, total=n*cell+pad*2;
+  let rects='';
+  const isFinder=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      let dark=false;
+      if(isFinder(r,c)){
+        const lr=r<7?r:r-(n-7), lc=c<7?c:c-(n-7);
+        dark=(lr===0||lr===6||lc===0||lc===6||(lr>=2&&lr<=4&&lc>=2&&lc<=4));
+      }else{
+        const v=Math.abs(Math.imul(hash^(r*131+c*17+str.length*31),2654435761));
+        dark=(v%3)!==0;
+      }
+      if(dark){
+        rects+=`<rect x="${pad+c*cell}" y="${pad+r*cell}" width="${cell}" height="${cell}" fill="#0f172a"/>`;
+      }
+    }
+  }
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${total}" height="${total}"><rect width="${total}" height="${total}" fill="#ffffff" rx="6"/>${rects}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+function getReceiptVerifyUrl(rcp){
+  const base=location.href.split('#')[0].split('?')[0];
+  return `${base}?verify_receipt=${encodeURIComponent(rcp.receipt_no||rcp.id)}`;
+}
+
+function openReceiptVerificationModal(rcpIdOrNo){
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpIdOrNo)||String(x.receipt_no)===String(rcpIdOrNo));
+  if(!rcp)return notifyOp('⚠️ تعذر العثور على الإيصال للتحقق','err');
+  const br=(D.br||[]).find(b=>String(b.id)===String(rcp.branch_id))||{};
+  const isCancelled=rcp.status==='cancelled';
+  showModal('🔍 التحقق من صحة الإيصال / Vérification du reçu',`
+    <div style="border:2px solid ${isCancelled?'#dc2626':'#064e3b'};border-radius:14px;padding:14px;background:${isCancelled?'#fef2f2':'#ecfdf5'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:1rem;color:${isCancelled?'#991b1b':'#064e3b'}">${isCancelled?'❌ ملغى / ANNULÉ':'✅ صحيح / VALIDE'}</b>
+        <span class="badge ${isCancelled?'r':''}">${esc(rcp.receipt_no)}</span>
+      </div>
+      <div class="det-grid">
+        <div class="det-box"><span>رقم الإيصال / N° Reçu</span><b>${esc(rcp.receipt_no)}</b></div>
+        <div class="det-box"><span>تاريخ الإصدار / Date</span><b>${esc(rcp.issue_date||(rcp.created_at||'').slice(0,10))}</b></div>
+        <div class="det-box"><span>المؤسسة / Établissement</span><b>${esc(ORG)}</b></div>
+        <div class="det-box"><span>الفرع / Branche</span><b>${esc(br.name||rcp.branch_name||'-')}</b></div>
+        <div class="det-box"><span>اسم الطالب / Élève</span><b>${esc(rcp.student_name||'-')}</b></div>
+        <div class="det-box"><span>المبلغ المدفوع / Payé</span><b>${Number(rcp.amount_paid||0).toLocaleString()} GNF</b></div>
+      </div>
+      ${isCancelled&&rcp.cancel_reason?`<div style="background:#fff;border:1px solid #fecaca;border-radius:8px;padding:8px;font-size:.8rem;color:#991b1b"><b>سبب الإلغاء / Motif :</b> ${esc(rcp.cancel_reason)}</div>`:''}
+    </div>
+  `);
+}
+
+function renderReceiptDocumentHtml(rcp, mode){
+  const designMode=mode||rcpDesignMode||'a4';
+  const rCfg=getBranchReceiptSettings(rcp.branch_id);
+  const br=(D.br||[]).find(b=>String(b.id)===String(rcp.branch_id))||{};
+  const branchName=br.name||rcp.branch_name||'-';
+  const isCancelled=rcp.status==='cancelled';
+  const lines=Array.isArray(rcp.fee_lines)?rcp.fee_lines.filter(l=>Number(l.amount||0)>0):[];
+  const qrUrl=buildQrSvgDataUrl(JSON.stringify({no:rcp.receipt_no,date:rcp.issue_date,student:rcp.student_name,paid:rcp.amount_paid,status:rcp.status||'valid'}));
+  const verifyLink=getReceiptVerifyUrl(rcp);
+
+  const logoHtml=rCfg.logo_url
+    ?`<img src="${esc(rCfg.logo_url)}" style="width:68px;height:68px;object-fit:contain;border-radius:50%;background:#fff;border:2px solid #d97706">`
+    :renderLogo();
+
+  const sigScale=(Number(rCfg.sig_scale)||100)/100;
+  const cachetScale=(Number(rCfg.cachet_scale)||100)/100;
+
+  const sigImgHtml=rCfg.signature_url
+    ?`<img src="${esc(rCfg.signature_url)}" style="max-height:${Math.round(54*sigScale)}px;max-width:${Math.round(130*sigScale)}px;object-fit:contain;display:block;margin:4px auto">`
+    :`<div style="height:36px;border-bottom:1px dashed #64748b;width:110px;margin:6px auto"></div>`;
+
+  const cachetImgHtml=rCfg.cachet_url
+    ?`<img src="${esc(rCfg.cachet_url)}" style="max-height:${Math.round(70*cachetScale)}px;max-width:${Math.round(130*cachetScale)}px;object-fit:contain;display:block;margin:4px auto">`
+    :`<div style="width:66px;height:66px;border-radius:50%;border:2px dashed #1e3a8a;display:flex;align-items:center;justify-content:center;font-size:.68rem;color:#1e3a8a;margin:4px auto">الختم<br>Cachet</div>`;
+
+  const contactItems=[];
+  if(rCfg.address_ar||rCfg.address_fr)contactItems.push(`${esc(rCfg.address_ar||'')}${rCfg.address_fr?' • '+esc(rCfg.address_fr):''}`);
+  if(rCfg.phone)contactItems.push(`📞 ${esc(rCfg.phone)}`);
+  if(rCfg.email)contactItems.push(`✉️ ${esc(rCfg.email)}`);
+  if(rCfg.website)contactItems.push(`🌐 ${esc(rCfg.website)}`);
+  contactItems.push(`${esc(branchName)}`);
+
+  const linesRowsHtml=lines.length
+    ?lines.map((l,idx)=>`<tr>
+        <td>${idx+1}</td>
+        <td style="text-align:start"><b>${esc(l.ar||'')}</b> <span style="color:#475569">/ ${esc(l.fr||'')}</span></td>
+        <td><b>${Number(l.amount||0).toLocaleString()} GNF</b></td>
+        <td>${esc(l.note||'-')}</td>
+      </tr>`).join('')
+    :`<tr>
+        <td>1</td>
+        <td style="text-align:start"><b>${esc(rcp.fee_label_ar||'الرسوم الدراسية')}</b> / ${esc(rcp.fee_label_fr||'Frais de scolarité')}</td>
+        <td><b>${Number(rcp.amount_paid||0).toLocaleString()} GNF</b></td>
+        <td>${esc(rcp.note||'-')}</td>
+      </tr>`;
+
+  const isCompact=designMode==='compact';
+
+  return `<div id="printableReceiptCard" style="background:#fff;border:2.5px solid #1e3a8a;outline:2px solid #d97706;outline-offset:-6px;border-radius:14px;padding:${isCompact?'12px':'18px'};max-width:${isCompact?'440px':'820px'};margin:0 auto;color:#0f172a;position:relative">
+    ${isCancelled?`<div style="background:#fee2e2;border:2px solid #dc2626;color:#991b1b;padding:8px 12px;border-radius:10px;font-weight:800;text-align:center;margin-bottom:10px">❌ هذا الإيصال ملغى (REÇU ANNULÉ) — السبب: ${esc(rcp.cancel_reason||'-')}</div>`:''}
+
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;border-bottom:2px solid #d97706;padding-bottom:10px;margin-bottom:10px">
+      <div dir="rtl" style="text-align:right;line-height:1.55">
+        <div style="font-weight:900;font-size:${isCompact?'.8rem':'.95rem'};color:#1e3a8a">${esc(ORG)}</div>
+        <div style="font-size:${isCompact?'.7rem':'.78rem'};color:#064e3b;font-weight:700">${esc(branchName)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="print-logo-wrap" style="width:68px;height:68px">${logoHtml}</div>
+        <div style="font-size:.68rem;font-weight:800;color:#1e3a8a;margin-top:2px">🇬🇳 ${T('rep_name')}</div>
+      </div>
+      <div dir="ltr" style="text-align:left;line-height:1.5">
+        <div style="font-weight:800;font-size:${isCompact?'.72rem':'.84rem'};color:#1e3a8a">Complexe Scolaire Franco-Arabe des Sciences Islamiques et Arabes en Guinée</div>
+        <div style="font-size:${isCompact?'.66rem':'.74rem'};color:#b45309;font-weight:700">République de Guinée • ${esc(branchName)}</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:8px 0 12px">
+      <span style="display:inline-block;background:linear-gradient(135deg,#1e3a8a,#0f172a);color:#fde68a;border:2px solid #d97706;border-radius:99px;padding:5px 20px;font-weight:900;font-size:${isCompact?'.88rem':'1.05rem'}">
+        REÇU / إيصال دفع
+      </span>
+    </div>
+
+    <div class="det-grid" style="grid-template-columns:${isCompact?'1fr':'1fr 1fr'};gap:6px;margin-bottom:10px">
+      <div class="det-box"><span>رقم الإيصال / N° Reçu</span><b>${esc(rcp.receipt_no)}</b></div>
+      <div class="det-box"><span>تاريخ الإصدار / Date d'émission</span><b>${esc(rcp.issue_date||(rcp.created_at||'').slice(0,10))}</b></div>
+      <div class="det-box"><span>اسم الطالب / Nom de l'élève</span><b>${esc(rcp.student_name||'-')}</b></div>
+      <div class="det-box"><span>رقم التسجيل / Matricule</span><b>${esc(rcp.matricule||'-')}</b></div>
+      <div class="det-box"><span>المرحلة / Cycle</span><b>${esc(rcp.cycle||'-')}</b></div>
+      <div class="det-box"><span>المستوى / Niveau</span><b>${esc(rcp.level||'-')}</b></div>
+      <div class="det-box"><span>القسم أو الفصل / Classe</span><b>${esc(rcp.class_name||'-')}</b></div>
+      <div class="det-box"><span>العام الدراسي / Année scolaire</span><b>${esc(rcp.academic_year||'2026 - 2027')}</b></div>
+      <div class="det-box" style="grid-column:1/-1"><span>الفرع / Établissement / Branche</span><b>${esc(branchName)}</b></div>
+    </div>
+
+    <div class="tw" style="margin-bottom:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:start">البيان / Désignation</th>
+            <th>المبلغ / Montant</th>
+            <th>الملاحظة / Observation</th>
+          </tr>
+        </thead>
+        <tbody>${linesRowsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="det-grid" style="grid-template-columns:${isCompact?'1fr':'1fr 1fr'};gap:6px;margin-bottom:10px">
+      <div class="det-box"><span>المبلغ الإجمالي المستحق / Montant total dû</span><b>${Number(rcp.amount_due||rcp.amount_paid||0).toLocaleString()} GNF</b></div>
+      <div class="det-box" style="background:#ecfdf5;border-color:#047857"><span>المبلغ المدفوع / Montant payé</span><b style="color:#064e3b">${Number(rcp.amount_paid||0).toLocaleString()} GNF</b></div>
+      <div class="det-box"><span>المبلغ المتبقي / Reste à payer</span><b>${Number(rcp.amount_remaining||0).toLocaleString()} GNF</b></div>
+      <div class="det-box"><span>الخصم / Réduction</span><b>${Number(rcp.discount||0).toLocaleString()} GNF</b></div>
+      <div class="det-box" style="grid-column:1/-1">
+        <span>طريقة الدفع / Mode de paiement</span>
+        <b>${esc(getPaymentMethodLabel(rcp.payment_method))}${rcp.tx_ref?` — مرجع العملية / Réf: <code>${esc(rcp.tx_ref)}</code>`:''}</b>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.8rem">
+      <div><b>المبلغ بالحروف (عربي):</b> ${esc(rcp.amount_words_ar||numberToArabicWords(rcp.amount_paid||0))}</div>
+      <div dir="ltr" style="text-align:left;margin-top:3px"><b>Montant en lettres (FR) :</b> ${esc(rcp.amount_words_fr||numberToFrenchWords(rcp.amount_paid||0))}</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:${isCompact?'1fr':'1fr 1fr auto'};align-items:center;gap:10px;border-top:1.5px solid #e2e8f0;padding-top:10px;margin-bottom:10px;text-align:center">
+      <div style="text-align:${rCfg.cachet_pos==='bottom-left'?'right':rCfg.cachet_pos==='bottom-right'?'left':'center'}">
+        <div style="font-size:.76rem;font-weight:800;color:#1e3a8a">الختم الرسمي / Cachet officiel</div>
+        ${cachetImgHtml}
+      </div>
+      <div style="text-align:${rCfg.sig_pos==='bottom-left'?'left':rCfg.sig_pos==='bottom-right'?'right':'center'}">
+        <div style="font-size:.76rem;font-weight:800;color:#1e3a8a">Directeur Financier / مدير المالية</div>
+        ${sigImgHtml}
+      </div>
+      <div>
+        <img src="${qrUrl}" alt="QR Code" style="width:74px;height:74px;display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:6px">
+        <button type="button" class="o sm np" style="margin-top:4px;font-size:.66rem" onclick="openReceiptVerificationModal('${rcp.id}')">تحقق QR</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;border-top:1.5px dashed #d97706;padding-top:8px;font-size:.75rem;color:#334155">
+      <div style="font-weight:800;color:#064e3b">${esc(rCfg.thank_ar||'شكرًا لكم على ثقتكم بمجمعنا.')} — <span dir="ltr">${esc(rCfg.thank_fr||'Merci pour votre confiance.')}</span></div>
+      <div class="sub" style="margin-top:3px">${contactItems.join(' • ')}</div>
+      <div class="sub" style="font-size:.66rem;direction:ltr;margin-top:2px">${esc(verifyLink)}</div>
+    </div>
+  </div>`;
+}
+
+function openReceiptViewerModal(rcpId, mode){
+  if(mode)rcpDesignMode=mode;
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return;
+  showModal(`🧾 ${esc(rcp.receipt_no)}`,`
+    <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button type="button" class="${rcpDesignMode==='a4'?'':'o'} sm" onclick="openReceiptViewerModal('${rcp.id}','a4')">📄 إيصال رسمي A4</button>
+      <button type="button" class="${rcpDesignMode==='compact'?'y':'o'} sm" onclick="openReceiptViewerModal('${rcp.id}','compact')">📱 إيصال مختصر (WhatsApp)</button>
+      <button type="button" class="o sm" onclick="printSingleReceiptWindow('${rcp.id}')">🖨️ طباعة / PDF</button>
+      <button type="button" class="s sm" onclick="shareReceiptWhatsApp('${rcp.id}')">📲 إرسال WhatsApp</button>
+    </div>
+    ${renderReceiptDocumentHtml(rcp, rcpDesignMode)}
+  `);
+}
+
+function printSingleReceiptWindow(rcpId){
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return;
+  const w=window.open('','_blank');
+  if(!w)return window.print();
+  const isCompact=rcpDesignMode==='compact';
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(rcp.receipt_no)}</title><style>
+    @page{size:${isCompact?'80mm auto':'A4 portrait'};margin:8mm}
+    body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:6px;color:#0f172a;background:#fff}
+    .det-grid{display:grid;grid-template-columns:${isCompact?'1fr':'1fr 1fr'};gap:6px;margin-bottom:8px}
+    .det-box{background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:11px}
+    .det-box span{display:block;font-size:10px;color:#475569}
+    .tw table{width:100%;border-collapse:collapse;font-size:11px}
+    th,td{border:1px solid #64748b;padding:5px;text-align:center}
+    th{background:#1e3a8a;color:#fff}
+    .np{display:none}
+    .sub{font-size:10.5px;color:#475569}
+  </style></head><body>${renderReceiptDocumentHtml(rcp,rcpDesignMode)}</body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.focus();w.print()},300);
+}
+
+function shareReceiptWhatsApp(rcpId){
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return;
+  const br=(D.br||[]).find(b=>String(b.id)===String(rcp.branch_id))||{};
+  const txt=`🧾 ${ORG}
+Reçu / إيصال دفع: ${rcp.receipt_no}
+الفرع / Branche: ${br.name||rcp.branch_name||'-'}
+التاريخ / Date: ${rcp.issue_date||(rcp.created_at||'').slice(0,10)}
+الطالب / Élève: ${rcp.student_name||'-'}
+المبلغ المدفوع / Payé: ${Number(rcp.amount_paid||0).toLocaleString()} GNF
+المبلغ بالحروف: ${rcp.amount_words_ar||numberToArabicWords(rcp.amount_paid||0)}
+تحقق / Vérifier: ${getReceiptVerifyUrl(rcp)}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+
+async function createReceiptFromPayment(finObj, extraFormOverrides){
+  if(!me||!WF.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const st=(D.st||[]).find(s=>String(s.id)===String(finObj.student_id))||{};
+  const cls=(D.cl||[]).find(c=>String(c.id)===String(st.class_id))||{};
+  const branchId=finObj.branch_id||st.branch_id||cls.branch_id||getActiveBranchId()||null;
+  const br=(D.br||[]).find(b=>String(b.id)===String(branchId))||{};
+
+  const paid=Number((extraFormOverrides&&extraFormOverrides.amount_paid!=null)?extraFormOverrides.amount_paid:(finObj.amount||0));
+  const due=Number((extraFormOverrides&&extraFormOverrides.amount_due!=null)?extraFormOverrides.amount_due:paid);
+  const discount=Number((extraFormOverrides&&extraFormOverrides.discount!=null)?extraFormOverrides.discount:0);
+  const remaining=Math.max(0, due - discount - paid);
+  const method=(extraFormOverrides&&extraFormOverrides.payment_method)||'cash';
+  const txRef=(extraFormOverrides&&extraFormOverrides.tx_ref)||'';
+
+  const feeLines=(extraFormOverrides&&Array.isArray(extraFormOverrides.fee_lines)&&extraFormOverrides.fee_lines.length)
+    ?extraFormOverrides.fee_lines
+    :[{
+      key:'tuition',
+      ar:finObj.note||'الرسوم الدراسية',
+      fr:'Frais de scolarité',
+      amount:paid,
+      note:finObj.note||''
+    }];
+
+  const rcpRow={
+    id:crypto.randomUUID(),
+    finance_id:finObj.id||null,
+    receipt_no:generateUniqueReceiptNumber(branchId),
+    issue_date:(finObj.created_at||'').slice(0,10)||new Date().toISOString().split('T')[0],
+    student_id:st.id||finObj.student_id||null,
+    student_name:st.name||(extraFormOverrides&&extraFormOverrides.student_name)||finObj.note||'-',
+    matricule:st.matricule||'-',
+    cycle:st.cycle||(cls.cycle)||'-',
+    level:st.current_level||cls.stage||'-',
+    class_name:cls.name||'-',
+    academic_year:'2026 - 2027',
+    branch_id:branchId,
+    branch_name:br.name||'-',
+    fee_lines:feeLines,
+    amount_due:due,
+    amount_paid:paid,
+    amount_remaining:remaining,
+    discount:discount,
+    payment_method:method,
+    tx_ref:txRef,
+    amount_words_ar:numberToArabicWords(paid),
+    amount_words_fr:numberToFrenchWords(paid),
+    status:'valid',
+    created_by:me.id,
+    created_at:new Date().toISOString(),
+    audit_logs:[{
+      action:'created',
+      by_id:me.id,
+      by_name:me.full_name||me.role,
+      at:new Date().toISOString(),
+      reason:'إصدار إيصال مالي رسمي'
+    }]
+  };
+
+  D.rcp=(D.rcp||[]).concat(rcpRow);
+  const localList=LS('t_payment_receipts')||[];
+  localList.push(rcpRow);
+  setLS('t_payment_receipts',localList);
+
+  if(navigator.onLine){
+    const {error}=await sb.from('payment_receipts').upsert(rcpRow);
+    if(error){
+      outbox.push({uid:crypto.randomUUID(),t:'payment_receipts',row:rcpRow});
+      setLS('outbox',outbox);badge();
+      notifyOp('⚠️ تم حفظ الإيصال محلياً وسيتم التزامن: '+friendlyErr(error),'warn');
+    }
+  }else{
+    outbox.push({uid:crypto.randomUUID(),t:'payment_receipts',row:rcpRow});
+    setLS('outbox',outbox);badge();
+  }
+  return rcpRow;
+}
+
+function openCreateCustomReceiptModal(prefillStudentId){
+  if(!me||!WF.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const scopedSt=getScopedStudents();
+  const bid=getActiveBranchId();
+  const rCfg=getBranchReceiptSettings(bid);
+  const feeDefs=(Array.isArray(rCfg.custom_items)&&rCfg.custom_items.length)
+    ?rCfg.custom_items.map((line,i)=>{
+      const parts=String(line).split('|');
+      return {key:'item_'+i,ar:(parts[0]||'بند').trim(),fr:(parts[1]||'Frais').trim()};
+    })
+    :DEFAULT_FEE_LINES;
+
+  const stOpts=[['','— طالب عام / خارج السجل —'],...scopedSt.map(s=>[s.id,`${s.matricule||''} - ${s.name}`])];
+
+  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md">
+    <h3>🧾 إنشاء إيصال مالي جديد / Nouveau reçu</h3>
+    <label>الطالب / Élève</label>
+    <select id="rcp_st_id" onchange="syncReceiptStudentFields()">${stOpts.map(o=>`<option value="${esc(o[0])}" ${o[0]===prefillStudentId?'selected':''}>${esc(o[1])}</option>`).join('')}</select>
+    <label>اسم الطالب أو المستفيد / Nom *</label>
+    <input id="rcp_st_name" value="${esc((scopedSt.find(s=>s.id===prefillStudentId)||{}).name||'')}">
+    <div class="det-grid">
+      <div><label>المرحلة / Cycle</label><input id="rcp_cycle" value=""></div>
+      <div><label>المستوى / Niveau</label><input id="rcp_level" value=""></div>
+      <div><label>القسم أو الفصل / Classe</label><input id="rcp_class" value=""></div>
+      <div><label>العام الدراسي / Année scolaire</label><input id="rcp_year" value="2026 - 2027"></div>
+    </div>
+    <div style="background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:8px">
+      <b style="font-size:.82rem;color:var(--p);display:block;margin-bottom:6px">بنود الرسوم (تُعرض البنود ذات المبلغ الأكبر من 0 فقط):</b>
+      ${feeDefs.map((fd,idx)=>`<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px">
+        <span style="font-size:.76rem;font-weight:700">${esc(fd.ar)} <span class="sub">/ ${esc(fd.fr)}</span></span>
+        <input id="rcp_fee_amt_${idx}" type="number" min="0" placeholder="المبلغ GNF" style="margin:0">
+        <input id="rcp_fee_note_${idx}" placeholder="ملاحظة" style="margin:0">
+      </div>`).join('')}
+    </div>
+    <div class="det-grid">
+      <div><label>المبلغ المستحق / Total dû (GNF)</label><input id="rcp_due" type="number" min="0" value="0"></div>
+      <div><label>الخصم / Réduction (GNF)</label><input id="rcp_disc" type="number" min="0" value="0"></div>
+      <div><label>المبلغ المدفوع / Montant payé (GNF) *</label><input id="rcp_paid" type="number" min="0" value="0"></div>
+      <div><label>تاريخ الإصدار / Date d'émission</label><input id="rcp_date" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+    </div>
+    <label>طريقة الدفع / Mode de paiement</label>
+    <select id="rcp_mode" onchange="toggleTxRefField()">
+      <option value="cash">نقدًا (Espèces)</option>
+      <option value="bank_transfer">تحويل بنكي (Virement bancaire)</option>
+      <option value="mobile_money">Mobile Money</option>
+      <option value="check">شيك (Chèque)</option>
+      <option value="other">طرق أخرى (Autres)</option>
+    </select>
+    <div id="rcp_tx_wrap" style="display:none">
+      <label>رقم العملية أو مرجع التحويل / Référence de transaction *</label>
+      <input id="rcp_tx_ref" value="">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button type="button" style="flex:1;justify-content:center" onclick="submitCustomReceiptModal()">✓ إصدار وحفظ الإيصال</button>
+      <button type="button" class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button>
+    </div>
+  </div></div>`;
+}
+
+window.syncReceiptStudentFields=function(){
+  const sid=$('#rcp_st_id').value;
+  const s=(D.st||[]).find(x=>String(x.id)===String(sid));
+  if(!s)return;
+  const cls=(D.cl||[]).find(c=>String(c.id)===String(s.class_id))||{};
+  if($('#rcp_st_name'))$('#rcp_st_name').value=s.name||'';
+  if($('#rcp_cycle'))$('#rcp_cycle').value=s.cycle||cls.cycle||'';
+  if($('#rcp_level'))$('#rcp_level').value=s.current_level||cls.stage||'';
+  if($('#rcp_class'))$('#rcp_class').value=cls.name||'';
+};
+
+window.toggleTxRefField=function(){
+  const m=$('#rcp_mode').value;
+  const w=$('#rcp_tx_wrap');
+  if(w)w.style.display=(m==='mobile_money'||m==='bank_transfer')?'block':'none';
+};
+
+window.submitCustomReceiptModal=async function(){
+  const sid=$('#rcp_st_id').value||null;
+  const s=(D.st||[]).find(x=>String(x.id)===String(sid))||{};
+  const stName=($('#rcp_st_name').value||'').trim();
+  if(!stName)return notifyOp('⚠️ يرجى إدخال اسم الطالب أو المستفيد','err');
+  const paid=Number($('#rcp_paid').value||0);
+  if(paid<=0)return notifyOp('⚠️ يرجى إدخال المبلغ المدفوع','err');
+  const mode=$('#rcp_mode').value;
+  const txRef=($('#rcp_tx_ref')?$('#rcp_tx_ref').value.trim():'');
+  if((mode==='mobile_money'||mode==='bank_transfer')&&!txRef){
+    return notifyOp('⚠️ يرجى إدخال رقم العملية أو مرجع التحويل','err');
+  }
+
+  const rCfg=getBranchReceiptSettings(getActiveBranchId());
+  const feeDefs=(Array.isArray(rCfg.custom_items)&&rCfg.custom_items.length)
+    ?rCfg.custom_items.map((line,i)=>{
+      const parts=String(line).split('|');
+      return {key:'item_'+i,ar:(parts[0]||'بند').trim(),fr:(parts[1]||'Frais').trim()};
+    })
+    :DEFAULT_FEE_LINES;
+
+  const lines=[];
+  feeDefs.forEach((fd,idx)=>{
+    const amt=Number(($('#rcp_fee_amt_'+idx)&&$('#rcp_fee_amt_'+idx).value)||0);
+    const note=(($('#rcp_fee_note_'+idx)&&$('#rcp_fee_note_'+idx).value)||'').trim();
+    if(amt>0)lines.push({key:fd.key,ar:fd.ar,fr:fd.fr,amount:amt,note});
+  });
+
+  const due=Number($('#rcp_due').value||0)||paid;
+  const discount=Number($('#rcp_disc').value||0)||0;
+  const issueDate=($('#rcp_date').value||'').trim()||new Date().toISOString().split('T')[0];
+
+  const finRow={
+    id:crypto.randomUUID(),
+    branch_id:s.branch_id||getActiveBranchId()||null,
+    kind:'payment',
+    student_id:sid,
+    amount:paid,
+    note:lines.length?lines.map(x=>x.ar).join(' + '):'دفعة رسوم',
+    recorded_by:me.id,
+    created_at:issueDate+'T'+new Date().toISOString().slice(11)
+  };
+  D.fin=(D.fin||[]).concat(finRow);
+  try{await save('finance',finRow);}catch(e){}
+
+  const rcpRow=await createReceiptFromPayment(finRow,{
+    student_name:stName,
+    cycle:($('#rcp_cycle').value||'').trim(),
+    level:($('#rcp_level').value||'').trim(),
+    class_name:($('#rcp_class').value||'').trim(),
+    fee_lines:lines.length?lines:[{key:'tuition',ar:'دفعة رسوم',fr:'Paiement',amount:paid,note:''}],
+    amount_due:due,
+    amount_paid:paid,
+    discount:discount,
+    payment_method:mode,
+    tx_ref:txRef
+  });
+
+  closeF();
+  notifyOp(`✅ تم إصدار الإيصال رقم (${rcpRow.receipt_no}) بنجاح ✓`,'ok');
+  drawFinance();
+  openReceiptViewerModal(rcpRow.id);
+};
+
+async function cancelReceiptWithAudit(rcpId){
+  if(!me||!['general_manager','finance_manager','branch_manager'].includes(me.role))return notifyOp(T('no_perm'),'err');
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return;
+  if(rcp.status==='cancelled')return notifyOp('⚠️ هذا الإيصال ملغى مسبقاً','warn');
+  form('❌ إلغاء الإيصال المالي / Annuler le reçu',[
+    {k:'reason',l:'سبب الإلغاء (إلزامي للتسجيل في سجل التدقيق) *',t:'textarea',v:'',req:1}
+  ],async v=>{
+    const logEntry={
+      action:'cancelled',
+      by_id:me.id,
+      by_name:me.full_name||me.role,
+      at:new Date().toISOString(),
+      reason:v.reason
+    };
+    const updated=Object.assign({},rcp,{
+      status:'cancelled',
+      cancel_reason:v.reason,
+      cancelled_by:me.id,
+      cancelled_at:new Date().toISOString(),
+      audit_logs:[...(Array.isArray(rcp.audit_logs)?rcp.audit_logs:[]),logEntry]
+    });
+    D.rcp=(D.rcp||[]).map(x=>String(x.id)===String(rcpId)?updated:x);
+    setLS('t_payment_receipts',D.rcp);
+    if(navigator.onLine){
+      const {error}=await sb.from('payment_receipts').upsert(updated);
+      if(error){
+        outbox.push({uid:crypto.randomUUID(),t:'payment_receipts',row:updated});
+        setLS('outbox',outbox);badge();
+      }
+    }else{
+      outbox.push({uid:crypto.randomUUID(),t:'payment_receipts',row:updated});
+      setLS('outbox',outbox);badge();
+    }
+    notifyOp('⚠️ تم إلغاء الإيصال وتسجيل السبب في سجل التدقيق (دون حذف السجل) ✓','warn');
+    drawFinance();
+  });
+}
+
+function viewReceiptAuditLog(rcpId){
+  const rcp=(D.rcp||[]).find(x=>String(x.id)===String(rcpId));
+  if(!rcp)return;
+  const logs=Array.isArray(rcp.audit_logs)?rcp.audit_logs:[];
+  showModal(`📜 سجل التدقيق — ${esc(rcp.receipt_no)}`,logs.length
+    ?logs.map(l=>`<div class="cbox"><b>${esc(l.action||'تحديث')}</b> — ${esc(l.by_name||l.by_id||'')}<div class="sub">🕒 ${esc(l.at||'')}</div><div style="margin-top:4px;font-size:.82rem">${esc(l.reason||'')}</div></div>`).join('')
+    :'<p class="sub">لا توجد قيود تدقيق مسجلة.</p>');
+}
+
+function openReceiptSettingsModal(){
+  if(!me||!['general_manager','finance_manager','branch_manager'].includes(me.role))return notifyOp(T('no_perm'),'err');
+  const bid=getActiveBranchId()||'central';
+  const cur=getBranchReceiptSettings(bid);
+  const brList=D.br||[];
+
+  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md">
+    <h3>⚙️ إعدادات الإيصالات / Paramètres des reçus</h3>
+    <label>الفرع المستهدف / Branche</label>
+    <select id="rcp_cfg_branch" onchange="reloadReceiptSettingsModalForBranch(this.value)">
+      <option value="central" ${bid==='central'?'selected':''}>الهوية المركزية للمجمع (Identité centrale)</option>
+      ${brList.map(b=>`<option value="${b.id}" ${String(b.id)===String(bid)?'selected':''}>${esc(b.name)}</option>`).join('')}
+    </select>
+    <label>اعتماد الهوية المركزية لهذا الفرع</label>
+    <select id="rcp_cfg_use_central">
+      <option value="false" ${!cur.use_central_identity?'selected':''}>لا — هوية مستقلة للفرع</option>
+      <option value="true" ${cur.use_central_identity?'selected':''}>نعم — استخدام هوية المجمع المركزية</option>
+    </select>
+
+    <div class="cbox">
+      <b>1. شعار المجمع / Logo de l'établissement (PNG, JPG, JPEG)</b>
+      <input id="rcp_cfg_logo_file" type="file" accept="image/png,image/jpeg,image/jpg" onchange="previewPickedImg(this,'rcp_prev_logo')" style="margin-top:6px">
+      <div id="rcp_prev_logo" style="margin-top:6px">${cur.logo_url?`<img src="${esc(cur.logo_url)}" style="max-height:60px;object-fit:contain"> <button type="button" class="d sm" onclick="clearReceiptAsset('${bid}','logo_url')">حذف</button>`:'<span class="sub">الشعار الافتراضي للمجمع</span>'}</div>
+    </div>
+
+    <div class="cbox">
+      <b>2. توقيع مدير المالية / Signature du Directeur Financier (شفاف PNG/JPG/JPEG)</b>
+      <input id="rcp_cfg_sig_file" type="file" accept="image/png,image/jpeg,image/jpg" onchange="previewPickedImg(this,'rcp_prev_sig')" style="margin-top:6px">
+      <div id="rcp_prev_sig" style="margin-top:6px">${cur.signature_url?`<img src="${esc(cur.signature_url)}" style="max-height:54px;object-fit:contain"> <button type="button" class="d sm" onclick="clearReceiptAsset('${bid}','signature_url')">حذف</button>`:'<span class="sub">لم يُرفع توقيع بعد</span>'}</div>
+      <div class="det-grid" style="margin-top:6px">
+        <div><label>موضع التوقيع</label><select id="rcp_cfg_sig_pos"><option value="bottom-left" ${cur.sig_pos==='bottom-left'?'selected':''}>أسفل يسار</option><option value="bottom-center" ${cur.sig_pos==='bottom-center'?'selected':''}>أسفل وسط</option><option value="bottom-right" ${cur.sig_pos==='bottom-right'?'selected':''}>أسفل يمين</option></select></div>
+        <div><label>حجم التوقيع (%)</label><input id="rcp_cfg_sig_scale" type="number" min="50" max="180" value="${Number(cur.sig_scale)||100}"></div>
+      </div>
+    </div>
+
+    <div class="cbox">
+      <b>3. الختم الرسمي / Cachet officiel (شفاف PNG/JPG/JPEG)</b>
+      <input id="rcp_cfg_cachet_file" type="file" accept="image/png,image/jpeg,image/jpg" onchange="previewPickedImg(this,'rcp_prev_cachet')" style="margin-top:6px">
+      <div id="rcp_prev_cachet" style="margin-top:6px">${cur.cachet_url?`<img src="${esc(cur.cachet_url)}" style="max-height:64px;object-fit:contain"> <button type="button" class="d sm" onclick="clearReceiptAsset('${bid}','cachet_url')">حذف</button>`:'<span class="sub">لم يُرفع ختم بعد</span>'}</div>
+      <div class="det-grid" style="margin-top:6px">
+        <div><label>موضع الختم</label><select id="rcp_cfg_cachet_pos"><option value="bottom-right" ${cur.cachet_pos==='bottom-right'?'selected':''}>أسفل يمين</option><option value="bottom-center" ${cur.cachet_pos==='bottom-center'?'selected':''}>أسفل وسط</option><option value="bottom-left" ${cur.cachet_pos==='bottom-left'?'selected':''}>أسفل يسار</option></select></div>
+        <div><label>حجم الختم (%)</label><input id="rcp_cfg_cachet_scale" type="number" min="50" max="180" value="${Number(cur.cachet_scale)||100}"></div>
+      </div>
+    </div>
+
+    <div class="det-grid">
+      <div><label>العنوان (عربي)</label><input id="rcp_cfg_addr_ar" value="${esc(cur.address_ar||'')}"></div>
+      <div><label>Adresse (FR)</label><input id="rcp_cfg_addr_fr" value="${esc(cur.address_fr||'')}"></div>
+      <div><label>الهاتف / Téléphone</label><input id="rcp_cfg_phone" value="${esc(cur.phone||'')}"></div>
+      <div><label>البريد / Email</label><input id="rcp_cfg_email" value="${esc(cur.email||'')}"></div>
+    </div>
+    <label>الموقع الإلكتروني / Site web</label><input id="rcp_cfg_web" value="${esc(cur.website||'')}">
+    <label>بنود الرسوم المعتمدة (بند في كل سطر: عربي | فرنسي)</label>
+    <textarea id="rcp_cfg_items" rows="4">${esc((cur.custom_items||[]).join('\n'))}</textarea>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button type="button" style="flex:1;justify-content:center" onclick="saveReceiptSettingsModal('${bid}')">✓ حفظ الإعدادات</button>
+      <button type="button" class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button>
+    </div>
+  </div></div>`;
+}
+
+window.reloadReceiptSettingsModalForBranch=function(newBid){
+  setActiveBranchId(newBid==='central'?'':newBid);
+  openReceiptSettingsModal();
+};
+
+window.previewPickedImg=function(inp, targetId){
+  const box=document.getElementById(targetId);
+  if(!box||!inp.files||!inp.files[0])return;
+  const reader=new FileReader();
+  reader.onload=ev=>{box.innerHTML=`<img src="${ev.target.result}" style="max-height:64px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px">`};
+  reader.readAsDataURL(inp.files[0]);
+};
+
+window.clearReceiptAsset=async function(bid, fieldKey){
+  const map=D.rcpCfg||(LS('rcp_settings_map')||{});
+  const cur=Object.assign({},map[bid]||{branch_id:bid},{[fieldKey]:''});
+  map[bid]=cur;
+  D.rcpCfg=map;
+  setLS('rcp_settings_map',map);
+  if(navigator.onLine){
+    await sb.from('receipt_settings').upsert({branch_id:bid,config:cur,updated_at:new Date().toISOString()});
+  }
+  notifyOp('🗑️ تم حذف الصورة ✓','del');
+  openReceiptSettingsModal();
+};
+
+window.saveReceiptSettingsModal=async function(bid){
+  const cur=getBranchReceiptSettings(bid);
+  let logoUrl=cur.logo_url||'';
+  let sigUrl=cur.signature_url||'';
+  let cachetUrl=cur.cachet_url||'';
+
+  const logoFile=$('#rcp_cfg_logo_file')&&$('#rcp_cfg_logo_file').files[0];
+  const sigFile=$('#rcp_cfg_sig_file')&&$('#rcp_cfg_sig_file').files[0];
+  const cachetFile=$('#rcp_cfg_cachet_file')&&$('#rcp_cfg_cachet_file').files[0];
+
+  if(logoFile&&navigator.onLine){
+    const p=`receipts/${bid}/logo_${Date.now()}.${ext(logoFile)}`;
+    if(await upload('branding',p,logoFile))logoUrl=`${URL_}/storage/v1/object/public/branding/${p}`;
+  }
+  if(sigFile&&navigator.onLine){
+    const p=`receipts/${bid}/sig_${Date.now()}.${ext(sigFile)}`;
+    if(await upload('branding',p,sigFile))sigUrl=`${URL_}/storage/v1/object/public/branding/${p}`;
+  }
+  if(cachetFile&&navigator.onLine){
+    const p=`receipts/${bid}/cachet_${Date.now()}.${ext(cachetFile)}`;
+    if(await upload('branding',p,cachetFile))cachetUrl=`${URL_}/storage/v1/object/public/branding/${p}`;
+  }
+
+  const itemsLines=($('#rcp_cfg_items').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const updatedCfg=Object.assign({},cur,{
+    branch_id:bid,
+    use_central_identity:($('#rcp_cfg_use_central').value==='true'),
+    logo_url:logoUrl,
+    signature_url:sigUrl,
+    cachet_url:cachetUrl,
+    sig_pos:$('#rcp_cfg_sig_pos').value,
+    sig_scale:Number($('#rcp_cfg_sig_scale').value)||100,
+    cachet_pos:$('#rcp_cfg_cachet_pos').value,
+    cachet_scale:Number($('#rcp_cfg_cachet_scale').value)||100,
+    address_ar:($('#rcp_cfg_addr_ar').value||'').trim(),
+    address_fr:($('#rcp_cfg_addr_fr').value||'').trim(),
+    phone:($('#rcp_cfg_phone').value||'').trim(),
+    email:($('#rcp_cfg_email').value||'').trim(),
+    website:($('#rcp_cfg_web').value||'').trim(),
+    custom_items:itemsLines.length?itemsLines:cur.custom_items
+  });
+
+  const map=D.rcpCfg||(LS('rcp_settings_map')||{});
+  map[bid]=updatedCfg;
+  D.rcpCfg=map;
+  setLS('rcp_settings_map',map);
+
+  if(navigator.onLine){
+    const {error}=await sb.from('receipt_settings').upsert({
+      branch_id:bid,
+      config:updatedCfg,
+      updated_at:new Date().toISOString()
+    });
+    if(error){
+      outbox.push({uid:crypto.randomUUID(),t:'receipt_settings',row:{branch_id:bid,config:updatedCfg}});
+      setLS('outbox',outbox);badge();
+    }
+  }
+  closeF();
+  notifyOp('✅ تم حفظ إعدادات الإيصالات بنجاح ✓','ok');
+  drawFinance();
+};
+
+function drawReceiptsManagementSection(){
+  const allRcp=(D.rcp||[]).filter(r=>{
+    if(!me)return false;
+    if(me.role==='general_manager')return true;
+    const bid=getActiveBranchId();
+    return bid&&String(r.branch_id)===String(bid);
+  });
+
+  const filtered=allRcp.filter(r=>{
+    const q=(rcpSearchQuery||'').trim().toLowerCase();
+    const matchQ=!q||[r.receipt_no,r.student_name,r.matricule,r.branch_name,r.tx_ref].join(' ').toLowerCase().includes(q);
+    const dt=(r.issue_date||(r.created_at||'').slice(0,10));
+    const matchDate=!rcpSearchDate||dt===rcpSearchDate;
+    const matchMode=!rcpSearchMode||r.payment_method===rcpSearchMode;
+    const matchBr=!rcpSearchBranch||String(r.branch_id)===String(rcpSearchBranch);
+    return matchQ&&matchDate&&matchMode&&matchBr;
+  }).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+
+  const canW=WF.includes(me.role);
+  const brOptions=D.br||[];
+
+  return `<div class="card np" style="margin-top:14px;border-top:3px solid var(--navy)">
+    <div class="card-h">
+      <h2>🧾 إدارة الإيصالات (Gestion des reçus) <span class="badge i">${filtered.length}</span></h2>
+      <div class="toolbar">
+        ${canW?`<button type="button" class="y" onclick="openCreateCustomReceiptModal('')">+ إنشاء إيصال جديد</button>`:''}
+        ${canW?`<button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button>`:''}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px">
+      <input type="text" style="margin:0" placeholder="بحث برقم الإيصال / الاسم / التسجيل..." value="${esc(rcpSearchQuery)}" oninput="rcpSearchQuery=this.value;drawFinance()">
+      <input type="date" style="margin:0" value="${esc(rcpSearchDate)}" onchange="rcpSearchDate=this.value;drawFinance()">
+      <select style="margin:0" onchange="rcpSearchMode=this.value;drawFinance()">
+        <option value="" ${rcpSearchMode===''?'selected':''}>كل طرق الدفع</option>
+        <option value="cash" ${rcpSearchMode==='cash'?'selected':''}>نقدًا (Espèces)</option>
+        <option value="bank_transfer" ${rcpSearchMode==='bank_transfer'?'selected':''}>تحويل بنكي</option>
+        <option value="mobile_money" ${rcpSearchMode==='mobile_money'?'selected':''}>Mobile Money</option>
+        <option value="check" ${rcpSearchMode==='check'?'selected':''}>شيك</option>
+        <option value="other" ${rcpSearchMode==='other'?'selected':''}>أخرى</option>
+      </select>
+      ${me.role==='general_manager'?`<select style="margin:0" onchange="rcpSearchBranch=this.value;drawFinance()">
+        <option value="" ${rcpSearchBranch===''?'selected':''}>كل الفروع</option>
+        ${brOptions.map(b=>`<option value="${b.id}" ${String(rcpSearchBranch)===String(b.id)?'selected':''}>${esc(b.name)}</option>`).join('')}
+      </select>`:''}
+    </div>
+
+    ${filtered.length?tbl(
+      ['#','N° Reçu','التاريخ','الطالب / Élève','الفرع','المدفوع (GNF)','الحالة','إجراءات'],
+      filtered.map((r,i)=>{
+        const isCanc=r.status==='cancelled';
+        return [
+          i+1,
+          `<b>${esc(r.receipt_no)}</b>`,
+          esc(r.issue_date||(r.created_at||'').slice(0,10)),
+          `<b>${esc(r.student_name||'-')}</b><div class="sub">${esc(r.matricule||'-')}</div>`,
+          esc(r.branch_name||'-'),
+          `<b>${Number(r.amount_paid||0).toLocaleString()}</b>`,
+          isCanc?`<span class="badge r">ملغى</span>`:`<span class="badge">صحيح</span>`,
+          `<div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button type="button" class="i sm" onclick="openReceiptViewerModal('${r.id}','a4')">👁️ عرض</button>
+            <button type="button" class="o sm" onclick="rcpDesignMode='a4';printSingleReceiptWindow('${r.id}')">🖨️ A4</button>
+            <button type="button" class="s sm" onclick="shareReceiptWhatsApp('${r.id}')">📲 WA</button>
+            <button type="button" class="o sm" onclick="viewReceiptAuditLog('${r.id}')">📜</button>
+            ${canW&&!isCanc?`<button type="button" class="d sm" onclick="cancelReceiptWithAudit('${r.id}')">إلغاء</button>`:''}
+          </div>`
+        ];
+      })
+    ):'<p class="sub" style="text-align:center;padding:12px">لا توجد إيصالات مطابقة.</p>'}
+  </div>`;
+}
+
 /* ---------- المالية والرسوم والإيصالات ---------- */
 async function vFinance(){
-  const [fin,st]=await Promise.all([pull('finance'),pull('students')]);D.fin=Array.isArray(fin)?fin:[];D.st=Array.isArray(st)?st:[];
+  await loadReceiptsAndSettings();
   return `<div class="card"><div class="card-h"><h2>💰 ${T('finance')}</h2>
-  <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ Paiement / قبض</button><button class="y" onclick="addFin(\'expense\')">+ Dépense / صرف</button>':''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
-  <div id="finArea"></div></div>`;
+  <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ Paiement / قبض</button><button class="y" onclick="addFin(\'expense\')">+ Dépense / صرف</button><button type="button" class="i" onclick="openCreateCustomReceiptModal(\'\')">🧾 إنشاء إيصال</button><button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button>':''}<button class="o" onclick="window.print()">🖨️ ${T('print')}</button></div></div>
+  <div id="finArea"></div></div><div id="receiptsMgmtArea"></div>`;
 }
 function drawFinance(){
   const list=getScopedFinance().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
@@ -3280,9 +4277,30 @@ function drawFinance(){
       const st=D.st.find(s=>s.id===f.student_id);
       const label=st?`${st.name} (${f.note||''})`:(f.note||'-');
       const r=[i+1,f.kind==='payment'?`<span class="badge">${T('payment_lbl')}</span>`:`<span class="badge r">${T('expense_lbl')}</span>`,esc(label),`<b>${Number(f.amount||0).toLocaleString()}</b>`,(f.created_at||'').slice(0,10)];
-      if(canW)r.push(`<span class="np"><button class="s sm" onclick="printReceipt('${f.id}')">🧾</button> <button class="d sm" onclick="delFin('${f.id}')">🗑️</button></span>`);
+      if(canW){
+        const linkedRcp=(D.rcp||[]).find(x=>String(x.finance_id)===String(f.id));
+        const rcpBtn=f.kind==='payment'
+          ?(linkedRcp
+            ?`<button type="button" class="s sm" onclick="openReceiptViewerModal('${linkedRcp.id}','a4')">🧾 عرض الإيصال</button>`
+            :`<button type="button" class="y sm" onclick="issueReceiptForFinanceId('${f.id}')">🧾 إصدار إيصال (Générer le reçu)</button>`)
+          :'';
+        r.push(`<span class="np">${rcpBtn} <button class="d sm" onclick="delFin('${f.id}')">🗑️</button></span>`);
+      }
       return r;
     }));
+  const mgmtEl=document.getElementById('receiptsMgmtArea');
+  if(mgmtEl)mgmtEl.innerHTML=drawReceiptsManagementSection();
+}
+
+async function issueReceiptForFinanceId(finId){
+  const f=(D.fin||[]).find(x=>String(x.id)===String(finId));
+  if(!f)return;
+  const rcp=await createReceiptFromPayment(f);
+  if(rcp){
+    notifyOp(`✅ تم إصدار الإيصال رقم (${rcp.receipt_no}) تلقائياً ✓`,'ok');
+    drawFinance();
+    openReceiptViewerModal(rcp.id,'a4');
+  }
 }
 function addFin(kind){
   const scopedSt=getScopedStudents();
@@ -3334,7 +4352,11 @@ function printReceipt(id){
     <button style="width:100%;justify-content:center" onclick="window.print()">🖨️ ${T('print')}</button>
   `);
 }
-async function delFin(id){if(await delRec('finance',id))go('finance')}
+async function delFin(id){
+  const hasRcp=(D.rcp||[]).some(r=>String(r.finance_id)===String(id));
+  if(hasRcp)return notifyOp('⚠️ لا يُسمح بحذف هذه الدفعة لارتباطها بإيصال مالي رسمي؛ يمكنك إلغاء الإيصال عبر سجل التدقيق فقط.','err');
+  if(await delRec('finance',id))go('finance');
+}
 
 /* ---------- أولياء الأمور ---------- */
 async function vParents(){
