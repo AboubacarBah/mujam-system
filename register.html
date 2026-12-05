@@ -145,6 +145,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pl);box-
 
       <div class="grid2">
         <div>
+          <label>الفرع / المركز *</label>
+          <select id="regBranch" required>
+            <option value="">— اختر الفرع —</option>
+          </select>
+        </div>
+        <div>
           <label>نوع الحساب / الصفة *</label>
           <select id="regRole" onchange="toggleStudentFields()">
             <option value="student">طالب / طالبة</option>
@@ -152,6 +158,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pl);box-
             <option value="teacher">معلم / معلمة</option>
           </select>
         </div>
+      </div>
+
+      <div class="grid2">
         <div>
           <label>الجنس</label>
           <select id="regGender">
@@ -159,6 +168,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pl);box-
             <option value="female">أنثى</option>
           </select>
         </div>
+        <div></div>
       </div>
 
       <div id="studentExtra">
@@ -393,8 +403,13 @@ function applyLang(l){
   setPh('#regAddr', d.phAddr);
 
   const labels = document.querySelectorAll('#panelReg label');
-  const regLbls = [d.lblName, d.lblPhone, d.lblRole, d.lblGender, d.lblAge, d.lblStStatus, d.lblFather, d.lblAddr, d.lblEmail, d.lblPass];
+  const lblBranch = lang === 'fr' ? 'Centre / Branche *' : lang === 'en' ? 'Branch / Center *' : 'الفرع / المركز *';
+  const regLbls = [d.lblName, d.lblPhone, lblBranch, d.lblRole, d.lblGender, null, d.lblAge, d.lblStStatus, d.lblFather, d.lblAddr, d.lblEmail, d.lblPass];
   labels.forEach((lb, idx) => { if(regLbls[idx]) lb.textContent = regLbls[idx]; });
+  const brSelEl = document.getElementById('regBranch');
+  if(brSelEl && brSelEl.options[0]){
+    brSelEl.options[0].text = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
+  }
 
   const roleSel = document.getElementById('regRole');
   if(roleSel){ roleSel.options[0].text = d.roleStudent; roleSel.options[1].text = d.roleParent; roleSel.options[2].text = d.roleTeacher; }
@@ -415,7 +430,28 @@ function applyLang(l){
   if(fBack) fBack.textContent = d.backLogin;
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+async function loadBranchesIntoReg(){
+  const sel = document.getElementById('regBranch');
+  if(!sel) return;
+  let branches = [];
+  try{
+    const cached = JSON.parse(localStorage.getItem('mj_t_branches') || '[]');
+    if(Array.isArray(cached) && cached.length) branches = cached;
+  }catch(e){}
+  try{
+    const { data, error } = await sb.from('branches').select('id, name').order('name', { ascending: true });
+    if(!error && Array.isArray(data) && data.length){
+      branches = data;
+      localStorage.setItem('mj_t_branches', JSON.stringify(data));
+    }
+  }catch(e){}
+  const lang = document.documentElement.lang || 'ar';
+  const ph = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
+  sel.innerHTML = `<option value="">${ph}</option>` + branches.map(b => `<option value="${String(b.id).replace(/"/g,'&quot;')}">${String(b.name||'').replace(/</g,'&lt;')}</option>`).join('');
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  await loadBranchesIntoReg();
   applyLang(localStorage.getItem('mj_lang') || 'ar');
 });
 
@@ -456,6 +492,7 @@ async function handleRegister(e){
   btn.disabled = true;
   const fullName = document.getElementById('regName').value.trim();
   const phone = document.getElementById('regPhone').value.trim();
+  const branchId = document.getElementById('regBranch').value.trim();
   const role = document.getElementById('regRole').value;
   const gender = document.getElementById('regGender').value;
   const ageGroup = document.getElementById('regAge').value;
@@ -464,6 +501,12 @@ async function handleRegister(e){
   const neighborhood = document.getElementById('regAddr').value.trim();
   const email = document.getElementById('regEmail').value.trim().toLowerCase();
   const password = document.getElementById('regPass').value;
+
+  if(!branchId){
+    showMsg('err', '⚠️ يُرجى اختيار الفرع / المركز المطلوب التسجيل فيه');
+    btn.disabled = false;
+    return;
+  }
 
   try{
     const { data: profMatch } = await sb.from('profiles').select('id,email').eq('email', email).maybeSingle();
@@ -476,11 +519,42 @@ async function handleRegister(e){
       email, password,
       options: {
         emailRedirectTo: mainAppUrl(),
-        data: { full_name: fullName, phone, requested_role: role, gender, age_group: ageGroup, resident_type: stStatus, father_name: fatherName, neighborhood }
+        data: { full_name: fullName, phone, branch_id: branchId, requested_role: role, gender, age_group: ageGroup, resident_type: stStatus, father_name: fatherName, neighborhood }
       }
     });
-    if(error) showMsg('err', error.message);
-    else if(data.session){ showMsg('ok', '✓'); setTimeout(openMainApp, 600); }
+    if(error) { showMsg('err', error.message); return; }
+
+    const uid = (data && data.user && data.user.id) || null;
+    if(uid){
+      try{ await sb.from('profiles').update({ branch_id: branchId, phone, full_name: fullName, requested_role: role }).eq('id', uid); }catch(e){}
+    }
+
+    if(role === 'student'){
+      const stId = uid || crypto.randomUUID();
+      const stRow = {
+        id: stId,
+        user_id: uid || null,
+        branch_id: branchId,
+        name: fullName,
+        phone: phone,
+        gender: gender,
+        age_group: ageGroup,
+        resident_type: stStatus,
+        father_name: fatherName || null,
+        neighborhood: neighborhood || null,
+        arabic_level: 'beginner',
+        study_status: 'active'
+      };
+      try{
+        const stLocal = JSON.parse(localStorage.getItem('mj_t_students') || '[]');
+        const idx = stLocal.findIndex(x => x.id === stId || (uid && x.user_id === uid));
+        if(idx < 0) stLocal.push(stRow); else stLocal[idx] = Object.assign(stLocal[idx], stRow);
+        localStorage.setItem('mj_t_students', JSON.stringify(stLocal));
+      }catch(e){}
+      try{ await sb.from('students').upsert(stRow); }catch(e){}
+    }
+
+    if(data.session){ showMsg('ok', '✓'); setTimeout(openMainApp, 600); }
     else{
       showMsg('warn', 'OK: ' + email);
       switchMode('login');
