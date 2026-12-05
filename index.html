@@ -252,6 +252,22 @@ tr:nth-child(even) td{background:#f8fafc}
 
 .alert-card{border:1.5px solid var(--b);border-radius:14px;padding:12px;background:#f8fafc;margin-bottom:10px}
 .alert-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+
+.id-card-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin:10px 0}
+.plastic-card{width:100%;max-width:420px;min-height:248px;margin:0 auto;border-radius:16px;overflow:hidden;border:2.5px solid #1e3a8a;box-shadow:0 8px 22px rgba(15,23,42,.16);background:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.pc-front-hdr{background:linear-gradient(125deg,#0f172a 0%,#1e3a8a 75%,#172554 100%);color:#fff;padding:9px 12px;border-bottom:3px solid #d97706;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc-logo{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #d97706;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.pc-logo img,.pc-logo svg{width:36px!important;height:36px!important;max-width:36px!important;max-height:36px!important;object-fit:contain!important;display:block}
+.pc-body{padding:10px 12px;display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:center;flex:1;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)}
+.pc-photo{width:80px;height:96px;border-radius:10px;border:2px solid #d97706;background:#f1f5f9;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#1e3a8a}
+.pc-photo img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;display:block}
+.pc-fields{font-size:.73rem;line-height:1.45;color:#0f172a}
+.pc-fields b{color:#1e3a8a}
+.pc-ftr{background:#f1f5f9;border-top:1.5px solid #e2e8f0;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.66rem;color:#334155;font-weight:700}
+.pc-back{padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;height:100%;background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%);font-size:.72rem;line-height:1.5}
+.pc-back-top{border-bottom:2px solid #d97706;padding-bottom:6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.pc-qr-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px;margin-top:8px}
+.doc-item-card{border:1.5px solid var(--b);border-radius:12px;padding:11px;margin-bottom:8px;background:#f8fafc}
 </style>
 </head>
 <body>
@@ -2874,6 +2890,74 @@ const ACADEMIC_STAGES_CATALOG=[
 ];
 const ALL_ACADEMIC_LEVELS=ACADEMIC_STAGES_CATALOG.flatMap(g=>g.levels);
 
+const UNIVERSITY_FACULTIES=[
+  {
+    id:'sharia',
+    code:'1',
+    name_ar:'كلية الشريعة',
+    name_fr:'Faculté de la Charia',
+    name_en:'Faculty of Sharia',
+    majors:['الفقه وأصوله','الأنظمة والدراسات القضائية']
+  },
+  {
+    id:'quran_islamic_studies',
+    code:'2',
+    name_ar:'كلية القرآن الكريم والدراسات الإسلامية',
+    name_fr:'Faculté du Saint Coran et Études Islamiques',
+    name_en:'Faculty of Holy Quran & Islamic Studies',
+    majors:['القراءات والتجويد','العقيدة','التفسير وعلوم القرآن','السنة وعلوم الحديث']
+  },
+  {
+    id:'arabic_language',
+    code:'3',
+    name_ar:'كلية اللغة العربية والعلوم الإنسانية',
+    name_fr:'Faculté de Langue Arabe et Sciences Humaines',
+    name_en:'Faculty of Arabic Language & Humanities',
+    majors:['اللغة العربية وآدابها','الترجمة واللغات','التاريخ والحضارة الإسلامية']
+  },
+  {
+    id:'education_human_dev',
+    code:'4',
+    name_ar:'كلية التربية والعلوم التطبيقية',
+    name_fr:'Faculté d’Éducation et Sciences Appliquées',
+    name_en:'Faculty of Education & Applied Sciences',
+    majors:['التربية الإسلامية واللغة العربية','إدارة وتقنيات التعليم','علوم الحاسب ونظم المعلومات']
+  }
+];
+
+function isUniversityLevel(lvl){
+  return /جامعي|الجامعة|كلية/i.test(String(lvl||''));
+}
+
+function getFacultyByIdOrName(val){
+  if(!val)return UNIVERSITY_FACULTIES[0];
+  return UNIVERSITY_FACULTIES.find(f=>f.id===val||f.name_ar===val||f.code===val)||UNIVERSITY_FACULTIES[0];
+}
+
+/* توليد رقم جامعي بنمط 9 أرقام (مثال التحاق 2022 => 432028493) */
+function generateUniversityStudentId(enrollmentYear, facultyVal, existingSet){
+  const yrNum=parseInt(String(enrollmentYear||'2022').replace(/[^0-9]/g,''),10)||2022;
+  const yrTwo=String(yrNum).slice(-2).padStart(2,'0');
+  const fac=getFacultyByIdOrName(facultyVal);
+  const facDigit=String(fac.code||'4').slice(0,1);
+  // 22 -> 432 (عند 2022 يبدأ بـ 432 كما في المثال 432028493)
+  const prefix=yrTwo==='22'?'432':('4'+yrTwo);
+  const used=existingSet||new Set((D.st||[]).map(x=>String(x.matricule||'').trim()).filter(Boolean));
+  let code='';
+  let guard=0;
+  do{
+    const randNum=Math.floor(100000+Math.random()*900000);
+    code=(prefix+String(randNum)).slice(0,9);
+    guard++;
+  }while(used.has(code)&&guard<200);
+  if(used.has(code)){
+    let seq=100000;
+    while(used.has((prefix+String(seq)).slice(0,9)))seq++;
+    code=(prefix+String(seq)).slice(0,9);
+  }
+  return code;
+}
+
 function getStudentLifecycleStatus(s){
   if(!s)return 'active';
   const st=String(s.study_status||'active').trim().toLowerCase();
@@ -3034,6 +3118,8 @@ function drawStudentDir(gender){
           <button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚 السجل الدراسي</button>
         </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
+          ${canIssueStudentCard(me.role)?`<button class="y sm" title="إصدار بطاقة الطالب (Générer la carte d'étudiant)" onclick="openIssueStudentCardModal('${s.id}',false)">🪪 إصدار البطاقة</button>`:''}
+          <button class="o sm" title="الملف الإلكتروني والوثائق (Dossier de l'élève)" onclick="openStudentDossierModal('${s.id}')">📁 الملف</button>
           ${canW?`<button class="y sm" title="ترقية الطالب إلى مستوى أعلى مع حفظ الدرجات" onclick="promoteStudentModal('${s.id}')">⬆️ ترقية</button>`:''}
           ${canW?`<button class="o sm" title="${T('pause_study')}" onclick="pauseStudentModal('${s.id}')">⏸️</button>`:''}
           ${canW?`<button class="y sm" title="تجهيز حساب وإرسال بيانات الدخول" onclick="openProvisionAccountModal('${s.id}','student')">🔑</button>`:''}
@@ -3080,6 +3166,8 @@ function viewStudent(id){
       <div class="det-box"><span>Adresse / الحي</span><b>${esc(s.neighborhood)||'-'}</b></div>
       <div class="det-box"><span>Niveau / المستوى</span><b>${LVL[s.arabic_level]||'-'}</b></div>
       <div class="det-box"><span>Classe / الفصل</span><b>${esc(cn)} (${esc(bn)})</b></div>
+      ${s.faculty_id||s.major_name?`<div class="det-box"><span>الكلية / التخصص</span><b>${esc(getFacultyByIdOrName(s.faculty_id).name_ar)}${s.major_name?' — '+esc(s.major_name):''}</b></div>`:''}
+      ${s.enrollment_year?`<div class="det-box"><span>سنة الالتحاق</span><b>${esc(s.enrollment_year)}</b></div>`:''}
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       <button class="s" style="flex:1;justify-content:center" onclick="openStudentTranscriptModal('${s.id}')">📚 ${T('academic_record')}</button>
@@ -3118,6 +3206,9 @@ function editStudent(id,defaultGender){
     {k:'resident_type',l:'Statut / حالة الطالب',o:[['new',T('st_new')],['old',T('st_old')]],v:s.resident_type||'new'},
     {k:'arabic_level',l:'Niveau arabe / مستوى العربية',o:[['beginner',tLvl('beginner')],['studied',tLvl('studied')]],v:s.arabic_level||'beginner'},
     {k:'current_level',l:'المرحلة / المستوى الدراسي الحالي',o:ALL_ACADEMIC_LEVELS.map(lv=>[lv,lv]),v:s.current_level||getStudentCurrentStageLevel(s)},
+    {k:'faculty_id',l:'الكلية الجامعية (للمرحلة الجامعية)',o:UNIVERSITY_FACULTIES.map(f=>[f.id,f.name_ar]),v:s.faculty_id||'sharia'},
+    {k:'major_name',l:'التخصص الجامعي (اختياري)',v:s.major_name||''},
+    {k:'enrollment_year',l:'سنة الالتحاق (مثال: 2022 لإصدار رقم بنمط 432028493)',t:'number',v:s.enrollment_year||2022},
     {k:'study_status',l:'حالة القيد الدراسي',o:[['active',T('st_status_active')],['paused',T('st_status_paused')],['graduated',T('st_status_graduated')]],v:getStudentLifecycleStatus(s)},
     {k:'class_id',l:'Classe / الفصل',o:[['','—'],...clsOptions.map(c=>[c.id,`${c.name} (${c.section==='women'?T('women_sec'):T('men_sec')})`])],v:s.class_id||''},
     {k:'photo',l:'Photo / PDF',t:'file'}
@@ -3138,7 +3229,19 @@ function editStudent(id,defaultGender){
     }
     const validAge=AGE_GROUPS.includes(v.age_group)?v.age_group:AGE_GROUPS[2];
     const validLvl=['beginner','studied'].includes(v.arabic_level)?v.arabic_level:'beginner';
-    const row=Object.assign({},s,v,{id:s.id||crypto.randomUUID(),age_group:validAge,arabic_level:validLvl,matricule:matClean||null,global_id:gidClean||null,class_id:v.class_id||null});
+    const isUni=isUniversityLevel(v.current_level);
+    const chosenMatricule=matClean||(isUni?generateUniversityStudentId(v.enrollment_year||2022,v.faculty_id):null);
+    const row=Object.assign({},s,v,{
+      id:s.id||crypto.randomUUID(),
+      age_group:validAge,
+      arabic_level:validLvl,
+      matricule:chosenMatricule||null,
+      faculty_id:v.faculty_id||null,
+      major_name:(v.major_name||'').trim()||null,
+      enrollment_year:Number(v.enrollment_year)||null,
+      global_id:gidClean||null,
+      class_id:v.class_id||null
+    });
     row.branch_id=(cls&&cls.branch_id)||getActiveBranchId()||s.branch_id||me.branch_id||(D.br[0]&&D.br[0].id);
     if(!row.branch_id)return alert('No branch');
     if(photo&&navigator.onLine){const p='students/'+row.id+'.'+ext(photo);if(await upload('photos',p,photo))row.photo_path=p}
@@ -4751,8 +4854,518 @@ async function vMyStudy(){
     ${h(T('subjects_teachers'))}${subs.length?tbl([T('col_subj'),T('col_teacher')],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):`<p class="sub">${T('no_subjects_cls')}</p>`}
     ${h(T('att_summary'))}${a.length?`<div>${T('present')} <b>${cnt.P}</b> • ${T('late')} <b>${cnt.L}</b> • ${T('excused')} <b>${cnt.E}</b> • ${T('absent')} <b>${cnt.A}</b> — ${T('kpi_att_rate')} <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">${T('last_abs_days')}: ${abs.join('، ')}</div>`:''}`:`<p class="sub">${T('no_att_rec')}</p>`}
     ${h(T('payments_lbl'))}${pays.length?`<div>${T('total_paid')}: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl([T('col_date'),T('col_amount'),T('col_label')],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):`<p class="sub">${T('no_pay_rec')}</p>`}
+    ${renderStudentDossierSection(k)}
     </div>`;
   }).join('');
+}
+
+/* ============================================================================
+   نظام بطاقة الطالب (Carte d'étudiant) + الملف الإلكتروني والوثائق الإدارية
+   ============================================================================ */
+const DEFAULT_DOC_TYPES=[
+  {id:'birth_cert',ar:'شهادة الميلاد',fr:'Acte de naissance',required:true},
+  {id:'id_photos_4',ar:'أربع صور شخصية حديثة',fr:'Quatre photos d'identité',required:true},
+  {id:'national_id',ar:'نسخة من بطاقة التعريف إن وجدت',fr:'Copie de la carte d'identité (si disponible)',required:false},
+  {id:'prev_certs',ar:'الشهادات الدراسية السابقة',fr:'Certificats scolaires antérieurs',required:false},
+  {id:'prev_transcripts',ar:'كشوف الدرجات السابقة',fr:'Relevés de notes antérieurs',required:false},
+  {id:'transfer_cert',ar:'شهادة الانتقال من المؤسسة السابقة إن وجدت',fr:'Certificat de transfert de l'établissement précédent (si disponible)',required:false},
+  {id:'other_admin_docs',ar:'الوثائق الأخرى التي تطلبها الإدارة',fr:'Autres documents administratifs demandés',required:false}
+];
+
+const DOC_STATUS_META={
+  not_uploaded:{ar:'لم تُرفَع بعد',fr:'Non téléchargé',cls:'gray'},
+  uploaded:{ar:'تم الرفع',fr:'Téléchargé',cls:'i'},
+  under_review:{ar:'قيد المراجعة',fr:'En cours de révision',cls:'w'},
+  approved:{ar:'مقبولة',fr:'Approuvé',cls:''},
+  rejected:{ar:'مرفوضة وتحتاج إلى إعادة الرفع',fr:'Rejeté — à re-télécharger',cls:'r'}
+};
+
+function getDocTypesCatalog(){
+  const saved=LS('admin_doc_types');
+  if(Array.isArray(saved)&&saved.length)return saved;
+  return DEFAULT_DOC_TYPES.slice();
+}
+
+function canIssueStudentCard(role){
+  return ['general_manager','branch_manager','education_manager'].includes(role);
+}
+
+function canReviewStudentDocs(role){
+  return ['general_manager','branch_manager','education_manager'].includes(role);
+}
+
+function checkStudentCardEligibility(s){
+  const missing=[];
+  if(!s||!String(s.name||'').trim())missing.push('الاسم الكامل / Nom complet');
+  if(!s||!String(s.matricule||'').trim())missing.push('الرقم الجامعي أو المدرسي / Matricule');
+  if(!s||!String(s.class_id||'').trim())missing.push('الفصل الدراسي / Classe');
+  if(!s||!String(s.branch_id||'').trim())missing.push('الفرع / Branche');
+  if(!s||!String(s.photo_path||'').trim())missing.push('الصورة الشخصية / Photo d'identité');
+  return {eligible:missing.length===0,missing};
+}
+
+function generateUniqueCardNumber(s){
+  const list=LS('t_student_cards')||[];
+  const used=new Set(list.map(c=>String(c.card_no||'').trim()).filter(Boolean));
+  const existingForStudent=list.find(c=>c.student_id===s.id&&c.status==='active');
+  if(existingForStudent&&existingForStudent.card_no)return existingForStudent.card_no;
+  const yr='2026';
+  let seq=list.length+1;
+  let candidate='';
+  do{
+    candidate=`CRD-${yr}-${String(seq).padStart(6,'0')}`;
+    seq++;
+  }while(used.has(candidate));
+  return candidate;
+}
+
+function getActiveStudentCard(sid){
+  const list=LS('t_student_cards')||[];
+  const active=list.filter(c=>c.student_id===sid&&c.status==='active').sort((a,b)=>String(b.issued_at||'').localeCompare(String(a.issued_at||'')));
+  return active[0]||null;
+}
+
+function getStudentCardHistory(sid){
+  const list=LS('t_student_cards')||[];
+  return list.filter(c=>c.student_id===sid).sort((a,b)=>String(b.issued_at||'').localeCompare(String(a.issued_at||'')));
+}
+
+function getStudentGlobalId(s){
+  if(!s)return '-';
+  if(s.global_id&&String(s.global_id).trim())return String(s.global_id).trim();
+  return 'GID-'+String(s.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase();
+}
+
+function openIssueStudentCardModal(studentId, isRenewal){
+  const s=(D.st||[]).find(x=>x.id===studentId)||(LS('t_students')||[]).find(x=>x.id===studentId);
+  if(!s)return notifyOp('⚠️ تعذر العثور على ملف الطالب','err');
+  if(!canIssueStudentCard(me.role))return notifyOp(T('no_perm'),'err');
+
+  const check=checkStudentCardEligibility(s);
+  if(!check.eligible){
+    return showModal('⚠️ لا يمكن إصدار البطاقة قبل استكمال البيانات الأساسية',`
+      <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:12px;color:#991b1b;font-size:.84rem">
+        <b>البيانات الأساسية المطلوبة قبل الإصدار:</b>
+        <ul style="margin:8px 0 0;padding-inline-start:18px">
+          ${check.missing.map(m=>`<li>${esc(m)}</li>`).join('')}
+        </ul>
+      </div>
+    `);
+  }
+
+  const existingActive=getActiveStudentCard(s.id);
+  const todayStr=new Date().toISOString().split('T')[0];
+  const defaultExpiry='2027-07-31';
+
+  form(isRenewal?'🔄 تجديد بطاقة الطالب لعام دراسي جديد':'🪪 إصدار بطاقة الطالب (Générer la carte d'étudiant)',[
+    {k:'name_fr',l:'الاسم الكامل بالحروف اللاتينية (Français) *',v:(existingActive&&existingActive.name_fr)||s.name||'',req:1},
+    {k:'academic_year',l:'العام الدراسي / Année scolaire *',v:(existingActive&&existingActive.academic_year)||'2026 - 2027',req:1},
+    {k:'issue_date',l:'تاريخ إصدار البطاقة *',t:'date',v:todayStr,req:1},
+    {k:'expiry_date',l:'تاريخ انتهاء صلاحية البطاقة *',t:'date',v:defaultExpiry,req:1}
+  ],async v=>{
+    const allCards=LS('t_student_cards')||[];
+    if(isRenewal||existingActive){
+      allCards.forEach(c=>{
+        if(c.student_id===s.id&&c.status==='active'){
+          c.status='archived';
+          c.archived_at=new Date().toISOString();
+        }
+      });
+    }
+
+    let cardNo='';
+    const usedNos=new Set(allCards.map(c=>String(c.card_no||'').trim()).filter(Boolean));
+    let seq=allCards.length+1;
+    do{
+      cardNo=`CRD-2026-${String(seq).padStart(6,'0')}`;
+      seq++;
+    }while(usedNos.has(cardNo));
+
+    const cls=(D.cl||[]).find(c=>c.id===s.class_id)||{};
+    const br=(D.br||[]).find(b=>b.id===s.branch_id)||{};
+    const fac=s.faculty_id?getFacultyByIdOrName(s.faculty_id).name_ar:'';
+
+    const cardObj={
+      id:crypto.randomUUID(),
+      student_id:s.id,
+      global_id:getStudentGlobalId(s),
+      matricule:s.matricule,
+      card_no:cardNo,
+      student_name_ar:s.name,
+      name_fr:v.name_fr,
+      stage_label:cls.stage||getStudentCurrentStageLevel(s)||'المرحلة الدراسية',
+      level_label:getStudentCurrentStageLevel(s),
+      section_label:cls.section==='women'?T('women_sec'):T('men_sec'),
+      class_name:cls.name||'-',
+      faculty_major:fac+(s.major_name?' — '+s.major_name:''),
+      branch_id:s.branch_id,
+      branch_name:br.name||'-',
+      academic_year:v.academic_year,
+      issue_date:v.issue_date,
+      expiry_date:v.expiry_date,
+      status:'active',
+      issued_by:me.id,
+      issued_at:new Date().toISOString()
+    };
+
+    allCards.push(cardObj);
+    setLS('t_student_cards',allCards);
+    if(navigator.onLine){
+      try{await sb.from('student_cards').upsert(cardObj);}catch(e){}
+    }
+
+    notifyOp(`✅ تم إصدار البطاقة رقم (${cardNo}) للطالب ${s.name} بنجاح ✓`,'ok');
+    openStudentCardPreviewModal(s.id, cardObj.id);
+  });
+}
+
+function renderStudentCardFrontAndBackHtml(s, cardObj){
+  const cls=(D.cl||[]).find(c=>c.id===s.class_id)||{};
+  const br=(D.br||[]).find(b=>b.id===s.branch_id)||{};
+  const branchName=br.name||(cardObj&&cardObj.branch_name)||'-';
+  const cardNo=(cardObj&&cardObj.card_no)||'غير صادرة بعد';
+  const nameFr=(cardObj&&cardObj.name_fr)||s.name||'';
+  const stageTxt=cls.stage||(cardObj&&cardObj.stage_label)||getStudentCurrentStageLevel(s)||'-';
+  const levelTxt=getStudentCurrentStageLevel(s)||'-';
+  const secTxt=cls.section==='women'?T('women_sec'):T('men_sec');
+  const acadYear=(cardObj&&cardObj.academic_year)||'2026 - 2027';
+  const issueDt=(cardObj&&cardObj.issue_date)||'-';
+  const expiryDt=(cardObj&&cardObj.expiry_date)||'-';
+  const gid=getStudentGlobalId(s);
+  const contactLine=(HP_CONTACT&&HP_CONTACT.phone)?`📞 ${esc(HP_CONTACT.phone)}`:'🇬🇳 Conakry - Guinée';
+  const qrPayload=JSON.stringify({
+    card_no:cardNo,
+    matricule:s.matricule||'',
+    global_id:gid,
+    student:s.name,
+    branch:branchName,
+    valid_until:expiryDt
+  });
+  const qrUrl=buildQrSvgDataUrl(qrPayload);
+
+  const photoBoxHtml=s.photo_path
+    ?`<div class="pc-photo" data-p="${esc(s.photo_path)}">${esc((s.name||'?')[0])}</div>`
+    :`<div class="pc-photo">${esc((s.name||'?')[0])}</div>`;
+
+  return `<div class="id-card-pair">
+    <div class="plastic-card">
+      <div class="pc-front-hdr">
+        <div class="pc-logo">${renderLogo()}</div>
+        <div style="flex:1;min-width:0;line-height:1.3">
+          <div style="font-size:.74rem;font-weight:900;color:#fde68a">بطاقة طالب رسمية • CARTE D'ÉTUDIANT</div>
+          <div style="font-size:.66rem;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ORG)}</div>
+        </div>
+      </div>
+      <div class="pc-body">
+        ${photoBoxHtml}
+        <div class="pc-fields">
+          <div><b>الاسم:</b> ${esc(s.name)}</div>
+          <div dir="ltr" style="text-align:left;font-size:.69rem;color:#334155"><b>Nom:</b> ${esc(nameFr)}</div>
+          <div><b>الرقم (Matricule):</b> <span style="direction:ltr;display:inline-block;font-weight:800;color:#064e3b">${esc(s.matricule||'-')}</span></div>
+          <div><b>رقم البطاقة:</b> <span style="direction:ltr;display:inline-block;font-weight:800;color:#b45309">${esc(cardNo)}</span></div>
+          <div><b>المرحلة:</b> ${esc(stageTxt)}</div>
+          <div><b>المستوى / القسم:</b> ${esc(levelTxt)} • ${esc(secTxt)}</div>
+          <div><b>الفرع:</b> ${esc(branchName)} • <b>العام:</b> ${esc(acadYear)}</div>
+        </div>
+      </div>
+      <div class="pc-ftr">
+        <span>إصدار: ${esc(issueDt)}</span>
+        <span style="color:#b91c1c">انتهاء: ${esc(expiryDt)}</span>
+      </div>
+    </div>
+
+    <div class="plastic-card">
+      <div class="pc-back">
+        <div>
+          <div class="pc-back-top">
+            <b style="color:#1e3a8a;font-size:.76rem">${esc(ORG)}</b>
+            <span class="badge n">${esc(acadYear)}</span>
+          </div>
+          <div><b>المعرّف الموحد (Global ID):</b> <code style="font-size:.7rem">${esc(gid)}</code></div>
+          <div><b>الفرع والاتصال:</b> ${esc(branchName)} • ${contactLine}</div>
+          <div style="margin-top:5px;color:#475569;font-size:.68rem">
+            • هذه البطاقة وثيقة تعريف رسمية خاصة بالطالب داخل المجمع وفروعه، وتُبرز عند الطلب.
+          </div>
+          <div dir="ltr" style="text-align:left;margin-top:3px;color:#475569;font-size:.66rem">
+            • Carte officielle strictement personnelle. En cas de perte, prière de contacter l'administration.
+          </div>
+        </div>
+        <div class="pc-qr-box">
+          <div style="font-size:.68rem;line-height:1.45">
+            <b style="color:#1e3a8a">رمز التحقق الإلكتروني (QR)</b>
+            <div>رقم البطاقة: <b>${esc(cardNo)}</b></div>
+            <div>الصلاحية حتى: <b>${esc(expiryDt)}</b></div>
+          </div>
+          <img src="${qrUrl}" alt="QR" style="width:68px;height:68px;border:1px solid #cbd5e1;border-radius:6px;flex-shrink:0">
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildStudentCardPrintHtml(s, cardObj){
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>Carte - ${esc(s.name)}</title><style>
+    @page{size:A4 portrait;margin:12mm}
+    body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:12px;background:#fff;color:#0f172a}
+    .id-card-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .plastic-card{border:2px solid #1e3a8a;border-radius:12px;overflow:hidden;min-height:215px;display:flex;flex-direction:column;justify-content:space-between}
+    .pc-front-hdr{background:#1e3a8a;color:#fff;padding:7px 10px;border-bottom:2px solid #d97706;display:flex;align-items:center;gap:8px}
+    .pc-logo{width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid #d97706;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .pc-logo svg,.pc-logo img{width:28px;height:28px;object-fit:contain}
+    .pc-body{padding:8px 10px;display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}
+    .pc-photo{width:70px;height:84px;border:1.5px solid #d97706;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;color:#1e3a8a}
+    .pc-photo img{width:100%;height:100%;object-fit:cover}
+    .pc-fields{font-size:10px;line-height:1.4}
+    .pc-ftr{background:#f1f5f9;padding:5px 10px;font-size:9.5px;display:flex;justify-content:space-between;border-top:1px solid #cbd5e1}
+    .pc-back{padding:9px 11px;font-size:9.5px;line-height:1.45;display:flex;flex-direction:column;justify-content:space-between;height:100%}
+    .pc-back-top{border-bottom:1.5px solid #d97706;padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between}
+    .pc-qr-box{display:flex;justify-content:space-between;align-items:center;border:1px solid #cbd5e1;border-radius:8px;padding:6px;margin-top:6px}
+  </style></head><body>${renderStudentCardFrontAndBackHtml(s,cardObj)}</body></html>`;
+}
+
+function printOrDownloadStudentCardPdf(studentId, cardId){
+  const s=(D.st||[]).find(x=>x.id===studentId)||(LS('t_students')||[]).find(x=>x.id===studentId);
+  if(!s)return;
+  const list=LS('t_student_cards')||[];
+  const cardObj=list.find(c=>c.id===cardId)||getActiveStudentCard(s.id);
+  if(!cardObj)return notifyOp('⚠️ لم يتم إصدار بطاقة فعّالة لهذا الطالب بعد','warn');
+
+  try{
+    const w=window.open('','_blank');
+    if(w&&w.document){
+      w.document.open();
+      w.document.write(buildStudentCardPrintHtml(s,cardObj));
+      w.document.close();
+      setTimeout(()=>{try{w.focus();w.print()}catch(e){window.print()}},300);
+      return;
+    }
+  }catch(e){}
+  window.print();
+}
+
+function openStudentCardPreviewModal(studentId, cardId){
+  const s=(D.st||[]).find(x=>x.id===studentId)||(LS('t_students')||[]).find(x=>x.id===studentId);
+  if(!s)return;
+  const history=getStudentCardHistory(s.id);
+  const activeCard=cardId?history.find(c=>c.id===cardId):getActiveStudentCard(s.id);
+  const canIssue=canIssueStudentCard(me.role);
+
+  if(!activeCard){
+    return showModal(`🪪 بطاقة الطالب — ${esc(s.name)}`,`
+      <p class="sub" style="text-align:center;padding:12px">لم يتم إصدار بطاقة طالب بعد لهذا السجل.</p>
+      ${canIssue?`<button type="button" class="y" style="width:100%;justify-content:center" onclick="openIssueStudentCardModal('${s.id}',false)">🪪 إصدار بطاقة الطالب الآن</button>`:''}
+    `);
+  }
+
+  const histHtml=history.length>1?`<div style="margin-top:12px;border-top:1px solid var(--b);padding-top:10px">
+    <b style="font-size:.82rem;color:var(--navy)">🗂️ سجل البطاقات السابقة والحالية (${history.length}):</b>
+    ${history.map(h=>`<div class="row">
+      <div style="font-size:.78rem"><b>${esc(h.card_no)}</b> • ${esc(h.academic_year)} • <span class="badge ${h.status==='active'?'':'gray'}">${h.status==='active'?'سارية':'مؤرشفة'}</span></div>
+      <button type="button" class="o sm" onclick="openStudentCardPreviewModal('${s.id}','${h.id}')">عرض</button>
+    </div>`).join('')}
+  </div>`:'';
+
+  showModal(`🪪 بطاقة الطالب (Carte d'étudiant) — ${esc(s.name)}`,`
+    <div class="np" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button type="button" class="y sm" onclick="printOrDownloadStudentCardPdf('${s.id}','${activeCard.id}')">🖨️ طباعة / تنزيل PDF</button>
+      ${canIssue?`<button type="button" class="s sm" onclick="openIssueStudentCardModal('${s.id}',true)">🔄 تجديد البطاقة</button>`:''}
+    </div>
+    ${renderStudentCardFrontAndBackHtml(s,activeCard)}
+    ${histHtml}
+  `);
+  signPhotos();
+}
+
+function getStudentDocumentsList(studentId){
+  const allDocs=LS('t_student_documents')||[];
+  return allDocs.filter(d=>d.student_id===studentId).sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
+}
+
+function openUploadStudentDocumentModal(studentId, presetDocTypeId, replaceDocId){
+  const s=(D.st||[]).find(x=>x.id===studentId)||(LS('t_students')||[]).find(x=>x.id===studentId);
+  if(!s)return;
+  const docTypes=getDocTypesCatalog();
+  const existingDoc=replaceDocId?getStudentDocumentsList(studentId).find(d=>d.id===replaceDocId):null;
+
+  form(replaceDocId?'🔄 استبدال / إعادة رفع الوثيقة':'📎 إرفاق وثيقة في الملف الإلكتروني للطالب',[
+    {k:'doc_type_id',l:'نوع الوثيقة / Type de document *',o:docTypes.map(dt=>[dt.id,`${dt.ar} / ${dt.fr}`]),v:presetDocTypeId||(existingDoc&&existingDoc.doc_type_id)||(docTypes[0]&&docTypes[0].id)||'',req:1},
+    {k:'file',l:'اختر الملف أو الصورة *',t:'file',req:1},
+    {k:'notes',l:'ملاحظات إضافية (اختياري)',v:(existingDoc&&existingDoc.notes)||''}
+  ],async v=>{
+    if(!v.file)return notifyOp('⚠️ يرجى اختيار ملف أو صورة للوثيقة','err');
+    const dtObj=docTypes.find(x=>x.id===v.doc_type_id)||{ar:v.doc_type_id,fr:v.doc_type_id};
+    const recId=(existingDoc&&existingDoc.id)||crypto.randomUUID();
+    let fileUrl='';
+    let storagePath='';
+
+    if(navigator.onLine){
+      const path=`student_docs/${getStudentGlobalId(s)}/${recId}.${ext(v.file)}`;
+      const ok=await upload('documents',path,v.file);
+      if(ok){
+        storagePath=path;
+        fileUrl=`${URL_}/storage/v1/object/public/documents/${path}`;
+      }
+    }
+
+    if(!fileUrl){
+      fileUrl=await new Promise(resolve=>{
+        const rd=new FileReader();
+        rd.onload=ev=>resolve(ev.target.result||'');
+        rd.onerror=()=>resolve('');
+        rd.readAsDataURL(v.file);
+      });
+    }
+
+    const docRow={
+      id:recId,
+      student_id:s.id,
+      global_id:getStudentGlobalId(s),
+      branch_id:s.branch_id||null,
+      doc_type_id:dtObj.id,
+      doc_title_ar:dtObj.ar,
+      doc_title_fr:dtObj.fr,
+      file_name:v.file.name||'document',
+      file_url:fileUrl,
+      storage_path:storagePath,
+      notes:v.notes||'',
+      status:'uploaded',
+      review_note:'',
+      uploaded_by:me.id,
+      created_at:(existingDoc&&existingDoc.created_at)||new Date().toISOString(),
+      updated_at:new Date().toISOString()
+    };
+
+    const allDocs=LS('t_student_documents')||[];
+    const idx=allDocs.findIndex(x=>x.id===docRow.id);
+    if(idx<0)allDocs.push(docRow);else allDocs[idx]=docRow;
+    setLS('t_student_documents',allDocs);
+
+    if(navigator.onLine){
+      try{await sb.from('student_documents').upsert(docRow);}catch(e){}
+    }
+
+    notifyOp(`✅ تم رفع الوثيقة (${dtObj.ar}) وإرسالها للمراجعة بنجاح ✓`,'ok');
+    openStudentDossierModal(s.id);
+  });
+}
+
+function reviewStudentDocumentModal(docId){
+  if(!canReviewStudentDocs(me.role))return notifyOp(T('no_perm'),'err');
+  const allDocs=LS('t_student_documents')||[];
+  const doc=allDocs.find(x=>x.id===docId);
+  if(!doc)return;
+
+  form(`🔍 مراجعة الوثيقة — ${esc(doc.doc_title_ar)}`,[
+    {k:'status',l:'حالة الوثيقة *',o:[
+      ['approved','مقبولة'],
+      ['under_review','قيد المراجعة'],
+      ['rejected','مرفوضة وتحتاج إلى إعادة الرفع'],
+      ['uploaded','تم الرفع']
+    ],v:doc.status||'under_review',req:1},
+    {k:'review_note',l:'ملاحظة الإدارة / سبب الرفض (يصل للطالب أو ولي الأمر)',t:'textarea',v:doc.review_note||''}
+  ],async v=>{
+    if(v.status==='rejected'&&!String(v.review_note||'').trim()){
+      return notifyOp('⚠️ يُرجى كتابة سبب الرفض ليتمكن الطالب أو ولي الأمر من تصحيحه وإعادة الرفع','err');
+    }
+    const updated=Object.assign({},doc,{
+      status:v.status,
+      review_note:v.review_note||'',
+      reviewed_by:me.id,
+      reviewed_at:new Date().toISOString(),
+      updated_at:new Date().toISOString()
+    });
+    const nextList=allDocs.map(x=>x.id===docId?updated:x);
+    setLS('t_student_documents',nextList);
+    if(navigator.onLine){
+      try{await sb.from('student_documents').upsert(updated);}catch(e){}
+    }
+
+    if(v.status==='rejected'){
+      notifyOp(`⚠️ تم رفض الوثيقة (${doc.doc_title_ar}) وإرسال إشعار للطالب/ولي الأمر لإعادة رفعها`,'warn');
+    }else{
+      notifyOp(`✅ تم تحديث حالة الوثيقة (${doc.doc_title_ar}) بنجاح ✓`,'ok');
+    }
+    openStudentDossierModal(doc.student_id);
+  });
+}
+
+function manageAdminDocTypesModal(){
+  if(!canReviewStudentDocs(me.role))return notifyOp(T('no_perm'),'err');
+  const docTypes=getDocTypesCatalog();
+  form('⚙️ إضافة نوع وثيقة إدارية جديدة',[
+    {k:'ar',l:'اسم الوثيقة بالعربية *',req:1},
+    {k:'fr',l:'Nom du document en français *',req:1},
+    {k:'required',l:'هل الوثيقة أساسية مطلوبة؟',o:[['false','اختيارية / حسب الحالة'],['true','مطلوبة']],v:'false'}
+  ],async v=>{
+    const next=docTypes.concat({
+      id:'custom_'+Date.now(),
+      ar:v.ar,
+      fr:v.fr,
+      required:v.required==='true'
+    });
+    setLS('admin_doc_types',next);
+    notifyOp('✅ تمت إضافة نوع الوثيقة الجديدة إلى القائمة ✓','ok');
+  });
+}
+
+function renderStudentDossierSection(s){
+  const docs=getStudentDocumentsList(s.id);
+  const docTypes=getDocTypesCatalog();
+  const activeCard=getActiveStudentCard(s.id);
+  const isOwner=['student','parent'].includes(me.role);
+  const canReview=canReviewStudentDocs(me.role);
+  const canIssue=canIssueStudentCard(me.role);
+
+  const docsHtml=docTypes.map(dt=>{
+    const matched=docs.find(d=>d.doc_type_id===dt.id);
+    const stKey=matched?(matched.status||'uploaded'):'not_uploaded';
+    const meta=DOC_STATUS_META[stKey]||DOC_STATUS_META.not_uploaded;
+    const isRejected=stKey==='rejected';
+
+    return `<div class="doc-item-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <b>${esc(dt.ar)}</b> <span class="sub">/ ${esc(dt.fr)}</span>
+          <span class="badge ${meta.cls}" style="margin-inline-start:6px">${esc(meta.ar)}</span>
+        </div>
+        <div class="np" style="display:flex;gap:4px;flex-wrap:wrap">
+          ${matched&&matched.file_url?`<button type="button" class="i sm" onclick="window.open('${esc(matched.file_url)}','_blank')">👁️ عرض</button>`:''}
+          ${(isOwner||canIssue)?`<button type="button" class="${isRejected?'y':'s'} sm" onclick="openUploadStudentDocumentModal('${s.id}','${dt.id}','${matched?matched.id:''}')">${matched?(isRejected?'🔄 إعادة رفع':'🔄 استبدال'):'📎 رفع'}</button>`:''}
+          ${canReview&&matched?`<button type="button" class="o sm" onclick="reviewStudentDocumentModal('${matched.id}')">✓ مراجعة</button>`:''}
+        </div>
+      </div>
+      ${matched&&matched.review_note?`<div style="margin-top:6px;padding:6px 9px;border-radius:8px;background:${isRejected?'#fef2f2':'#f1f5f9'};color:${isRejected?'#991b1b':'#334155'};font-size:.76rem;font-weight:700">📌 ملاحظة الإدارة: ${esc(matched.review_note)}</div>`:''}
+    </div>`;
+  }).join('');
+
+  return `<div style="margin-top:14px;border-top:2px solid var(--navy);padding-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <h3 style="margin:0;color:var(--navy)">📁 الملف الإلكتروني والوثائق الإدارية (Dossier de l'élève)</h3>
+      <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
+        ${activeCard?`<button type="button" class="y sm" onclick="openStudentCardPreviewModal('${s.id}','${activeCard.id}')">🪪 بطاقة الطالب (${esc(activeCard.card_no)})</button>`:''}
+        ${canIssue?`<button type="button" class="y sm" onclick="openIssueStudentCardModal('${s.id}',false)">🪪 إصدار بطاقة الطالب</button>`:''}
+        ${canReview?`<button type="button" class="o sm" onclick="manageAdminDocTypesModal()">⚙️ أنواع الوثائق</button>`:''}
+      </div>
+    </div>
+    <div class="sub" style="margin-bottom:8px">المعرّف الموحد (Global ID): <b>${esc(getStudentGlobalId(s))}</b> • الرقم التسجيلي: <b>${esc(s.matricule||'-')}</b></div>
+    ${docsHtml}
+  </div>`;
+}
+
+function openStudentDossierModal(studentId){
+  const s=(D.st||[]).find(x=>x.id===studentId)||(LS('t_students')||[]).find(x=>x.id===studentId);
+  if(!s)return;
+  const cls=(D.cl||[]).find(c=>c.id===s.class_id)||{};
+  const br=(D.br||[]).find(b=>b.id===s.branch_id)||{};
+  showModal(`📁 الملف الإلكتروني للطالب — ${esc(s.name)}`,`
+    <div class="det-grid">
+      <div class="det-box"><span>الاسم الكامل</span><b>${esc(s.name)}</b></div>
+      <div class="det-box"><span>الرقم (Matricule)</span><b>${esc(s.matricule||'-')}</b></div>
+      <div class="det-box"><span>المعرّف الموحد (Global ID)</span><b>${esc(getStudentGlobalId(s))}</b></div>
+      <div class="det-box"><span>الفرع / الفصل</span><b>${esc(br.name||'-')} • ${esc(cls.name||'-')}</b></div>
+    </div>
+    ${renderStudentDossierSection(s)}
+  `);
 }
 
 /* ---------- فروع المجمع ---------- */
