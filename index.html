@@ -5588,6 +5588,7 @@ async function vUsers(){
 }
 function editUser(id){
   const p=D.pf.find(x=>x.id===id);
+  if(!p)return;
   const statusOpts=[['active',tStat('active')],['pending',tStat('pending')],['rejected',tStat('rejected')],['suspended',tStat('suspended')]];
   const isStudentAcc=(p.role==='student'||p.requested_role==='student');
   const fields=[
@@ -5607,7 +5608,8 @@ function editUser(id){
   async v=>{
     if(!needNet())return;
     const chosenStatus=v.status||'active';
-    const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:chosenStatus,new_branch:v.branch||null,new_section:v.section||null});
+    const secVal=(v.role==='education_manager')?(v.section||null):null;
+    const {error}=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:chosenStatus,new_branch:v.branch||null,new_section:secVal});
     if(error)return notifyOp(error.message,'err');
     try{
       await sb.from('profiles').update({status:chosenStatus}).eq('id',id);
@@ -5620,6 +5622,22 @@ function editUser(id){
     notifyOp('✅ تم تحديث صلاحيات وحالة الحساب بنجاح ✓','ok');
     go(screen);
   });
+
+  const roleEl=$('#f0');
+  const secInp=$('#f3');
+  const syncSectionVisibility=()=>{
+    if(!roleEl||!secInp)return;
+    const isStudentOrNotEdu=(roleEl.value==='student'||roleEl.value!=='education_manager');
+    const secLabel=secInp.previousElementSibling;
+    const hide=roleEl.value==='student'||roleEl.value!=='education_manager';
+    if(hide)secInp.value='';
+    secInp.style.display=hide?'none':'';
+    if(secLabel&&secLabel.tagName==='LABEL')secLabel.style.display=hide?'none':'';
+  };
+  if(roleEl){
+    roleEl.addEventListener('change',syncSectionVisibility);
+    syncSectionVisibility();
+  }
 }
 
 /* ---------- حسابي ---------- */
