@@ -1484,6 +1484,11 @@ async function flush(){
       const resCls=await sb.from('classes').upsert(clsCore);
       error=resCls.error;
     }
+    if(error&&o.row&&o.t==='schedules'&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache')||error.code==='PGRST204')){
+      const {branch_id, ...scCore}=o.row;
+      const resSc=await sb.from('schedules').upsert(scCore);
+      error=resSc.error;
+    }
     if(error){
       if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
     }else outbox.shift();
@@ -2297,7 +2302,8 @@ const officialSched=()=>{
   return (D.sc||[]).filter(r=>{
     if(r.source!=='official'||r.dept!==schedDept)return false;
     if(!bid)return false;
-    return String(r.branch_id||'')===String(bid);
+    if(r.branch_id)return String(r.branch_id)===String(bid);
+    return isCurrentBranchFasia();
   });
 };
 const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:(x.teacher_name||'')};
