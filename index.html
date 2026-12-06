@@ -5234,94 +5234,8 @@ async function downloadStudentCardPdfFile(studentId, cardId){
   const cardObj = list.find(c=>c.id===cardId) || getActiveStudentCard(s.id);
   if(!cardObj) return notifyOp('⚠️ لم يتم إصدار بطاقة فعالة لهذا الطالب بعد','warn');
 
-  const safeSlug = String(cardObj.card_no || s.matricule || s.id || 'student-card').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  const fileName = `carte-etudiant-${safeSlug}.pdf`;
-  notifyOp('⏳ جاري تجهيز ملف PDF مطابق لتصميم البطاقة...','ok');
-
-  try {
-    const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:860px;background:#ffffff;padding:18px;z-index:-1;';
-    host.innerHTML = renderStudentCardFrontAndBackHtml(s, cardObj);
-    document.body.appendChild(host);
-
-    if(s.photo_path && navigator.onLine){
-      try{
-        const {data} = await sb.storage.from('photos').createSignedUrl(s.photo_path, 300);
-        if(data && data.signedUrl){
-          const pBox = host.querySelector('.pc-photo');
-          if(pBox){
-            const imgEl = document.createElement('img');
-            imgEl.src = data.signedUrl;
-            imgEl.crossOrigin = 'anonymous';
-            imgEl.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-            await new Promise(res => {
-              imgEl.onload = res;
-              imgEl.onerror = res;
-              setTimeout(res, 1500);
-            });
-            pBox.innerHTML = '';
-            pBox.appendChild(imgEl);
-          }
-        }
-      }catch(e){}
-    }
-
-    const rect = host.getBoundingClientRect();
-    const wPx = Math.max(820, Math.round(rect.width || 820));
-    const hPx = Math.max(300, Math.round(rect.height || 310));
-    const serializer = new XMLSerializer();
-    const clonedHost = host.cloneNode(true);
-    clonedHost.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-    const xhtmlStr = serializer.serializeToString(clonedHost);
-
-    const svgBlob = new Blob([
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${wPx}" height="${hPx}">` +
-      `<foreignObject width="100%" height="100%">${xhtmlStr}</foreignObject></svg>`
-    ], { type: 'image/svg+xml;charset=utf-8' });
-    const svgUrl = URL.createObjectURL(svgBlob);
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = reject;
-      img.src = svgUrl;
-    });
-
-    const scale = 2;
-    const canvas = document.createElement('canvas');
-    canvas.width = wPx * scale;
-    canvas.height = hPx * scale;
-    const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, wPx, hPx);
-    ctx.drawImage(img, 0, 0, wPx, hPx);
-
-    URL.revokeObjectURL(svgUrl);
-    document.body.removeChild(host);
-
-    const imgData = canvas.toDataURL('image/png', 1.0);
-    const JsPdfCtor = await ensureJsPdfLoaded();
-    const doc = new JsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    const pageW = doc.internal.pageSize.getWidth();
-    const pageH = doc.internal.pageSize.getHeight();
-    const margin = 12;
-    const availW = pageW - margin * 2;
-    const ratio = canvas.height / canvas.width;
-    let drawW = availW;
-    let drawH = drawW * ratio;
-    if (drawH > pageH - margin * 2) {
-      drawH = pageH - margin * 2;
-      drawW = drawH / ratio;
-    }
-    doc.addImage(imgData, 'PNG', (pageW - drawW) / 2, (pageH - drawH) / 2, drawW, drawH);
-    doc.save(fileName);
-    notifyOp(`✅ تم تحميل البطاقة بصيغة PDF (${fileName}) ✓`,'ok');
-  } catch (err) {
-    notifyOp('📄 سيتم فتح نافذة الطباعة / الحفظ كـ PDF بنفس التصميم الكامل','warn');
-    printOrDownloadStudentCardPdf(studentId, cardId);
-  }
+  notifyOp('📄 اختر «حفظ كـ PDF / Save as PDF» من نافذة الطباعة لحفظ البطاقة كاملة','ok');
+  printOrDownloadStudentCardPdf(studentId, cardId);
 }
 
 function openStudentCardPreviewModal(studentId, cardId){
@@ -5988,46 +5902,49 @@ function toLiveEmbedUrl(url){
   return u;
 }
 
+let liveDeptFilter = LS('liveDeptFilter') || 'all';
+
 function getLiveMeta(s){
-  const cls=(D.cl||[]).find(c=>c.id===s.class_id)||null;
-  const sec=s.section||(cls&&cls.section)||'all';
+  const cls=(D.cl||[]).find(c=>String(c.id)===String(s.class_id))||null;
+  const sec=(s.section&&s.section!=='all')?s.section:((cls&&cls.section)||'all');
   const fallbackTime=sec==='women'?'14h00 - 18h00':sec==='men'?'08h00 - 13h30':'08h00 - 18h00';
 
   let sessionTime=String(s.session_time||'').trim();
   let teacherName=String(s.instructor_name||'').trim();
 
   if(s.class_id){
-    const clsScheds=(D.sc||[]).filter(r=>r.class_id===s.class_id);
+    const clsScheds=(D.sc||[]).filter(r=>String(r.class_id)===String(s.class_id));
     if(!sessionTime&&clsScheds.length){
       sessionTime=clsScheds.map(r=>r.time_slot).filter(Boolean).join(' • ');
     }
     if(!teacherName&&clsScheds.length){
       const firstSc=clsScheds[0];
-      const pfObj=(D.pf||[]).find(p=>p.id===firstSc.teacher_id);
+      const pfObj=(D.pf||[]).find(p=>String(p.id)===String(firstSc.teacher_id));
       teacherName=(pfObj&&pfObj.full_name)||firstSc.teacher_name||'';
     }
     if(!teacherName){
-      const clsSub=(D.sub||[]).find(x=>x.class_id===s.class_id&&(x.teacher_id||x.teacher_name));
+      const clsSub=(D.sub||[]).find(x=>String(x.class_id)===String(s.class_id)&&(x.teacher_id||x.teacher_name));
       if(clsSub){
-        const pfObj=(D.pf||[]).find(p=>p.id===clsSub.teacher_id);
+        const pfObj=(D.pf||[]).find(p=>String(p.id)===String(clsSub.teacher_id));
         teacherName=(pfObj&&pfObj.full_name)||clsSub.teacher_name||'';
       }
     }
   }
 
   let studentCount=0;
-  const scopedSt=getScopedStudents();
+  const scopedSt=getScopedStudents().filter(isStudentActive);
   if(s.class_id){
-    studentCount=scopedSt.filter(st=>st.class_id===s.class_id).length;
+    studentCount=scopedSt.filter(st=>String(st.class_id)===String(s.class_id)).length;
   }else if(sec==='men'||sec==='women'){
-    const secClsIds=new Set((D.cl||[]).filter(c=>c.section===sec).map(c=>c.id));
-    studentCount=scopedSt.filter(st=>(st.class_id&&secClsIds.has(st.class_id))||(sec==='women'?st.gender==='female':st.gender==='male')).length;
+    const secClsIds=new Set((D.cl||[]).filter(c=>c.section===sec).map(c=>String(c.id)));
+    studentCount=scopedSt.filter(st=>(st.class_id&&secClsIds.has(String(st.class_id)))||(sec==='women'?st.gender==='female':st.gender==='male')).length;
   }else{
     studentCount=scopedSt.length;
   }
 
   return {
     cls,
+    effectiveSection:sec,
     sessionTime:sessionTime||fallbackTime,
     teacherName:teacherName||'—',
     studentCount
@@ -6054,6 +5971,17 @@ function getTeacherAssignedClassIds(teacherId, teacherName){
   return ids;
 }
 
+function isTeacherStreamOwner(s){
+  if(!me||me.role!=='teacher'||!s)return false;
+  if(s.created_by && String(s.created_by)===String(me.id))return true;
+  if(s.instructor_name && isMineName(s.instructor_name))return true;
+  if(s.class_id){
+    const assignedCls=getTeacherAssignedClassIds(me.id, me.full_name);
+    if(assignedCls.has(String(s.class_id)))return true;
+  }
+  return false;
+}
+
 function canViewLiveStream(s){
   if(!me||!s)return false;
   if(['general_manager','branch_manager','education_manager'].includes(me.role)){
@@ -6061,10 +5989,7 @@ function canViewLiveStream(s){
   }
   const hasClass=Boolean(s.class_id);
   if(me.role==='teacher'){
-    if(!hasClass)return true;
-    if(s.created_by && String(s.created_by)===String(me.id))return true;
-    const assignedCls=getTeacherAssignedClassIds(me.id, me.full_name);
-    return assignedCls.has(String(s.class_id));
+    return isTeacherStreamOwner(s);
   }
   if(me.role==='student'){
     if(!hasClass)return true;
@@ -6092,29 +6017,47 @@ async function vLiveClass(){
   if(me && me.role==='parent' && navigator.onLine){
     try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
   }
-  const canManage=WT.includes(me.role);
+  const canManageAdmin=W.includes(me.role);
+  const isTeacherRole=(me.role==='teacher');
   const bid=getActiveBranchId();
   const brClassIds=new Set((cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
-  const streams=(lv||[]).filter(s=>{
+
+  let streams=(lv||[]).filter(s=>{
     if(bid){
       if(s.branch_id)return String(s.branch_id)===String(bid);
       if(s.class_id)return brClassIds.has(String(s.class_id));
       return false;
     }
     return true;
-  }).filter(canViewLiveStream).slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
+  }).filter(canViewLiveStream);
+
+  if(liveDeptFilter==='men'||liveDeptFilter==='women'){
+    streams=streams.filter(s=>{
+      const meta=getLiveMeta(s);
+      return meta.effectiveSection===liveDeptFilter||meta.effectiveSection==='all';
+    });
+  }
+
+  streams=streams.slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
+
+  const deptTabsHtml=`<div class="np" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+    <button type="button" class="${liveDeptFilter==='all'?'':'o'} sm" style="justify-content:center" onclick="liveDeptFilter='all';setLS('liveDeptFilter','all');go('live_class')">🌐 ${T('all_sec')}</button>
+    <button type="button" class="${liveDeptFilter==='men'?'':'o'} sm" style="justify-content:center" onclick="liveDeptFilter='men';setLS('liveDeptFilter','men');go('live_class')">👨 ${T('men_sec')}</button>
+    <button type="button" class="${liveDeptFilter==='women'?'':'o'} sm" style="justify-content:center" onclick="liveDeptFilter='women';setLS('liveDeptFilter','women');go('live_class')">👩 ${T('women_sec')}</button>
+  </div>`;
 
   return `<div class="card">
     <div class="card-h">
       <h2>📡 ${T('live_title')}</h2>
       <div class="toolbar np">
-        ${canManage?`<button class="y" onclick="editLiveStream(null)">+ ${T('live_add')}</button>`:''}
+        ${canManageAdmin?`<button class="y" onclick="editLiveStream(null)">+ ${T('live_add')}</button>`:''}
       </div>
     </div>
-    <p class="sub" style="margin-bottom:12px">${T('live_desc')}</p>
+    <p class="sub" style="margin-bottom:10px">${T('live_desc')}</p>
+    ${deptTabsHtml}
     ${streams.length?streams.map(s=>{
       const meta=getLiveMeta(s);
-      const secTxt=s.section==='women'?T('women_sec'):s.section==='men'?T('men_sec'):T('all_sec');
+      const secTxt=meta.effectiveSection==='women'?T('women_sec'):meta.effectiveSection==='men'?T('men_sec'):T('all_sec');
       const rawUrl=String(s.stream_url||'').trim();
       const isMeetingLink=/(?:zoom\.us|meet\.google\.com|teams\.microsoft\.com|jitsi)/i.test(rawUrl);
       const isDirectVideo=/\.(mp4|webm|m3u8)(\?.*)?$/i.test(rawUrl);
@@ -6128,7 +6071,9 @@ async function vLiveClass(){
       if(s.is_active===false){
         playerHtml=`<div class="sub" style="padding:10px;background:#f1f5f9;border-radius:10px;margin-top:8px">${T('live_inactive')}</div>`;
       }else if(isMeetingLink){
-        const joinTxt=LANG==='fr'?'🎥 Rejoindre la session en direct':LANG==='en'?'🎥 Join Live Session':'🎥 الانضمام إلى البث / الدرس المباشر';
+        const joinTxt=isTeacherRole
+          ?(LANG==='fr'?'🎥 Rejoindre et gérer la session':'🎥 الانضمام إلى الاجتماع وإدارة الحلقة')
+          :(LANG==='fr'?'🎥 Rejoindre la session en direct':'🎥 الانضمام إلى البث / الدرس المباشر');
         playerHtml=`<div style="margin-top:10px;padding:12px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;text-align:center">
           <button type="button" class="y" style="padding:11px 18px;font-size:.92rem;justify-content:center;width:100%" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${joinTxt} ↗</button>
         </div>`;
@@ -6137,6 +6082,18 @@ async function vLiveClass(){
       }else{
         playerHtml=`<div class="live-frame"><iframe src="${esc(embedUrl)}" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe></div>`;
       }
+
+      const classStudentsList=meta.cls
+        ?getScopedStudents().filter(st=>isStudentActive(st)&&String(st.class_id)===String(meta.cls.id)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'))
+        :[];
+
+      const teacherStudentsBox=(isTeacherRole && classStudentsList.length)?`
+        <details style="margin-top:10px;background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:8px 10px">
+          <summary style="cursor:pointer;font-weight:800;font-size:.8rem;color:var(--p)">👥 قائمة طلاب الحلقة (${classStudentsList.length})</summary>
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">
+            ${classStudentsList.map((st,idx)=>`<span class="badge gray">${idx+1}. ${esc(st.name)}${st.matricule?' ('+esc(st.matricule)+')':''}</span>`).join('')}
+          </div>
+        </details>`:'';
 
       return `<div class="live-box">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
@@ -6147,9 +6104,9 @@ async function vLiveClass(){
             <h3 style="margin:6px 0 2px;color:var(--p)">${esc(s.title||'')}</h3>
           </div>
           <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-            ${rawUrl?`<button type="button" class="s sm" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${T('live_open_ext')}</button>`:''}
-            ${canManage?`<button type="button" class="o sm" onclick="editLiveStream('${s.id}')">✏️ ${T('edit')}</button>`:''}
-            ${canManage?`<button type="button" class="d sm" onclick="delLiveStream('${s.id}')">🗑️ ${T('del')}</button>`:''}
+            ${rawUrl?`<button type="button" class="s sm" onclick="window.open('${esc(rawUrl)}','_blank','noopener,noreferrer')">${isTeacherRole?'🎥 إدارة الاجتماع ↗':T('live_open_ext')}</button>`:''}
+            ${canManageAdmin?`<button type="button" class="o sm" onclick="editLiveStream('${s.id}')">✏️ ${T('edit')}</button>`:''}
+            ${canManageAdmin?`<button type="button" class="d sm" onclick="delLiveStream('${s.id}')">🗑️ ${T('del')}</button>`:''}
           </div>
         </div>
 
@@ -6169,37 +6126,43 @@ async function vLiveClass(){
         </div>
 
         ${playerHtml}
+        ${teacherStudentsBox}
       </div>`;
     }).join(''):`<div class="live-box"><p class="sub" style="text-align:center;margin:8px 0">${T('live_inactive')}</p></div>`}
   </div>`;
 }
 
 function editLiveStream(id){
-  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
-  const cur=id?(D.lv||[]).find(x=>x.id===id):{is_active:true,section:'all',instructor_name:me.full_name||''};
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const cur=id?(D.lv||[]).find(x=>x.id===id):{is_active:true,section:'men',instructor_name:me.full_name||''};
   const clsList=getScopedClasses();
+  const activeTeachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
   form(id?`✏️ ${T('live_add')}`:`📡 ${T('live_add')}`,[
     {k:'title',l:T('live_topic_lbl'),v:(cur&&cur.title)||'',req:1},
     {k:'stream_url',l:T('live_url_lbl'),v:(cur&&cur.stream_url)||'',req:1},
-    {k:'class_id',l:'الفصل / الشعبة (عند اختيار فصل تظهر الحلقة لطلاب ومدرسي هذا الفصل فقط)',o:[['','— عام للقسم / الفرع (بدون تخصيص فصل) —'],...clsList.map(c=>[c.id,c.name])],v:(cur&&cur.class_id)||''},
+    {k:'section',l:T('live_sec_lbl'),o:[['men',T('men_sec')],['women',T('women_sec')],['all',T('all_sec')]],v:(cur&&cur.section)||'men'},
+    {k:'class_id',l:'الفصل / الشعبة (يتحدث تلقائياً حسب القسم المختار)',o:[['','— عام للقسم / الفرع (بدون تخصيص فصل) —'],...clsList.map(c=>[c.id,`${c.name} (${c.section==='women'?T('women_sec'):T('men_sec')})`])],v:(cur&&cur.class_id)||''},
     {k:'session_time',l:T('live_time_lbl'),v:(cur&&cur.session_time)||''},
-    {k:'instructor_name',l:T('live_teacher_lbl'),v:(cur&&cur.instructor_name)||me.full_name||''},
-    {k:'section',l:T('live_sec_lbl'),o:[['all',T('all_sec')],['men',T('men_sec')],['women',T('women_sec')]],v:(cur&&cur.section)||'all'},
+    {k:'teacher_id',l:'اختر أستاذ الحلقة من قائمة المعلمين (اختياري)',o:[['','— إدخال يدوي / من الجدول —'],...activeTeachers.map(t=>[t.id,t.full_name])],v:''},
+    {k:'instructor_name',l:T('live_teacher_lbl'),v:(cur&&cur.instructor_name)||''},
     {k:'is_active',l:T('col_status'),o:[['true','🟢 '+T('live_active')],['false',T('live_inactive')]],v:String((cur&&cur.is_active)!==false)}
   ],async v=>{
-    const selCls=clsList.find(c=>c.id===v.class_id)||null;
+    const selCls=clsList.find(c=>String(c.id)===String(v.class_id))||null;
+    const pickedTeacher=activeTeachers.find(t=>String(t.id)===String(v.teacher_id))||null;
+    const finalTeacherName=(pickedTeacher&&pickedTeacher.full_name)||v.instructor_name||'';
     const autoSec=(v.section&&v.section!=='all')?v.section:((selCls&&selCls.section)||'all');
+    const defaultSecTime=autoSec==='women'?'14h00 - 18h00':autoSec==='men'?'08h00 - 13h30':'';
     const row={
       id:(cur&&cur.id)||crypto.randomUUID(),
       branch_id:(selCls&&selCls.branch_id)||getActiveBranchId()||null,
       title:v.title,
       stream_url:v.stream_url,
-      instructor_name:v.instructor_name||me.full_name||'',
-      session_time:v.session_time||null,
+      instructor_name:finalTeacherName,
+      session_time:v.session_time||defaultSecTime||null,
       section:autoSec,
       class_id:v.class_id||null,
       is_active:v.is_active==='true',
-      created_by:(cur&&cur.created_by)||me.id,
+      created_by:(pickedTeacher&&pickedTeacher.id)||(cur&&cur.created_by)||me.id,
       updated_at:new Date().toISOString()
     };
     D.lv=(D.lv||[]).filter(x=>x.id!==row.id).concat(row);
@@ -6228,10 +6191,62 @@ function editLiveStream(id){
     notifyOp(T('saved_ok'),'ok');
     go('live_class');
   });
+
+  // Auto-sync classes, default session time, and teacher/subject info when switching between Men/Women sections
+  const secEl=$('#f2');
+  const clsEl=$('#f3');
+  const timeEl=$('#f4');
+  const teacherSelEl=$('#f5');
+  const teacherInpEl=$('#f6');
+
+  const syncLiveFormBySectionAndClass=()=>{
+    if(!secEl||!clsEl)return;
+    const chosenSec=secEl.value;
+    const prevClsVal=clsEl.value;
+    const filteredClasses=clsList.filter(c=>chosenSec==='all'||c.section===chosenSec);
+    clsEl.innerHTML=[
+      `<option value="">— عام للقسم / الفرع (بدون تخصيص فصل) —</option>`,
+      ...filteredClasses.map(c=>`<option value="${esc(c.id)}" ${String(c.id)===String(prevClsVal)?'selected':''}>${esc(c.name)} (${c.section==='women'?T('women_sec'):T('men_sec')})</option>`)
+    ].join('');
+
+    const activeCls=filteredClasses.find(c=>String(c.id)===String(clsEl.value))||null;
+    if(timeEl){
+      const scheds=activeCls?(D.sc||[]).filter(r=>String(r.class_id)===String(activeCls.id)):[];
+      if(scheds.length){
+        timeEl.value=scheds.map(r=>r.time_slot).filter(Boolean).join(' • ');
+      }else if(chosenSec==='women'){
+        timeEl.value='14h00 - 18h00';
+      }else if(chosenSec==='men'){
+        timeEl.value='08h00 - 13h30';
+      }
+    }
+
+    if(activeCls&&teacherInpEl){
+      const subMatch=(D.sub||[]).find(x=>String(x.class_id)===String(activeCls.id)&&(x.teacher_id||x.teacher_name));
+      const scMatch=(D.sc||[]).find(r=>String(r.class_id)===String(activeCls.id)&&(r.teacher_id||r.teacher_name));
+      const tid=(subMatch&&subMatch.teacher_id)||(scMatch&&scMatch.teacher_id)||'';
+      const pfMatch=tid?(D.pf||[]).find(p=>String(p.id)===String(tid)):null;
+      const autoName=(pfMatch&&pfMatch.full_name)||(subMatch&&subMatch.teacher_name)||(scMatch&&scMatch.teacher_name)||'';
+      if(autoName){
+        teacherInpEl.value=autoName;
+        if(teacherSelEl&&tid)teacherSelEl.value=tid;
+      }
+    }
+  };
+
+  if(secEl)secEl.addEventListener('change',syncLiveFormBySectionAndClass);
+  if(clsEl)clsEl.addEventListener('change',syncLiveFormBySectionAndClass);
+  if(teacherSelEl&&teacherInpEl){
+    teacherSelEl.addEventListener('change',()=>{
+      const t=activeTeachers.find(x=>String(x.id)===String(teacherSelEl.value));
+      if(t)teacherInpEl.value=t.full_name;
+    });
+  }
+  syncLiveFormBySectionAndClass();
 }
 
 async function delLiveStream(id){
-  if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   if(await delRec('live_classes',id)){D.lv=(D.lv||[]).filter(x=>x.id!==id);go('live_class')}
 }
 
