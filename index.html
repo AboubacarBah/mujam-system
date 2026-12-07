@@ -671,6 +671,13 @@ function getActiveBranch(){
   const list=D.br||LS('t_branches')||[];
   return list.find(b=>b.id===bid)||list[0]||null;
 }
+function isSonfoniaFacultyBranch(){
+  const br=getActiveBranch();
+  if(!br)return true;
+  const n=String(br.name||'').toLowerCase();
+  const c=String(br.code||'').toLowerCase();
+  return /سونفنيا|كلية|sonfonia|faculte|faculté|faculty|uni/.test(n)||/سونفنيا|كلية|sonfonia|faculte|faculté|faculty|uni/.test(c);
+}
 function isCurrentBranchFasia(){
   const br=getActiveBranch();
   if(!br)return false;
@@ -1893,7 +1900,7 @@ async function _bootInner(){
     ?`<div class="nav-grp">🔄 التبديل بين المراحل</div>
       <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal?'general':'university'}')"><span>${isUniTeacherPortal?'🏫':'🎓'}</span><span>${isUniTeacherPortal?'الانتقال إلى واجهة التعليم العام':'الانتقال إلى البوابة الجامعية'}</span></button>`
     :'';
-  const dropHtml=portalSwitchNavHtml+groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${UNI_SCREEN_TITLES[k]||T(k)}</span></button>`).join('')).join('')+
+  const dropHtml=portalSwitchNavHtml+groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.filter(([k])=>k!=='uni_enrollments'||isSonfoniaFacultyBranch()).map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${UNI_SCREEN_TITLES[k]||T(k)}</span></button>`).join('')).join('')+
   (canSeeReports?`<div class="nav-grp">📊 ${reportsLabel}</div>
    <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
   (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
@@ -2372,8 +2379,8 @@ async function vDashboard(){
       </div>`;
     })()}
     <h3 style="margin:6px 0 8px;font-size:.95rem">⚡ ${LANG==='fr'?'Raccourcis':LANG==='en'?'Shortcuts':'اختصارات سريعة'}</h3>
-    <div class="tiles">${(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>!['dashboard','me'].includes(i[0])).map(([k,ico])=>`<button class="o tile" onclick="go('${k}')"><span style="font-size:1.4rem">${ico}</span><span>${T(k)}</span></button>`).join('')}
-    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}${W.includes(me.role)?`<button class="o tile" onclick="go('uni_enrollments')"><span style="font-size:1.4rem">🎓</span><span>تسجيل المقررات الجامعية</span></button>`:''}
+    <div class="tiles">${(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>!['dashboard','me'].includes(i[0])&&(i[0]!=='uni_enrollments'||isSonfoniaFacultyBranch())).map(([k,ico])=>`<button class="o tile" onclick="go('${k}')"><span style="font-size:1.4rem">${ico}</span><span>${T(k)}</span></button>`).join('')}
+    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}
     ${W.includes(me.role)?`<button class="o tile" onclick="copyRegLink()"><span style="font-size:1.4rem">🔗</span><span>${T('copy_reg')}</span></button>`:''}</div>
   </div>`;
 }
