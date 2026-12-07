@@ -133,7 +133,7 @@ tr:nth-child(even) td{background:#f8fafc}
 .att-b.L{background:#fef3c7;border-color:#d97706;color:#b45309}
 .att-b.E{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
 .att-b.A{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
-.ginp{width:62px;padding:5px;text-align:center;margin:0;font-weight:700}
+.ginp{width:68px;min-width:68px;min-height:34px;padding:6px;text-align:center;margin:0;font-weight:700;pointer-events:auto;position:relative;z-index:2;touch-action:manipulation}
 .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .chip{background:#fff;color:#374151;border:1px solid var(--b);border-radius:99px;padding:5px 11px;font-size:.76rem;white-space:nowrap}
 .chip.on{background:var(--p);color:#fff;border-color:var(--p)}
@@ -1517,7 +1517,7 @@ function detId(str){
   return x.slice(0,8)+'-'+x.slice(8,12)+'-4'+x.slice(13,16)+'-8'+x.slice(17,20)+'-'+x.slice(20,32);
 }
 async function delRec(t,id){
-  const okRole=W.includes(me.role)||WF.includes(me.role)||(['conduct','grades'].includes(t)&&WT.includes(me.role));
+  const okRole=W.includes(me.role)||WF.includes(me.role)||(['conduct','grades'].includes(t)&&WT.includes(me.role))||(t==='profiles'&&me.role==='general_manager');
   if(!okRole)return notifyOp(T('no_perm'),'err'),false;
   playTone('warn');
   if(!confirm(T('confirm_del')))return false;
@@ -4925,7 +4925,8 @@ function drawExams(){
         sum+=Number(val);has=true;anyGrade=true;
         if(!isGradeApproved(g))allApp=false;
       }
-      return canEdit?`<td><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onchange="saveGrade('${s.id}','${esc(sbj.name)}',this.value,${sbj.max_score})"></td>`:`<td>${val!==''?val:'-'}</td>`;
+      const safeSubjParam = encodeURIComponent(String(sbj.name||''));
+      return canEdit?`<td style="pointer-events:auto"><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${sbj.max_score})"></td>`:`<td>${val!==''?val:'-'}</td>`;
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
@@ -6011,8 +6012,20 @@ async function vUsers(){
   const titleSuffix=bid?` — ${esc(bn(bid))}`:(isGM?' — كل الفروع':'');
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}${titleSuffix} <span class="badge n">${scopedPf.length}</span></h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
   <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">${roleLabel(p.role)} • 📱 ${esc(p.phone)} • ${esc(bn(p.branch_id))}</div></div>
-  <div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button></div></div>`).join('')}</div>
+  <div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="o sm" onclick="editUser('${p.id}')">✏️</button>${(isGM&&String(p.id)!==String(me.id))?`<button class="d sm" title="${T('del')}" onclick="deleteUser('${p.id}')">🗑️</button>`:''}</div></div>`).join('')}</div>
   <div class="pt">${printHead(T('users')+titleSuffix)}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],scopedPf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div></div>`;
+}
+async function deleteUser(id){
+  if(!me||me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
+  if(!id||String(id)===String(me.id))return notifyOp('⚠️ لا يمكن حذف حساب المدير العام الحالي من هنا','err');
+  const target=(D.pf||[]).find(x=>String(x.id)===String(id));
+  if(target&&target.role==='general_manager'){
+    return notifyOp('⚠️ يُرجى مراجعة حسابات المدير العام بعناية قبل الحذف','warn');
+  }
+  if(await delRec('profiles',id)){
+    D.pf=(D.pf||[]).filter(x=>String(x.id)!==String(id));
+    go('users');
+  }
 }
 function editUser(id){
   const p=D.pf.find(x=>x.id===id);
