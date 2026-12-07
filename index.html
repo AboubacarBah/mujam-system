@@ -9125,8 +9125,10 @@ function canViewLibraryAudit(){
 
 function getLibraryBooksList(){
   const fromD = Array.isArray(D.dbooks) ? D.dbooks : [];
+  const fromLS = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
   const map = new Map();
-  fromD.forEach(x=>{ if(x && x.id) map.set(String(x.id), Object.assign({}, x)); });
+  fromLS.forEach(x=>{ if(x && x.id) map.set(String(x.id), Object.assign({}, x)); });
+  fromD.forEach(x=>{ if(x && x.id) map.set(String(x.id), Object.assign({}, map.get(String(x.id)) || {}, x)); });
   return Array.from(map.values())
     .filter(canReadLibraryBook)
     .sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
@@ -9880,18 +9882,45 @@ window.submitBookEditorModal = async function(existingId){
     updated_at: new Date().toISOString()
   });
 
-  const nextBooks = allBooks.filter(x=>String(x.id)!==String(bookId)).concat(bookRow);
+  const existingLocalAll = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
+  const baseForSave = existingLocalAll.length ? existingLocalAll : allBooks;
+  const nextBooks = baseForSave.filter(x=>String(x.id)!==String(bookId)).concat(bookRow);
   setLS('t_digital_books', nextBooks);
   D.dbooks = nextBooks;
 
+  let serverSavedOk = false;
+  let serverErrMsg = '';
   if(navigator.onLine && sb){
     try{
-      const {error} = await sb.from('digital_books').upsert(bookRow);
+      let {error} = await sb.from('digital_books').upsert(bookRow);
+      if(error && error.message && /column|schema cache|PGRST204/i.test(error.message)){
+        const slimRow = {
+          id: bookRow.id,
+          title: bookRow.title,
+          author: bookRow.author,
+          subject_id: bookRow.subject_id,
+          subject_name: bookRow.subject_name,
+          branch_id: bookRow.branch_id,
+          academic_level: bookRow.academic_level,
+          pdf_url: bookRow.pdf_url,
+          cover_url: bookRow.cover_url,
+          is_published: bookRow.is_published,
+          created_by: bookRow.created_by,
+          created_at: bookRow.created_at,
+          updated_at: bookRow.updated_at
+        };
+        const retryRes = await sb.from('digital_books').upsert(slimRow);
+        error = retryRes.error;
+      }
       if(error){
+        serverErrMsg = friendlyErr(error);
         outbox.push({uid:crypto.randomUUID(),t:'digital_books',row:bookRow});
         setLS('outbox',outbox);badge();
+      }else{
+        serverSavedOk = true;
       }
     }catch(e){
+      serverErrMsg = (e && e.message) || String(e);
       outbox.push({uid:crypto.randomUUID(),t:'digital_books',row:bookRow});
       setLS('outbox',outbox);badge();
     }
@@ -9904,7 +9933,13 @@ window.submitBookEditorModal = async function(existingId){
   await recordLibraryAuditEvent(prevBook?(pdfReplaced?'replace_file':'update'):'create', bookRow, title);
 
   closeF();
-  notifyOp(prevBook ? '✅ تم تحديث الكتاب وحفظ بياناته بنجاح ✓' : '✅ تمت إضافة الكتاب إلى المكتبة المركزية الرقمية بنجاح ✓', 'ok');
+  if(serverSavedOk){
+    notifyOp(prevBook ? '✅ تم تحديث الكتاب وحفظ بياناته بنجاح ✓' : '✅ تمت إضافة الكتاب إلى المكتبة المركزية الرقمية بنجاح ✓', 'ok');
+  }else if(serverErrMsg){
+    notifyOp('⚠️ حُفظ الكتاب محلياً لكن الخادم أرجع: ' + serverErrMsg, 'warn');
+  }else{
+    notifyOp('✅ حُفظ الكتاب محلياً وسيتم التزامن عند توفر الاتصال ✓', 'ok');
+  }
   go('digital_library');
 };
 
