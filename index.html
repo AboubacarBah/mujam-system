@@ -290,8 +290,9 @@ tr:nth-child(even) td{background:#f8fafc}
 </style>
 </head>
 <body>
-<div id="app"></div><div id="fm"></div>
+<div id="app"><header><div class="h-top"><div class="logo-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="38" height="38"><circle cx="200" cy="200" r="188" fill="#ffffff" stroke="#1e3a8a" stroke-width="12"/><circle cx="200" cy="200" r="174" fill="none" stroke="#d97706" stroke-width="5"/><text x="200" y="215" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="34" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text></svg></div><div class="brand-txt"><h1>المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h1></div></div></header><main><div id="bootFallbackCard" class="card" style="max-width:480px;margin:24px auto;text-align:center"><h3 style="color:#064e3b;margin-top:0">المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية</h3><p class="sub">⏳ جارٍ تهيئة النظام...</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button type="button" onclick="if(typeof loginView==='function')loginView('login');else location.reload()">🔐 تسجيل الدخول</button><button type="button" class="o" onclick="if(typeof openComplexHome==='function')openComplexHome();else location.reload()">🏛️ الصفحة الرئيسية</button></div></div></main></div><div id="fm"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>if(typeof supabase==='undefined'){document.write('<scr'+'ipt src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"><\/scr'+'ipt>');}</script>
 <script>
 window.addEventListener('error', function(e){
   var app = document.getElementById('app');
@@ -1760,7 +1761,7 @@ async function doUpdatePass(){
   toast('✅ تم تغيير كلمة المرور بنجاح');
   boot();
 }
-sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){window.__recovery=true;loginView('recovery')}});
+if(sb&&sb.auth){sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){window.__recovery=true;loginView('recovery')}});}
 async function logout(){
   if(!confirm(LANG==='fr'?'Voulez-vous vous déconnecter ?':LANG==='en'?'Log out?':'هل تريد تسجيل الخروج؟'))return;
   try{await sb.auth.signOut()}catch(e){}
@@ -1828,7 +1829,7 @@ function withTimeout(promise, ms, fallbackVal){
 async function _bootInner(){
   if(await checkPublicQrVerify())return;
   var appEl=document.getElementById('app');
-  if(appEl&&!appEl.innerHTML.trim()){
+  if(appEl&&(!appEl.innerHTML.trim()||document.getElementById('bootFallbackCard'))){
     appEl.innerHTML='<header><div class="h-top"><div class="logo-box">'+(typeof renderLogo==='function'?renderLogo():'')+'</div><div class="brand-txt"><h1>'+(typeof orgTitle==='function'?esc(orgTitle()):'المجمع المدرسي الفرنسي العربي')+'</h1></div></div></header><main><div class="card" style="text-align:center;padding:24px"><div class="sub">⏳ جارٍ تحميل البيانات...</div></div></main>';
   }
   await withTimeout(pullHomepageState(), 4000, null);
@@ -2372,7 +2373,7 @@ async function vDashboard(){
     })()}
     <h3 style="margin:6px 0 8px;font-size:.95rem">⚡ ${LANG==='fr'?'Raccourcis':LANG==='en'?'Shortcuts':'اختصارات سريعة'}</h3>
     <div class="tiles">${(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>!['dashboard','me'].includes(i[0])).map(([k,ico])=>`<button class="o tile" onclick="go('${k}')"><span style="font-size:1.4rem">${ico}</span><span>${T(k)}</span></button>`).join('')}
-    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}{W.includes(me.role)?`<button class="o tile" onclick="go('uni_enrollments')"><span style="font-size:1.4rem">🎓</span><span>تسجيل المقررات الجامعية</span></button>`:''}
+    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}${W.includes(me.role)?`<button class="o tile" onclick="go('uni_enrollments')"><span style="font-size:1.4rem">🎓</span><span>تسجيل المقررات الجامعية</span></button>`:''}
     ${W.includes(me.role)?`<button class="o tile" onclick="copyRegLink()"><span style="font-size:1.4rem">🔗</span><span>${T('copy_reg')}</span></button>`:''}</div>
   </div>`;
 }
@@ -8944,8 +8945,17 @@ async function dropUniEnrollment(enrollId){
 
 const V={uni_enrollments:vUniEnrollments,uni_dashboard:vUniDashboard,uni_subjects:vUniSubjects,uni_curriculum:vUniCurriculum,uni_students:vUniStudents,uni_sunday_schedule:vUniSundaySchedule,uni_lectures:vUniLectures,uni_assignments:vUniAssignments,uni_research:vUniResearch,uni_exams:vUniExams,uni_grades:vUniGrades,uni_attendance:vUniAttendance,uni_guidance:vUniGuidance,uni_progress:vUniProgress,uni_chat:vUniChat,uni_activity_log:vUniActivityLog,dashboard:vDashboard,paused_students:vPausedStudents,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
+setTimeout(function(){
+  if(document.getElementById('bootFallbackCard') && typeof openComplexHome === 'function'){
+    openComplexHome();
+  }
+}, 2500);
 boot();
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(r){ r.unregister().catch(function(){}); });
+  }).catch(function(){});
+}
 </script>
 </body>
 </html>
