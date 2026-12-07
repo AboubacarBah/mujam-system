@@ -1819,11 +1819,21 @@ async function boot(){
     }
   }
 }
+function withTimeout(promise, ms, fallbackVal){
+  return Promise.race([
+    Promise.resolve(promise).catch(()=>fallbackVal),
+    new Promise(resolve=>setTimeout(()=>resolve(fallbackVal), ms||4500))
+  ]);
+}
 async function _bootInner(){
   if(await checkPublicQrVerify())return;
-  await pullHomepageState();
-  try{const brInit=await pull('branches');if(Array.isArray(brInit)&&brInit.length)D.br=brInit;}catch(e){}
-  const s=await pull('settings');cfg=Object.fromEntries(s.map(x=>[x.key,x.value]));
+  var appEl=document.getElementById('app');
+  if(appEl&&!appEl.innerHTML.trim()){
+    appEl.innerHTML='<header><div class="h-top"><div class="logo-box">'+(typeof renderLogo==='function'?renderLogo():'')+'</div><div class="brand-txt"><h1>'+(typeof orgTitle==='function'?esc(orgTitle()):'المجمع المدرسي الفرنسي العربي')+'</h1></div></div></header><main><div class="card" style="text-align:center;padding:24px"><div class="sub">⏳ جارٍ تحميل البيانات...</div></div></main>';
+  }
+  await withTimeout(pullHomepageState(), 4000, null);
+  try{const brInit=await withTimeout(pull('branches'),4000,[]);if(Array.isArray(brInit)&&brInit.length)D.br=brInit;}catch(e){}
+  const s=await withTimeout(pull('settings'),4000,[]);cfg=Object.fromEntries((Array.isArray(s)?s:[]).filter(Boolean).map(x=>[x.key,x.value]));
   if(window.__recovery){
     try{await sb.auth.getSession()}catch(e){}
     localStorage.removeItem('mj_force_login');
@@ -1841,7 +1851,7 @@ async function _bootInner(){
     return openComplexHome();
   }
   let u=null;
-  try{const {data}=await sb.auth.getSession();u=data.session&&data.session.user}catch(e){}
+  try{const sessRes=await withTimeout(sb?sb.auth.getSession():null,4000,null);const data=sessRes&&sessRes.data;u=data&&data.session&&data.session.user}catch(e){}
   if(!u&&!navigator.onLine&&LS('me')){
     me=LS('me');
   }else{
@@ -6243,8 +6253,13 @@ function buildPublicHomeHtml(isPreview){
 }
 
 function openComplexHome(){
-  $('#app').innerHTML=buildPublicHomeHtml(false);
-  badge();
+  try{
+    $('#app').innerHTML=buildPublicHomeHtml(false);
+    badge();
+  }catch(e){
+    var app=document.getElementById('app');
+    if(app)app.innerHTML='<main><div class="card" style="max-width:460px;margin:24px auto"><h3>'+esc(ORG)+'</h3><p class="sub">'+esc((e&&e.message)||e)+'</p><button type="button" onclick="loginView(\'login\')">🔐 '+T('login')+'</button></div></main>';
+  }
 }
 
 /* ---------- البث المباشر ---------- */
