@@ -5280,7 +5280,7 @@ async function vMyStudy(){
     ${h(T('subjects_teachers'))}${subs.length?tbl([T('col_subj'),T('col_teacher')],subs.map(x=>[`<b>${esc(x.name)}</b>`,esc(x.teacher_name||'—')])):`<p class="sub">${T('no_subjects_cls')}</p>`}
     ${h(T('att_summary'))}${a.length?`<div>${T('present')} <b>${cnt.P}</b> • ${T('late')} <b>${cnt.L}</b> • ${T('excused')} <b>${cnt.E}</b> • ${T('absent')} <b>${cnt.A}</b> — ${T('kpi_att_rate')} <b>${rate}%</b></div>${abs.length?`<div class="sub" style="margin-top:4px">${T('last_abs_days')}: ${abs.join('، ')}</div>`:''}`:`<p class="sub">${T('no_att_rec')}</p>`}
     ${h(T('payments_lbl'))}${pays.length?`<div>${T('total_paid')}: <b>${money(pays.reduce((s,x)=>s+(Number(x.amount)||0),0))}</b></div>`+tbl([T('col_date'),T('col_amount'),T('col_label')],pays.slice(0,10).map(x=>[String(x.created_at||'').slice(0,10),money(x.amount),esc(x.note||'')])):`<p class="sub">${T('no_pay_rec')}</p>`}
-        ${renderUniversityStudentSection(k)}
+    ${renderUniversityStudentSection(k)}
     ${renderStudentDossierSection(k)}
     </div>`;
   }).join('');
