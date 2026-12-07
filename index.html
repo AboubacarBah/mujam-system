@@ -2509,7 +2509,7 @@ function schedGridHtml(data){
   const get=(lab,slot)=>rows.find(r=>r.class_label===lab&&r.time_slot===slot);
   const schedTitle=getSectionHeaderText(schedDept);
   const yrNow=esc(getAcademicYear());const subBanner=LANG==='fr'?`Année scolaire ${yrNow} • Sections Fondamentales & Collège`:LANG==='en'?`Academic Year ${yrNow} • Foundational & Middle School`:`جدول الحصص للسنة الدراسية ${yrNow}م • الشعبة والإعدادية`;
-  const head=`<thead><tr><th colspan="${labels.length+2}" style="background:#047857;font-size:.92rem">${schedTitle}</th></tr><tr><th colspan="${labels.length+2}" style="background:#1e3a8a;font-size:.82rem;color:#fde68a">${subBanner}</th></tr><tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr></thead>`;
+  const head=`<thead><tr><th colspan="${labels.length+2}" style="background:#1e3a8a;font-size:.82rem;color:#fde68a">${subBanner}</th></tr><tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr></thead>`;
   const body=data.rows.map(r=>{
     if(r.isBreak)return `<tr class="brk"><td>${r.time}</td><td colspan="${labels.length+1}">☕ ${T('break_lbl')}</td></tr>`;
     const slot=schedKey(r.time).split(' ').join(' - ');
@@ -2533,7 +2533,6 @@ function drawSched(){
   const schedTitle=getSectionHeaderText(schedDept);
   const yrNow=esc(getAcademicYear());const subBanner=LANG==='fr'?`Année scolaire ${yrNow} • Sections Fondamentales & Collège`:LANG==='en'?`Academic Year ${yrNow} • Foundational & Middle School`:`جدول الحصص للسنة الدراسية ${yrNow}م • الشعبة والإعدادية`;
   const headerHtml=`<thead>
-    <tr><th colspan="${data.cols.length+2}" style="background:#047857;font-size:.92rem">${schedTitle}</th></tr>
     <tr><th colspan="${data.cols.length+2}" style="background:#1e3a8a;font-size:.82rem;color:#fde68a">${subBanner}</th></tr>
     <tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr>
   </thead>`;
