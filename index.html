@@ -1867,8 +1867,8 @@ async function boot(){
   const activeBr=getActiveBranch();
   const allBranchesLabel = LANG==='fr'?'Tous les centres':LANG==='en'?'All Branches':'كل الفروع';
   const branchSwitcherHtml=(isComplexWideRole(me.role)&&brList.length>0)
-    ?`<select class="lang-sel" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId()===''?'selected':''}>${allBranchesLabel}</option>${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`
-    :(activeBr?`<span class="bd">${esc(activeBr.name)}</span>`:'');
+    ?`<select class="lang-sel" style="background:#1e3a8a;border-color:#fde68a;color:#fde68a" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);selClass='';setLS('selClass','');selStudent='';setLS('selStudent','');go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId()===''?'selected':''}>🏢 ${allBranchesLabel}</option>${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>📍 ${esc(b.name)}</option>`).join('')}</select>`
+    :(activeBr?`<span class="bd">📍 ${esc(activeBr.name)}</span>`:'');
 
   const backTxt = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
   const refTxt = LANG==='fr'?'Actualiser':LANG==='en'?'Refresh':'تحديث';
@@ -2284,8 +2284,20 @@ async function vDashboard(){
   const scopedFin=getScopedFinance();
   const ym=new Date().toISOString().slice(0,7),attM=att.filter(a=>a.class_id&&String(a.session_date||'').startsWith(ym));
   const attRate=attM.length?Math.round(attM.filter(a=>a.status==='P'||a.status==='L').length/attM.length*100):null;
-  const pendG=W.includes(me.role)?gr.filter(g=>g.score!=null&&!isGradeApproved(g)).length:0;
-  const pendA=apps.filter(a=>a.status==='submitted'||a.status==='needs_docs').length;
+  const scopedClsIds=new Set(scopedCl.map(c=>String(c.id)));
+  const scopedStIds=new Set(scopedSt.map(s=>String(s.id)));
+  const activeBidDash=getActiveBranchId();
+  const pendG=W.includes(me.role)?gr.filter(g=>{
+    if(g.score==null||isGradeApproved(g))return false;
+    if(!activeBidDash)return true;
+    return (g.class_id&&scopedClsIds.has(String(g.class_id)))||(g.student_id&&scopedStIds.has(String(g.student_id)));
+  }).length:0;
+  const pendA=apps.filter(a=>{
+    if(a.status!=='submitted'&&a.status!=='needs_docs')return false;
+    if(!activeBidDash)return true;
+    const profApp=(pf||[]).find(p=>String(p.id)===String(a.user_id));
+    return Boolean(profApp&&String(profApp.branch_id||'')===String(activeBidDash));
+  }).length;
   const activeScopedSt=scopedSt.filter(isStudentActive);const pausedCount=scopedSt.filter(s=>getStudentLifecycleStatus(s)==='paused').length;const gradCount=scopedSt.filter(s=>getStudentLifecycleStatus(s)==='graduated').length;const noClass=activeScopedSt.filter(s=>!s.class_id).length,newSt=activeScopedSt.filter(s=>s.resident_type!=='old').length;
   const men=filterStudentsByGender('male').length;
   const women=filterStudentsByGender('female').length;
@@ -2473,6 +2485,7 @@ async function delSched(id){
   if(await delRec('schedules',id)){D.sc=D.sc.filter(x=>x.id!==id);drawSched()}
 }
 function drawSched(){
+  const bidNow=getActiveBranchId();
   const data=getTemplateScheduleForActiveBranch(schedDept);
   const schedTitle=getSectionHeaderText(schedDept);
   const yrNow=esc(getAcademicYear());const subBanner=LANG==='fr'?`Année scolaire ${yrNow} • Sections Fondamentales & Collège`:LANG==='en'?`Academic Year ${yrNow} • Foundational & Middle School`:`جدول الحصص للسنة الدراسية ${yrNow}م • الشعبة والإعدادية`;
@@ -5886,7 +5899,13 @@ async function delSubject(id){
 /* ---------- طلبات التوظيف ---------- */
 async function vApps(){
   if(!navigator.onLine)return '<div class="card"><p>Offline</p></div>';
-  const [ap,pf,dc]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents')]);
+  const [apRaw,pf,dc]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents')]);
+  const bid=getActiveBranchId();
+  const ap=(apRaw||[]).filter(a=>{
+    if(!bid)return true;
+    const prof=(pf||[]).find(x=>String(x.id)===String(a.user_id));
+    return Boolean(prof&&String(prof.branch_id||'')===String(bid));
+  });
   return `<div class="card"><h2>📋 ${T('apps')}</h2>${ap.length?ap.map(a=>{
     const p=pf.find(x=>x.id===a.user_id)||{},d=a.details||{},s=APS[a.status],docs=dc.filter(x=>x.user_id===a.user_id);
     return `<div class="row" style="flex-direction:column;align-items:stretch"><div><b>${esc(p.full_name)}</b> <span class="badge ${s[1]}">${s[0]}</span><div class="sub">📱 ${esc(p.phone)} • ${esc(d.qualification)}</div></div>
@@ -7055,7 +7074,16 @@ function getRecipientEmails(targetGroup){
     pfList.filter(p=>p.role==='teacher'&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
   }
   if(targetGroup==='students_parents'||targetGroup==='all'){
-    (D.pf||[]).filter(p=>['student','parent'].includes(p.role)&&p.status==='active'&&p.email).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
+    const bid=getActiveBranchId();
+    const scopedStIds=new Set(stList.map(s=>String(s.id)));
+    const scopedParentIds=new Set((D.ps||[]).filter(x=>scopedStIds.has(String(x.student_id))).map(x=>String(x.parent_id)));
+    (D.pf||[]).filter(p=>{
+      if(!['student','parent'].includes(p.role)||p.status!=='active'||!p.email)return false;
+      if(!bid)return true;
+      if(p.branch_id)return String(p.branch_id)===String(bid);
+      if(p.role==='parent')return scopedParentIds.has(String(p.id));
+      return false;
+    }).forEach(p=>emails.add(String(p.email).trim().toLowerCase()));
     stList.filter(s=>s.email).forEach(s=>emails.add(String(s.email).trim().toLowerCase()));
   }
   return Array.from(emails);
@@ -7075,16 +7103,27 @@ function getTargetLabel(grp){
 
 async function vEmailAlerts(){
   if(!W.includes(me.role))return `<div class="card"><h2>${T('no_perm')}</h2></div>`;
-  const [pf,st,rulesRows,logsRows]=await Promise.all([
+  const [pf,st,cl,rulesRows,logsRows]=await Promise.all([
     pull('profiles'),
     pull('students'),
+    pull('classes'),
     pull('email_schedules'),
     pull('email_logs')
   ]);
-  D.pf=pf;D.st=st;
+  D.pf=pf;D.st=st;D.cl=cl;
+  if(navigator.onLine){
+    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
+  }
+  const activeBidEmail=getActiveBranchId();
+  const branchUserIds=new Set((pf||[]).filter(p=>!activeBidEmail||String(p.branch_id||'')===String(activeBidEmail)).map(p=>String(p.id)));
   const rules=(rulesRows&&rulesRows.length)?rulesRows:DEFAULT_EMAIL_RULES.slice();
   D.emailRules=rules;
-  const logs=(logsRows||[]).slice().sort((a,b)=>String(b.sent_at||b.created_at||'').localeCompare(String(a.sent_at||a.created_at||'')));
+  const logs=(logsRows||[]).filter(lg=>{
+    if(!activeBidEmail)return true;
+    if(lg.branch_id)return String(lg.branch_id)===String(activeBidEmail);
+    if(lg.created_by)return branchUserIds.has(String(lg.created_by));
+    return true;
+  }).slice().sort((a,b)=>String(b.sent_at||b.created_at||'').localeCompare(String(a.sent_at||a.created_at||'')));
 
   return `<div class="card">
     <div class="card-h"><h2>📧 ${T('alerts_title')}</h2></div>
@@ -7507,7 +7546,7 @@ function getTeacherAssignedSubjectsAll(teacherId, teacherName){
 function getTeacherUniversitySubjects(){
   if(!me)return [];
   if(['general_manager','education_manager','branch_manager'].includes(me.role)){
-    return (D.sub||[]).filter(isSubjectUniversity);
+    return getScopedSubjects().filter(isSubjectUniversity);
   }
   if(me.role!=='teacher')return [];
   return getTeacherAssignedSubjectsAll(me.id, me.full_name).filter(isSubjectUniversity);
@@ -8676,7 +8715,7 @@ function canManageUniEnrollments(){
 async function vUniEnrollments(){
   if(!canManageUniEnrollments())return `<div class="card"><h2>${T('no_perm')}</h2></div>`;
   await ensureUniversityPortalDataLoaded();
-  const uniSubs=(D.sub||[]).filter(isSubjectUniversity);
+  const uniSubs=getScopedSubjects().filter(isSubjectUniversity);
   if(!uniSubs.length){
     return `<div class="card">
       <h2>🎓 إدارة تسجيل الطلاب في المقررات الجامعية</h2>
@@ -8773,7 +8812,7 @@ function openAssignStudentsToUniSubjectModal(subjectId){
   const curSub=(D.sub||[]).find(s=>String(s.id)===String(subjectId));
   if(!curSub)return;
   const activeEnrolledIds=new Set((D.uenr||[]).filter(e=>String(e.subject_id)===String(curSub.id)&&e.status!=='dropped').map(e=>String(e.student_id)));
-  const candidates=(D.st||[]).filter(isStudentActive).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const candidates=getScopedStudents().filter(isStudentActive).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   const hasUniStudents=candidates.some(st=>isUniversityLevel(getStudentCurrentStageLevel(st)));
 
   $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md">
