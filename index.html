@@ -4977,7 +4977,8 @@ function drawExams(){
       const safeSubjParam = encodeURIComponent(String(sbj.name||'')).replace(/'/g,'%27');
       const safeSubIdParam = encodeURIComponent(subIdStr).replace(/'/g,'%27');
       const safeExistingId = encodeURIComponent(String((g&&g.id)||'')).replace(/'/g,'%27');
-      return canEdit?`<td style="pointer-events:auto;white-space:nowrap"><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="display:inline-block;${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${sbj.max_score},decodeURIComponent('${safeSubIdParam}'),decodeURIComponent('${safeExistingId}'))"></td>`:`<td>${val!==''?val:'-'}</td>`;
+      const maxVal=Number(sbj.max_score||20);
+      return canEdit?`<td style="pointer-events:auto;white-space:nowrap;min-width:82px"><input type="number" min="0" max="${maxVal}" step="0.5" class="ginp" style="display:inline-block;width:68px;min-width:68px;height:34px;min-height:34px;padding:4px 6px;box-sizing:border-box;${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${esc(String(val))}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${maxVal},decodeURIComponent('${safeSubIdParam}'),decodeURIComponent('${safeExistingId}'))"></td>`:`<td>${val!==''?esc(String(val)):'-'}</td>`;
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
@@ -4999,8 +5000,8 @@ function drawExams(){
 async function removeExamSubjectHeader(subjName, subjId, isRealDbSub){
   const cleanName=String(subjName||'').trim();
   if(!cleanName)return;
-  const canEditNow=Boolean(me && (WT.includes(me.role) || ['admin','director','principal','super_admin'].includes(String(me.role||'').toLowerCase())));
-  if(!canEditNow)return notifyOp(T('no_perm'),'err');
+  const isManagerOnly=Boolean(me && ['general_manager','branch_manager','education_manager','admin','director','principal','super_admin'].includes(String(me.role||'').toLowerCase()));
+  if(!isManagerOnly)return notifyOp('⚠️ حذف المادة من عنوان الجدول متاح للإدارة فقط','err');
   playTone('warn');
   if(!confirm(`هل تريد حذف المادة (${cleanName}) من عنوان جدول الدرجات؟`))return;
   if(isRealDbSub && subjId && !String(subjId).startsWith('def_')){
