@@ -10010,6 +10010,7 @@ window.submitBookEditorModal = async function(existingId){
     subject_name: subjectName,
     subject_names: combinedSubNames,
     requirement_type: document.getElementById('lb_req_type').value || 'mandatory',
+    file_path: pdfUrl,
     pdf_url: pdfUrl,
     pdf_name: pdfName,
     allow_download: (document.getElementById('lb_allow_dl').value === 'true'),
@@ -10392,6 +10393,7 @@ async function upsertDigitalBookAdaptive(row){
   let payload = Object.assign({}, row);
   // Ensure required/safe defaults
   if(!payload.id) payload.id = crypto.randomUUID();
+  if(!payload.file_path) payload.file_path = payload.pdf_url || payload.pdf_name || '';
   for(let attempt=0; attempt<15; attempt++){
     const {error} = await sb.from('digital_books').upsert(payload);
     if(!error) return {ok:true, savedRow:payload};
