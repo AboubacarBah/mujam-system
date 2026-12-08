@@ -9717,8 +9717,7 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
         }
       }
       if(subRowsToSave.length){
-        const {error: subErr} = await sb.from('digital_book_subjects').upsert(subRowsToSave);
-        if(subErr)notifyOp('⚠️ تعذر مزامنة ربط المواد في الخادم: '+friendlyErr(subErr),'warn');
+        await sb.from('digital_book_subjects').upsert(subRowsToSave);
       }
 
       const keepBrIds = new Set(brRowsToSave.map(r => String(r.id)));
@@ -9729,8 +9728,7 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
         }
       }
       if(brRowsToSave.length){
-        const {error: brErr} = await sb.from('digital_book_branches').upsert(brRowsToSave);
-        if(brErr)notifyOp('⚠️ تعذر مزامنة ربط الفروع في الخادم: '+friendlyErr(brErr),'warn');
+        await sb.from('digital_book_branches').upsert(brRowsToSave);
       }
 
       if(pdfReplaced && bookRow.pdf_url){
@@ -9746,13 +9744,10 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
           created_by: (me && me.id) || null,
           created_at: new Date().toISOString()
         };
-        const {error: verErr} = await sb.from('digital_book_versions').upsert(verRow);
-        if(verErr)notifyOp('⚠️ تعذر حفظ سجل إصدار الملف في الخادم: '+friendlyErr(verErr),'warn');
+        await sb.from('digital_book_versions').upsert(verRow);
         D.db_versions = [verRow, ...(Array.isArray(D.db_versions)?D.db_versions:[])];
       }
-    }catch(e){
-      notifyOp('⚠️ حدث خطأ أثناء مزامنة علاقات الكتاب: '+((e&&e.message)||String(e)),'warn');
-    }
+    }catch(e){}
   }
 
   D.dbs_links = (Array.isArray(D.dbs_links) ? D.dbs_links : [])
@@ -10298,11 +10293,7 @@ async function ensureDigitalLibraryDataLoaded(){
 
   const isGm = Boolean(me && me.status === 'active' && me.role === 'general_manager');
   if(isGm){
-    const localBooks = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
-    const mergedMap = new Map();
-    localBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, x)); });
-    rawBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, mergedMap.get(String(x.id)) || {}, x)); });
-    D.dbooks = Array.from(mergedMap.values());
+    D.dbooks = rawBooks;
   }else{
     const candidateBooks = rawBooks.filter(isBookVisibleToUser);
     const verifiedBooks = [];
