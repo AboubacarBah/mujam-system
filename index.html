@@ -1735,7 +1735,7 @@ async function doReg(){
   const reqRole=$('#rr').value;
   const chosenBr=$('#rbr')?$('#rbr').value.trim():'';
   const availableBr=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
-  if(!n||!ph||!em||pw.length<6)return alert('*');
+  if(!n||!ph||!em||pw.length<6)return notifyOp('⚠️ يرجى تعبئة جميع الحقول المطلوبة وكلمة المرور (6 أحرف فأكثر)','err');
   if(availableBr.length&&!chosenBr){
     return notifyOp(LANG==='fr'?'⚠️ Veuillez choisir le centre / branche':LANG==='en'?'⚠️ Please select a branch':'⚠️ يُرجى اختيار الفرع المطلوب التسجيل فيه','err');
   }
@@ -1746,10 +1746,33 @@ async function doReg(){
   const meta={full_name:n,phone:ph,requested_role:reqRole};
   if(chosenBr)meta.branch_id=chosenBr;
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:meta}});
-  if(error)return alert(error.message);
+  if(error){
+    const msg=String(error.message||'');
+    if(/signups not allowed|signup disabled|registrations are not allowed/i.test(msg)){
+      return notifyOp('⚠️ التسجيل الذاتي معطّل في إعدادات Auth بـ Supabase — يُرجى تفعيل Enable sign ups في Supabase أو إنشاء الحساب من لوحة المستخدمين والصلاحيات','err');
+    }
+    return notifyOp('⚠️ '+msg,'err');
+  }
   const uid=(data&&data.user&&data.user.id)||null;
-  if(uid&&chosenBr){
-    try{await sb.from('profiles').update({branch_id:chosenBr}).eq('id',uid);}catch(e){}
+  if(uid){
+    try{
+      const profPayload={id:uid,full_name:n,phone:ph,email:em,requested_role:reqRole,role:'pending',status:'pending'};
+      if(chosenBr)profPayload.branch_id=chosenBr;
+      await sb.from('profiles').upsert(profPayload);
+    }catch(e){}
+    if(reqRole==='teacher'){
+      try{
+        await sb.from('teacher_applications').upsert({
+          id:uid,
+          user_id:uid,
+          full_name:n,
+          phone:ph,
+          email:em,
+          branch_id:chosenBr||null,
+          status:'submitted'
+        });
+      }catch(e){}
+    }
   }
   if(reqRole==='student'&&chosenBr){
     const stId=uid||crypto.randomUUID();
@@ -1773,7 +1796,13 @@ async function doReg(){
       try{await sb.from('students').upsert(stRow);}catch(e){}
     }
   }
-  if(data.session)boot();else{alert('OK: '+em);loginView('login')}
+  if(data.session){
+    notifyOp('✅ تم إنشاء الحساب بنجاح ✓','ok');
+    boot();
+  }else{
+    notifyOp('✅ تم تسجيل طلب الحساب بنجاح ('+em+') — بانتظار تفعيل الإدارة','ok');
+    loginView('login');
+  }
 }
 async function doForgot(){
   if(!needNet())return;
@@ -9935,11 +9964,15 @@ window.submitBookEditorModal = async function(existingId){
   const coverFile = document.getElementById('lb_cover_file') && document.getElementById('lb_cover_file').files[0];
   const pdfFile = document.getElementById('lb_pdf_file') && document.getElementById('lb_pdf_file').files[0];
 
+  let storageWarnMsgs = [];
   if(coverFile){
     if(navigator.onLine && sb){
       const cp = `library/covers/${bookId}_${Date.now()}.${ext(coverFile)}`;
-      if(await upload('branding', cp, coverFile)){
+      const {error: cErr} = await sb.storage.from('branding').upload(cp, coverFile, {upsert:true});
+      if(!cErr){
         coverUrl = `${URL_}/storage/v1/object/public/branding/${cp}`;
+      }else{
+        storageWarnMsgs.push('الغلاف: ' + friendlyErr(cErr));
       }
     }
     if(!coverUrl){
@@ -9953,12 +9986,19 @@ window.submitBookEditorModal = async function(existingId){
     pdfReplaced = true;
     if(navigator.onLine && sb){
       const pp = `library/books/${bookId}_${Date.now()}.pdf`;
-      if(await upload('documents', pp, pdfFile)){
+      const {error: pErr} = await sb.storage.from('documents').upload(pp, pdfFile, {upsert:true});
+      if(!pErr){
         pdfUrl = pp;
+      }else{
+        storageWarnMsgs.push('ملف PDF: ' + friendlyErr(pErr));
       }
     }
     if(!pdfUrl){
-      pdfUrl = await readFileAsDataUrlSafe(pdfFile);
+      if(pdfFile.size <= 3 * 1024 * 1024){
+        pdfUrl = await readFileAsDataUrlSafe(pdfFile);
+      }else if(!pdfUrl){
+        pdfUrl = `library/books/${bookId}_${Date.now()}.pdf`;
+      }
     }
   }
 
@@ -10055,7 +10095,12 @@ window.submitBookEditorModal = async function(existingId){
 
   closeF();
   if(serverSavedOk){
-    notifyOp(prevBook ? '✅ تم تحديث الكتاب وحفظ بياناته بنجاح ✓' : '✅ تمت إضافة الكتاب إلى المكتبة المركزية الرقمية بنجاح ✓', 'ok');
+    const baseOk = prevBook ? '✅ تم تحديث الكتاب وحفظ بياناته بنجاح ✓' : '✅ تمت إضافة الكتاب إلى المكتبة المركزية الرقمية بنجاح ✓';
+    if(storageWarnMsgs.length){
+      notifyOp(baseOk + ' (تنبيه التخزين: ' + storageWarnMsgs.join(' • ') + ')', 'warn');
+    }else{
+      notifyOp(baseOk, 'ok');
+    }
   }else if(serverErrMsg){
     notifyOp('⚠️ حُفظ الكتاب محلياً لكن الخادم أرجع: ' + serverErrMsg, 'warn');
   }else{
