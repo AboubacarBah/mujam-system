@@ -1544,10 +1544,32 @@ async function flush(){
       const res2=await sb.from('students').upsert(core);
       error=res2.error;
     }
-    if(error&&o.row&&o.t==='grades'&&error.message&&error.message.includes('column')){
+    if(error&&o.row&&o.t==='grades'&&(error.message&&error.message.includes('column'))){
       const {stage_level,academic_year,max_score,...gCore}=o.row;
       const resG=await sb.from('grades').upsert(gCore);
       error=resG.error;
+    }
+    if(error&&o.row&&o.t==='grades'&&(error.code==='23505'||/duplicate key|unique constraint/i.test(error.message||''))){
+      const gRow=o.row;
+      const {data:existingDup}=await sb.from('grades').select('*').eq('class_id',gRow.class_id).eq('term',gRow.term).eq('student_id',gRow.student_id).eq('subject_name',gRow.subject_name);
+      if(Array.isArray(existingDup)&&existingDup.length){
+        const targetExisting=existingDup[0];
+        const patched=Object.assign({},targetExisting,{
+          score:gRow.score,
+          max_score:gRow.max_score!=null?gRow.max_score:targetExisting.max_score,
+          subject_name:gRow.subject_name,
+          status:gRow.status||'pending',
+          approved:gRow.approved===true,
+          recorded_by:gRow.recorded_by||targetExisting.recorded_by
+        });
+        const {error:updErr}=await sb.from('grades').upsert(patched);
+        if(!updErr){
+          for(let dIdx=1;dIdx<existingDup.length;dIdx++){
+            try{await sb.from('grades').delete().eq('id',existingDup[dIdx].id);}catch(e){}
+          }
+          error=null;
+        }
+      }
     }
     if(error&&o.row&&o.t==='classes'&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache'))){
       const {branch_id, ...clsCore}=o.row;
@@ -4951,7 +4973,8 @@ function drawExams(){
       }
       const safeSubjParam = encodeURIComponent(String(sbj.name||'')).replace(/'/g,'%27');
       const safeSubIdParam = encodeURIComponent(subIdStr).replace(/'/g,'%27');
-      return canEdit?`<td style="pointer-events:auto"><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${sbj.max_score},decodeURIComponent('${safeSubIdParam}'))"></td>`:`<td>${val!==''?val:'-'}</td>`;
+      const safeExistingId = encodeURIComponent(String((g&&g.id)||'')).replace(/'/g,'%27');
+      return canEdit?`<td style="pointer-events:auto"><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${sbj.max_score},decodeURIComponent('${safeSubIdParam}'),decodeURIComponent('${safeExistingId}'))"></td>`:`<td>${val!==''?val:'-'}</td>`;
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
@@ -4981,7 +5004,7 @@ async function unapproveStudentGrades(sid){
   rows.forEach((r,i)=>Object.assign(r,upd[i]));
   await saveMany('grades',upd);notifyOp('↩ أُلغي الاعتماد، صحّح الدرجات ثم اعتمدها من جديد','warn');drawExams();
 }
-async function saveGrade(sid,subjName,val,max,subjKey){
+async function saveGrade(sid,subjName,val,max,subjKey,existingGradeId){
   const subKeyStr=String(subjKey||subjName||'');
   const clsObj=(D.cl||[]).find(c=>c.id===selClass)||{};
   const stRec=(D.st||[]).find(s=>s.id===sid)||{};
@@ -4990,7 +5013,7 @@ async function saveGrade(sid,subjName,val,max,subjKey){
   const keyedId=detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subKeyStr);
   const sameNameCount=(D.sub||[]).filter(x=>x.class_id===selClass&&x.name===subjName).length;
   const subjectRec=(D.sub||[]).find(x=>x.class_id===selClass&&String(x.id)===subKeyStr);
-  const ex=D.gr.find(x=>
+  const ex=(existingGradeId&&D.gr.find(x=>String(x.id)===String(existingGradeId)))||D.gr.find(x=>
     x.class_id===selClass&&
     x.term===selTerm&&
     x.student_id===sid&&
@@ -5006,7 +5029,7 @@ async function saveGrade(sid,subjName,val,max,subjKey){
   if(val!==''&&(isNaN(rawNum)||rawNum<0||rawNum>max))notifyOp(`⚠️ الدرجة يجب أن تكون بين 0 و ${max} — تم ضبطها تلقائياً`,'warn');
   let num=val===''?null:Math.max(0,Math.min(max,rawNum||0));
   const autoApprove=W.includes(me.role);
-  const targetId=(ex&&ex.id)||(sameNameCount>1?keyedId:legacyId);
+  const targetId=(ex&&ex.id)||existingGradeId||(sameNameCount>1?keyedId:legacyId);
   const row=Object.assign({},ex,{
     id:targetId,
     class_id:selClass,
@@ -5022,7 +5045,41 @@ async function saveGrade(sid,subjName,val,max,subjKey){
     recorded_by:me.id
   });
   if(!ex)D.gr.push(row);else Object.assign(ex,row);
-  await save('grades',row);
+  try{
+    await save('grades',row);
+  }catch(err){
+    if(navigator.onLine&&sb){
+      const {data:byKey}=await sb.from('grades').select('*').eq('class_id',selClass).eq('term',selTerm).eq('student_id',sid).eq('subject_name',subjName);
+      if(Array.isArray(byKey)&&byKey.length){
+        const keeper=byKey[0];
+        const mergedKeeper=Object.assign({},keeper,{
+          score:num,
+          max_score:max,
+          subject_name:subjName,
+          status:autoApprove?'approved':'pending',
+          approved:autoApprove,
+          recorded_by:me.id
+        });
+        const {error:upErr}=await sb.from('grades').upsert(mergedKeeper);
+        if(!upErr){
+          for(let k=1;k<byKey.length;k++){
+            try{await sb.from('grades').delete().eq('id',byKey[k].id);}catch(e){}
+          }
+          const idxG=D.gr.findIndex(g=>g.id===row.id||g.id===keeper.id);
+          if(idxG>=0)D.gr[idxG]=mergedKeeper;else D.gr.push(mergedKeeper);
+          const lsG=LS('t_grades')||[];
+          const lsIdx=lsG.findIndex(g=>g.id===row.id||g.id===keeper.id);
+          if(lsIdx>=0)lsG[lsIdx]=mergedKeeper;else lsG.push(mergedKeeper);
+          setLS('t_grades',lsG);
+          const stObj=(D.st||[]).find(s=>s.id===sid)||{};
+          notifyOp(`✅ تم حفظ درجة (${subjName}: ${num ?? '-'}) للطالب ${stObj.name||''} وتوحيد السجل المكرر ✓`,'ok');
+          drawExams();
+          return;
+        }
+      }
+    }
+    throw err;
+  }
   const stObj=(D.st||[]).find(s=>s.id===sid)||{};
   if(autoApprove){
     notifyOp(`✅ تم حفظ واعتماد درجة (${subjName}: ${num ?? '-'}) للطالب ${stObj.name||''} ✓`,'ok');
