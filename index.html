@@ -4918,15 +4918,40 @@ function drawExams(){
 
   const rows=list.map((s,i)=>{
     let sum=0,has=false,allApp=true,anyGrade=false;
-    const cells=subs.map(sbj=>{
-      const g=D.gr.find(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===s.id&&x.subject_name===sbj.name);
+    const cells=subs.map((sbj,colIdx)=>{
+      const subIdStr=String(sbj.id||('col_'+colIdx));
+      const legacyId=detId('g|'+selClass+'|'+selTerm+'|'+s.id+'|'+sbj.name+'|'+((cls.stage||s.current_level||cls.name||'الشعبة الأولى')));
+      const keyedId=detId('g|'+selClass+'|'+selTerm+'|'+s.id+'|'+subIdStr);
+      const sameNameCols=subs.filter(x=>x.name===sbj.name);
+      const uniqueName=sameNameCols.length===1;
+      let g=D.gr.find(x=>
+        x.class_id===selClass&&
+        x.term===selTerm&&
+        x.student_id===s.id&&
+        (
+          x.id===keyedId||
+          (sbj.subject_id&&x.subject_id===sbj.subject_id)||
+          (sbj.id&&!sbj.virtual&&x.subject_id===sbj.id)||
+          (uniqueName&&x.id===legacyId)
+        )
+      );
+      if(!g&&uniqueName){
+        const matches=D.gr.filter(x=>
+          x.class_id===selClass&&
+          x.term===selTerm&&
+          x.student_id===s.id&&
+          x.subject_name===sbj.name
+        );
+        if(matches.length===1)g=matches[0];
+      }
       const val=g&&g.score!=null?g.score:'';
       if(val!==''){
         sum+=Number(val);has=true;anyGrade=true;
         if(!isGradeApproved(g))allApp=false;
       }
-      const safeSubjParam = encodeURIComponent(String(sbj.name||''));
-      return canEdit?`<td style="pointer-events:auto"><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${sbj.max_score})"></td>`:`<td>${val!==''?val:'-'}</td>`;
+      const safeSubjParam = encodeURIComponent(String(sbj.name||'')).replace(/'/g,'%27');
+      const safeSubIdParam = encodeURIComponent(subIdStr).replace(/'/g,'%27');
+      return canEdit?`<td style="pointer-events:auto"><input type="number" min="0" max="${sbj.max_score}" step="0.5" class="ginp" style="${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${val}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${sbj.max_score},decodeURIComponent('${safeSubIdParam}'))"></td>`:`<td>${val!==''?val:'-'}</td>`;
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
@@ -4956,18 +4981,34 @@ async function unapproveStudentGrades(sid){
   rows.forEach((r,i)=>Object.assign(r,upd[i]));
   await saveMany('grades',upd);notifyOp('↩ أُلغي الاعتماد، صحّح الدرجات ثم اعتمدها من جديد','warn');drawExams();
 }
-async function saveGrade(sid,subjName,val,max){
-  const ex=D.gr.find(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===sid&&x.subject_name===subjName);
+async function saveGrade(sid,subjName,val,max,subjKey){
+  const subKeyStr=String(subjKey||subjName||'');
+  const clsObj=(D.cl||[]).find(c=>c.id===selClass)||{};
+  const stRec=(D.st||[]).find(s=>s.id===sid)||{};
+  const curStageLvl=clsObj.stage||stRec.current_level||clsObj.name||'الشعبة الأولى';
+  const legacyId=detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName+'|'+curStageLvl);
+  const keyedId=detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subKeyStr);
+  const sameNameCount=(D.sub||[]).filter(x=>x.class_id===selClass&&x.name===subjName).length;
+  const subjectRec=(D.sub||[]).find(x=>x.class_id===selClass&&String(x.id)===subKeyStr);
+  const ex=D.gr.find(x=>
+    x.class_id===selClass&&
+    x.term===selTerm&&
+    x.student_id===sid&&
+    (
+      x.id===keyedId||
+      (subjectRec&&subjectRec.subject_id&&x.subject_id===subjectRec.subject_id)||
+      (subjectRec&&subjectRec.id&&!subjectRec.virtual&&x.subject_id===subjectRec.id)||
+      (sameNameCount<=1&&(x.id===legacyId||x.subject_name===subjName))
+    )
+  );
   if(ex&&isGradeApproved(ex)&&!W.includes(me.role)&&!confirm('هذه الدرجة معتمدة ومنشورة. تعديلها سيعيدها لمراجعة الإدارة ويخفيها عن الطالب حتى تُعتمد من جديد. هل تريد المتابعة؟')){drawExams();return}
   const rawNum=parseFloat(val);
   if(val!==''&&(isNaN(rawNum)||rawNum<0||rawNum>max))notifyOp(`⚠️ الدرجة يجب أن تكون بين 0 و ${max} — تم ضبطها تلقائياً`,'warn');
   let num=val===''?null:Math.max(0,Math.min(max,rawNum||0));
   const autoApprove=W.includes(me.role);
-  const clsObj=(D.cl||[]).find(c=>c.id===selClass)||{};
-  const stRec=(D.st||[]).find(s=>s.id===sid)||{};
-  const curStageLvl=clsObj.stage||stRec.current_level||clsObj.name||'الشعبة الأولى';
+  const targetId=(ex&&ex.id)||(sameNameCount>1?keyedId:legacyId);
   const row=Object.assign({},ex,{
-    id:(ex&&ex.id)||detId('g|'+selClass+'|'+selTerm+'|'+sid+'|'+subjName+'|'+curStageLvl),
+    id:targetId,
     class_id:selClass,
     stage_level:curStageLvl,
     academic_year:'2026 - 2027',
@@ -9717,7 +9758,8 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
         }
       }
       if(subRowsToSave.length){
-        await sb.from('digital_book_subjects').upsert(subRowsToSave);
+        const {error: subErr} = await sb.from('digital_book_subjects').upsert(subRowsToSave);
+        if(subErr)notifyOp('⚠️ تعذر مزامنة ربط المواد في الخادم: '+friendlyErr(subErr),'warn');
       }
 
       const keepBrIds = new Set(brRowsToSave.map(r => String(r.id)));
@@ -9728,7 +9770,8 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
         }
       }
       if(brRowsToSave.length){
-        await sb.from('digital_book_branches').upsert(brRowsToSave);
+        const {error: brErr} = await sb.from('digital_book_branches').upsert(brRowsToSave);
+        if(brErr)notifyOp('⚠️ تعذر مزامنة ربط الفروع في الخادم: '+friendlyErr(brErr),'warn');
       }
 
       if(pdfReplaced && bookRow.pdf_url){
@@ -9744,10 +9787,13 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
           created_by: (me && me.id) || null,
           created_at: new Date().toISOString()
         };
-        await sb.from('digital_book_versions').upsert(verRow);
+        const {error: verErr} = await sb.from('digital_book_versions').upsert(verRow);
+        if(verErr)notifyOp('⚠️ تعذر حفظ سجل إصدار الملف في الخادم: '+friendlyErr(verErr),'warn');
         D.db_versions = [verRow, ...(Array.isArray(D.db_versions)?D.db_versions:[])];
       }
-    }catch(e){}
+    }catch(e){
+      notifyOp('⚠️ حدث خطأ أثناء مزامنة علاقات الكتاب: '+((e&&e.message)||String(e)),'warn');
+    }
   }
 
   D.dbs_links = (Array.isArray(D.dbs_links) ? D.dbs_links : [])
@@ -10293,7 +10339,11 @@ async function ensureDigitalLibraryDataLoaded(){
 
   const isGm = Boolean(me && me.status === 'active' && me.role === 'general_manager');
   if(isGm){
-    D.dbooks = rawBooks;
+    const localBooks = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
+    const mergedMap = new Map();
+    localBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, x)); });
+    rawBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, mergedMap.get(String(x.id)) || {}, x)); });
+    D.dbooks = Array.from(mergedMap.values());
   }else{
     const candidateBooks = rawBooks.filter(isBookVisibleToUser);
     const verifiedBooks = [];
