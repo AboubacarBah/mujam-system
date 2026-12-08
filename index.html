@@ -1590,6 +1590,10 @@ async function flush(){
       }
       if(okAll)error=null;
     }
+    if(error&&o.row&&o.t==='digital_books'&&error.message&&(/column|schema cache|PGRST204/i.test(error.message))){
+      const resDbBook = await upsertDigitalBookAdaptive(o.row);
+      if(resDbBook.ok) error = null;
+    }
     if(error&&o.row&&o.t==='subjects'&&error.message&&(error.message.includes('column')||error.message.includes('schema cache')||error.code==='PGRST204')){
       const subCore={id:o.row.id,branch_id:o.row.branch_id,class_id:o.row.class_id,name:o.row.name,max_score:o.row.max_score,teacher_id:o.row.teacher_id,teacher_name:o.row.teacher_name};
       const resSub=await sb.from('subjects').upsert(subCore);
@@ -4978,7 +4982,7 @@ function drawExams(){
       const safeSubIdParam = encodeURIComponent(subIdStr).replace(/'/g,'%27');
       const safeExistingId = encodeURIComponent(String((g&&g.id)||'')).replace(/'/g,'%27');
       const maxVal=Number(sbj.max_score||20);
-      return canEdit?`<td style="pointer-events:auto;white-space:nowrap;min-width:82px"><input type="number" min="0" max="${maxVal}" step="0.5" class="ginp" style="display:inline-block;width:68px;min-width:68px;height:34px;min-height:34px;padding:4px 6px;box-sizing:border-box;${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${esc(String(val))}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${maxVal},decodeURIComponent('${safeSubIdParam}'),decodeURIComponent('${safeExistingId}'))"></td>`:`<td>${val!==''?esc(String(val)):'-'}</td>`;
+      return canEdit?`<div style="display:inline-flex;align-items:center;justify-content:center;min-width:74px"><input type="number" min="0" max="${maxVal}" step="0.5" class="ginp" style="display:inline-block;width:68px;min-width:68px;height:34px;min-height:34px;padding:4px 6px;box-sizing:border-box;${val!==''?(isGradeApproved(g)?'background:#ecfdf5;border-color:#86efac':'background:#fffbeb;border-color:#fcd34d'):''}" value="${esc(String(val))}" placeholder="-" onclick="event.stopPropagation()" onchange="saveGrade('${s.id}',decodeURIComponent('${safeSubjParam}'),this.value,${maxVal},decodeURIComponent('${safeSubIdParam}'),decodeURIComponent('${safeExistingId}'))"></div>`:`<span>${val!==''?esc(String(val)):'-'}</span>`;
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
@@ -10027,32 +10031,13 @@ window.submitBookEditorModal = async function(existingId){
   let serverErrMsg = '';
   if(navigator.onLine && sb){
     try{
-      let {error} = await sb.from('digital_books').upsert(bookRow);
-      if(error && error.message && /column|schema cache|PGRST204/i.test(error.message)){
-        const slimRow = {
-          id: bookRow.id,
-          title: bookRow.title,
-          author: bookRow.author,
-          subject_id: bookRow.subject_id,
-          subject_name: bookRow.subject_name,
-          branch_id: bookRow.branch_id,
-          academic_level: bookRow.academic_level,
-          pdf_url: bookRow.pdf_url,
-          cover_url: bookRow.cover_url,
-          is_published: bookRow.is_published,
-          created_by: bookRow.created_by,
-          created_at: bookRow.created_at,
-          updated_at: bookRow.updated_at
-        };
-        const retryRes = await sb.from('digital_books').upsert(slimRow);
-        error = retryRes.error;
-      }
-      if(error){
-        serverErrMsg = friendlyErr(error);
+      const resUp = await upsertDigitalBookAdaptive(bookRow);
+      if(resUp.ok){
+        serverSavedOk = true;
+      }else{
+        serverErrMsg = resUp.error || 'خطأ في الحفظ';
         outbox.push({uid:crypto.randomUUID(),t:'digital_books',row:bookRow});
         setLS('outbox',outbox);badge();
-      }else{
-        serverSavedOk = true;
       }
     }catch(e){
       serverErrMsg = (e && e.message) || String(e);
@@ -10094,7 +10079,7 @@ async function togglePublishLibraryBook(bookId){
   setLS('t_digital_books', nextList);
   D.dbooks = nextList;
   if(navigator.onLine && sb){
-    try{ await sb.from('digital_books').upsert(updated); }catch(e){}
+    try{ await upsertDigitalBookAdaptive(updated); }catch(e){}
   }
   await recordLibraryAuditEvent(nextPub?'publish':'unpublish', updated, updated.title);
   notifyOp(nextPub ? '✅ تم اعتماد ونشر الكتاب بنجاح ✓' : '⏸️ تم أرشفة / إخفاء الكتاب عن العرض العام', 'ok');
@@ -10400,6 +10385,36 @@ window.searchInsideReaderBook = async function(){
     if(statusEl)statusEl.textContent = `ℹ️ لم يتم العثور على مطابقة للنص "${q}" في صفحات الكتاب.`;
   }
 };
+
+
+async function upsertDigitalBookAdaptive(row){
+  if(!navigator.onLine || !sb) return {ok:false, error:'offline'};
+  let payload = Object.assign({}, row);
+  // Ensure required/safe defaults
+  if(!payload.id) payload.id = crypto.randomUUID();
+  for(let attempt=0; attempt<15; attempt++){
+    const {error} = await sb.from('digital_books').upsert(payload);
+    if(!error) return {ok:true, savedRow:payload};
+    const msg = String(error.message || '');
+    const mCol = msg.match(/Could not find the '([^']+)' column of 'digital_books'/i) || msg.match(/column "([^"]+)" of relation "digital_books" does not exist/i);
+    if(mCol && mCol[1] && Object.prototype.hasOwnProperty.call(payload, mCol[1])){
+      delete payload[mCol[1]];
+      continue;
+    }
+    if(/column|schema cache|PGRST204/i.test(msg)){
+      // Fallback progressive slimming
+      const coreKeys = ['id','title','author','subject_id','subject_name','branch_id','academic_level','pdf_url','is_published','created_by','created_at','updated_at'];
+      const nextPayload = {};
+      coreKeys.forEach(k=>{ if(payload[k]!==undefined) nextPayload[k]=payload[k]; });
+      if(Object.keys(nextPayload).length < Object.keys(payload).length){
+        payload = nextPayload;
+        continue;
+      }
+    }
+    return {ok:false, error:friendlyErr(error)};
+  }
+  return {ok:false, error:'تعذر مواءمة أعمدة جدول الكتب'};
+}
 
 async function ensureDigitalLibraryDataLoaded(){
   const [books, subLinks, brLinks, vers, audit, subs, cls, br, st, uenr] = await Promise.all([
