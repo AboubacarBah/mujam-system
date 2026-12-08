@@ -4920,8 +4920,11 @@ function drawExams(){
   if(!clsList||!clsList.length)return;
   const cls=clsList.find(c=>c.id===selClass)||{};
   const list=getScopedStudents().filter(s=>isStudentActive(s)&&s.class_id===selClass).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
-  let subs=D.sub.filter(x=>x.class_id===selClass);
-  if(!subs.length)subs=[{id:'def_q',name:'القرآن والتجويد',max_score:20,virtual:1},{id:'def_h',name:'الحديث الشريف',max_score:20,virtual:1},{id:'def_f',name:'التوحيد والفقه',max_score:20,virtual:1}];
+  const hiddenSubjSet=new Set((LS('hidden_exam_subjects_'+selClass)||[]).map(x=>String(x).trim()));
+  let subs=D.sub.filter(x=>x.class_id===selClass&&!hiddenSubjSet.has(String(x.name||'').trim()));
+  if(!subs.length&&!D.sub.some(x=>x.class_id===selClass)){
+    subs=[{id:'def_q',name:'القرآن والتجويد',max_score:20,virtual:1},{id:'def_h',name:'الحديث الشريف',max_score:20,virtual:1},{id:'def_f',name:'التوحيد والفقه',max_score:20,virtual:1}].filter(x=>!hiddenSubjSet.has(String(x.name||'').trim()));
+  }
   if(!list.length){$('#examsArea').innerHTML='<p class="sub" style="text-align:center;padding:16px">0</p>';return}
   const maxTot=subs.reduce((a,b)=>a+Number(b.max_score||20),0);
   const canEdit=Boolean(me && (WT.includes(me.role) || ['admin','director','principal','super_admin'].includes(String(me.role||'').toLowerCase())));
@@ -4982,8 +4985,35 @@ function drawExams(){
     const fix=canEdit?`<span class="np">${has?`<button class="d sm" title="مسح درجات الطالب في هذه الفترة" onclick="clearStudentGrades('${s.id}')">🗑️</button>`:''}${has&&allApp&&canApprove?` <button class="o sm" title="إلغاء الاعتماد للتصحيح" onclick="unapproveStudentGrades('${s.id}')">↩</button>`:''}</span>`:'';
      return [i+1,`<b>${esc(s.name)}</b>`,...cells,`<b>${has?sum:'-'}</b>`,has?pct+'%':'-',`<span class="badge ${est[1]}">${est[0]}</span>`,stBadge,...(canEdit?[fix]:[])];
   });
-  $('#examsArea').innerHTML=approvalBar+`<div class="pt">${printHead(T('exams')+': '+esc(cls.name))}</div>`+tbl(['#',T('name'),...subs.map(x=>`${esc(tAcademic(x.name))} (${x.max_score})`),`${T('col_total')} (${maxTot})`,'%',T('col_mention'),T('col_approval'),...(canEdit?[`<span class="np">${T('col_fix')}</span>`]:[])],rows);
+  const subjHeaders=subs.map((x,idx)=>{
+    const label=`${esc(tAcademic(x.name))} (${x.max_score})`;
+    const encName=encodeURIComponent(String(x.name||'')).replace(/'/g,'%27');
+    const encId=encodeURIComponent(String(x.id||'')).replace(/'/g,'%27');
+    const isReal=!x.virtual&&x.id;
+    const delBtn=canEdit?`<button type="button" class="d sm np" style="padding:1px 5px;font-size:.66rem;margin-inline-start:4px" title="حذف هذه المادة من العنوان" onclick="event.stopPropagation();removeExamSubjectHeader(decodeURIComponent('${encName}'),decodeURIComponent('${encId}'),${isReal?'true':'false'})">🗑️</button>`:'';
+    return `<div style="display:inline-flex;align-items:center;justify-content:center;gap:3px"><span>${label}</span>${delBtn}</div>`;
+  });
+  $('#examsArea').innerHTML=approvalBar+`<div class="pt">${printHead(T('exams')+': '+esc(cls.name))}</div>`+tbl(['#',T('name'),...subjHeaders,`${T('col_total')} (${maxTot})`,'%',T('col_mention'),T('col_approval'),...(canEdit?[`<span class="np">${T('col_fix')}</span>`]:[])],rows);
 }
+
+async function removeExamSubjectHeader(subjName, subjId, isRealDbSub){
+  const cleanName=String(subjName||'').trim();
+  if(!cleanName)return;
+  if(!canEdit && !(me && (WT.includes(me.role) || ['admin','director','principal','super_admin'].includes(String(me.role||'').toLowerCase()))))return notifyOp(T('no_perm'),'err');
+  playTone('warn');
+  if(!confirm(`هل تريد حذف المادة (${cleanName}) من عنوان جدول الدرجات؟`))return;
+  if(isRealDbSub && subjId && !String(subjId).startsWith('def_')){
+    const removed=await delRec('subjects', subjId);
+    if(!removed)return;
+    D.sub=(D.sub||[]).filter(x=>String(x.id)!==String(subjId));
+  }
+  const key='hidden_exam_subjects_'+selClass;
+  const arr=Array.from(new Set([...(LS(key)||[]), cleanName]));
+  setLS(key, arr);
+  notifyOp(`🗑️ تم حذف المادة (${cleanName}) من العنوان بنجاح ✓`,'del');
+  drawExams();
+}
+
 function addSubj(){form(`+ ${T('add')}`,[{k:'name',l:'Matière / المادة *',req:1},{k:'max',l:'Max',t:'number',v:'20'}],async v=>{const row={id:crypto.randomUUID(),class_id:selClass,name:v.name,max_score:Number(v.max)||20};D.sub.push(row);await save('subjects',row);notifyOp('✅ تمت إضافة المادة بنجاح ✓','ok');drawExams()})}
 async function clearStudentGrades(sid){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
