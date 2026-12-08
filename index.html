@@ -4999,7 +4999,8 @@ function drawExams(){
 async function removeExamSubjectHeader(subjName, subjId, isRealDbSub){
   const cleanName=String(subjName||'').trim();
   if(!cleanName)return;
-  if(!canEdit && !(me && (WT.includes(me.role) || ['admin','director','principal','super_admin'].includes(String(me.role||'').toLowerCase()))))return notifyOp(T('no_perm'),'err');
+  const canEditNow=Boolean(me && (WT.includes(me.role) || ['admin','director','principal','super_admin'].includes(String(me.role||'').toLowerCase())));
+  if(!canEditNow)return notifyOp(T('no_perm'),'err');
   playTone('warn');
   if(!confirm(`هل تريد حذف المادة (${cleanName}) من عنوان جدول الدرجات؟`))return;
   if(isRealDbSub && subjId && !String(subjId).startsWith('def_')){
