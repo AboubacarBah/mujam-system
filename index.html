@@ -1748,6 +1748,32 @@ async function doReg(){
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:meta}});
   if(error){
     const msg=String(error.message||'');
+    if(/user already registered|already exists|email.*taken/i.test(msg)){
+      // محاولة إكمال ربط الحساب إذا كان موجوداً في Auth ولكن محذوفاً من profiles أو معلّقاً
+      try{
+        const {data:signInRes,error:signInErr}=await sb.auth.signInWithPassword({email:em,password:pw});
+        if(!signInErr && signInRes && signInRes.user){
+          const existingUid=signInRes.user.id;
+          const profPayload={id:existingUid,full_name:n,phone:ph,email:em,requested_role:reqRole,role:'pending',status:'pending'};
+          if(chosenBr)profPayload.branch_id=chosenBr;
+          await sb.from('profiles').upsert(profPayload);
+          if(reqRole==='teacher'){
+            await sb.from('teacher_applications').upsert({
+              id:existingUid,
+              user_id:existingUid,
+              full_name:n,
+              phone:ph,
+              email:em,
+              branch_id:chosenBr||null,
+              status:'submitted'
+            });
+          }
+          notifyOp('✅ تم استعادة وربط حسابك الموجود مسبقاً وإرسال طلبك للإدارة للتفعيل ✓','ok');
+          return boot();
+        }
+      }catch(e){}
+      return notifyOp('⚠️ هذا البريد الإلكتروني مسجّل مسبقاً في نظام المصادقة (Auth). اضغط «تسجيل الدخول» أو «نسيت كلمة المرور؟» لاستعادة الدخول، أو اطلب من المدير العام حذف الحساب من Authentication -> Users في Supabase لإعادة التسجيل بنفس الإيميل.','err');
+    }
     if(/signups not allowed|signup disabled|registrations are not allowed/i.test(msg)){
       return notifyOp('⚠️ التسجيل الذاتي معطّل في إعدادات Auth بـ Supabase — يُرجى تفعيل Enable sign ups في Supabase أو إنشاء الحساب من لوحة المستخدمين والصلاحيات','err');
     }
