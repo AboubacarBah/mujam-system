@@ -967,14 +967,29 @@ function notifyOp(m,type){
   toast.t=setTimeout(()=>t.remove(),6500);
 }
 
-function safePrint(){
+function safePrint(customDelegateId){
   const prevScrollY = window.scrollY || window.pageYOffset || 0;
   const prevModalHtml = ($('#fm') && $('#fm').innerHTML) || '';
   const prevScreen = screen || '';
+  let injectedFoot = null;
   try{
+    const targetContainer = document.querySelector('#fm .md') || document.querySelector('#main .card') || document.querySelector('#main');
+    if(targetContainer && !targetContainer.querySelector('.official-doc-signatures') && !targetContainer.querySelector('#printableReceiptCard')){
+      const footHtml = renderOfficialPrintSignaturesFooter(customDelegateId);
+      if(footHtml){
+        const wrap = document.createElement('div');
+        wrap.className = 'pt auto-print-sig-wrap';
+        wrap.innerHTML = footHtml;
+        targetContainer.appendChild(wrap);
+        injectedFoot = wrap;
+      }
+    }
     window.print();
   }catch(e){}
   setTimeout(()=>{
+    if(injectedFoot && injectedFoot.parentNode){
+      injectedFoot.parentNode.removeChild(injectedFoot);
+    }
     if(me && prevScreen && screen !== prevScreen){
       go(prevScreen, true);
     }
@@ -982,7 +997,7 @@ function safePrint(){
       $('#fm').innerHTML = prevModalHtml;
     }
     try{window.scrollTo(0, prevScrollY);}catch(e){}
-  }, 150);
+  }, 250);
 }
 
 function toast(m){
@@ -1631,6 +1646,255 @@ function renderLogo(){
   if(cfg.logo_path)return `<img src="${URL_}/storage/v1/object/public/branding/${esc(cfg.logo_path)}" style="width:100%!important;height:100%!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;display:block" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`;
   return OFFICIAL_LOGO_SVG;
 }
+
+/* ============================================================================
+   نظام التواقيع الإلكترونية وختم المجمع الرسمي لجميع الأوراق المطبوعة والإيصالات
+   ============================================================================ */
+function getDocSignatureSettings(){
+  const saved = LS('doc_sig_stamp_cfg') || {};
+  const centralRcp = (D.rcpCfg && D.rcpCfg.central) || (LS('rcp_settings_map') || {}).central || {};
+  return {
+    gm_title_ar: saved.gm_title_ar || 'المدير العام للمجمع',
+    gm_title_fr: saved.gm_title_fr || 'Directeur Général',
+    gm_name: saved.gm_name || (cfg && cfg.gm_name) || '',
+    gm_sig_url: saved.gm_sig_url || '',
+    gm_sig_scale: Number(saved.gm_sig_scale) || 100,
+
+    stamp_label_ar: saved.stamp_label_ar || 'الختم الرسمي للمجمع',
+    stamp_label_fr: saved.stamp_label_fr || 'Cachet officiel du Complexe',
+    stamp_sub_name: saved.stamp_sub_name || orgTitle(),
+    stamp_url: saved.stamp_url || centralRcp.cachet_url || '',
+    stamp_scale: Number(saved.stamp_scale) || 100,
+
+    delegates: Array.isArray(saved.delegates) && saved.delegates.length ? saved.delegates : [
+      { id: 'del_edu', role_ar: 'أمين التعليم / مدير التعليم', role_fr: 'Directeur Pédagogique', name: 'أ/ محمد صالح إبراهيم باه', sig_url: '', scale: 100, is_default: true },
+      { id: 'del_fin', role_ar: 'مدير المالية', role_fr: 'Directeur Financier', name: '', sig_url: centralRcp.signature_url || '', scale: 100, is_default: false },
+      { id: 'del_br', role_ar: 'مدير الفرع', role_fr: 'Directeur de Centre', name: '', sig_url: '', scale: 100, is_default: false }
+    ],
+    active_delegate_id: saved.active_delegate_id || 'del_edu',
+    show_on_all_prints: saved.show_on_all_prints !== false
+  };
+}
+
+function saveDocSignatureSettingsLocal(obj){
+  setLS('doc_sig_stamp_cfg', obj);
+  if(navigator.onLine && sb){
+    sb.from('settings').upsert({key:'doc_sig_stamp_cfg', value:JSON.stringify(obj)}).catch(()=>{});
+  }
+}
+
+function getActiveDelegateForPrint(customDelegateId){
+  const s = getDocSignatureSettings();
+  const list = s.delegates || [];
+  const chosenId = customDelegateId || s.active_delegate_id;
+  return list.find(d => d.id === chosenId) || list[0] || { role_ar: 'الموكّل المختص', role_fr: 'Responsable habilité', name: '', sig_url: '', scale: 100 };
+}
+
+function renderOfficialPrintSignaturesFooter(customDelegateId){
+  const s = getDocSignatureSettings();
+  if(s.show_on_all_prints === false) return '';
+  const delg = getActiveDelegateForPrint(customDelegateId);
+  const gmScale = (Number(s.gm_sig_scale) || 100) / 100;
+  const stScale = (Number(s.stamp_scale) || 100) / 100;
+  const delScale = (Number(delg.scale) || 100) / 100;
+
+  const delSigHtml = delg.sig_url
+    ? `<img src="${esc(delg.sig_url)}" style="max-height:${Math.round(52*delScale)}px;max-width:${Math.round(145*delScale)}px;object-fit:contain;display:block;margin:4px auto">`
+    : `<div style="height:34px;border-bottom:1.5px dashed #64748b;width:130px;margin:6px auto"></div>`;
+
+  const stampHtml = s.stamp_url
+    ? `<img src="${esc(s.stamp_url)}" style="max-height:${Math.round(74*stScale)}px;max-width:${Math.round(140*stScale)}px;object-fit:contain;display:block;margin:2px auto">`
+    : `<div style="width:74px;height:74px;border-radius:50%;border:2px dashed #1e3a8a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#1e3a8a;font-weight:800;margin:2px auto;line-height:1.25"><span>ختم المجمع</span><span style="font-size:8.5px">Cachet</span></div>`;
+
+  const gmSigHtml = s.gm_sig_url
+    ? `<img src="${esc(s.gm_sig_url)}" style="max-height:${Math.round(52*gmScale)}px;max-width:${Math.round(145*gmScale)}px;object-fit:contain;display:block;margin:4px auto">`
+    : `<div style="height:34px;border-bottom:1.5px dashed #64748b;width:130px;margin:6px auto"></div>`;
+
+  return `<div class="official-doc-signatures" style="margin-top:18px;padding-top:12px;border-top:2px solid #064e3b;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:start;text-align:center;page-break-inside:avoid">
+    <div style="padding:6px">
+      <div style="font-weight:800;font-size:12px;color:#064e3b">${esc(delg.role_ar||'الموكّل المختص')}${delg.role_fr?' / '+esc(delg.role_fr):''}</div>
+      ${delSigHtml}
+      <div style="font-weight:800;font-size:11.5px;color:#0f172a;margin-top:2px">${esc(delg.name||'....................')}</div>
+    </div>
+    <div style="padding:6px">
+      <div style="font-weight:800;font-size:12px;color:#1e3a8a">${esc(s.stamp_label_ar||'الختم الرسمي للمجمع')}${s.stamp_label_fr?' / '+esc(s.stamp_label_fr):''}</div>
+      ${stampHtml}
+      ${s.stamp_sub_name?`<div style="font-weight:700;font-size:10px;color:#475569;margin-top:2px">${esc(s.stamp_sub_name)}</div>`:''}
+    </div>
+    <div style="padding:6px">
+      <div style="font-weight:800;font-size:12px;color:#064e3b">${esc(s.gm_title_ar||'المدير العام للمجمع')}${s.gm_title_fr?' / '+esc(s.gm_title_fr):''}</div>
+      ${gmSigHtml}
+      <div style="font-weight:800;font-size:11.5px;color:#0f172a;margin-top:2px">${esc(s.gm_name||'....................')}</div>
+    </div>
+  </div>`;
+}
+
+function fileToDataUrl(file){
+  return new Promise(resolve=>{
+    if(!file)return resolve('');
+    const r=new FileReader();
+    r.onload=e=>resolve(e.target.result||'');
+    r.onerror=()=>resolve('');
+    r.readAsDataURL(file);
+  });
+}
+
+function openDocSignaturesManagerModal(selectedDelegateId){
+  if(!me || !['general_manager','branch_manager','education_manager','finance_manager'].includes(me.role)){
+    return notifyOp(T('no_perm'),'err');
+  }
+  const s = getDocSignatureSettings();
+  const activeDelId = selectedDelegateId || s.active_delegate_id || (s.delegates[0]&&s.delegates[0].id) || 'del_edu';
+  const curDel = s.delegates.find(d=>d.id===activeDelId) || s.delegates[0] || {id:'del_edu',role_ar:'',role_fr:'',name:'',sig_url:'',scale:100};
+
+  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md">
+    <h3>✍️ إدارة التواقيع الإلكترونية وختم المجمع</h3>
+    <p class="sub" style="margin-top:-6px;margin-bottom:10px">تُدرج هذه التواقيع والختم تلقائياً في أسفل كل ورقة مطبوعة (كشوف الدرجات، الجداول، المناهج، قوائم الطلاب، المالية، والإيصالات).</p>
+
+    <div class="cbox" style="border-color:var(--p)">
+      <b style="color:var(--p)">1️⃣ توقيع المدير العام للمجمع (Directeur Général)</b>
+      <div class="det-grid" style="margin-top:6px">
+        <div><label>الصفة (عربي)</label><input id="ds_gm_title_ar" value="${esc(s.gm_title_ar)}"></div>
+        <div><label>Titre (FR)</label><input id="ds_gm_title_fr" value="${esc(s.gm_title_fr)}"></div>
+      </div>
+      <label>اسم المدير العام الكامل *</label>
+      <input id="ds_gm_name" placeholder="مثال: أ/ أبوبكر باه" value="${esc(s.gm_name)}">
+      <label>رفع صورة توقيع المدير العام (PNG شفاف / JPG)</label>
+      <input id="ds_gm_file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewPickedImg(this,'ds_prev_gm')">
+      <div id="ds_prev_gm" style="margin-top:4px">${s.gm_sig_url?`<img src="${esc(s.gm_sig_url)}" style="max-height:54px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:2px"> <button type="button" class="d sm" onclick="clearDocSigAsset('gm')">🗑️ حذف التوقيع</button>`:'<span class="sub">لا توجد صورة توقيع مرفوعة بعد</span>'}</div>
+      <label style="margin-top:6px">حجم التوقيع (%)</label>
+      <input id="ds_gm_scale" type="number" min="50" max="180" value="${s.gm_sig_scale}">
+    </div>
+
+    <div class="cbox" style="border-color:var(--navy)">
+      <b style="color:var(--navy)">2️⃣ ختم المجمع الرسمي (Cachet officiel du Complexe)</b>
+      <div class="det-grid" style="margin-top:6px">
+        <div><label>عنوان الختم (عربي)</label><input id="ds_stamp_ar" value="${esc(s.stamp_label_ar)}"></div>
+        <div><label>Libellé Cachet (FR)</label><input id="ds_stamp_fr" value="${esc(s.stamp_label_fr)}"></div>
+      </div>
+      <label>اسم المجمع / العبارة أسفل الختم</label>
+      <input id="ds_stamp_sub" value="${esc(s.stamp_sub_name)}">
+      <label>رفع صورة ختم المجمع (PNG شفاف / JPG)</label>
+      <input id="ds_stamp_file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewPickedImg(this,'ds_prev_stamp')">
+      <div id="ds_prev_stamp" style="margin-top:4px">${s.stamp_url?`<img src="${esc(s.stamp_url)}" style="max-height:68px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:2px"> <button type="button" class="d sm" onclick="clearDocSigAsset('stamp')">🗑️ حذف الختم</button>`:'<span class="sub">لا توجد صورة ختم مرفوعة بعد</span>'}</div>
+      <label style="margin-top:6px">حجم الختم (%)</label>
+      <input id="ds_stamp_scale" type="number" min="50" max="180" value="${s.stamp_scale}">
+    </div>
+
+    <div class="cbox" style="border-color:var(--g)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <b style="color:#b45309">3️⃣ توقيع الموكّل حسب المنصب (المسؤول الموقّع)</b>
+        <button type="button" class="s sm" onclick="addNewDelegatePrompt()">+ إضافة منصب موكّل جديد</button>
+      </div>
+      <label style="margin-top:6px">اختر المنصب الموكّل المعتمد للطباعة:</label>
+      <select id="ds_del_select" onchange="switchDelegateInModal(this.value)">
+        ${s.delegates.map(d=>`<option value="${esc(d.id)}" ${d.id===curDel.id?'selected':''}>${esc(d.role_ar)}${d.name?' — '+esc(d.name):''}</option>`).join('')}
+      </select>
+      <div class="det-grid">
+        <div><label>مسمى المنصب (عربي) *</label><input id="ds_del_role_ar" value="${esc(curDel.role_ar||'')}"></div>
+        <div><label>Fonction (FR)</label><input id="ds_del_role_fr" value="${esc(curDel.role_fr||'')}"></div>
+      </div>
+      <label>اسم الموكّل صاحب المنصب *</label>
+      <input id="ds_del_name" placeholder="اكتب اسم المسؤول الموكّل" value="${esc(curDel.name||'')}">
+      <label>رفع صورة توقيع هذا الموكّل (PNG شفاف / JPG)</label>
+      <input id="ds_del_file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewPickedImg(this,'ds_prev_del')">
+      <div id="ds_prev_del" style="margin-top:4px">${curDel.sig_url?`<img src="${esc(curDel.sig_url)}" style="max-height:54px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:2px"> <button type="button" class="d sm" onclick="clearDocSigAsset('delegate','${esc(curDel.id)}')">🗑️ حذف التوقيع</button>`:'<span class="sub">لا توجد صورة توقيع لهذا المنصب بعد</span>'}</div>
+      <label style="margin-top:6px">حجم توقيع الموكّل (%)</label>
+      <input id="ds_del_scale" type="number" min="50" max="180" value="${Number(curDel.scale)||100}">
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button type="button" style="flex:1;justify-content:center" onclick="saveDocSignaturesModal('${esc(curDel.id)}')">✓ حفظ التواقيع والختم</button>
+      <button type="button" class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button>
+    </div>
+  </div></div>`;
+}
+
+window.switchDelegateInModal = function(delId){
+  openDocSignaturesManagerModal(delId);
+};
+
+window.addNewDelegatePrompt = function(){
+  const s = getDocSignatureSettings();
+  const newId = 'del_' + Date.now();
+  s.delegates.push({ id: newId, role_ar: 'مسؤول قسم / موكّل', role_fr: 'Responsable', name: '', sig_url: '', scale: 100 });
+  s.active_delegate_id = newId;
+  saveDocSignatureSettingsLocal(s);
+  openDocSignaturesManagerModal(newId);
+};
+
+window.clearDocSigAsset = function(kind, delId){
+  const s = getDocSignatureSettings();
+  if(kind === 'gm') s.gm_sig_url = '';
+  else if(kind === 'stamp') s.stamp_url = '';
+  else if(kind === 'delegate'){
+    const d = s.delegates.find(x=>x.id===delId);
+    if(d) d.sig_url = '';
+  }
+  saveDocSignatureSettingsLocal(s);
+  notifyOp('🗑️ تم حذف الصورة ✓','del');
+  openDocSignaturesManagerModal(delId || s.active_delegate_id);
+};
+
+window.saveDocSignaturesModal = async function(curDelId){
+  const s = getDocSignatureSettings();
+  s.gm_title_ar = ($('#ds_gm_title_ar').value||'').trim() || 'المدير العام للمجمع';
+  s.gm_title_fr = ($('#ds_gm_title_fr').value||'').trim() || 'Directeur Général';
+  s.gm_name = ($('#ds_gm_name').value||'').trim();
+  s.gm_sig_scale = Number($('#ds_gm_scale').value) || 100;
+
+  s.stamp_label_ar = ($('#ds_stamp_ar').value||'').trim() || 'الختم الرسمي للمجمع';
+  s.stamp_label_fr = ($('#ds_stamp_fr').value||'').trim() || 'Cachet officiel du Complexe';
+  s.stamp_sub_name = ($('#ds_stamp_sub').value||'').trim();
+  s.stamp_scale = Number($('#ds_stamp_scale').value) || 100;
+
+  const gmFile = $('#ds_gm_file') && $('#ds_gm_file').files[0];
+  if(gmFile){
+    let url = '';
+    if(navigator.onLine && sb){
+      const p = `signatures/gm_${Date.now()}.${ext(gmFile)}`;
+      if(await upload('branding', p, gmFile)) url = `${URL_}/storage/v1/object/public/branding/${p}`;
+    }
+    if(!url) url = await fileToDataUrl(gmFile);
+    if(url) s.gm_sig_url = url;
+  }
+
+  const stFile = $('#ds_stamp_file') && $('#ds_stamp_file').files[0];
+  if(stFile){
+    let url = '';
+    if(navigator.onLine && sb){
+      const p = `signatures/stamp_${Date.now()}.${ext(stFile)}`;
+      if(await upload('branding', p, stFile)) url = `${URL_}/storage/v1/object/public/branding/${p}`;
+    }
+    if(!url) url = await fileToDataUrl(stFile);
+    if(url) s.stamp_url = url;
+  }
+
+  const delObj = s.delegates.find(d=>d.id===curDelId);
+  if(delObj){
+    delObj.role_ar = ($('#ds_del_role_ar').value||'').trim() || delObj.role_ar;
+    delObj.role_fr = ($('#ds_del_role_fr').value||'').trim();
+    delObj.name = ($('#ds_del_name').value||'').trim();
+    delObj.scale = Number($('#ds_del_scale').value) || 100;
+    const delFile = $('#ds_del_file') && $('#ds_del_file').files[0];
+    if(delFile){
+      let url = '';
+      if(navigator.onLine && sb){
+        const p = `signatures/${delObj.id}_${Date.now()}.${ext(delFile)}`;
+        if(await upload('branding', p, delFile)) url = `${URL_}/storage/v1/object/public/branding/${p}`;
+      }
+      if(!url) url = await fileToDataUrl(delFile);
+      if(url) delObj.sig_url = url;
+    }
+    s.active_delegate_id = delObj.id;
+  }
+
+  saveDocSignatureSettingsLocal(s);
+  closeF();
+  notifyOp('✅ تم حفظ التواقيع الإلكترونية وختم المجمع بنجاح وستظهر في جميع الأوراق المطبوعة ✓','ok');
+  if(screen) go(screen, true);
+};
+
 const printHead=t=>`<div class="print-banner">
   <div><b style="color:#064e3b;font-size:13px">${T('rep_name')}</b><div style="font-size:11px;color:#b45309;font-weight:700">${T('rep_motto')}</div></div>
   <div class="print-logo-wrap">${renderLogo()}</div>
@@ -2492,7 +2756,7 @@ async function vSchedule(){
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
     ${W.includes(me.role)?`<button class="s" onclick="editAcademicYear()">📅 ${LANG==='fr'?'Année scolaire':LANG==='en'?'Academic Year':'العام الدراسي'}: ${esc(getAcademicYear())}</button>`:''}
-    <button class="o" onclick="safePrint()">🖨️ ${T('print')}</button>
+    ${W.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button>
   </div></div>
   <div class="np" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
     <button class="${schedDept==='men'?'':'o'}" style="justify-content:center" onclick="schedDept='men';setLS('schedDept','men');go('schedule')">👨 ${getSectionHeaderText('men')}</button>
@@ -2697,7 +2961,7 @@ async function vCurriculum(){
   return `<div class="card"><div class="card-h"><h2>📚 ${T('curriculum')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addCurr()">+ ${T('add')}</button>`:''}
-    <button class="o" onclick="safePrint()">🖨️ ${T('print')}</button>
+    ${W.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button>
   </div></div>
   <div class="chips np">${stages.map(st=>`<button class="chip ${st===currStage?'on':''}" onclick="currStage='${esc(st)}';setLS('currStage',currStage);drawCurr()">${esc(tStage(st))}</button>`).join('')}</div>
   <div id="currArea"></div></div>`;
@@ -3577,7 +3841,7 @@ async function vBulletins(){
   const term1Lbl=LANG==='fr'?'Semestre 1':LANG==='en'?'Semester 1':'الفصل الأول';
   const term2Lbl=LANG==='fr'?'Semestre 2':LANG==='en'?'Semester 2':'الفصل الثاني';
   return `<div class="card"><div class="card-h"><h2>📜 ${T('bulletins')}</h2>
-  <div class="toolbar np"><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${WT.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('selStudent="";drawBulletin()')}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <div><select id="bulStSel" onchange="selStudent=this.value;setLS('selStudent',selStudent);drawBulletin()"></select></div>
@@ -3688,6 +3952,7 @@ function drawBulletin(){
       <div><span class="sub">${LBL.mention}:</span> <b>${estGrade(avgPct)[0]}</b></div>
       <div><span class="sub">${LBL.dir}:</span> <b>${LBL.dirVal}</b></div>
     </div>
+    ${renderOfficialPrintSignaturesFooter('del_edu')}
   </div>`;
 }
 /* ---------- لوحة الشرف والسلوك ---------- */
@@ -3696,7 +3961,7 @@ async function vHonor(){
   const [st,cl,sub,gr,att,cd]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades'),pull('attendance'),pull('conduct')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;D.att=att;D.cd=cd;
   migrateLocalConduct();
-  return `<div class="card"><div class="card-h"><h2>🏆 ${T('honor')}</h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div><div class="np">${classPicker('drawHonor()')}</div><div id="honorArea"></div></div>`;
+  return `<div class="card"><div class="card-h"><h2>🏆 ${T('honor')}</h2><div class="toolbar np">${WT.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button></div></div><div class="np">${classPicker('drawHonor()')}</div><div id="honorArea"></div></div>`;
 }
 function conductRow(cid,term,sid){return (D.cd||[]).find(x=>x.class_id===cid&&x.term===term&&x.student_id===sid)}
 async function migrateLocalConduct(){
@@ -4117,20 +4382,48 @@ function renderReceiptDocumentHtml(rcp, mode){
       <div dir="ltr" style="text-align:left;margin-top:3px"><b>Montant en lettres (FR) :</b> ${esc(rcp.amount_words_fr||numberToFrenchWords(rcp.amount_paid||0))}</div>
     </div>
 
-    <div style="display:grid;grid-template-columns:${isCompact?'1fr':'1fr 1fr auto'};align-items:center;gap:10px;border-top:1.5px solid #e2e8f0;padding-top:10px;margin-bottom:10px;text-align:center">
-      <div style="text-align:${rCfg.cachet_pos==='bottom-left'?'right':rCfg.cachet_pos==='bottom-right'?'left':'center'}">
-        <div style="font-size:.76rem;font-weight:800;color:#1e3a8a">الختم الرسمي / Cachet officiel</div>
-        ${cachetImgHtml}
-      </div>
-      <div style="text-align:${rCfg.sig_pos==='bottom-left'?'left':rCfg.sig_pos==='bottom-right'?'right':'center'}">
-        <div style="font-size:.76rem;font-weight:800;color:#1e3a8a">Directeur Financier / مدير المالية</div>
-        ${sigImgHtml}
-      </div>
-      <div>
-        <img src="${qrUrl}" alt="QR Code" style="width:74px;height:74px;display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:6px">
-        <button type="button" class="o sm np" style="margin-top:4px;font-size:.66rem" onclick="openReceiptVerificationModal('${rcp.id}')">تحقق QR</button>
-      </div>
-    </div>
+    ${(()=>{
+      const docSig = getDocSignatureSettings();
+      const finDel = (docSig.delegates||[]).find(d=>d.id==='del_fin') || getActiveDelegateForPrint('del_fin');
+      const effectiveStampUrl = rCfg.cachet_url || docSig.stamp_url || '';
+      const effectiveFinSigUrl = rCfg.signature_url || finDel.sig_url || '';
+      const effectiveGmSigUrl = docSig.gm_sig_url || '';
+      const finName = rCfg.fin_director_name || finDel.name || '';
+      const gmName = rCfg.gm_name || docSig.gm_name || '';
+      const stampTitle = rCfg.stamp_name || docSig.stamp_sub_name || branchName;
+
+      const finalStampHtml = effectiveStampUrl
+        ? `<img src="${esc(effectiveStampUrl)}" style="max-height:${Math.round(70*cachetScale)}px;max-width:${Math.round(130*cachetScale)}px;object-fit:contain;display:block;margin:4px auto">`
+        : cachetImgHtml;
+      const finalFinSigHtml = effectiveFinSigUrl
+        ? `<img src="${esc(effectiveFinSigUrl)}" style="max-height:${Math.round(54*sigScale)}px;max-width:${Math.round(130*sigScale)}px;object-fit:contain;display:block;margin:4px auto">`
+        : sigImgHtml;
+      const finalGmSigHtml = effectiveGmSigUrl
+        ? `<img src="${esc(effectiveGmSigUrl)}" style="max-height:${Math.round(54*((Number(docSig.gm_sig_scale)||100)/100))}px;max-width:${Math.round(130*((Number(docSig.gm_sig_scale)||100)/100))}px;object-fit:contain;display:block;margin:4px auto">`
+        : `<div style="height:36px;border-bottom:1px dashed #64748b;width:110px;margin:6px auto"></div>`;
+
+      return `<div class="official-doc-signatures" style="display:grid;grid-template-columns:${isCompact?'1fr':'1fr 1fr 1fr auto'};align-items:start;gap:8px;border-top:1.5px solid #e2e8f0;padding-top:10px;margin-bottom:10px;text-align:center">
+        <div>
+          <div style="font-size:.74rem;font-weight:800;color:#1e3a8a">${esc(finDel.role_ar||'مدير المالية')} / ${esc(finDel.role_fr||'Directeur Financier')}</div>
+          ${finalFinSigHtml}
+          <div style="font-size:.72rem;font-weight:800;color:#0f172a">${esc(finName||'....................')}</div>
+        </div>
+        <div>
+          <div style="font-size:.74rem;font-weight:800;color:#1e3a8a">الختم الرسمي / Cachet officiel</div>
+          ${finalStampHtml}
+          <div style="font-size:.68rem;font-weight:700;color:#475569">${esc(stampTitle)}</div>
+        </div>
+        <div>
+          <div style="font-size:.74rem;font-weight:800;color:#064e3b">${esc(docSig.gm_title_ar||'المدير العام')} / ${esc(docSig.gm_title_fr||'Directeur Général')}</div>
+          ${finalGmSigHtml}
+          <div style="font-size:.72rem;font-weight:800;color:#0f172a">${esc(gmName||'....................')}</div>
+        </div>
+        <div style="align-self:center">
+          <img src="${qrUrl}" alt="QR Code" style="width:70px;height:70px;display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:6px">
+          <button type="button" class="o sm np" style="margin-top:4px;font-size:.66rem" onclick="openReceiptVerificationModal('${rcp.id}')">تحقق QR</button>
+        </div>
+      </div>`;
+    })()}
 
     <div style="text-align:center;border-top:1.5px dashed #d97706;padding-top:8px;font-size:.75rem;color:#334155">
       <div style="font-weight:800;color:#064e3b">${esc(rCfg.thank_ar||'شكرًا لكم على ثقتكم بمجمعنا.')} — <span dir="ltr">${esc(rCfg.thank_fr||'Merci pour votre confiance.')}</span></div>
@@ -4150,6 +4443,7 @@ function openReceiptViewerModal(rcpId, mode){
       <button type="button" class="${rcpDesignMode==='compact'?'y':'o'} sm" onclick="openReceiptViewerModal('${rcp.id}','compact')">📱 إيصال مختصر (WhatsApp)</button>
       <button type="button" class="o sm" onclick="printSingleReceiptWindow('${rcp.id}')">🖨️ طباعة / PDF</button>
       <button type="button" class="s sm" onclick="sendReceiptPdfToWhatsApp('${rcp.id}')">PDF / 📲 إرسال WhatsApp</button>
+      ${WF.includes(me.role)?`<button type="button" class="o sm" onclick="openDocSignaturesManagerModal('del_fin')">✍️ التواقيع والختم</button>`:''}
     </div>
     ${renderReceiptDocumentHtml(rcp, rcpDesignMode)}
   `);
@@ -4549,6 +4843,16 @@ function openReceiptSettingsModal(){
       <div><label>البريد / Email</label><input id="rcp_cfg_email" value="${esc(cur.email||'')}"></div>
     </div>
     <label>الموقع الإلكتروني / Site web</label><input id="rcp_cfg_web" value="${esc(cur.website||'')}">
+    <div class="cbox" style="border-color:var(--p)">
+      <b>4. بيانات وتوقيع المدير العام على الإيصال / Directeur Général</b>
+      <label style="margin-top:4px">اسم المدير العام / Nom du Directeur Général</label>
+      <input id="rcp_cfg_gm_name" value="${esc(cur.gm_name||getDocSignatureSettings().gm_name||'')}">
+      <label>اسم مدير المالية الموقّع / Nom du Directeur Financier</label>
+      <input id="rcp_cfg_fin_name" value="${esc(cur.fin_director_name||((getDocSignatureSettings().delegates||[]).find(d=>d.id==='del_fin')||{}).name||'')}">
+      <label>اسم المجمع أسفل الختم / Nom sur le cachet</label>
+      <input id="rcp_cfg_stamp_name" value="${esc(cur.stamp_name||getDocSignatureSettings().stamp_sub_name||'')}">
+      <button type="button" class="s sm" style="margin-top:4px" onclick="openDocSignaturesManagerModal('del_fin')">✍️ رفع / تعديل صور التواقيع والختم</button>
+    </div>
     <label>بنود الرسوم المعتمدة (بند في كل سطر: عربي | فرنسي)</label>
     <textarea id="rcp_cfg_items" rows="4">${esc((cur.custom_items||[]).join('\n'))}</textarea>
 
@@ -4624,6 +4928,9 @@ window.saveReceiptSettingsModal=async function(bid){
     phone:($('#rcp_cfg_phone').value||'').trim(),
     email:($('#rcp_cfg_email').value||'').trim(),
     website:($('#rcp_cfg_web').value||'').trim(),
+    gm_name:($('#rcp_cfg_gm_name')?$('#rcp_cfg_gm_name').value.trim():''),
+    fin_director_name:($('#rcp_cfg_fin_name')?$('#rcp_cfg_fin_name').value.trim():''),
+    stamp_name:($('#rcp_cfg_stamp_name')?$('#rcp_cfg_stamp_name').value.trim():''),
     custom_items:itemsLines.length?itemsLines:cur.custom_items
   });
 
@@ -4677,7 +4984,7 @@ function drawReceiptsManagementSection(){
       <h2>🧾 إدارة الإيصالات (Gestion des reçus) <span class="badge i">${filtered.length}</span></h2>
       <div class="toolbar">
         ${canW?`<button type="button" class="y" onclick="openCreateCustomReceiptModal('')">+ إنشاء إيصال جديد</button>`:''}
-        ${canW?`<button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button>`:''}
+        ${canW?`<button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button><button type="button" class="s" onclick="openDocSignaturesManagerModal('del_fin')">✍️ التواقيع والختم</button>`:''}
       </div>
     </div>
 
@@ -4970,7 +5277,7 @@ async function vExams(){
   const [st,cl,sub,gr]=await Promise.all([pull('students'),pull('classes'),pull('subjects'),pull('grades')]);
   D.st=st;D.cl=cl;D.sub=sub;D.gr=gr;
   return `<div class="card"><div class="card-h"><h2>📝 ${T('exams')}</h2>
-  <div class="toolbar np">${WT.includes(me.role)?`<button class="y" onclick="addSubj()">+ ${T('add')}</button>`:''}<button class="o" onclick="exportGradesCSV()">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${WT.includes(me.role)?`<button class="y" onclick="addSubj()">+ ${T('add')}</button>`:''}<button class="o" onclick="exportGradesCSV()">📥 ${T('export')}</button>${WT.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawExams()')}<select onchange="selTerm=this.value;setLS('selTerm',selTerm);drawExams()">
     <option value="term1" ${selTerm==='term1'?'selected':''}>${T('period_1')}</option>
     <option value="term2" ${selTerm==='term2'?'selected':''}>${T('period_2')}</option>
@@ -6352,6 +6659,7 @@ async function vMe(){
   <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button>${W.includes(me.role)?`<button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>`:''}${me.role==='general_manager'?`<button class="i" onclick="go('homepage_admin')">🌐 ${T('homepage_admin')}</button>`:''}<button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
   ${rej.length?`${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">Clear</button>`:''}</div>
   ${W.includes(me.role)?`<div class="card"><h2>📅 ${LANG==='fr'?'Année scolaire active':LANG==='en'?'Active Academic Year':'العام الدراسي المعتمد'}</h2><p style="margin:6px 0 10px;font-weight:800;color:var(--navy)">${esc(getAcademicYear())}</p><button class="y" onclick="editAcademicYear()">✏️ ${LANG==='fr'?'Modifier l’année scolaire':LANG==='en'?'Edit Academic Year':'تعديل العام الدراسي'}</button></div>`:''}
+  ${['general_manager','branch_manager','education_manager','finance_manager'].includes(me.role)?`<div class="card"><h2>✍️ التواقيع الإلكترونية وختم المجمع</h2><p class="sub">إدارة توقيع المدير العام، وختم المجمع الرسمي، وتواقيع وأسماء الموكّلين على جميع الأوراق المطبوعة والإيصالات.</p><button class="y" onclick="openDocSignaturesManagerModal()">✍️ إعداد التواقيع والختم</button></div>`:''}
   ${me.role==='general_manager'?`<div class="card"><h2>🎨 Logo & Nom</h2><div class="print-logo-wrap" style="margin:0 0 8px">${renderLogo()}</div><button onclick="editBrand()">Modifier / تعديل</button></div>`:''}`;
 }
 function editBrand(){
