@@ -1749,7 +1749,6 @@ async function doReg(){
   if(error){
     const msg=String(error.message||'');
     if(/user already registered|already exists|email.*taken/i.test(msg)){
-      // محاولة إكمال ربط الحساب إذا كان موجوداً في Auth ولكن محذوفاً من profiles أو معلّقاً
       try{
         const {data:signInRes,error:signInErr}=await sb.auth.signInWithPassword({email:em,password:pw});
         if(!signInErr && signInRes && signInRes.user){
@@ -1817,7 +1816,7 @@ async function doReg(){
       name:n,
       phone:ph,
       email:em,
-      gender:'male',
+      gender:'female',
       resident_type:'new',
       arabic_level:'beginner',
       study_status:'active'
@@ -6233,7 +6232,7 @@ async function deleteUser(id){
   }
 }
 function editUser(id){
-  const p=D.pf.find(x=>x.id===id);
+  const p=(D.pf||[]).find(x=>x.id===id);
   if(!p)return;
   const statusOpts=[['active',tStat('active')],['pending',tStat('pending')],['rejected',tStat('rejected')],['suspended',tStat('suspended')]];
   const isStudentAcc=(p.role==='student'||p.requested_role==='student');
@@ -6241,15 +6240,17 @@ function editUser(id){
   const fields=[
     {k:'role',l:'Rôle / الصفة (تحديد الدور والصلاحية)',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:defaultRole},
     {k:'status',l:'Statut / حالة الحساب',o:statusOpts,v:(p.status==='pending'?'active':(p.status||'active'))},
-    {k:'branch',l:'Centre / الفرع',o:[['','—'],...D.br.map(b=>[b.id,b.name])],v:p.branch_id||getActiveBranchId()||''},
+    {k:'branch',l:'Centre / الفرع',o:[['','—'],...(D.br||[]).map(b=>[b.id,b.name])],v:p.branch_id||getActiveBranchId()||''},
     {k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''}
   ];
   if(isStudentAcc){
-    const availStudents=(D.st||[]).filter(s=>!s.user_id||s.user_id===id);
+    const allSt=D.st||(LS('t_students')||[]);
+    const availStudents=allSt.filter(s=>!s.user_id||s.user_id===id||String((s.email||'').trim().toLowerCase())===String((p.email||'').trim().toLowerCase())||(p.phone&&String(s.phone||'').trim()===String(p.phone||'').trim()));
     const stOpts=availStudents.length
-      ?[['','— بدون —'],...availStudents.map(s=>[s.id,`${s.name} (${s.gender==='female'?T('female_st_lbl'):T('male_st_lbl')})`])]
-      :[['','— لا توجد سجلات طلاب غير مرتبطة —']];
-    fields.push({k:'student_link',l:'ربط الحساب بسجل طالب (لحسابات الطلاب فقط)',o:stOpts,v:((D.st||[]).find(s=>s.user_id===id)||{}).id||''});
+      ?[['','— بدون ربط بسجل طالب موجود —'],...availStudents.map(s=>[s.id,`${s.name}${s.matricule?' ('+s.matricule+')':''} — ${s.gender==='female'?T('female_st_lbl'):T('male_st_lbl')}`])]
+      :[['','— لا توجد سجلات طلاب مطابقة أو غير مرتبطة —']];
+    const currentLinked=(allSt.find(s=>s.user_id===id)||{}).id||'';
+    fields.push({k:'student_link',l:'ربط الحساب بسجل الطالب الكامل (لحسابات الطلاب)',o:stOpts,v:currentLinked});
   }
   form(esc(p.full_name),fields,
   async v=>{
@@ -6262,8 +6263,7 @@ function editUser(id){
       const resRpc=await sb.rpc('set_user_role',{uid:id,new_role:v.role,new_status:chosenStatus,new_branch:chosenBranch,new_section:secVal});
       rpcErr=resRpc.error||null;
     }catch(e){rpcErr=e;}
-    // ضمان تحديث profiles مباشرة حتى لو لم يكن لـ RPC صلاحية على عمود branch_id أو status
-    const profUpdatePayload={role:v.role,status:chosenStatus,branch_id:chosenBranch};
+    const profUpdatePayload={role:v.role,status:chosenStatus,branch_id:chosenBranch,requested_role:v.role==='student'?'student':(p.requested_role||null)};
     if(secVal)profUpdatePayload.section=secVal;
     const {error:profErr}=await sb.from('profiles').update(profUpdatePayload).eq('id',id);
     if(rpcErr&&profErr){
@@ -6271,11 +6271,45 @@ function editUser(id){
     }
     if(D.pf){
       const idx=D.pf.findIndex(x=>x.id===id);
-      if(idx>=0)D.pf[idx]=Object.assign({},D.pf[idx],{role:v.role,status:chosenStatus,branch_id:chosenBranch});
+      if(idx>=0)D.pf[idx]=Object.assign({},D.pf[idx],profUpdatePayload);
     }
     if(v.student_link){
-      const r=await sb.from('students').update({user_id:id,branch_id:chosenBranch}).eq('id',v.student_link);
+      const allSt=D.st||(LS('t_students')||[]);
+      const targetSt=allSt.find(s=>String(s.id)===String(v.student_link));
+      const finalBranch=(targetSt&&targetSt.branch_id)||chosenBranch||null;
+      const mergedSt=Object.assign({},targetSt||{},{
+        id:v.student_link,
+        user_id:id,
+        branch_id:finalBranch,
+        email:(targetSt&&targetSt.email)||p.email||null,
+        phone:(targetSt&&targetSt.phone)||p.phone||null
+      });
+      // إزالة أي سجل طالب مبدئي فارغ أنشئ تلقائياً لنفس user_id إذا كان مختلفاً عن السجل الكامل المختار
+      const tempStubs=allSt.filter(s=>s.user_id===id&&String(s.id)!==String(v.student_link)&&!s.matricule&&!s.class_id&&!s.father_name);
+      for(const stub of tempStubs){
+        try{await sb.from('students').delete().eq('id',stub.id);}catch(e){}
+      }
+      const stPatch={
+        user_id:id,
+        branch_id:finalBranch,
+        email:mergedSt.email,
+        phone:mergedSt.phone
+      };
+      const r=await sb.from('students').update(stPatch).eq('id',v.student_link);
       if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err');
+      const nextSt=allSt
+        .filter(s=>!tempStubs.some(tb=>tb.id===s.id))
+        .map(s=>String(s.id)===String(v.student_link)?Object.assign({},s,stPatch):s);
+      D.st=nextSt;
+      setLS('t_students',nextSt);
+      // مزامنة فرع الحساب مع فرع سجل الطالب المرتبط إذا كان مختلفاً
+      if(finalBranch&&chosenBranch!==finalBranch){
+        await sb.from('profiles').update({branch_id:finalBranch}).eq('id',id);
+        if(D.pf){
+          const idx2=D.pf.findIndex(x=>x.id===id);
+          if(idx2>=0)D.pf[idx2].branch_id=finalBranch;
+        }
+      }
     }
     if(v.role==='teacher'){
       try{
@@ -6290,7 +6324,7 @@ function editUser(id){
         });
       }catch(e){}
     }
-    notifyOp('✅ تم تفعيل وربط صلاحيات الحساب بنجاح ✓','ok');
+    notifyOp('✅ تم تفعيل الحساب وربطه ببيانات الطالب الكاملة بنجاح ✓','ok');
     go(screen);
   });
 
@@ -6298,7 +6332,6 @@ function editUser(id){
   const secInp=$('#f3');
   const syncSectionVisibility=()=>{
     if(!roleEl||!secInp)return;
-    const isStudentOrNotEdu=(roleEl.value==='student'||roleEl.value!=='education_manager');
     const secLabel=secInp.previousElementSibling;
     const hide=roleEl.value==='student'||roleEl.value!=='education_manager';
     if(hide)secInp.value='';
