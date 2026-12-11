@@ -3530,9 +3530,12 @@ function generateUniversityStudentId(enrollmentYear, facultyVal, existingSet){
 
 function getStudentLifecycleStatus(s){
   if(!s)return 'active';
-  const st=String(s.study_status||'active').trim().toLowerCase();
-  if(st==='paused'||st==='suspended'||st==='stopped')return 'paused';
-  if(st==='graduated'||st==='graduate')return 'graduated';
+  const st=String(s.study_status||s.lifecycle_status||s.enrollment_status||'').trim().toLowerCase();
+  if(['paused','suspended','stopped','on_hold','inactive_paused','موقوف','متوقف','متوقف عن الدراسة مؤقتاً','موقوف مؤقتاً'].includes(st))return 'paused';
+  if(['graduated','graduate','متخرج','خريج'].includes(st))return 'graduated';
+  const rawStatus=String(s.status||'').trim().toLowerCase();
+  if(['paused','suspended','stopped','on_hold','موقوف','متوقف'].includes(rawStatus))return 'paused';
+  if(['graduated','graduate','متخرج'].includes(rawStatus))return 'graduated';
   return 'active';
 }
 function isStudentActive(s){
@@ -3645,7 +3648,12 @@ function getScopedStudents(){
   const bid=getActiveBranchId();
   if(bid){
     const clsIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
-    return list.filter(s=>String(s.branch_id)===String(bid)||(!s.branch_id&&s.class_id&&clsIds.has(String(s.class_id))));
+    const brUserIds=new Set((D.pf||[]).filter(p=>String(p.branch_id)===String(bid)).map(p=>String(p.id)));
+    return list.filter(s=>
+      String(s.branch_id||'')===String(bid) ||
+      (s.class_id&&clsIds.has(String(s.class_id))) ||
+      (s.user_id&&brUserIds.has(String(s.user_id)))
+    );
   }
   return list;
 }
@@ -6467,23 +6475,159 @@ async function delSubject(id){
 
 /* ---------- طلبات التوظيف ---------- */
 async function vApps(){
-  if(!navigator.onLine)return '<div class="card"><p>Offline</p></div>';
-  const [apRaw,pf,dc]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents')]);
+  const [apRaw,pf,dc,br]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents'),pull('branches')]);
+  D.br=br||D.br||[];
   const bid=getActiveBranchId();
+  const bn=id=>((D.br||[]).find(b=>String(b.id)===String(id))||{}).name||'';
   const ap=(apRaw||[]).filter(a=>{
     if(!bid)return true;
+    const appBr = a.branch_id || (a.details && a.details.branch_id) || '';
+    if(appBr)return String(appBr)===String(bid);
     const prof=(pf||[]).find(x=>String(x.id)===String(a.user_id));
     return Boolean(prof&&String(prof.branch_id||'')===String(bid));
   });
-  return `<div class="card"><h2>📋 ${T('apps')}</h2>${ap.length?ap.map(a=>{
-    const p=pf.find(x=>x.id===a.user_id)||{},d=a.details||{},s=APS[a.status],docs=dc.filter(x=>x.user_id===a.user_id);
-    return `<div class="row" style="flex-direction:column;align-items:stretch"><div><b>${esc(p.full_name)}</b> <span class="badge ${s[1]}">${s[0]}</span><div class="sub">📱 ${esc(p.phone)} • ${esc(d.qualification)}</div></div>
-    <div style="margin:6px 0">${docs.map(x=>`<button class="s sm" onclick="openDoc('${esc(x.file_path)}')">📎 ${esc(x.kind)}</button> `).join('')}</div>
-    ${a.status!=='approved'?`<div><button class="sm" onclick="approve('${a.id}')">✅</button> <button class="o sm" onclick="decide('${a.id}','needs_docs')">↩</button> <button class="d sm" onclick="decide('${a.id}','rejected')">❌</button></div>`:''}</div>`}).join(''):'<p class="sub">0</p>'}</div>`;
+  return `<div class="card"><div class="card-h"><h2>📋 ${T('apps')} <span class="badge n">${ap.length}</span></h2><button type="button" class="s sm np" onclick="openGuestJobApplicationModal('${esc(bid||'')}')">+ تقديم طلب توظيف</button></div>${ap.length?ap.map(a=>{
+    const p=pf.find(x=>String(x.id)===String(a.user_id))||{};
+    const d=a.details||{};
+    const displayName = p.full_name || a.guest_name || d.full_name || 'متقدم (زائر)';
+    const displayPhone = p.phone || a.guest_phone || d.phone || '-';
+    const displayBr = bn(a.branch_id || d.branch_id || p.branch_id);
+    const isGuestApp = !a.user_id || a.is_guest || d.submitted_as_guest;
+    const s=APS[a.status]||APS.submitted;
+    const docs=a.user_id ? dc.filter(x=>String(x.user_id)===String(a.user_id)) : [];
+    return `<div class="row" style="flex-direction:column;align-items:stretch">
+      <div>
+        <b>${esc(displayName)}</b>
+        <span class="badge ${s[1]}">${s[0]}</span>
+        ${isGuestApp?'<span class="badge i">زائر / بدون حساب</span>':''}
+        ${displayBr?`<span class="badge gray">📍 ${esc(displayBr)}</span>`:''}
+        <div class="sub">📱 ${esc(displayPhone)}${d.specialty?' • الوظيفة: '+esc(d.specialty):''}${d.qualification?' • المؤهل: '+esc(d.qualification):''}</div>
+        ${d.experience?`<div class="sub">💼 الخبرة: ${esc(d.experience)}</div>`:''}
+      </div>
+      ${docs.length?`<div style="margin:6px 0">${docs.map(x=>`<button class="s sm" onclick="openDoc('${esc(x.file_path)}')">📎 ${esc(x.kind)}</button> `).join('')}</div>`:''}
+      ${a.status!=='approved'?`<div style="margin-top:6px"><button class="sm" onclick="approve('${a.id}')">✅</button> <button class="o sm" onclick="decide('${a.id}','needs_docs')">↩</button> <button class="d sm" onclick="decide('${a.id}','rejected')">❌</button></div>`:''}
+    </div>`}).join(''):'<p class="sub">0</p>'}</div>`;
 }
 async function openDoc(p){if(!needNet())return;const {data}=await sb.storage.from('documents').createSignedUrl(p,300);if(data)window.open(data.signedUrl,'_blank')}
 async function approve(id){if(!needNet())return;const br=await pull('branches'),{error}=await sb.rpc('approve_teacher',{app_id:id,branch:getActiveBranchId()||me.branch_id||(br[0]&&br[0].id)});if(error)return alert(error.message);go('apps')}
 async function decide(id,status){if(!needNet())return;const note=prompt('Note:');if(note===null)return;await sb.from('teacher_applications').update({status,admin_note:note}).eq('id',id);go('apps')}
+
+/* ---------- تقديم طلب توظيف للزوار وغير المسجلين دون حساب مسبق ---------- */
+function openGuestJobApplicationModal(prefillBranchId){
+  const brList = D.br || LS('t_branches') || [];
+  const defaultBr = prefillBranchId || getActiveBranchId() || (brList[0] && brList[0].id) || '';
+  const fmEl = document.getElementById('fm');
+  if(!fmEl){
+    const d=document.createElement('div');d.id='fm';document.body.appendChild(d);
+  }
+  $('#fm').innerHTML = `<div class="mb" onclick="if(event.target===this)closeF()"><div class="md">
+    <h3>📋 ${LANG==='fr'?'Demande d’emploi (Visiteurs)':LANG==='en'?'Job Application (Visitors)':'تقديم طلب توظيف (للزوار وغير المسجلين)'}</h3>
+    <p class="sub" style="margin-top:-6px;margin-bottom:10px">يمكنك التقدّم بطلب توظيف مباشرة دون الحاجة إلى إنشاء حساب مسبق؛ سيصل طلبك إلى إدارة المجمع للمراجعة.</p>
+    <label>${T('name')} *</label>
+    <input id="ga_name" placeholder="الاسم الثلاثي أو الكامل">
+    <label>${T('phone')} *</label>
+    <input id="ga_phone" type="tel" placeholder="رقم الهاتف / WhatsApp">
+    <label>${T('email')} (اختياري)</label>
+    <input id="ga_email" type="email" placeholder="example@mail.com">
+    <label>${T('col_branch')} / الفرع المطلوب *</label>
+    <select id="ga_branch">
+      <option value="">— اختر الفرع —</option>
+      ${brList.map(b=>`<option value="${esc(b.id)}" ${String(b.id)===String(defaultBr)?'selected':''}>${esc(b.name)}</option>`).join('')}
+    </select>
+    <label>التخصص أو الوظيفة المطلوبة / Poste souhaité *</label>
+    <input id="ga_specialty" placeholder="مثال: معلم قرآن وتجويد / لغة عربية / إدارة">
+    <label>المؤهل العلمي / Diplôme *</label>
+    <input id="ga_qual" placeholder="مثال: إجازة / ليسانس / شهادة معهد">
+    <label>الخبرات السابقة / Expérience</label>
+    <textarea id="ga_exp" rows="3" placeholder="اذكر سنوات الخبرة والمؤسسات التي عملت بها إن وجدت"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button type="button" style="flex:1;justify-content:center" onclick="submitGuestJobApplication()">✓ إرسال طلب التوظيف</button>
+      <button type="button" class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button>
+    </div>
+  </div></div>`;
+}
+
+window.submitGuestJobApplication = async function(){
+  const fullName = ($('#ga_name').value||'').trim();
+  const phone = ($('#ga_phone').value||'').trim();
+  const email = ($('#ga_email').value||'').trim().toLowerCase() || null;
+  const branchId = ($('#ga_branch').value||'').trim() || null;
+  const specialty = ($('#ga_specialty').value||'').trim();
+  const qualification = ($('#ga_qual').value||'').trim();
+  const experience = ($('#ga_exp').value||'').trim();
+
+  if(!fullName || !phone || !specialty || !qualification){
+    return notifyOp('⚠️ يرجى تعبئة الاسم والجوال والوظيفة/التخصص والمؤهل العلمي','err');
+  }
+  if((D.br||LS('t_branches')||[]).length && !branchId){
+    return notifyOp('⚠️ يرجى اختيار الفرع المطلوب التوظيف فيه','err');
+  }
+
+  const appId = crypto.randomUUID();
+  const row = {
+    id: appId,
+    user_id: null,
+    is_guest: true,
+    guest_name: fullName,
+    guest_phone: phone,
+    guest_email: email,
+    branch_id: branchId,
+    status: 'submitted',
+    details: {
+      full_name: fullName,
+      phone: phone,
+      email: email,
+      specialty: specialty,
+      qualification: qualification,
+      experience: experience,
+      branch_id: branchId,
+      submitted_as_guest: true
+    },
+    created_at: new Date().toISOString()
+  };
+
+  const localApps = LS('t_teacher_applications') || [];
+  localApps.push(row);
+  setLS('t_teacher_applications', localApps);
+  D.apps = localApps;
+
+  let savedServer = false;
+  if(navigator.onLine && sb){
+    try{
+      const {error} = await sb.from('teacher_applications').insert(row);
+      if(!error){
+        savedServer = true;
+      }else{
+        const fallbackRow = {
+          id: appId,
+          user_id: null,
+          branch_id: branchId,
+          status: 'submitted',
+          details: row.details
+        };
+        const {error: err2} = await sb.from('teacher_applications').insert(fallbackRow);
+        if(!err2){
+          savedServer = true;
+        }else{
+          outbox.push({uid:crypto.randomUUID(), t:'teacher_applications', row: fallbackRow});
+          setLS('outbox', outbox);
+          badge();
+        }
+      }
+    }catch(e){
+      outbox.push({uid:crypto.randomUUID(), t:'teacher_applications', row: row});
+      setLS('outbox', outbox);
+      badge();
+    }
+  }else{
+    outbox.push({uid:crypto.randomUUID(), t:'teacher_applications', row: row});
+    setLS('outbox', outbox);
+    badge();
+  }
+
+  closeF();
+  notifyOp(savedServer ? '✅ تم إرسال طلب التوظيف إلى الإدارة بنجاح ✓' : '✅ تم حفظ طلب التوظيف وسيتم إرساله تلقائياً عند الاتصال ✓', 'ok');
+};
 
 /* ---------- طلب التسجيل للمستخدمين المعلّقين ---------- */
 async function vJoin(){
@@ -6735,6 +6879,8 @@ function buildPublicHomeHtml(isPreview){
             <div class="public-actions">
               <button class="public-light" onclick="${isPreview?'':'loginView(\'login\')'}">🔐 ${T('login')}</button>
               <button class="y" onclick="${isPreview?'':'window.open(regPortalUrl(),\'_blank\')'}">📝 ${isAr?'طلب التسجيل':LANG==='fr'?'Demande d\'inscription':'Registration request'}</button>
+            
+              <button class="public-ghost" onclick="${isPreview?'':'openGuestJobApplicationModal()'}">💼 ${isAr?'تقديم طلب توظيف':LANG==='fr'?'Candidature d\'emploi':'Job Application'}</button>
             </div>
           </div>
           <div class="public-seal"><div class="public-seal-inner">
@@ -8127,9 +8273,11 @@ function graduateStudentModal(sid){
 }
 
 async function vPausedStudents(){
-  const [st,cl,br,gr,sh]=await Promise.all([pull('students'),pull('classes'),pull('branches'),pull('grades'),pull('student_academic_history')]);
-  D.st=st;D.cl=cl;D.br=br;D.gr=gr;D.sh=sh;
-  const pausedList=getScopedStudents().filter(s=>getStudentLifecycleStatus(s)==='paused').sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const [st,cl,br,gr,sh,pf]=await Promise.all([pull('students'),pull('classes'),pull('branches'),pull('grades'),pull('student_academic_history'),pull('profiles')]);
+  D.st=st;D.cl=cl;D.br=br;D.gr=gr;D.sh=sh;D.pf=pf||D.pf||[];
+  const bidNow=getActiveBranchId();
+  const basePausedPool = bidNow ? getScopedStudents() : (D.st||[]);
+  const pausedList=basePausedPool.filter(s=>getStudentLifecycleStatus(s)==='paused').sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   const canW=W.includes(me.role);
   const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
 
