@@ -9823,19 +9823,42 @@ function getBookLinkedBranchRows(bookId){
   return rows.filter(r => r && String(r.book_id) === String(bookId));
 }
 
+function normalizeLibraryVersionEntry(v){
+  if(!v || typeof v !== 'object')return null;
+  const copy = Object.assign({}, v);
+  if(copy.version_number == null && copy.version_no != null)copy.version_number = Number(copy.version_no);
+  if(copy.version_no == null && copy.version_number != null)copy.version_no = Number(copy.version_number);
+  if(!copy.file_bucket && copy.file_path)copy.file_bucket = 'documents';
+  if(!copy.file_path && copy.pdf_url)copy.file_path = copy.pdf_url;
+  if(!copy.pdf_url && copy.file_path)copy.pdf_url = copy.file_path;
+  if(copy.version_notes == null && copy.note != null)copy.version_notes = copy.note;
+  if(copy.note == null && copy.version_notes != null)copy.note = copy.version_notes;
+  if(!copy.uploaded_by && copy.created_by)copy.uploaded_by = copy.created_by;
+  if(!copy.created_by && copy.uploaded_by)copy.created_by = copy.uploaded_by;
+  return copy;
+}
+
 function getBookVersionRows(book){
   const list = [];
+  const addItem = (raw) => {
+    const v = normalizeLibraryVersionEntry(raw);
+    if(!v)return;
+    const vNum = Number(v.version_number != null ? v.version_number : (v.version_no || 0));
+    const vPath = String(v.file_path || v.pdf_url || '').trim();
+    const exists = list.some(x => {
+      const xNum = Number(x.version_number != null ? x.version_number : (x.version_no || 0));
+      const xPath = String(x.file_path || x.pdf_url || '').trim();
+      return (v.id && x.id && String(v.id) === String(x.id)) || (vNum > 0 && xNum === vNum && vPath && xPath === vPath);
+    });
+    if(!exists)list.push(v);
+  };
   if(book && Array.isArray(D.db_versions)){
-    D.db_versions.filter(v => v && String(v.book_id) === String(book.id)).forEach(v => list.push(Object.assign({}, v)));
+    D.db_versions.filter(v => v && String(v.book_id) === String(book.id)).forEach(addItem);
   }
   if(book && Array.isArray(book.versions)){
-    book.versions.forEach(v => {
-      if(v && !list.some(x => (v.id && x.id === v.id) || (v.version_no && x.version_no === v.version_no && x.pdf_url === v.pdf_url))){
-        list.push(Object.assign({}, v));
-      }
-    });
+    book.versions.forEach(addItem);
   }
-  return list.sort((a,b) => Number(b.version_no||0) - Number(a.version_no||0));
+  return list.sort((a,b) => Number((b.version_number != null ? b.version_number : b.version_no) || 0) - Number((a.version_number != null ? a.version_number : a.version_no) || 0));
 }
 
 function getBookSubjectNames(book){
@@ -10461,38 +10484,56 @@ function readFileAsDataUrlSafe(file){
 async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNote){
   if(!canManageCentralLibrary() || !bookRow || !bookRow.id)return;
 
-  const subRowsToSave = (matchedSubIds.length ? matchedSubIds : [null]).map(sid => {
-    const matchedName = sid
-      ? (((D.sub||[]).find(s => String(s.id) === String(sid))||{}).name || bookRow.subject_name)
-      : bookRow.subject_name;
-    return {
-      id: detId(`dbs|${bookRow.id}|${sid||matchedName}`),
-      book_id: bookRow.id,
-      subject_id: sid,
-      subject_name: matchedName,
-      created_at: new Date().toISOString()
-    };
-  });
+  const validSubIds = Array.from(new Set((Array.isArray(matchedSubIds) ? matchedSubIds : [])
+    .map(sid => String(sid || '').trim())
+    .filter(Boolean)));
+
+  const subRowsToSave = validSubIds.map(sid => ({
+    id: detId(`dbs|${bookRow.id}|${sid}`),
+    book_id: bookRow.id,
+    subject_id: sid
+  }));
 
   const brRowsToSave = (branchScope === 'branch' && branchVal)
     ? [{
         id: detId(`dbb|${bookRow.id}|${branchVal}`),
         book_id: bookRow.id,
-        branch_id: branchVal,
-        created_at: new Date().toISOString()
+        branch_id: branchVal
       }]
     : [];
 
+  let nextVerEntry = null;
+  if(pdfReplaced && bookRow.pdf_url){
+    const curVers = getBookVersionRows(bookRow);
+    const maxVer = curVers.reduce((mx, v) => {
+      const n = Number((v && (v.version_number != null ? v.version_number : v.version_no)) || 0);
+      return n > mx ? n : mx;
+    }, 0);
+    const nextVerNo = Math.max(curVers.length + 1, maxVer + 1);
+    const cleanFilePath = extractStorageObjectPath(bookRow.pdf_url, 'documents') || String(bookRow.file_path || bookRow.pdf_url || '').trim();
+    const notesText = String(updateNote || '').trim() || (bookRow.pdf_name ? `رفع إصدار جديد (${bookRow.pdf_name})` : 'رفع إصدار جديد لملف الكتاب');
+    nextVerEntry = normalizeLibraryVersionEntry({
+      id: crypto.randomUUID(),
+      book_id: bookRow.id,
+      version_number: nextVerNo,
+      file_bucket: 'documents',
+      file_path: cleanFilePath,
+      version_notes: notesText,
+      uploaded_by: (me && me.id) || null,
+      created_at: new Date().toISOString()
+    });
+  }
+
   if(navigator.onLine && sb){
     try{
-      const keepSubIds = new Set(subRowsToSave.map(r => String(r.id)));
-      const existingSubRows = (Array.isArray(D.dbs_links) ? D.dbs_links : []).filter(r => r && String(r.book_id) === String(bookRow.id));
-      for(const oldSub of existingSubRows){
-        if(oldSub && oldSub.id && !keepSubIds.has(String(oldSub.id))){
-          await sb.from('digital_book_subjects').delete().eq('id', oldSub.id);
+      if(validSubIds.length){
+        const keepSubIds = new Set(subRowsToSave.map(r => String(r.id)));
+        const existingSubRows = (Array.isArray(D.dbs_links) ? D.dbs_links : []).filter(r => r && String(r.book_id) === String(bookRow.id));
+        for(const oldSub of existingSubRows){
+          if(oldSub && oldSub.id && !keepSubIds.has(String(oldSub.id))){
+            await sb.from('digital_book_subjects').delete().eq('id', oldSub.id);
+          }
         }
-      }
-      if(subRowsToSave.length){
         const {error: subErr} = await sb.from('digital_book_subjects').upsert(subRowsToSave);
         if(subErr)notifyOp('⚠️ تعذر مزامنة ربط المواد في الخادم: '+friendlyErr(subErr),'warn');
       }
@@ -10509,35 +10550,39 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
         if(brErr)notifyOp('⚠️ تعذر مزامنة ربط الفروع في الخادم: '+friendlyErr(brErr),'warn');
       }
 
-      if(pdfReplaced && bookRow.pdf_url){
-        const curVers = getBookVersionRows(bookRow);
-        const nextVerNo = curVers.length + 1;
-        const verRow = {
-          id: crypto.randomUUID(),
-          book_id: bookRow.id,
-          version_no: nextVerNo,
-          pdf_url: bookRow.pdf_url,
-          pdf_name: bookRow.pdf_name || (bookRow.title + '.pdf'),
-          note: updateNote || 'رفع إصدار جديد لملف الكتاب',
-          created_by: (me && me.id) || null,
-          created_at: new Date().toISOString()
+      if(nextVerEntry){
+        const dbVerPayload = {
+          id: nextVerEntry.id,
+          book_id: nextVerEntry.book_id,
+          version_number: nextVerEntry.version_number,
+          file_bucket: nextVerEntry.file_bucket,
+          file_path: nextVerEntry.file_path,
+          version_notes: nextVerEntry.version_notes,
+          uploaded_by: nextVerEntry.uploaded_by
         };
-        const {error: verErr} = await sb.from('digital_book_versions').upsert(verRow);
+        const {error: verErr} = await sb.from('digital_book_versions').upsert(dbVerPayload);
         if(verErr)notifyOp('⚠️ تعذر حفظ سجل إصدار الملف في الخادم: '+friendlyErr(verErr),'warn');
-        D.db_versions = [verRow, ...(Array.isArray(D.db_versions)?D.db_versions:[])];
       }
     }catch(e){
       notifyOp('⚠️ حدث خطأ أثناء مزامنة علاقات الكتاب: '+((e&&e.message)||String(e)),'warn');
     }
   }
 
-  D.dbs_links = (Array.isArray(D.dbs_links) ? D.dbs_links : [])
-    .filter(x => String(x.book_id) !== String(bookRow.id))
-    .concat(subRowsToSave);
+  if(validSubIds.length){
+    D.dbs_links = (Array.isArray(D.dbs_links) ? D.dbs_links : [])
+      .filter(x => String(x.book_id) !== String(bookRow.id))
+      .concat(subRowsToSave);
+  }
 
   D.dbb_links = (Array.isArray(D.dbb_links) ? D.dbb_links : [])
     .filter(x => String(x.book_id) !== String(bookRow.id))
     .concat(brRowsToSave);
+
+  if(nextVerEntry){
+    const prevDbVers = Array.isArray(D.db_versions) ? D.db_versions.slice() : [];
+    const withoutDupVer = prevDbVers.filter(v => !(v && String(v.book_id) === String(bookRow.id) && Number(v.version_number != null ? v.version_number : v.version_no) === Number(nextVerEntry.version_number)));
+    D.db_versions = [nextVerEntry, ...withoutDupVer];
+  }
 }
 
 window.submitBookEditorModal = async function(existingId){
@@ -11046,34 +11091,98 @@ window.searchInsideReaderBook = async function(){
 };
 
 
+const CRITICAL_DIGITAL_BOOK_FIELDS = ['id','title','author','subject_names','subject_ids','subject_id','branch_id','academic_level','file_path','pdf_url','is_published'];
+
+function normalizeDigitalBookPayloadForDb(row){
+  const p = Object.assign({}, row);
+  if(!p.id) p.id = crypto.randomUUID();
+  if(!p.file_path) p.file_path = p.pdf_url || p.pdf_name || '';
+  if(!p.pdf_url && p.file_path) p.pdf_url = p.file_path;
+
+  const subNamesArr = Array.isArray(p.subject_names)
+    ? p.subject_names.map(x => String(x || '').trim()).filter(Boolean)
+    : (p.subject_name ? [String(p.subject_name).trim()].filter(Boolean) : []);
+  if(subNamesArr.length){
+    p.subject_names = Array.from(new Set(subNamesArr));
+  }else if(p.subject_names === undefined){
+    p.subject_names = [];
+  }
+
+  const subIdsArr = Array.isArray(p.subject_ids)
+    ? Array.from(new Set(p.subject_ids.map(x => String(x || '').trim()).filter(Boolean)))
+    : (p.subject_id ? [String(p.subject_id).trim()].filter(Boolean) : []);
+  if(subIdsArr.length){
+    p.subject_ids = subIdsArr;
+    if(!p.subject_id) p.subject_id = subIdsArr[0];
+  }
+
+  if(p.publish_year != null && p.publication_year == null){
+    p.publication_year = p.publish_year;
+  }
+  if(p.publication_year != null && p.publish_year == null){
+    p.publish_year = p.publication_year;
+  }
+  if(p.summary != null && p.description == null){
+    p.description = p.summary;
+  }
+  if(p.description != null && p.summary == null){
+    p.summary = p.description;
+  }
+
+  return p;
+}
+
 async function upsertDigitalBookAdaptive(row){
   if(!navigator.onLine || !sb) return {ok:false, error:'offline'};
-  let payload = Object.assign({}, row);
-  // Ensure required/safe defaults
-  if(!payload.id) payload.id = crypto.randomUUID();
-  if(!payload.file_path) payload.file_path = payload.pdf_url || payload.pdf_name || '';
-  for(let attempt=0; attempt<15; attempt++){
+  let payload = normalizeDigitalBookPayloadForDb(row);
+  const removedCritical = [];
+
+  for(let attempt=0; attempt<25; attempt++){
     const {error} = await sb.from('digital_books').upsert(payload);
-    if(!error) return {ok:true, savedRow:payload};
+    if(!error){
+      if(removedCritical.length){
+        return {
+          ok:false,
+          partial:true,
+          error:'تم رفض حقول أساسية في جدول digital_books: ' + Array.from(new Set(removedCritical)).join('، ')
+        };
+      }
+      return {ok:true, savedRow:payload};
+    }
     const msg = String(error.message || '');
     const mCol = msg.match(/Could not find the '([^']+)' column of 'digital_books'/i) || msg.match(/column "([^"]+)" of relation "digital_books" does not exist/i);
     if(mCol && mCol[1] && Object.prototype.hasOwnProperty.call(payload, mCol[1])){
-      delete payload[mCol[1]];
-      continue;
-    }
-    if(/column|schema cache|PGRST204/i.test(msg)){
-      // Fallback progressive slimming
-      const coreKeys = ['id','title','author','subject_id','subject_name','branch_id','academic_level','pdf_url','is_published','created_by','created_at','updated_at'];
-      const nextPayload = {};
-      coreKeys.forEach(k=>{ if(payload[k]!==undefined) nextPayload[k]=payload[k]; });
-      if(Object.keys(nextPayload).length < Object.keys(payload).length){
-        payload = nextPayload;
-        continue;
+      const colName = mCol[1];
+      const colVal = payload[colName];
+
+      // Map synonym columns without silent data loss
+      if(colName === 'publish_year' && colVal != null && payload.publication_year == null){
+        payload.publication_year = colVal;
+      }else if(colName === 'publication_year' && colVal != null && payload.publish_year == null){
+        payload.publish_year = colVal;
+      }else if(colName === 'summary' && colVal != null && payload.description == null){
+        payload.description = colVal;
+      }else if(colName === 'description' && colVal != null && payload.summary == null){
+        payload.summary = colVal;
       }
+
+      delete payload[colName];
+
+      // Only treat non-synonym-mapped or explicitly critical fields as critical loss
+      const mappedToSynonym =
+        (colName === 'publish_year' && payload.publication_year != null) ||
+        (colName === 'publication_year' && payload.publish_year != null) ||
+        (colName === 'summary' && payload.description != null) ||
+        (colName === 'description' && payload.summary != null);
+
+      if(CRITICAL_DIGITAL_BOOK_FIELDS.includes(colName) && !mappedToSynonym){
+        removedCritical.push(colName);
+      }
+      continue;
     }
     return {ok:false, error:friendlyErr(error)};
   }
-  return {ok:false, error:'تعذر مواءمة أعمدة جدول الكتب'};
+  return {ok:false, error:'تعذر إتمام حفظ الكتاب دون إسقاط حقول مهمة'};
 }
 
 async function ensureDigitalLibraryDataLoaded(){
