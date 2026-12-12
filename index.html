@@ -2673,6 +2673,9 @@ async function vDashboard(){
   if(me&&me.role==='finance_manager'){return vFinance();}
   const [st,cl,pf,att,fin,gr]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance'),pull('grades')]);
   D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;D.gr=gr;
+  if(navigator.onLine){
+    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
+  }
   const apps=['general_manager','education_manager'].includes(me.role)?await pull('teacher_applications'):[];
   const scopedSt=getScopedStudents();
   const scopedCl=getScopedClasses();
@@ -3530,12 +3533,24 @@ function generateUniversityStudentId(enrollmentYear, facultyVal, existingSet){
 
 function getStudentLifecycleStatus(s){
   if(!s)return 'active';
+  const pausedVals=['paused','suspended','stopped','on_hold','inactive_paused','موقوف','متوقف','متوقف عن الدراسة مؤقتاً','موقوف مؤقتاً'];
+  const gradVals=['graduated','graduate','متخرج','خريج'];
   const st=String(s.study_status||s.lifecycle_status||s.enrollment_status||'').trim().toLowerCase();
-  if(['paused','suspended','stopped','on_hold','inactive_paused','موقوف','متوقف','متوقف عن الدراسة مؤقتاً','موقوف مؤقتاً'].includes(st))return 'paused';
-  if(['graduated','graduate','متخرج','خريج'].includes(st))return 'graduated';
+  if(pausedVals.includes(st))return 'paused';
+  if(gradVals.includes(st))return 'graduated';
   const rawStatus=String(s.status||'').trim().toLowerCase();
-  if(['paused','suspended','stopped','on_hold','موقوف','متوقف'].includes(rawStatus))return 'paused';
-  if(['graduated','graduate','متخرج'].includes(rawStatus))return 'graduated';
+  if(pausedVals.includes(rawStatus))return 'paused';
+  if(gradVals.includes(rawStatus))return 'graduated';
+  // Check linked profile status if student has user_id or profile_id
+  const uid=s.user_id||s.profile_id||'';
+  if(uid && Array.isArray(D.pf)){
+    const pf=D.pf.find(p=>p&&String(p.id)===String(uid));
+    if(pf){
+      const pSt=String(pf.status||'').trim().toLowerCase();
+      if(pausedVals.includes(pSt))return 'paused';
+      if(gradVals.includes(pSt))return 'graduated';
+    }
+  }
   return 'active';
 }
 function isStudentActive(s){
@@ -3649,11 +3664,15 @@ function getScopedStudents(){
   if(bid){
     const clsIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
     const brUserIds=new Set((D.pf||[]).filter(p=>String(p.branch_id)===String(bid)).map(p=>String(p.id)));
-    return list.filter(s=>
-      String(s.branch_id||'')===String(bid) ||
-      (s.class_id&&clsIds.has(String(s.class_id))) ||
-      (s.user_id&&brUserIds.has(String(s.user_id)))
-    );
+    const brEmails=new Set((D.pf||[]).filter(p=>String(p.branch_id)===String(bid)&&p.email).map(p=>String(p.email).trim().toLowerCase()));
+    return list.filter(s=>{
+      if(!s)return false;
+      if(String(s.branch_id||'')===String(bid))return true;
+      if(s.class_id&&clsIds.has(String(s.class_id)))return true;
+      if(s.user_id&&brUserIds.has(String(s.user_id)))return true;
+      if(s.email&&brEmails.has(String(s.email).trim().toLowerCase()))return true;
+      return false;
+    });
   }
   return list;
 }
@@ -6724,6 +6743,38 @@ function editUser(id){
       const idx=D.pf.findIndex(x=>x.id===id);
       if(idx>=0)D.pf[idx]=Object.assign({},D.pf[idx],profUpdatePayload);
     }
+    if(isStudentAcc && ['suspended','paused','stopped'].includes(String(chosenStatus||'').toLowerCase())){
+      const allStNow=D.st||(LS('t_students')||[]);
+      const linkedMatches=allStNow.filter(s=>s&&(String(s.user_id)===String(id)||(p.email&&s.email&&String(s.email).trim().toLowerCase()===String(p.email).trim().toLowerCase())));
+      if(linkedMatches.length){
+        const todayStr=new Date().toISOString().split('T')[0];
+        const updatedList=allStNow.map(s=>{
+          if(linkedMatches.some(m=>m.id===s.id)){
+            return Object.assign({},s,{
+              user_id:s.user_id||id,
+              branch_id:s.branch_id||chosenBranch||null,
+              study_status:'paused',
+              paused_at:s.paused_at||todayStr,
+              pause_reason:s.pause_reason||'إيقاف الحساب / القيد الدراسي من إدارة المستخدمين'
+            });
+          }
+          return s;
+        });
+        D.st=updatedList;
+        setLS('t_students',updatedList);
+        for(const lm of linkedMatches){
+          try{
+            await sb.from('students').update({
+              user_id:lm.user_id||id,
+              branch_id:lm.branch_id||chosenBranch||null,
+              study_status:'paused',
+              paused_at:lm.paused_at||todayStr,
+              pause_reason:lm.pause_reason||'إيقاف الحساب / القيد الدراسي من إدارة المستخدمين'
+            }).eq('id',lm.id);
+          }catch(e){}
+        }
+      }
+    }
     if(v.student_link){
       const allSt=D.st||(LS('t_students')||[]);
       const targetSt=allSt.find(s=>String(s.id)===String(v.student_link));
@@ -6740,12 +6791,18 @@ function editUser(id){
       for(const stub of tempStubs){
         try{await sb.from('students').delete().eq('id',stub.id);}catch(e){}
       }
+      const isSuspendedNow = ['suspended','paused','stopped'].includes(String(chosenStatus||'').toLowerCase());
       const stPatch={
         user_id:id,
         branch_id:finalBranch,
         email:mergedSt.email,
         phone:mergedSt.phone
       };
+      if(isSuspendedNow){
+        stPatch.study_status='paused';
+        stPatch.paused_at=mergedSt.paused_at||new Date().toISOString().split('T')[0];
+        stPatch.pause_reason=mergedSt.pause_reason||'إيقاف الحساب / القيد الدراسي من إدارة المستخدمين';
+      }
       const r=await sb.from('students').update(stPatch).eq('id',v.student_link);
       if(r.error)return notifyOp('تعذر ربط الطالب: '+r.error.message,'err');
       const nextSt=allSt
