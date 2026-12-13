@@ -460,23 +460,46 @@ const FALLBACK_BRANCHES = [
   { id: '11111111-1111-4111-8111-111111111105', name: 'فرع فاسيا' }
 ];
 
+function mergeAllBranches(liveList, cachedList){
+  const byId = new Map();
+  const normName = s => String(s || '').replace(/\s+/g, ' ').trim();
+  const addItem = b => {
+    if(!b || !b.id || !b.name) return;
+    const idStr = String(b.id).trim();
+    if(!byId.has(idStr)) byId.set(idStr, { id: idStr, name: normName(b.name) });
+  };
+  (Array.isArray(liveList) ? liveList : []).forEach(addItem);
+  (Array.isArray(cachedList) ? cachedList : []).forEach(addItem);
+  if(byId.size === 0){
+    FALLBACK_BRANCHES.forEach(addItem);
+  }else{
+    const existingNames = new Set(Array.from(byId.values()).map(x => x.name.replace(/^فرع\s+/, '')));
+    FALLBACK_BRANCHES.forEach(fb => {
+      const cleanFb = fb.name.replace(/^فرع\s+/, '');
+      if(!byId.has(fb.id) && !existingNames.has(cleanFb)) addItem(fb);
+    });
+  }
+  return Array.from(byId.values());
+}
+
 async function loadBranchesIntoReg(){
   const sel = document.getElementById('regBranch');
   if(!sel) return;
   const prevVal = sel.value;
-  let branches = [];
+  let cached = [];
+  let live = [];
   try{
-    const cached = JSON.parse(localStorage.getItem('mj_t_branches') || '[]');
-    if(Array.isArray(cached) && cached.length) branches = cached;
+    const raw = JSON.parse(localStorage.getItem('mj_t_branches') || '[]');
+    if(Array.isArray(raw)) cached = raw;
   }catch(e){}
   try{
-    const { data, error } = await sb.from('branches').select('id, name');
+    const { data, error } = await sb.from('branches').select('*').order('name', { ascending: true });
     if(!error && Array.isArray(data) && data.length){
-      branches = data;
+      live = data;
       localStorage.setItem('mj_t_branches', JSON.stringify(data));
     }
   }catch(e){}
-  if(!branches.length) branches = FALLBACK_BRANCHES;
+  const branches = mergeAllBranches(live, cached);
   const lang = document.documentElement.lang || 'ar';
   const ph = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
   sel.innerHTML = `<option value="">${ph}</option>` + branches.map(b => `<option value="${String(b.id).replace(/"/g,'&quot;')}">${String(b.name||'').replace(/</g,'&lt;')}</option>`).join('');
@@ -561,7 +584,40 @@ async function handleRegister(e){
 
     const uid = (data && data.user && data.user.id) || null;
     if(uid){
-      try{ await sb.from('profiles').update({ branch_id: branchId, phone, full_name: fullName, requested_role: role }).eq('id', uid); }catch(e){}
+      const profPayload = {
+        id: uid,
+        full_name: fullName,
+        phone: phone,
+        email: email,
+        branch_id: branchId,
+        requested_role: role,
+        role: 'pending',
+        status: 'pending'
+      };
+      try{
+        await sb.from('profiles').upsert(profPayload);
+      }catch(e){
+        try{ await sb.from('profiles').update({ branch_id: branchId, phone, full_name: fullName, email, requested_role: role }).eq('id', uid); }catch(e2){}
+      }
+      try{
+        const pfLoc = JSON.parse(localStorage.getItem('mj_t_profiles') || '[]');
+        const pIdx = pfLoc.findIndex(x => String(x.id) === String(uid));
+        if(pIdx < 0) pfLoc.push(profPayload); else pfLoc[pIdx] = Object.assign(pfLoc[pIdx], profPayload);
+        localStorage.setItem('mj_t_profiles', JSON.stringify(pfLoc));
+      }catch(e){}
+      if(role === 'teacher'){
+        try{
+          await sb.from('teacher_applications').upsert({
+            id: uid,
+            user_id: uid,
+            full_name: fullName,
+            phone: phone,
+            email: email,
+            branch_id: branchId,
+            status: 'submitted'
+          });
+        }catch(e){}
+      }
     }
 
     if(role === 'student'){
