@@ -884,7 +884,7 @@ const NAV_GROUPS={
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
+    {g:'g_fin',items:[['apps','📋'],['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
   ],
   finance_manager:[
     {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
@@ -6493,24 +6493,109 @@ async function delSubject(id){
 }
 
 /* ---------- طلبات التوظيف ---------- */
+function getEffectiveRegistrationBranchId(){
+  if(!me)return '';
+  if(me.role==='branch_manager'){
+    return String(me.branch_id||'').trim();
+  }
+  return String(getActiveBranchId()||'').trim();
+}
+
+function resolveRegistrationBranchIdForProfile(p, apList, stList){
+  if(!p)return '';
+  if(p.branch_id)return String(p.branch_id).trim();
+  const appMatch=(apList||[]).find(a=>String(a.user_id||'')===String(p.id||''));
+  if(appMatch){
+    const fromApp=appMatch.branch_id||(appMatch.details&&appMatch.details.branch_id)||'';
+    if(fromApp)return String(fromApp).trim();
+  }
+  const stMatch=(stList||[]).find(s=>(s.user_id&&String(s.user_id)===String(p.id))||(p.email&&s.email&&String(s.email).trim().toLowerCase()===String(p.email).trim().toLowerCase()));
+  if(stMatch&&stMatch.branch_id)return String(stMatch.branch_id).trim();
+  return '';
+}
+
+function isRegistrationRequestVisibleInScope(reqBranchId, targetBranchId){
+  const isGM=(me && me.role==='general_manager');
+  const isBM=(me && me.role==='branch_manager');
+  if(isBM){
+    if(!targetBranchId)return false;
+    return String(reqBranchId||'')===targetBranchId;
+  }
+  if(isGM){
+    if(!targetBranchId)return true;
+    return String(reqBranchId||'')===targetBranchId;
+  }
+  return true;
+}
+
 async function vApps(){
-  const [apRaw,pf,dc,br]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents'),pull('branches')]);
+  const [apRaw,pf,dc,br,st]=await Promise.all([pull('teacher_applications'),pull('profiles'),pull('teacher_documents'),pull('branches'),pull('students')]);
   D.br=br||D.br||[];
-  const bid=getActiveBranchId();
-  const bn=id=>((D.br||[]).find(b=>String(b.id)===String(id))||{}).name||'';
-  const ap=(apRaw||[]).filter(a=>{
-    if(!bid)return true;
-    const appBr = a.branch_id || (a.details && a.details.branch_id) || '';
-    if(appBr)return String(appBr)===String(bid);
-    const prof=(pf||[]).find(x=>String(x.id)===String(a.user_id));
-    return Boolean(prof&&String(prof.branch_id||'')===String(bid));
+  D.pf=pf||D.pf||[];
+  D.st=st||D.st||[];
+
+  const isGM=(me && me.role==='general_manager');
+  const isBM=(me && me.role==='branch_manager');
+  const effectiveBid=getEffectiveRegistrationBranchId();
+
+  if(isBM && !effectiveBid){
+    return `<div class="card"><h2>📋 ${T('apps')}</h2><p class="sub" style="color:var(--r);font-weight:700">⚠️ حساب مدير الفرع غير مرتبط بفرع محدد؛ لا يمكن عرض طلبات أي فرع.</p></div>`;
+  }
+
+  const bn=id=>((D.br||[]).find(b=>String(b.id)===String(id))||{}).name||'غير محدد';
+  const reqTypeLabel=r=>{
+    const m={student:'طلب تسجيل طالب',parent:'طلب تسجيل ولي أمر',teacher:'طلب تسجيل معلم'};
+    return m[r]||'طلب تسجيل';
+  };
+
+  // 1) طلبات تسجيل الحسابات الجديدة (طالب / ولي أمر / معلم) التي اختارت فرعاً
+  const pendingRegProfiles=(pf||[]).filter(p=>{
+    const isPendingReg=(p.status==='pending'||p.role==='pending');
+    if(!isPendingReg)return false;
+    const reqRole=String(p.requested_role||'').trim();
+    if(!['student','parent','teacher'].includes(reqRole))return false;
+    const reqBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
+    return isRegistrationRequestVisibleInScope(reqBr, effectiveBid);
   });
-  return `<div class="card"><div class="card-h"><h2>📋 ${T('apps')} <span class="badge n">${ap.length}</span></h2><button type="button" class="s sm np" onclick="openGuestJobApplicationModal('${esc(bid||'')}')">+ تقديم طلب توظيف</button></div>${ap.length?ap.map(a=>{
-    const p=pf.find(x=>String(x.id)===String(a.user_id))||{};
+
+  // 2) طلبات التوظيف / المعلمين المسجلة في teacher_applications ضمن نطاق الفرع
+  const ap=(apRaw||[]).filter(a=>{
+    const prof=(pf||[]).find(x=>String(x.id)===String(a.user_id));
+    const appBr = String(a.branch_id || (a.details && a.details.branch_id) || (prof && prof.branch_id) || '').trim();
+    return isRegistrationRequestVisibleInScope(appBr, effectiveBid);
+  });
+
+  const scopeBadgeText=isBM
+    ? `فرعك فقط: ${esc(bn(effectiveBid))}`
+    : (effectiveBid ? `الفرع المحدد: ${esc(bn(effectiveBid))}` : 'جميع الفروع');
+
+  const regCardsHtml=pendingRegProfiles.map(p=>{
+    const reqRole=String(p.requested_role||'student').trim();
+    const reqBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
+    const canActOnThis=(isGM || (isBM && reqBr && reqBr===effectiveBid));
+    return `<div class="row" style="flex-direction:column;align-items:stretch">
+      <div>
+        <b>${esc(p.full_name||'—')}</b>
+        <span class="badge w">بانتظار الاعتماد</span>
+        <span class="badge i">${esc(reqTypeLabel(reqRole))}</span>
+        <span class="badge gray">📍 ${esc(bn(reqBr))}</span>
+        <div class="sub">📱 ${esc(p.phone||'-')}${p.email?' • ✉️ '+esc(p.email):''}</div>
+      </div>
+      ${canActOnThis?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="sm" onclick="decideBranchRegistration('${esc(p.id)}','${esc(reqRole)}','${esc(reqBr)}','approve')">✅ قبول وتفعيل</button>
+        <button type="button" class="d sm" onclick="decideBranchRegistration('${esc(p.id)}','${esc(reqRole)}','${esc(reqBr)}','reject')">❌ رفض الطلب</button>
+      </div>`:'<div class="sub" style="margin-top:4px">للاطلاع فقط (خارج نطاق فرعك)</div>'}
+    </div>`;
+  }).join('');
+
+  const appCardsHtml=ap.map(a=>{
+    const p=(pf||[]).find(x=>String(x.id)===String(a.user_id))||{};
     const d=a.details||{};
+    const appBr = String(a.branch_id || d.branch_id || p.branch_id || '').trim();
+    const canActOnThis=(isGM || (isBM && appBr && appBr===effectiveBid));
     const displayName = p.full_name || a.guest_name || d.full_name || 'متقدم (زائر)';
     const displayPhone = p.phone || a.guest_phone || d.phone || '-';
-    const displayBr = bn(a.branch_id || d.branch_id || p.branch_id);
+    const displayBr = bn(appBr);
     const isGuestApp = !a.user_id || a.is_guest || d.submitted_as_guest;
     const s=APS[a.status]||APS.submitted;
     const docs=a.user_id ? dc.filter(x=>String(x.user_id)===String(a.user_id)) : [];
@@ -6518,18 +6603,149 @@ async function vApps(){
       <div>
         <b>${esc(displayName)}</b>
         <span class="badge ${s[1]}">${s[0]}</span>
+        <span class="badge n">طلب تسجيل معلم</span>
         ${isGuestApp?'<span class="badge i">زائر / بدون حساب</span>':''}
-        ${displayBr?`<span class="badge gray">📍 ${esc(displayBr)}</span>`:''}
+        ${appBr?`<span class="badge gray">📍 ${esc(displayBr)}</span>`:''}
         <div class="sub">📱 ${esc(displayPhone)}${d.specialty?' • الوظيفة: '+esc(d.specialty):''}${d.qualification?' • المؤهل: '+esc(d.qualification):''}</div>
         ${d.experience?`<div class="sub">💼 الخبرة: ${esc(d.experience)}</div>`:''}
       </div>
       ${docs.length?`<div style="margin:6px 0">${docs.map(x=>`<button class="s sm" onclick="openDoc('${esc(x.file_path)}')">📎 ${esc(x.kind)}</button> `).join('')}</div>`:''}
-      ${a.status!=='approved'?`<div style="margin-top:6px"><button class="sm" onclick="approve('${a.id}')">✅</button> <button class="o sm" onclick="decide('${a.id}','needs_docs')">↩</button> <button class="d sm" onclick="decide('${a.id}','rejected')">❌</button></div>`:''}
-    </div>`}).join(''):'<p class="sub">0</p>'}</div>`;
+      ${canActOnThis&&a.status!=='approved'?`<div style="margin-top:6px"><button class="sm" onclick="approve('${a.id}')">✅</button> <button class="o sm" onclick="decide('${a.id}','needs_docs')">↩</button> <button class="d sm" onclick="decide('${a.id}','rejected')">❌</button></div>`:''}
+    </div>`;
+  }).join('');
+
+  const totalShown=pendingRegProfiles.length+ap.length;
+
+  return `<div class="card">
+    <div class="card-h">
+      <h2>📋 ${T('apps')} <span class="badge n">${totalShown}</span> <span class="badge i">${scopeBadgeText}</span></h2>
+      <button type="button" class="s sm np" onclick="openGuestJobApplicationModal('${esc(effectiveBid||'')}')">+ تقديم طلب توظيف</button>
+    </div>
+    ${pendingRegProfiles.length?`<h3 style="margin:8px 0 6px;font-size:.92rem;color:var(--p)">📝 طلبات التسجيل الجديدة (الطلاب / أولياء الأمور / المعلمون) — (${pendingRegProfiles.length})</h3>${regCardsHtml}`:''}
+    ${ap.length?`<h3 style="margin:12px 0 6px;font-size:.92rem;color:var(--navy)">👨‍🏫 طلبات المعلمين والتوظيف — (${ap.length})</h3>${appCardsHtml}`:''}
+    ${!totalShown?'<p class="sub">لا توجد طلبات تسجيل في النطاق المحدد.</p>':''}
+  </div>`;
 }
+
+async function decideBranchRegistration(uid, reqRole, reqBr, action){
+  if(!needNet())return;
+  const isGM=(me && me.role==='general_manager');
+  const isBM=(me && me.role==='branch_manager');
+  const effectiveBid=getEffectiveRegistrationBranchId();
+  if(!isGM && !isBM)return notifyOp(T('no_perm'),'err');
+  if(isBM && (!effectiveBid || !reqBr || String(reqBr)!==effectiveBid)){
+    return notifyOp('⚠️ لا يمكنك مراجعة أو تعديل طلبات تسجيل خارج فرعك','err');
+  }
+  const allowedRole=['student','parent','teacher'].includes(reqRole)?reqRole:'student';
+  const targetBr=reqBr||effectiveBid||null;
+
+  if(action==='approve'){
+    let rpcErr=null;
+    try{
+      const rRpc=await sb.rpc('set_user_role',{uid:uid,new_role:allowedRole,new_status:'active',new_branch:targetBr,new_section:null});
+      rpcErr=rRpc.error||null;
+    }catch(e){rpcErr=e;}
+    const profPatch={role:allowedRole,status:'active',branch_id:targetBr,requested_role:allowedRole};
+    const {error:pErr}=await sb.from('profiles').update(profPatch).eq('id',uid);
+    if(rpcErr&&pErr){
+      return notifyOp('⚠️ تعذر اعتماد الطلب: '+(pErr.message||rpcErr.message||rpcErr),'err');
+    }
+    if(allowedRole==='student'&&targetBr){
+      const profObj=(D.pf||[]).find(x=>String(x.id)===String(uid))||{};
+      const stList=D.st||(LS('t_students')||[]);
+      const existingSt=stList.find(s=>String(s.user_id||'')===String(uid)||String(s.id)===String(uid));
+      const stRow=Object.assign({
+        id:uid,
+        user_id:uid,
+        branch_id:targetBr,
+        name:profObj.full_name||'طالب جديد',
+        phone:profObj.phone||null,
+        email:profObj.email||null,
+        gender:'female',
+        resident_type:'new',
+        arabic_level:'beginner',
+        study_status:'active'
+      },existingSt||{},{user_id:uid,branch_id:targetBr});
+      try{await sb.from('students').upsert(stRow);}catch(e){}
+      const idxS=stList.findIndex(s=>String(s.id)===String(stRow.id));
+      if(idxS<0)stList.push(stRow);else stList[idxS]=stRow;
+      setLS('t_students',stList);
+      D.st=stList;
+    }
+    if(allowedRole==='teacher'){
+      const profObj=(D.pf||[]).find(x=>String(x.id)===String(uid))||{};
+      try{
+        await sb.from('teacher_applications').upsert({
+          id:uid,
+          user_id:uid,
+          full_name:profObj.full_name||'',
+          phone:profObj.phone||'',
+          email:profObj.email||'',
+          branch_id:targetBr,
+          status:'approved'
+        });
+      }catch(e){}
+    }
+    if(D.pf){
+      const idxP=D.pf.findIndex(x=>String(x.id)===String(uid));
+      if(idxP>=0)D.pf[idxP]=Object.assign({},D.pf[idxP],profPatch);
+    }
+    notifyOp('✅ تم قبول وتفعيل طلب التسجيل بنجاح ✓','ok');
+    return go('apps');
+  }
+
+  if(action==='reject'){
+    const note=prompt('سبب الرفض (اختياري):');
+    if(note===null)return;
+    const profPatch={role:'pending',status:'rejected',branch_id:targetBr};
+    const {error:pErr}=await sb.from('profiles').update(profPatch).eq('id',uid);
+    if(pErr){
+      return notifyOp('⚠️ تعذر رفض الطلب: '+(pErr.message||pErr),'err');
+    }
+    if(allowedRole==='teacher'){
+      try{await sb.from('teacher_applications').update({status:'rejected',admin_note:note}).eq('user_id',uid);}catch(e){}
+    }
+    if(D.pf){
+      const idxP=D.pf.findIndex(x=>String(x.id)===String(uid));
+      if(idxP>=0)D.pf[idxP]=Object.assign({},D.pf[idxP],profPatch);
+    }
+    notifyOp('🗑️ تم رفض طلب التسجيل ✓','del');
+    return go('apps');
+  }
+}
+
 async function openDoc(p){if(!needNet())return;const {data}=await sb.storage.from('documents').createSignedUrl(p,300);if(data)window.open(data.signedUrl,'_blank')}
-async function approve(id){if(!needNet())return;const br=await pull('branches'),{error}=await sb.rpc('approve_teacher',{app_id:id,branch:getActiveBranchId()||me.branch_id||(br[0]&&br[0].id)});if(error)return alert(error.message);go('apps')}
-async function decide(id,status){if(!needNet())return;const note=prompt('Note:');if(note===null)return;await sb.from('teacher_applications').update({status,admin_note:note}).eq('id',id);go('apps')}
+async function approve(id){
+  if(!needNet())return;
+  const appRec=(LS('t_teacher_applications')||[]).find(a=>String(a.id)===String(id))||{};
+  const profRec=(D.pf||[]).find(p=>String(p.id)===String(appRec.user_id))||{};
+  const reqBr=String(appRec.branch_id||(appRec.details&&appRec.details.branch_id)||profRec.branch_id||'').trim();
+  const isBM=(me && me.role==='branch_manager');
+  const effectiveBid=getEffectiveRegistrationBranchId();
+  if(isBM && (!effectiveBid || !reqBr || String(reqBr)!==effectiveBid)){
+    return notifyOp('⚠️ لا يمكنك اعتماد طلب تسجيل خارج فرعك','err');
+  }
+  const targetBr=reqBr||effectiveBid||me.branch_id;
+  if(!targetBr)return notifyOp('⚠️ الفرع غير محدد للطلب','err');
+  const {error}=await sb.rpc('approve_teacher',{app_id:id,branch:targetBr});
+  if(error)return alert(error.message);
+  go('apps');
+}
+async function decide(id,status){
+  if(!needNet())return;
+  const appRec=(LS('t_teacher_applications')||[]).find(a=>String(a.id)===String(id))||{};
+  const profRec=(D.pf||[]).find(p=>String(p.id)===String(appRec.user_id))||{};
+  const reqBr=String(appRec.branch_id||(appRec.details&&appRec.details.branch_id)||profRec.branch_id||'').trim();
+  const isBM=(me && me.role==='branch_manager');
+  const effectiveBid=getEffectiveRegistrationBranchId();
+  if(isBM && (!effectiveBid || !reqBr || String(reqBr)!==effectiveBid)){
+    return notifyOp('⚠️ لا يمكنك تعديل طلب تسجيل خارج فرعك','err');
+  }
+  const note=prompt('Note:');
+  if(note===null)return;
+  await sb.from('teacher_applications').update({status,admin_note:note}).eq('id',id);
+  go('apps');
+}
 
 /* ---------- تقديم طلب توظيف للزوار وغير المسجلين دون حساب مسبق ---------- */
 function openGuestJobApplicationModal(prefillBranchId){
