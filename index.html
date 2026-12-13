@@ -2343,8 +2343,31 @@ function handleGlobalRefresh(){
 const FINANCE_ONLY_SCREENS=['finance','email_alerts','me'];
 const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','users','branches'];
 
+const PENDING_ALLOWED_SCREENS=['join','me'];
+function resolveAttendanceBranchId(preferredBranchId, classId, studentOrTeacherId){
+  const activeBid=String(getActiveBranchId()||'').trim();
+  if(activeBid)return activeBid;
+  if(preferredBranchId&&String(preferredBranchId).trim())return String(preferredBranchId).trim();
+  if(classId){
+    const cls=(D.cl||[]).find(c=>String(c.id)===String(classId));
+    if(cls&&cls.branch_id)return String(cls.branch_id).trim();
+  }
+  if(studentOrTeacherId){
+    const st=(D.st||[]).find(s=>String(s.id)===String(studentOrTeacherId));
+    if(st&&st.branch_id)return String(st.branch_id).trim();
+    const pf=(D.pf||[]).find(p=>String(p.id)===String(studentOrTeacherId));
+    if(pf&&pf.branch_id)return String(pf.branch_id).trim();
+  }
+  if(me&&me.branch_id)return String(me.branch_id).trim();
+  const firstBr=(D.br&&D.br[0]&&D.br[0].id)||((LS('t_branches')||[])[0]&&LS('t_branches')[0].id)||null;
+  return firstBr?String(firstBr).trim():null;
+}
+
 async function go(s, skipHistory){
   if(!me)return;
+  if((me.role==='pending'||me.status==='pending')&&!PENDING_ALLOWED_SCREENS.includes(s)){
+    return notifyOp('⚠️ حسابك بانتظار اعتماد الإدارة ولا يمكنك فتح الصفحات الداخلية قبل التفعيل','err');
+  }
   if(s==='homepage_admin'&&me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
   if(me.role==='finance_manager'&&!FINANCE_ONLY_SCREENS.includes(s)){
     return notifyOp('⚠️ صلاحيات مدير المالية مقتصرة على الشؤون المالية والإيصالات في جميع الفروع والمراحل','err');
@@ -3323,18 +3346,19 @@ function getScopedClasses(){
 function getScopedTeachers(){
   const list=D.pf||[];
   const bid=getActiveBranchId();
-  if(!me||!bid)return list;
+  if(!me)return [];
+  if(!bid){
+    return me.role==='general_manager'?list:[];
+  }
   const brClassIds=new Set((D.cl||[]).filter(c=>String(c.branch_id)===String(bid)).map(c=>String(c.id)));
   const brStudentUserIds=new Set((D.st||[]).filter(s=>String(s.branch_id)===String(bid)||(s.class_id&&brClassIds.has(String(s.class_id)))).map(s=>String(s.user_id||'')).filter(Boolean));
   const brTeacherIdsFromSub=new Set((D.sub||[]).filter(x=>x.class_id&&brClassIds.has(String(x.class_id))&&x.teacher_id).map(x=>String(x.teacher_id)));
   const brTeacherIdsFromSched=new Set((D.sc||[]).filter(r=>(r.branch_id&&String(r.branch_id)===String(bid))||(r.class_id&&brClassIds.has(String(r.class_id)))).map(r=>String(r.teacher_id||'')).filter(Boolean));
 
   return list.filter(p=>{
-    if(p.branch_id&&String(p.branch_id)===String(bid))return true;
-    if(!p.branch_id){
-      if(p.role==='student'&&brStudentUserIds.has(String(p.id)))return true;
-      if((p.role==='teacher'||p.requested_role==='teacher')&&(brTeacherIdsFromSub.has(String(p.id))||brTeacherIdsFromSched.has(String(p.id))))return true;
-    }
+    if(p.branch_id)return String(p.branch_id)===String(bid);
+    if(p.role==='student'&&brStudentUserIds.has(String(p.id)))return true;
+    if((p.role==='teacher'||p.requested_role==='teacher')&&(brTeacherIdsFromSub.has(String(p.id))||brTeacherIdsFromSched.has(String(p.id))))return true;
     return false;
   });
 }
@@ -4075,7 +4099,9 @@ function drawProfAtt(){
 async function setProfAtt(tid,status){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>!x.class_id&&x.session_date===selDate&&x.student_id===tid);
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('pa|'+selDate+'|'+tid),branch_id:getActiveBranchId()||null,class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
+  const resolvedBr=resolveAttendanceBranchId(ex&&ex.branch_id,null,tid);
+  if(!resolvedBr)return notifyOp('⚠️ تعذر تحديد الفرع لتسجيل الحضور — يرجى التأكد من وجود فرع مسجل','err');
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('pa|'+selDate+'|'+tid),branch_id:resolvedBr,class_id:null,student_id:tid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   const prof=(D.pf||[]).find(p=>p.id===tid)||{};
@@ -5274,7 +5300,9 @@ async function setAtt(sid,status,silent){
   if(!WT.includes(me.role))return notifyOp(T('no_perm'),'err');
   const ex=D.att.find(x=>x.class_id===selClass&&x.session_date===selDate&&x.student_id===sid);
   const stObj=(D.st||[]).find(s=>s.id===sid)||{};
-  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('a|'+selClass+'|'+selDate+'|'+sid),branch_id:stObj.branch_id||getActiveBranchId()||null,class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
+  const resolvedBr=resolveAttendanceBranchId((ex&&ex.branch_id)||stObj.branch_id,selClass,sid);
+  if(!resolvedBr)return notifyOp('⚠️ تعذر تحديد الفرع لتسجيل الحضور — يرجى التأكد من وجود فرع مسجل','err');
+  const row=Object.assign({},ex,{id:(ex&&ex.id)||detId('a|'+selClass+'|'+selDate+'|'+sid),branch_id:resolvedBr,class_id:selClass,student_id:sid,session_date:selDate,status,recorded_by:me.id});
   if(!ex)D.att.push(row);else ex.status=status;
   await save('attendance',row);
   if(!silent){
@@ -6942,7 +6970,8 @@ function editUser(id){
   async v=>{
     if(!needNet())return;
     const chosenStatus=v.status||'active';
-    const chosenBranch=v.branch||p.branch_id||null;
+    const isGmViewingSpecificBranch=(me.role==='general_manager'&&Boolean(getActiveBranchId()));
+    const chosenBranch=v.branch||(isGmViewingSpecificBranch?p.branch_id:(p.branch_id||null));
     const secVal=(v.role==='education_manager')?(v.section||null):null;
     let rpcErr=null;
     try{
