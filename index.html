@@ -11222,6 +11222,7 @@ async function subF(){
   closeF();await FC(v);
 }
 
+let navHistory=[];
 function pushNavHistory(s){
   if(!s)return;
   if(!navHistory.length||navHistory[navHistory.length-1]!==s){
