@@ -1464,6 +1464,7 @@ function buildOfficialScheduleTableHtml(data, opts){
   const interactive=Boolean(opts.interactive);
   const canEdit=interactive && W.includes(me.role);
   const rowsDb=interactive ? officialSched() : [];
+  const hasImportedRows=rowsDb.length>0;
   const groups=(data.groups && data.groups.length)
     ? data.groups
     : [{label:T('col_class'),cols:data.cols,srcCols:data.cols.map((_,idx)=>idx)}];
@@ -1503,29 +1504,29 @@ function buildOfficialScheduleTableHtml(data, opts){
     const cellsHtml=flatPairs.map(pair=>{
       const tplCell=(r.cells && r.cells[pair.srcIdx]) || ['',''];
       const dbRec=interactive ? getDb(pair,slot) : null;
-      const dbSubj=(dbRec && String(dbRec.subject_name||'').trim()) || '';
-      const dbProf=(dbRec && String(schedTeacher(dbRec)||'').trim()) || '';
-      const tplSubj=String(tplCell[0]||'').trim();
-      const tplProf=String(tplCell[1]||'').trim();
+      const subjVal=dbRec ? dbRec.subject_name : tplCell[0];
+      const profVal=dbRec ? schedTeacher(dbRec) : tplCell[1];
 
-      const subjVal=dbSubj || tplSubj;
-      const profVal=dbProf || tplProf;
+      const cleanSubj=String(subjVal||'').trim();
+      const cleanProf=String(profVal||'').trim();
+      const hasSubj=Boolean(cleanSubj && cleanSubj!=='—' && cleanSubj!=='-');
+      const hasProf=Boolean(cleanProf && cleanProf!=='—' && cleanProf!=='-');
 
-      const hasSubj=Boolean(subjVal && subjVal!=='—' && subjVal!=='-');
-      const hasProf=Boolean(profVal && profVal!=='—' && profVal!=='-');
+      if(hasImportedRows && !dbRec && !hasSubj){
+        return `<td>${canEdit?`<button type="button" class="o sm np" onclick="addSchedCell(${pair.srcIdx},'${slot}','${esc(pair.flatKey)}')">➕</button>`:''}</td>`;
+      }
 
-      // إذا لا يوجد مدرس في الخانة، نخفيها (تبقى فارغة بدون + أو —)
-      if(!hasSubj || !hasProf){
-        return `<td></td>`;
+      if(!hasSubj && !hasProf){
+        return `<td>${canEdit&&hasImportedRows?`<button type="button" class="o sm np" onclick="addSchedCell(${pair.srcIdx},'${slot}','${esc(pair.flatKey)}')">➕</button>`:''}</td>`;
       }
 
       const editBtns=(canEdit && dbRec && canEditSchedRow(dbRec))
-        ? `<div class="np" style="margin-top:4px;white-space:nowrap"><button class="o sm" onclick="editSched('${dbRec.id}')">✏️</button> <button class="d sm" onclick="delSched('${dbRec.id}')">🗑️</button></div>`
+        ? `<div class="np" style="margin-top:4px;white-space:nowrap"><button type="button" class="o sm" onclick="editSched('${dbRec.id}')">✏️</button> <button type="button" class="d sm" onclick="delSched('${dbRec.id}')">🗑️</button></div>`
         : '';
 
-      return `<td${isMineName(profVal)?' style="background:#fef3c7;outline:2px solid #d97706"':''}>
-        <div class="cell-subj">${esc(tAcademic(subjVal))}</div>
-        <div class="cell-prof">${esc(profVal)}</div>
+      return `<td${isMineName(cleanProf)?' style="background:#fef3c7;outline:2px solid #d97706"':''}>
+        ${hasSubj?`<div class="cell-subj">${esc(tAcademic(cleanSubj))}</div>`:''}
+        ${hasProf?`<div class="cell-prof">${esc(cleanProf)}</div>`:''}
         ${editBtns}
       </td>`;
     }).join('');
@@ -1539,6 +1540,18 @@ function buildOfficialScheduleTableHtml(data, opts){
   return `<div class="tw"><table>${thead}<tbody>${tbody}</tbody></table></div>
   <div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
 }
+function officialSched(){
+  const bid=getActiveBranchId()||'';
+  return (D.sc||[]).filter(r=>{
+    if(!r || r.source!=='official')return false;
+    if(r.dept && r.dept!==schedDept)return false;
+    if(bid){
+      return String(r.branch_id||'')===String(bid);
+    }
+    return !r.branch_id;
+  });
+}
+
 function schedGridHtml(data){
   return buildOfficialScheduleTableHtml(data,{interactive:true});
 }
@@ -11012,7 +11025,18 @@ function getDocSignatureSettings(){
 function getTemplateScheduleForActiveBranch(dept){
   const base=MASTER_SCHED[dept]||MASTER_SCHED.men;
   const cols=base.cols.slice();
-  return Object.assign({},base,{cols});
+  if(isCurrentBranchFasia()){
+    return Object.assign({},base,{cols});
+  }
+  return Object.assign({},base,{
+    cols,
+    rows:base.rows.map(r=>{
+      if(r.isBreak)return r;
+      return Object.assign({},r,{
+        cells:r.cells.map(c=>[c[0],''])
+      });
+    })
+  });
 }
 
 async function go(s, skipHistory){
