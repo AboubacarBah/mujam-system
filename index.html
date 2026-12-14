@@ -11092,7 +11092,7 @@ function addSchedCell(i,slot){
 
 function badge(){const e=$('#bd');if(e)e.textContent=(navigator.onLine?'🟢 '+T('online'):'🔴 '+T('offline'))+(outbox.length?' • ⏳ '+outbox.length:'')}
 
-async async function boot(){
+async function boot(){
   document.documentElement.lang = LANG;
   document.documentElement.dir = (LANG === 'ar' ? 'rtl' : 'ltr');
   const fb = document.getElementById('bootFallbackCard');
