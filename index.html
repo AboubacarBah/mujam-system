@@ -6946,13 +6946,17 @@ async function refreshMe(){if(needNet())boot()}
 
 /* ---------- الصلاحيات والحسابات ---------- */
 async function vUsers(){
-  const [pf,br,st]=await Promise.all([pull('profiles'),pull('branches'),pull('students')]);D.pf=pf;D.br=br;D.st=st;
+  const [pf,br,st,apRaw]=await Promise.all([pull('profiles'),pull('branches'),pull('students'),pull('teacher_applications')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'غير محدد الفرع';
   const bid=getActiveBranchId();
   const isGM=(me.role==='general_manager');
+  const resolvePfBr=p=>{
+    const rawBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
+    return getRegistrationRequestEffectiveBranch(rawBr, bid);
+  };
   const scopedPf=(isGM && !bid)
     ? pf
-    : pf.filter(p=>bid && String(p.branch_id||'')===String(bid));
+    : pf.filter(p=>bid && String(resolvePfBr(p)||'')===String(bid));
   const titleSuffix=bid?` — ${esc(bn(bid))}`:(isGM?' — كل الفروع':'');
   const roleDisplay=p=>{
     const cur=roleLabel(p.role||'pending');
