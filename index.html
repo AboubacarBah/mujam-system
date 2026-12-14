@@ -6531,15 +6531,46 @@ function getEffectiveRegistrationBranchId(){
 
 function resolveRegistrationBranchIdForProfile(p, apList, stList){
   if(!p)return '';
-  if(p.branch_id)return String(p.branch_id).trim();
-  const appMatch=(apList||[]).find(a=>String(a.user_id||'')===String(p.id||''));
+  const normBranch=val=>{
+    const raw=String(val||'').trim();
+    if(!raw)return '';
+    const brList=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
+    const byId=brList.find(b=>String(b.id||'').trim()===raw);
+    if(byId)return String(byId.id).trim();
+    const byName=brList.find(b=>String(b.name||'').trim()===raw);
+    if(byName)return String(byName.id).trim();
+    return raw;
+  };
+  if(p.branch_id){
+    const b1=normBranch(p.branch_id);
+    if(b1)return b1;
+  }
+  if(p.raw_user_meta_data&&p.raw_user_meta_data.branch_id){
+    const bMeta=normBranch(p.raw_user_meta_data.branch_id);
+    if(bMeta)return bMeta;
+  }
+  const appMatch=(apList||[]).find(a=>String(a.user_id||'')===String(p.id||'')||(p.email&&a.email&&String(a.email||'').trim().toLowerCase()===String(p.email).trim().toLowerCase()));
   if(appMatch){
     const fromApp=appMatch.branch_id||(appMatch.details&&appMatch.details.branch_id)||'';
-    if(fromApp)return String(fromApp).trim();
+    const b2=normBranch(fromApp);
+    if(b2)return b2;
   }
   const stMatch=(stList||[]).find(s=>(s.user_id&&String(s.user_id)===String(p.id))||(p.email&&s.email&&String(s.email).trim().toLowerCase()===String(p.email).trim().toLowerCase()));
-  if(stMatch&&stMatch.branch_id)return String(stMatch.branch_id).trim();
+  if(stMatch&&stMatch.branch_id){
+    const b3=normBranch(stMatch.branch_id);
+    if(b3)return b3;
+  }
   return '';
+}
+
+function getRegistrationRequestEffectiveBranch(reqBr, fallbackBr){
+  const cleanReq=String(reqBr||'').trim();
+  if(cleanReq)return cleanReq;
+  const isBM=(me && me.role==='branch_manager');
+  if(isBM){
+    return String((me&&me.branch_id)||getActiveBranchId()||'').trim();
+  }
+  return String(fallbackBr||'').trim();
 }
 
 function isRegistrationRequestVisibleInScope(reqBranchId, targetBranchId){
@@ -6576,21 +6607,23 @@ async function vApps(){
     return m[r]||'طلب تسجيل';
   };
 
-  // 1) طلبات تسجيل الحسابات الجديدة (طالب / ولي أمر / معلم) التي اختارت فرعاً
+  // 1) طلبات تسجيل الحسابات الجديدة (طالب / ولي أمر / معلم) الموجهة للفرع
   const pendingRegProfiles=(pf||[]).filter(p=>{
     const isPendingReg=(p.status==='pending'||p.role==='pending');
     if(!isPendingReg)return false;
     const reqRole=String(p.requested_role||'').trim();
     if(!['student','parent','teacher'].includes(reqRole))return false;
-    const reqBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
-    return isRegistrationRequestVisibleInScope(reqBr, effectiveBid);
+    const rawReqBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
+    const effReqBr=getRegistrationRequestEffectiveBranch(rawReqBr, effectiveBid);
+    return isRegistrationRequestVisibleInScope(effReqBr, effectiveBid);
   });
 
   // 2) طلبات التوظيف / المعلمين المسجلة في teacher_applications ضمن نطاق الفرع
   const ap=(apRaw||[]).filter(a=>{
     const prof=(pf||[]).find(x=>String(x.id)===String(a.user_id));
-    const appBr = String(a.branch_id || (a.details && a.details.branch_id) || (prof && prof.branch_id) || '').trim();
-    return isRegistrationRequestVisibleInScope(appBr, effectiveBid);
+    const rawAppBr = String(a.branch_id || (a.details && a.details.branch_id) || (prof && prof.branch_id) || '').trim();
+    const effAppBr = getRegistrationRequestEffectiveBranch(rawAppBr, effectiveBid);
+    return isRegistrationRequestVisibleInScope(effAppBr, effectiveBid);
   });
 
   const scopeBadgeText=isBM
@@ -6599,7 +6632,8 @@ async function vApps(){
 
   const regCardsHtml=pendingRegProfiles.map(p=>{
     const reqRole=String(p.requested_role||'student').trim();
-    const reqBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
+    const rawReqBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
+    const reqBr=getRegistrationRequestEffectiveBranch(rawReqBr, effectiveBid);
     const canActOnThis=(isGM || (isBM && reqBr && reqBr===effectiveBid));
     return `<div class="row" style="flex-direction:column;align-items:stretch">
       <div>
