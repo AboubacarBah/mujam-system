@@ -1264,1658 +1264,179 @@ function copyRegLink(){
 
 const MASTER_SCHED={
   men:{
-    title:'جدول الحصص للسنة الدراسية 2026 / 2027م • قسم الرجال',
-    cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية<br>فصل أ','الشعبة الثانية<br>فصل ب','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
+    title:'جدول الحصص المعتمد من إدارة التعليم بالمجمع - أقسام الرجال (فاسيا)',
+    groups:[
+      {label:'الشعبة الأولى والثانية',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[0,2]},
+      {label:'الشعبة الثالثة',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[4,5]},
+      {label:'الإعدادية',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[6,7]}
+    ],
+    cols:['الشعبة الأولى والثانية — الفترة الأولى','الشعبة الأولى والثانية — الفترة الثانية','الشعبة الثالثة — الفترة الأولى','الشعبة الثالثة — الفترة الثانية','الإعدادية — الفترة الأولى','الإعدادية — الفترة الثانية'],
     rows:[
-      {time:'8h00<br>9h00',cells:[['القرآن الكريم / التوحيد','أ. تيجان جالو'],['المحادثة','أ. محمد موسى جالو'],['المحادثة','أ. الحسن جالو'],['المحادثة','أ. أبوبكر صو'],['القراءة والحساب / قواعد الإملاء','أ. حامد باه'],['النحو والصرف','أ. محمد إبراهيم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ. عبد العزيز باه'],['القرآن والتجويد والتفسير','أ. سليمان باري']]},
-      {time:'9h00<br>10h00',cells:[['المحادثة','أ. الحسن جالو'],['الخط والحساب','أ. محمد ملل جالو'],['القرآن الكريم','أ. تيجان جالو'],['القرآن الكريم والتجويد','أ. أبوبكر باه'],['المحادثة والخط','أ. محمد موسى باري'],['التوحيد والفقه / الحديث والسيرة','أ. أبوبكر صو'],['النحو والصرف','أ. حامد باه'],['النصوص والمطالعة / الإملاء والإنشاء','أ. عبد العزيز باه']]},
-      {time:'10h00<br>11h00',cells:[['الخط والحساب','أ. حامد باه'],['القرآن الكريم / التوحيد','أ. تيجان جالو'],['القراءة','أ. محمد إبراهيم'],['القراءة','أ. محمد ملل جالو'],['نحو صرف','أ. عبد العزيز باه'],['القرآن والتجويد / التفسير','أ. سليمان باري'],['التوحيد والفقه / الحديث والسيرة','أ. محمد سالم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ. محمد بوي صو']]},
-      {time:'11h00<br>11h30',isBreak:true,label:'الاسـتـراحـة'},
-      {time:'11h30<br>12h30',cells:[['القراءة','أ. إبراهيم جالو'],['الحديث / الفقه','أ. محمد موسى باري'],['الحديث','أ. محمد سالم جالو'],['الخط والحساب','أ. أبوبكر صو'],['القرآن والتجويد / الفقه','أ. محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ. محمد بوي صو'],['القرآن والتجويد / التفسير','أبوبكر باه'],['النحو والصرف','أ. إبراهيم جالو']]},
-      {time:'12h30<br>13h30',cells:[['الحديث / الفقه','أ. محمد موسى باري'],['القراءة','أ. إبراهيم جالو'],['الخط والحساب','أ. محمد ملل جالو'],['الحديث','أبوبكر باه'],['الحديث / التوحيد','أ. محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ. محمد إبراهيم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ. محمد بوي صو'],['التوحيد والفقه والحديث والتفسير','أ. أبوبكر صو']]}
+      {time:'8h00 - 9h00',note:'الحصة الأولى',cells:[['القراءة','أ. إبراهيم جالو'],['القراءة','أ. محمد ملل جالو'],['القراءة والحساب / قواعد الإملاء','أ. حامد باه'],['المحادثة والخط','أ. محمد موسى باري'],['النحو والصرف','أ. محمد إبراهيم جالو'],['قواعد الإملاء','أ. عبد العزيز باه']]},
+      {time:'9h00 - 10h00',note:'الحصة الثانية',cells:[['الخط والحساب','أ. محمد ملل جالو'],['الخط والحساب','أ. حامد باه'],['المحادثة والخط','أ. محمد موسى باري'],['القراءة والحساب','أ. محمد إبراهيم'],['التوحيد والفقه','أ. أبوبكر صو'],['الحديث والسيرة','أ. محمد سالم جالو']]},
+      {time:'10h00 - 11h00',note:'الحصة الثالثة',cells:[['المحادثة','أ. الحسن جالو'],['المحادثة','أ. أبوبكر صو'],['النحو والصرف','أ. عبد العزيز باه'],['القراءة والحساب','أ. حامد باه'],['القرآن والتجويد','أ. سليمان باري'],['المطالعة والإنشاء','أ. عبد العزيز باه']]},
+      {time:'11h00 - 11h30',isBreak:true,label:'الاسـتـراحـة'},
+      {time:'11h30 - 12h30',note:'الحصة الرابعة',cells:[['القرآن الكريم','أ. تيجان جالو'],['القرآن والتجويد','أبوبكر باه'],['الحديث','أ. محمد سالم جالو'],['التوحيد والفقه','أ. محمد ملل جالو'],['التاريخ والجغرافيا','أ. محمد بوي صو'],['التفسير','أبوبكر باه']]},
+      {time:'12h30 - 13h30',note:'الحصة الخامسة',cells:[['الحديث','أبوبكر باه'],['والفقه','أ. محمد موسى باري'],['الإملاء والخط','أ. محمد إبراهيم جالو'],['التوحيد والفقه','أ. أبوبكر صو'],['التربية الوطنية والفرنسية','أ. محمد بوي صو'],['—','—']]}
     ]
   },
   women:{
-    title:'جدول الحصص للسنة الدراسية 2026 / 2027م • قسم النسوة',
-    cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
+    title:'جدول الحصص المعتمد من إدارة التعليم بالمجمع - أقسام النسوة',
+    groups:[
+      {label:'الشعبة الأولى والثانية',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[0,1]},
+      {label:'الشعبة الثالثة',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[2,3]},
+      {label:'الإعدادية',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[4,5]}
+    ],
+    cols:['الشعبة الأولى والثانية — الفترة الأولى','الشعبة الأولى والثانية — الفترة الثانية','الشعبة الثالثة — الفترة الأولى','الشعبة الثالثة — الفترة الثانية','الإعدادية — الفترة الأولى','الإعدادية — الفترة الثانية'],
     rows:[
-      {time:'14h00<br>15h00',cells:[['القرآن والحديث / التوحيد والفقه','أ/ الحسن جالو'],['المحادثة','أ/ محمد عالم جالو'],['المحادثة','أ/ محمد ملل جالو'],['القراءة','أ/ محمد إبراهيم'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ عبد الرحمن جالو'],['النصوص والمطالعة','أ/ محمد نومو باه'],['التوحيد والفقه','أ/ سليمان باري']]},
-      {time:'15h00<br>16h00',cells:[['المحادثة','أ/ محمد ملل جالو'],['القراءة','أ/ محمد ملل جالو'],['القرآن والحديث','أ/ الحسن جالو'],['الخط والمحادثة','أ/ إبراهيم جالو'],['النصوص والمطالعة / التوحيد والفقه','أ/ موسى باري'],['النحو والصرف','أ/ محمد إبراهيم جالو'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو']]},
-      {time:'16h00<br>17h00',cells:[['الخط والحساب','أ/ إبراهيم جالو'],['القرآن والحديث','أ/ مريم باري'],['القراءة','أ/ محمد عالم جالو'],['النحو والصرف','أ/ محمد بوي جالو'],['القرآن والتجويد والتفسير / الحديث والسيرة','أ/ سليمان باري'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو'],['النحو والصرف','أ/ محمد بوي صو']]},
-      {time:'17h00<br>17h15',isBreak:true,label:'الاسـتـراحـة'},
-      {time:'17h15<br>18h00',cells:[['القراءة','أ/ محمد عالم جالو'],['الخط والحساب','أ/ موسى باري'],['القراءة','أ/ محمد ملل جالو'],['القرآن والحديث','أ/ مريم باري'],['النحو والصرف / قواعد الإملاء','أ/ إبراهيم جالو'],['التوحيد والفقه','أ/ محمد إبراهيم جالو'],['القرآن والتجويد والفقه','أ/ سليمان باري']]}
+      {time:'14h00 - 15h00',note:'الحصة الأولى',cells:[['الخط والحساب','أ/ إبراهيم جالو'],['الخط والحساب','أ/ موسى باري'],['المحادثة والخط','أ/ إبراهيم جالو'],['المحادثة والخط','أ/ محمد ملل جالو'],['النحو والصرف','أ/ محمد إبراهيم جالو'],['قواعد الإملاء','أ/ عبد العزيز باه']]},
+      {time:'15h00 - 16h00',note:'الحصة الثانية',cells:[['المحادثة','أ/ محمد عالم جالو'],['المحادثة','أ/ محمد ملل جالو'],['القراءة والحساب','أ/ محمد إبراهيم'],['القراءة وقواعد الإملاء','أ/ محمد بوي جالو'],['المطالعة والإنشاء','أ/ محمد نومو باه'],['التوحيد والفقه','أ/ سليمان باري']]},
+      {time:'16h00 - 16h45',note:'الحصة الثالثة',cells:[['القراءة','أ/ محمد عالم جالو'],['القراءة','أ/ محمد ملل جالو'],['النحو والصرف','أ/ محمد بوي جالو'],['النحو والصرف','أ/ محمد إبراهيم جالو'],['التاريخ والجغرافيا','أ/ عبد الرحمن جالو'],['التربية الوطنية والفرنسية','أ/ عبد الرحمن جالو']]},
+      {time:'16h45 - 17h15',isBreak:true,label:'الاسـتـراحـة'},
+      {time:'17h15 - 18h00',note:'الحصة الرابعة',cells:[['القرآن والحديث','أ/ الحسن جالو'],['التوحيد والفقه','أ/ سليمان باري'],['القرآن والحديث','أ/ مريم باري'],['التوحيد والفقه','أ/ محمد إبراهيم جالو'],['القرآن والتجويد','أ/ سليمان باري'],['الحديث والسيرة','أ/ الحسن جالو']]}
     ]
   }
 };
 
-function getTemplateScheduleForActiveBranch(dept){
-  const base=MASTER_SCHED[dept]||MASTER_SCHED.men;
-  const cols=base.cols.slice();
-  if(isCurrentBranchFasia()){
-    return Object.assign({},base,{cols});
-  }
-  return Object.assign({},base,{
-    cols,
-    rows:base.rows.map(r=>{
-      if(r.isBreak)return r;
-      return Object.assign({},r,{
-        cells:r.cells.map(c=>[c[0],''])
-      });
-    })
-  });
-}
-
-const MASTER_CURR={
-  'الشعبة الأولى':{
-    'القرآن الكريم تلاوة وحفظا والتجويد':{
-      'نوفمبر':['سورة الفاتحة','سورة الناس','سورة الفلق','التجويد: تطبيق عملي'],
-      'ديسمبر':['سورة الإخلاص','سورة المسد','سورة النصر','التجويد: تطبيق عملي'],
-      'يناير':['سورة الكافرون','سورة الكوثر','سورة الماعون','التجويد: تطبيق عملي'],
-      'فبراير':['سورة قريش','سورة الفيل','التجويد: تطبيق عملي','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الهمزة','سورة العصر','سورة التكاثر','التجويد: تطبيق عملي'],
-      'أبريل':['سورة القارعة','سورة العاديات','سورة الزلزلة','التجويد: تطبيق عملي'],
-      'مايو':['سورة البينة','سورة القدر','التجويد: تطبيق عملي'],
-      'يونيو':['سورة العلق','سورة التين','سورة الشرح','التجويد: تطبيق عملي'],
-      'يوليو':['مراجعة وامتحانات']
-    },
-    'الحديث الشريف':{
-      'نوفمبر':['حديث النظافة','حديث تحسين الوضوء','تنبيه: كل حديث حصتان'],
-      'ديسمبر':['حديث الصلاة','حديث بر الوالدين'],
-      'يناير':['حديث حسن الخلق','حديث حب الرسول ﷺ'],
-      'فبراير':['حديث: إتقان العمل','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['حديث حسن إسلام المرء','حديث: المسلم من سلم المسلمون'],
-      'أبريل':['حديث: لا يؤمن أحدكم','حديث: المؤمن من أمنه الناس'],
-      'مايو':['حديث: خيركم من تعلم القرآن','حديث: طلب العلم فريضة'],
-      'يونيو':['حديث: من يرد الله به خيراً','مراجعة'],
-      'يوليو':['مراجعة وامتحانات']
-    },
-    'التوحيد والفقه':{
-      'نوفمبر':['الإيمان بالله تعالى (درسان)','الإيمان بالكتب (درسان)'],
-      'ديسمبر':['الإيمان بالملائكة (درسان)','الإيمان بالرسل','الإيمان بالآخرة'],
-      'يناير':['الإيمان بوجود الجنة (درسان)','الإيمان بوجود النار (درسان)'],
-      'فبراير':['إخلاص العبادة لله تعالى','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['أقسام المياه / تابع','فرائض الوضوء','تطبيق عملي على الوضوء'],
-      'أبريل':['سنن الوضوء','نواقض الوضوء / تابع','مراجعة على الوضوء'],
-      'مايو':['الغسل: تعريف الغسل وموجباته وصفته','مراجعة عامة على الغسل'],
-      'يونيو':['التيمم: تعريفه وسببه، الصعيد، كيفيته، نواقضه'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  },
-  'الشعبة الثانية':{
-    'القرآن الكريم تلاوة وحفظا والتجويد':{
-      'نوفمبر':['سورة الضحى','سورة الليل','التجويد: تعريفه، موضوعه، غايته، حكمه (درسان)'],
-      'ديسمبر':['سورة الشمس','سورة الفجر','الاستعاذة: معناها، صيغتها، حكمها (درسان)'],
-      'يناير':['سورة الفجر / تابع','سورة الغاشية','البسملة: صيغتها وحكمها (درسان)'],
-      'فبراير':['سورة الأعلى / تابع','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الطارق','سورة البروج','أوجه ابتداء القراءة (درسان)'],
-      'أبريل':['سورة البروج / تابع','سورة الانشقاق','أوجه ابتداء القراءة / تابع'],
-      'مايو':['سورة المطففين / تابع','الأوجه التي بين السورتين (درسان)'],
-      'يونيو':['سورة المطففين / تابع','سورة الانفطار','الأوجه التي بين الأنفال والتوبة (درسان)'],
-      'يوليو':['مراجعة وامتحانات']
-    },
-    'الحديث الشريف':{
-      'نوفمبر':['حديث: بني الإسلام على خمس','حديث: الدين النصيحة','تنبيه: كل حديث حصتان'],
-      'ديسمبر':['حديث: الحسود لا يسود','حديث: لا يدخل الجنة قاطع'],
-      'يناير':['حديث: المؤمن للمؤمن كالبنيان','حديث: الصبر مفتاح الفرج'],
-      'فبراير':['حديث: سلاح المؤمن الصبر','حديث: نعمتان مغبون فيهما','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['حديث: اليد العليا خير','حديث: فضل العلم'],
-      'أبريل':['حديث التعاون','حديث تحريم المكر','حديث من آداب الأكل'],
-      'مايو':['حديث: آداب الطريق','حديث: التواضع'],
-      'يونيو':['حديث: حسن المعاملة','حديث: آداب المجلس','المراجعة'],
-      'يوليو':['مراجعة وامتحانات']
-    },
-    'التوحيد والفقه':{
-      'نوفمبر':['التوحيد: تعريفه، موضوعه، أهميته (درسان)','أقسام التوحيد: الربوبية والألوهية والأسماء والصفات (درسان)'],
-      'ديسمبر':['مراتب الدين: 1- الإسلام 2- الإيمان 3- الإحسان (درسان)'],
-      'يناير':['الشرك وأقسامه / تابع','الكفر وأقسامه / تابع'],
-      'فبراير':['الكفر وأقسامه','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['الصلاة: تعريفها ومشروعيتها، شروطها، أركانها، سننها'],
-      'أبريل':['مبطلات الصلاة','السنن الرواتب','صلاة الليل: التراويح، التهجد، الوتر، صلاة الجمعة'],
-      'مايو':['صلاة الجمعة','صلاة الجماعة','صلاة الجنازة','صلاة الاستخارة'],
-      'يونيو':['صلاة العيدين','صلاة الضحى','صلاة الكسوف والخسوف والاستسقاء','سجود السهو'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  },
-  'الشعبة الثالثة':{
-    'القرآن الكريم تلاوة وحفظا والتجويد':{
-      'نوفمبر':['سورة التكوير','سورة عبس / تابع','أحكام النون الساكنة والتنوين: تعريفها وعلاماتها وعددها وأحكامها'],
-      'ديسمبر':['سورة النازعات / تابع','الإظهار: تعريفه وحكمه وحروفه ومثاله (درسان)'],
-      'يناير':['سورة النبأ / تابع','الإدغام: تعريفه وأقسامه وحكم كل قسم وحروفه ومثاله (درسان)'],
-      'فبراير':['سورة المرسلات','الإقلاب: تعريفه وحكمه وحروفه ومثاله','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الإنسان','سورة القيامة','الإخفاء: تعريفه وحكمه وحروفه ومثاله'],
-      'أبريل':['سورة المدثر','سورة المزمل','الإخفاء / تابع'],
-      'مايو':['سورة الجن','سورة المزمل / تابع','حكم النون والميم المشددتين'],
-      'يونيو':['سورة نوح / تابع','أحكام الميم الساكنة'],
-      'يوليو':['مراجعة وامتحانات']
-    },
-    'الحديث الشريف':{
-      'نوفمبر':['حديث: أركان الإيمان (درسان)','حديث: صلة الرحم','حديث: فضل الغرس','تنبيه: 4 دروس للأحاديث الثلاثة شهرياً'],
-      'ديسمبر':['حديث: الرفق بالحيوان','حديث: الحث على الصدقة','حديث: الدال على الخير'],
-      'يناير':['حديث: طيب الكلام','حديث: النهي عن الغضب','حديث: تحريم شهادة الزور'],
-      'فبراير':['حديث: إنما الأعمال بالنيات (درسان)','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['حديث: الإيمان والاستقامة','حديث: علامات النفاق','حديث: فيما يرضي الله'],
-      'أبريل':['حديث: الجليس الصالح','حديث: أقربكم مني منزلاً'],
-      'مايو':['حديث: حق الطريق','حديث: حق الجار','حديث: النهي عن تشبه الرجال بالنساء'],
-      'يونيو':['حديث: سيد الاستغفار (درسان)','حديث: النهي عن البدعة (درسان)'],
-      'يوليو':['مراجعة وامتحانات']
-    },
-    'التوحيد والفقه':{
-      'نوفمبر':['النفاق وأقسامه: الاعتقادي والعملي','العبادة: تعريفها وأنواعها وشروط قبول العبادة'],
-      'ديسمبر':['الشفاعة: تعريفها وأنواعها وأدلتها','الإسلام ونواقضه / تابع'],
-      'يناير':['السحر: تعريفه وحكمه وتعلمه وتعليمه (درسان)','التمائم والرقى: تعريفها وحكمها ونواقضها (درسان)'],
-      'فبراير':['التوسل: تعريفه وأنواعه وحكم كل نوع (درسان)','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['الصوم: تعريفه ومشروعيته وفضله','ثبوت شهر رمضان','شروط الصوم'],
-      'أبريل':['أركان الصوم','مبطلاته ومبيحات الإفطار','زكاة الفطر'],
-      'مايو':['الزكاة: تعريفها ومشروعيتها وأهميتها وشروطها وحكم مانعها'],
-      'يونيو':['الأموال التي تجب فيها الزكاة ونصابها (ثلاثة دروس)','مصارف الزكاة'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  },
-  'أول الإعدادي':{
-    'منهج القرآن الكريم: حفظاً وتجويداً وتفسيراً':{
-      'نوفمبر':['سورة المعارج / تابع','المد الأصلي والفرعي (تعريفهما وأقسامهما)'],
-      'ديسمبر':['سورة الحاقة / تابع','المد المتصل والمنفصل'],
-      'يناير':['سورة القلم / تابع','المد العارض للسكون','المد اللازم وأقسامه'],
-      'فبراير':['المد اللازم وأقسامه / تابع','سورة القلم / تابع','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الملك / تابع','تفسير سورة الفاتحة','تفسير سورة الناس'],
-      'أبريل':['سورة الملك / تابع','تفسير سورة الفلق','تفسير سورة الإخلاص'],
-      'مايو':['سورة التحريم / تابع','تفسير سورة المسد','تفسير سورة النصر'],
-      'يونيو':['تفسير سورة الكافرون','تفسير سورة الكوثر','سورة التحريم / تابع','تفسير سورة الماعون'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  },
-  'ثاني الإعدادي':{
-    'منهج القرآن الكريم: حفظاً وتجويداً وتفسيراً':{
-      'نوفمبر':['سورة الطلاق / تابع','مد الصلة وأقسامه'],
-      'ديسمبر':['سورة التغابن / تابع','مد العوض واللين','مد الفرق'],
-      'يناير':['مخارج الحروف وأقسامها: الجوف والحلق','سورة التغابن / تابع','مخارج الحروف: اللسان','سورة المنافقون'],
-      'فبراير':['مخارج الحروف / تابع: الشفتان والخيشوم','سورة المنافقون / تابع','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الجمعة / تابع','تفسير سورة قريش','تفسير سورة الفيل'],
-      'أبريل':['سورة الصف / تابع','تفسير سورة الهمزة','تفسير سورة العصر'],
-      'مايو':['سورة الممتحنة / تابع','تفسير سورة التكاثر','تفسير سورة القارعة'],
-      'يونيو':['تفسير سورة العاديات','سورة الممتحنة / تابع','تفسير سورة الزلزلة','تفسير سورة البينة'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  },
-  'ثالث الإعدادي':{
-    'منهج القرآن الكريم: حفظاً وتجويداً وتفسيراً':{
-      'نوفمبر':['سورة الحشر / تابع','صفات الحروف وأقسامها','الهمس والجهر'],
-      'ديسمبر':['سورة الحشر / تابع','الشدة والرخاوة','سورة المجادلة','الاستعلاء والاستفال'],
-      'يناير':['سورة المجادلة / تابع','الإطباق والانفتاح','الإذلاق والإصمات'],
-      'فبراير':['سورة المجادلة / تابع','القلقلة','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الحديد','تفسير سورة القدر','سورة العلق','الصفير واللين'],
-      'أبريل':['تفسير سورة العلق','تفسير سورة التين','سورة الحديد','الانحراف والتكرار'],
-      'مايو':['تفسير سورة الشرح','تفسير سورة الضحى','سورة الحديد / تابع','التفشي والاستطالة'],
-      'يونيو':['سورة الليل','تفسير سورة الشمس','سورة الحديد / تابع','تفسير سورة البلد'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  },
-  'رابع الإعدادي':{
-    'منهج القرآن الكريم: حفظاً وتجويداً وتفسيراً':{
-      'نوفمبر':['سورة الواقعة','أحكام اللام في لفظ الجلالة','تفسير سورة الفجر','أحكام لام الفعل'],
-      'ديسمبر':['سورة الواقعة / تابع','تفسير سورة الفجر','لام (ال) القمرية والشمسية','تفسير سورة الغاشية'],
-      'يناير':['سورة الواقعة / تابع','تفسير سورة الغاشية','إدغام المتماثلين','تفسير سورة الأعلى'],
-      'فبراير':['إدغام المتجانسين والمتقاربين','تفسير سورة الأعلى / تابع','اختبار (في الأسبوعين الأخيرين)'],
-      'مارس':['سورة الرحمن','تفسير سورة الطارق','أحكام الراء: التفخيم والترقيق','تفسير سورة البروج'],
-      'أبريل':['سورة الرحمن / تابع','تفسير سورة البروج / تابع','الوقف ورموزه'],
-      'مايو':['الوقف ورموزه / تابع','تفسير سورة الانشقاق','سورة الرحمن / تابع','السكتات في القرآن الكريم'],
-      'يونيو':['سورة الرحمن / تابع','تفسير سورة الانشقاق','المقطوع والموصول','سجود التلاوة'],
-      'يوليو':['مراجعة وامتحانات']
-    }
-  }
-};
-
-async function pull(t){
-  try{
-    if(!sb)return LS('t_'+t)||[];
-    const {data,error}=await sb.from(t).select('*');if(error)throw error;
-    const local=LS('t_'+t)||[];
-    outbox.filter(o=>o.t===t&&!o.del).forEach(o=>(o.rows||[o.row]).forEach(r=>{
-      const i=data.findIndex(x=>x.id===r.id);
-      i<0?data.push(r):data[i]=Object.assign(data[i],r);
-    }));
-    outbox.filter(o=>o.t===t&&o.del).forEach(o=>{const i=data.findIndex(x=>x.id===o.del);if(i>=0)data.splice(i,1)});
-    const repair=[];
-    data.forEach(d=>{
-      const loc=local.find(x=>x.id===d.id);
-      if(loc&&t==='students'){
-        let ch=false;
-        ['gender','matricule','age_group','global_id'].forEach(k=>{if(!d[k]&&loc[k]){d[k]=loc[k];ch=true}});
-        if(ch)repair.push(Object.assign({},d));
-      }
+function buildOfficialScheduleTableHtml(data, opts){
+  opts=opts||{};
+  const interactive=Boolean(opts.interactive);
+  const canEdit=interactive && W.includes(me.role);
+  const rowsDb=interactive ? officialSched() : [];
+  const groups=(data.groups && data.groups.length)
+    ? data.groups
+    : [{label:T('col_class'),cols:data.cols,srcCols:data.cols.map((_,idx)=>idx)}];
+  const flatPairs=[];
+  groups.forEach((g,gIdx)=>{
+    (g.cols||[]).forEach((cLbl,cIdx)=>{
+      const srcIdx=(g.srcCols && g.srcCols[cIdx]!=null)?g.srcCols[cIdx]:cIdx;
+      flatPairs.push({gIdx,groupLabel:g.label||'',periodLabel:cLbl,srcIdx,flatKey:schedKey((g.label||'')+' '+cLbl)});
     });
-    if(t==='students'&&repair.length&&!window.__repairQueued){
-      window.__repairQueued=true;
-      outbox.push({uid:crypto.randomUUID(),t,rows:repair});setLS('outbox',outbox);setTimeout(flush,800);
-    }
-    setLS('t_'+t,data);return data;
-  }catch(e){return LS('t_'+t)||[]}
-}
-const REJ={};
-function friendlyErr(e){
-  const c=e.code||'',m=e.message||'';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return 'تعذر الحفظ المباشر من المتصفح بسبب سياسة الأمان RLS في قاعدة البيانات';
-  if(c==='23505')return 'قيمة مكررة: هذا الرقم أو المعرّف مسجّل لسجل آخر';
-  if(c==='23503')return 'السجل مرتبط بعنصر غير موجود (فصل أو طالب أو فرع)';
-  if(['PGRST204','PGRST205','PGRST202','42703','42P01','42883'].includes(c))return 'قاعدة البيانات غير محدّثة. نفّذ ملف SQL ثم أعد المحاولة. التفاصيل: '+m;
-  return m||'خطأ غير معروف';
-}
-async function save(t,row){
-  const a=LS('t_'+t)||[],i=a.findIndex(x=>x.id===row.id);i<0?a.push(row):a[i]=Object.assign(a[i],row);setLS('t_'+t,a);
-  const item={uid:crypto.randomUUID(),t,row};outbox.push(item);setLS('outbox',outbox);badge();await flush();
-  if(REJ[item.uid]){
-    const m=REJ[item.uid];delete REJ[item.uid];
-    try{const r=await sb.from(t).select('*');if(!r.error&&r.data)setLS('t_'+t,r.data)}catch(e){}
-    const err=new Error('لم يُحفظ: '+m);err.saveFailed=true;throw err;
-  }
-}
-async function saveMany(t,rows){
-  if(!rows.length)return;
-  const a=LS('t_'+t)||[];
-  rows.forEach(r=>{const i=a.findIndex(x=>x.id===r.id);i<0?a.push(r):a[i]=Object.assign(a[i],r)});setLS('t_'+t,a);
-  const items=[];
-  for(let i=0;i<rows.length;i+=150)items.push({uid:crypto.randomUUID(),t,rows:rows.slice(i,i+150)});
-  items.forEach(it=>outbox.push(it));setLS('outbox',outbox);badge();await flush();
-  const bad=items.map(it=>REJ[it.uid]).find(Boolean);
-  items.forEach(it=>delete REJ[it.uid]);
-  if(bad){
-    try{const r=await sb.from(t).select('*');if(!r.error&&r.data)setLS('t_'+t,r.data)}catch(e){}
-    const err=new Error('لم يُحفظ: '+bad);err.saveFailed=true;throw err;
-  }
-}
-function detId(str){
-  let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
-  for(let i=0,k;i<str.length;i++){k=str.charCodeAt(i);h1=h2^Math.imul(h1^k,597399067);h2=h3^Math.imul(h2^k,2869860233);h3=h4^Math.imul(h3^k,951274213);h4=h1^Math.imul(h4^k,2716044179)}
-  h1=Math.imul(h3^(h1>>>18),597399067);h2=Math.imul(h4^(h2>>>22),2869860233);h3=Math.imul(h1^(h3>>>17),951274213);h4=Math.imul(h2^(h4>>>19),2716044179);
-  h1^=(h2^h3^h4);h2^=h1;h3^=h1;h4^=h1;
-  const x=[h1,h2,h3,h4].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
-  return x.slice(0,8)+'-'+x.slice(8,12)+'-4'+x.slice(13,16)+'-8'+x.slice(17,20)+'-'+x.slice(20,32);
-}
-async function delRec(t,id){
-  const okRole=W.includes(me.role)||WF.includes(me.role)||(['conduct','grades'].includes(t)&&WT.includes(me.role))||(t==='profiles'&&me.role==='general_manager');
-  if(!okRole)return notifyOp(T('no_perm'),'err'),false;
-  playTone('warn');
-  if(!confirm(T('confirm_del')))return false;
-  if(navigator.onLine){
-    const {data,error}=await sb.from(t).delete().eq('id',id).select('id');
-    if(error){notifyOp('تعذر الحذف: '+friendlyErr(error),'err');return false}
-    if(!data||!data.length){notifyOp('لم يُحذف السجل: لا تملك صلاحية حذفه أو أنه محذوف من قبل','err');return false}
-  }else{
-    outbox.push({uid:crypto.randomUUID(),t,del:id});setLS('outbox',outbox);badge();
-  }
-  setLS('t_'+t,(LS('t_'+t)||[]).filter(x=>x.id!==id));
-  notifyOp(LANG==='fr'?'Suppression effectuée avec succès ✓':LANG==='en'?'Deleted successfully ✓':'🗑️ تم حذف السجل بنجاح ✓','del');
-  return true;
-}
-async function flush(){
-  if(!navigator.onLine||flushing)return;flushing=true;
-  while(outbox.length){
-    const o=outbox[0];
-    let error;
-    if(o.del){({error}=await sb.from(o.t).delete().eq('id',o.del))}
-    else{({error}=await sb.from(o.t).upsert(o.rows||o.row))}
-    if(error&&o.row&&o.t==='students'&&error.message&&error.message.includes('column')){
-      const core={id:o.row.id,name:o.row.name,father_name:o.row.father_name,mother_name:o.row.mother_name,guardian_name:o.row.guardian_name,phone:o.row.phone,neighborhood:o.row.neighborhood,resident_type:o.row.resident_type,arabic_level:o.row.arabic_level,class_id:o.row.class_id,branch_id:o.row.branch_id,photo_path:o.row.photo_path};
-      const res2=await sb.from('students').upsert(core);
-      error=res2.error;
-    }
-    if(error&&o.row&&o.t==='grades'&&(error.message&&error.message.includes('column'))){
-      const {stage_level,academic_year,max_score,...gCore}=o.row;
-      const resG=await sb.from('grades').upsert(gCore);
-      error=resG.error;
-    }
-    if(error&&o.row&&o.t==='grades'&&(error.code==='23505'||/duplicate key|unique constraint/i.test(error.message||''))){
-      const gRow=o.row;
-      const {data:existingDup}=await sb.from('grades').select('*').eq('class_id',gRow.class_id).eq('term',gRow.term).eq('student_id',gRow.student_id).eq('subject_name',gRow.subject_name);
-      if(Array.isArray(existingDup)&&existingDup.length){
-        const targetExisting=existingDup[0];
-        const patched=Object.assign({},targetExisting,{
-          score:gRow.score,
-          max_score:gRow.max_score!=null?gRow.max_score:targetExisting.max_score,
-          subject_name:gRow.subject_name,
-          status:gRow.status||'pending',
-          approved:gRow.approved===true,
-          recorded_by:gRow.recorded_by||targetExisting.recorded_by
-        });
-        const {error:updErr}=await sb.from('grades').upsert(patched);
-        if(!updErr){
-          for(let dIdx=1;dIdx<existingDup.length;dIdx++){
-            try{await sb.from('grades').delete().eq('id',existingDup[dIdx].id);}catch(e){}
-          }
-          error=null;
-        }
-      }
-    }
-    if(error&&o.row&&o.t==='classes'&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache'))){
-      const {branch_id, ...clsCore}=o.row;
-      const resCls=await sb.from('classes').upsert(clsCore);
-      error=resCls.error;
-    }
-    if(error&&o.row&&o.t==='schedules'&&error.message&&(error.message.includes('branch_id')||error.message.includes('schema cache')||error.code==='PGRST204')){
-      const {branch_id, ...scCore}=o.row;
-      const resSc=await sb.from('schedules').upsert(scCore);
-      error=resSc.error;
-    }
-    if(error&&o.t==='university_enrollments'&&(error.code==='23505'||/unique|duplicate/i.test(error.message||''))){
-      const batch=o.rows||[o.row];
-      let okAll=true;
-      for(const er of batch){
-        const rUp=await sb.from('university_enrollments').upsert(er,{onConflict:'subject_id,student_id,academic_year'});
-        if(rUp.error){okAll=false;error=rUp.error;break;}
-      }
-      if(okAll)error=null;
-    }
-    if(error&&o.row&&o.t==='digital_books'&&error.message&&(/column|schema cache|PGRST204/i.test(error.message))){
-      const resDbBook = await upsertDigitalBookAdaptive(o.row);
-      if(resDbBook.ok) error = null;
-    }
-    if(error&&o.row&&o.t==='subjects'&&error.message&&(error.message.includes('column')||error.message.includes('schema cache')||error.code==='PGRST204')){
-      const subCore={id:o.row.id,branch_id:o.row.branch_id,class_id:o.row.class_id,name:o.row.name,max_score:o.row.max_score,teacher_id:o.row.teacher_id,teacher_name:o.row.teacher_name};
-      const resSub=await sb.from('subjects').upsert(subCore);
-      error=resSub.error;
-    }
-    if(error){
-      if(error.code||error.status){const m=friendlyErr(error),r=LS('rej')||[];r.push({t:o.t,msg:m});setLS('rej',r);if(o.uid)REJ[o.uid]=m;else toast('⚠️ رُفض حفظ تغيير مؤجّل ('+o.t+'): '+m);outbox.shift()}else break;
-    }else outbox.shift();
-    setLS('outbox',outbox);
-  }
-  flushing=false;badge();
-}
-function badge(){const e=$('#bd');if(e)e.textContent=(navigator.onLine?'🟢 '+T('online'):'🔴 '+T('offline'))+(outbox.length?' • ⏳ '+outbox.length:'')}
-window.addEventListener('online',()=>{badge();flush()});window.addEventListener('offline',badge);setInterval(flush,20000);
-const needNet=()=>navigator.onLine||(alert('Offline'),false);
-
-let FC=null,FF=[];
-function form(title,fields,cb){
-  FF=fields;FC=cb;
-  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${fields.map((f,i)=>`<label>${f.l}</label>`+(f.o?`<select id="f${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(f.v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t==='textarea'?`<textarea id="f${i}" rows="3">${esc(f.v)}</textarea>`:`<input id="f${i}" type="${f.t||'text'}" ${f.t==='file'?'accept="image/*,video/*,.pdf"':`value="${esc(f.v)}"`}>`)).join('')}<div style="display:flex;gap:8px;margin-top:6px"><button style="flex:1;justify-content:center" onclick="subF()">✓</button><button class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button></div></div></div>`;
-}
-function showModal(title,html){
-  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${html}<button class="o" style="width:100%;justify-content:center;margin-top:10px" onclick="closeF()">✕</button></div></div>`;
-}
-const closeF=()=>$('#fm').innerHTML='';
-async function subF(){
-  const v={};FF.forEach((f,i)=>{const e=$('#f'+i);v[f.k]=f.t==='file'?(e.files[0]||null):e.value.trim()});
-  if(FF.some(f=>f.req&&!v[f.k]))return alert('*');
-  closeF();await FC(v);
-}
-async function upload(bucket,path,file){const {error}=await sb.storage.from(bucket).upload(path,file,{upsert:true});if(error){alert(error.message);return false}return true}
-const ext=f=>((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''))||'bin';
-
-function renderLogo(){
-  if(cfg.logo_path)return `<img src="${URL_}/storage/v1/object/public/branding/${esc(cfg.logo_path)}" style="width:100%!important;height:100%!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;display:block" onerror="this.outerHTML=OFFICIAL_LOGO_SVG">`;
-  return OFFICIAL_LOGO_SVG;
-}
-
-/* ============================================================================
-   نظام التواقيع الإلكترونية وختم المجمع الرسمي لجميع الأوراق المطبوعة والإيصالات
-   ============================================================================ */
-function getDocSignatureSettings(){
-  const saved = LS('doc_sig_stamp_cfg') || {};
-  const centralRcp = (D.rcpCfg && D.rcpCfg.central) || (LS('rcp_settings_map') || {}).central || {};
-  return {
-    gm_title_ar: saved.gm_title_ar || 'المدير العام للمجمع',
-    gm_title_fr: saved.gm_title_fr || 'Directeur Général',
-    gm_name: saved.gm_name || (cfg && cfg.gm_name) || '',
-    gm_sig_url: saved.gm_sig_url || '',
-    gm_sig_scale: Number(saved.gm_sig_scale) || 100,
-
-    stamp_label_ar: saved.stamp_label_ar || 'الختم الرسمي للمجمع',
-    stamp_label_fr: saved.stamp_label_fr || 'Cachet officiel du Complexe',
-    stamp_sub_name: saved.stamp_sub_name || orgTitle(),
-    stamp_url: saved.stamp_url || centralRcp.cachet_url || '',
-    stamp_scale: Number(saved.stamp_scale) || 100,
-
-    delegates: Array.isArray(saved.delegates) && saved.delegates.length ? saved.delegates : [
-      { id: 'del_edu', role_ar: 'أمين التعليم / مدير التعليم', role_fr: 'Directeur Pédagogique', name: 'أ/ محمد صالح إبراهيم باه', sig_url: '', scale: 100, is_default: true },
-      { id: 'del_fin', role_ar: 'مدير المالية', role_fr: 'Directeur Financier', name: '', sig_url: centralRcp.signature_url || '', scale: 100, is_default: false },
-      { id: 'del_br', role_ar: 'مدير الفرع', role_fr: 'Directeur de Centre', name: '', sig_url: '', scale: 100, is_default: false }
-    ],
-    active_delegate_id: saved.active_delegate_id || 'del_edu',
-    show_on_all_prints: saved.show_on_all_prints !== false
-  };
-}
-
-function saveDocSignatureSettingsLocal(obj){
-  setLS('doc_sig_stamp_cfg', obj);
-  if(navigator.onLine && sb){
-    sb.from('settings').upsert({key:'doc_sig_stamp_cfg', value:JSON.stringify(obj)}).catch(()=>{});
-  }
-}
-
-function getActiveDelegateForPrint(customDelegateId){
-  const s = getDocSignatureSettings();
-  const list = s.delegates || [];
-  const chosenId = customDelegateId || s.active_delegate_id;
-  return list.find(d => d.id === chosenId) || list[0] || { role_ar: 'الموكّل المختص', role_fr: 'Responsable habilité', name: '', sig_url: '', scale: 100 };
-}
-
-function renderOfficialPrintSignaturesFooter(customDelegateId){
-  const s = getDocSignatureSettings();
-  if(s.show_on_all_prints === false) return '';
-  const delg = getActiveDelegateForPrint(customDelegateId);
-  const gmScale = (Number(s.gm_sig_scale) || 100) / 100;
-  const stScale = (Number(s.stamp_scale) || 100) / 100;
-  const delScale = (Number(delg.scale) || 100) / 100;
-
-  const delSigHtml = delg.sig_url
-    ? `<img src="${esc(delg.sig_url)}" style="max-height:${Math.round(52*delScale)}px;max-width:${Math.round(145*delScale)}px;object-fit:contain;display:block;margin:4px auto">`
-    : `<div style="height:34px;border-bottom:1.5px dashed #64748b;width:130px;margin:6px auto"></div>`;
-
-  const stampHtml = s.stamp_url
-    ? `<img src="${esc(s.stamp_url)}" style="max-height:${Math.round(74*stScale)}px;max-width:${Math.round(140*stScale)}px;object-fit:contain;display:block;margin:2px auto">`
-    : `<div style="width:74px;height:74px;border-radius:50%;border:2px dashed #1e3a8a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#1e3a8a;font-weight:800;margin:2px auto;line-height:1.25"><span>ختم المجمع</span><span style="font-size:8.5px">Cachet</span></div>`;
-
-  const gmSigHtml = s.gm_sig_url
-    ? `<img src="${esc(s.gm_sig_url)}" style="max-height:${Math.round(52*gmScale)}px;max-width:${Math.round(145*gmScale)}px;object-fit:contain;display:block;margin:4px auto">`
-    : `<div style="height:34px;border-bottom:1.5px dashed #64748b;width:130px;margin:6px auto"></div>`;
-
-  return `<div class="official-doc-signatures" style="margin-top:18px;padding-top:12px;border-top:2px solid #064e3b;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:start;text-align:center;page-break-inside:avoid">
-    <div style="padding:6px">
-      <div style="font-weight:800;font-size:12px;color:#064e3b">${esc(delg.role_ar||'الموكّل المختص')}${delg.role_fr?' / '+esc(delg.role_fr):''}</div>
-      ${delSigHtml}
-      <div style="font-weight:800;font-size:11.5px;color:#0f172a;margin-top:2px">${esc(delg.name||'....................')}</div>
-    </div>
-    <div style="padding:6px">
-      <div style="font-weight:800;font-size:12px;color:#1e3a8a">${esc(s.stamp_label_ar||'الختم الرسمي للمجمع')}${s.stamp_label_fr?' / '+esc(s.stamp_label_fr):''}</div>
-      ${stampHtml}
-      ${s.stamp_sub_name?`<div style="font-weight:700;font-size:10px;color:#475569;margin-top:2px">${esc(s.stamp_sub_name)}</div>`:''}
-    </div>
-    <div style="padding:6px">
-      <div style="font-weight:800;font-size:12px;color:#064e3b">${esc(s.gm_title_ar||'المدير العام للمجمع')}${s.gm_title_fr?' / '+esc(s.gm_title_fr):''}</div>
-      ${gmSigHtml}
-      <div style="font-weight:800;font-size:11.5px;color:#0f172a;margin-top:2px">${esc(s.gm_name||'....................')}</div>
-    </div>
-  </div>`;
-}
-
-function fileToDataUrl(file){
-  return new Promise(resolve=>{
-    if(!file)return resolve('');
-    const r=new FileReader();
-    r.onload=e=>resolve(e.target.result||'');
-    r.onerror=()=>resolve('');
-    r.readAsDataURL(file);
   });
-}
 
-function openDocSignaturesManagerModal(selectedDelegateId){
-  if(!me || !['general_manager','branch_manager','education_manager','finance_manager'].includes(me.role)){
-    return notifyOp(T('no_perm'),'err');
-  }
-  const s = getDocSignatureSettings();
-  const activeDelId = selectedDelegateId || s.active_delegate_id || (s.delegates[0]&&s.delegates[0].id) || 'del_edu';
-  const curDel = s.delegates.find(d=>d.id===activeDelId) || s.delegates[0] || {id:'del_edu',role_ar:'',role_fr:'',name:'',sig_url:'',scale:100};
+  const getDb=(pair,slot)=>rowsDb.find(r=>r.class_label===pair.flatKey&&r.time_slot===slot);
+  const yrNow=esc(getAcademicYear());
+  const subBanner=LANG==='fr'
+    ? `Année scolaire ${yrNow} • Sections Fondamentales & Collège`
+    : LANG==='en'
+    ? `Academic Year ${yrNow} • Foundational & Middle School`
+    : `جدول الحصص المعتمد للسنة الدراسية ${yrNow}م • الفترة الأولى والفترة الثانية`;
 
-  $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md">
-    <h3>✍️ إدارة التواقيع الإلكترونية وختم المجمع</h3>
-    <p class="sub" style="margin-top:-6px;margin-bottom:10px">تُدرج هذه التواقيع والختم تلقائياً في أسفل كل ورقة مطبوعة (كشوف الدرجات، الجداول، المناهج، قوائم الطلاب، المالية، والإيصالات).</p>
+  const topGroupRow=`<tr>
+    <th rowspan="2" style="width:92px">${T('col_time')}</th>
+    ${groups.map(g=>`<th colspan="${(g.cols||[]).length}" class="period-th">${esc(tSchedCol(g.label||''))}</th>`).join('')}
+    <th rowspan="2" style="width:95px">الملاحظات</th>
+  </tr>`;
 
-    <div class="cbox" style="border-color:var(--p)">
-      <b style="color:var(--p)">1️⃣ توقيع المدير العام للمجمع (Directeur Général)</b>
-      <div class="det-grid" style="margin-top:6px">
-        <div><label>الصفة (عربي)</label><input id="ds_gm_title_ar" value="${esc(s.gm_title_ar)}"></div>
-        <div><label>Titre (FR)</label><input id="ds_gm_title_fr" value="${esc(s.gm_title_fr)}"></div>
-      </div>
-      <label>اسم المدير العام الكامل *</label>
-      <input id="ds_gm_name" placeholder="مثال: أ/ أبوبكر باه" value="${esc(s.gm_name)}">
-      <label>رفع صورة توقيع المدير العام (PNG شفاف / JPG)</label>
-      <input id="ds_gm_file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewPickedImg(this,'ds_prev_gm')">
-      <div id="ds_prev_gm" style="margin-top:4px">${s.gm_sig_url?`<img src="${esc(s.gm_sig_url)}" style="max-height:54px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:2px"> <button type="button" class="d sm" onclick="clearDocSigAsset('gm')">🗑️ حذف التوقيع</button>`:'<span class="sub">لا توجد صورة توقيع مرفوعة بعد</span>'}</div>
-      <label style="margin-top:6px">حجم التوقيع (%)</label>
-      <input id="ds_gm_scale" type="number" min="50" max="180" value="${s.gm_sig_scale}">
-    </div>
+  const subPeriodRow=`<tr>
+    ${flatPairs.map(p=>`<th class="sub-th">${esc(p.periodLabel)}</th>`).join('')}
+  </tr>`;
 
-    <div class="cbox" style="border-color:var(--navy)">
-      <b style="color:var(--navy)">2️⃣ ختم المجمع الرسمي (Cachet officiel du Complexe)</b>
-      <div class="det-grid" style="margin-top:6px">
-        <div><label>عنوان الختم (عربي)</label><input id="ds_stamp_ar" value="${esc(s.stamp_label_ar)}"></div>
-        <div><label>Libellé Cachet (FR)</label><input id="ds_stamp_fr" value="${esc(s.stamp_label_fr)}"></div>
-      </div>
-      <label>اسم المجمع / العبارة أسفل الختم</label>
-      <input id="ds_stamp_sub" value="${esc(s.stamp_sub_name)}">
-      <label>رفع صورة ختم المجمع (PNG شفاف / JPG)</label>
-      <input id="ds_stamp_file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewPickedImg(this,'ds_prev_stamp')">
-      <div id="ds_prev_stamp" style="margin-top:4px">${s.stamp_url?`<img src="${esc(s.stamp_url)}" style="max-height:68px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:2px"> <button type="button" class="d sm" onclick="clearDocSigAsset('stamp')">🗑️ حذف الختم</button>`:'<span class="sub">لا توجد صورة ختم مرفوعة بعد</span>'}</div>
-      <label style="margin-top:6px">حجم الختم (%)</label>
-      <input id="ds_stamp_scale" type="number" min="50" max="180" value="${s.stamp_scale}">
-    </div>
+  const thead=`<thead><tr><th colspan="${flatPairs.length+2}" style="background:#064e3b;font-size:.82rem;color:#fde68a">${subBanner}</th></tr>${topGroupRow}${subPeriodRow}</thead>`;
 
-    <div class="cbox" style="border-color:var(--g)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-        <b style="color:#b45309">3️⃣ توقيع الموكّل حسب المنصب (المسؤول الموقّع)</b>
-        <button type="button" class="s sm" onclick="addNewDelegatePrompt()">+ إضافة منصب موكّل جديد</button>
-      </div>
-      <label style="margin-top:6px">اختر المنصب الموكّل المعتمد للطباعة:</label>
-      <select id="ds_del_select" onchange="switchDelegateInModal(this.value)">
-        ${s.delegates.map(d=>`<option value="${esc(d.id)}" ${d.id===curDel.id?'selected':''}>${esc(d.role_ar)}${d.name?' — '+esc(d.name):''}</option>`).join('')}
-      </select>
-      <div class="det-grid">
-        <div><label>مسمى المنصب (عربي) *</label><input id="ds_del_role_ar" value="${esc(curDel.role_ar||'')}"></div>
-        <div><label>Fonction (FR)</label><input id="ds_del_role_fr" value="${esc(curDel.role_fr||'')}"></div>
-      </div>
-      <label>اسم الموكّل صاحب المنصب *</label>
-      <input id="ds_del_name" placeholder="اكتب اسم المسؤول الموكّل" value="${esc(curDel.name||'')}">
-      <label>رفع صورة توقيع هذا الموكّل (PNG شفاف / JPG)</label>
-      <input id="ds_del_file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewPickedImg(this,'ds_prev_del')">
-      <div id="ds_prev_del" style="margin-top:4px">${curDel.sig_url?`<img src="${esc(curDel.sig_url)}" style="max-height:54px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:2px"> <button type="button" class="d sm" onclick="clearDocSigAsset('delegate','${esc(curDel.id)}')">🗑️ حذف التوقيع</button>`:'<span class="sub">لا توجد صورة توقيع لهذا المنصب بعد</span>'}</div>
-      <label style="margin-top:6px">حجم توقيع الموكّل (%)</label>
-      <input id="ds_del_scale" type="number" min="50" max="180" value="${Number(curDel.scale)||100}">
-    </div>
-
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button type="button" style="flex:1;justify-content:center" onclick="saveDocSignaturesModal('${esc(curDel.id)}')">✓ حفظ التواقيع والختم</button>
-      <button type="button" class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button>
-    </div>
-  </div></div>`;
-}
-
-window.switchDelegateInModal = function(delId){
-  openDocSignaturesManagerModal(delId);
-};
-
-window.addNewDelegatePrompt = function(){
-  const s = getDocSignatureSettings();
-  const newId = 'del_' + Date.now();
-  s.delegates.push({ id: newId, role_ar: 'مسؤول قسم / موكّل', role_fr: 'Responsable', name: '', sig_url: '', scale: 100 });
-  s.active_delegate_id = newId;
-  saveDocSignatureSettingsLocal(s);
-  openDocSignaturesManagerModal(newId);
-};
-
-window.clearDocSigAsset = function(kind, delId){
-  const s = getDocSignatureSettings();
-  if(kind === 'gm') s.gm_sig_url = '';
-  else if(kind === 'stamp') s.stamp_url = '';
-  else if(kind === 'delegate'){
-    const d = s.delegates.find(x=>x.id===delId);
-    if(d) d.sig_url = '';
-  }
-  saveDocSignatureSettingsLocal(s);
-  notifyOp('🗑️ تم حذف الصورة ✓','del');
-  openDocSignaturesManagerModal(delId || s.active_delegate_id);
-};
-
-window.saveDocSignaturesModal = async function(curDelId){
-  const s = getDocSignatureSettings();
-  s.gm_title_ar = ($('#ds_gm_title_ar').value||'').trim() || 'المدير العام للمجمع';
-  s.gm_title_fr = ($('#ds_gm_title_fr').value||'').trim() || 'Directeur Général';
-  s.gm_name = ($('#ds_gm_name').value||'').trim();
-  s.gm_sig_scale = Number($('#ds_gm_scale').value) || 100;
-
-  s.stamp_label_ar = ($('#ds_stamp_ar').value||'').trim() || 'الختم الرسمي للمجمع';
-  s.stamp_label_fr = ($('#ds_stamp_fr').value||'').trim() || 'Cachet officiel du Complexe';
-  s.stamp_sub_name = ($('#ds_stamp_sub').value||'').trim();
-  s.stamp_scale = Number($('#ds_stamp_scale').value) || 100;
-
-  const gmFile = $('#ds_gm_file') && $('#ds_gm_file').files[0];
-  if(gmFile){
-    let url = '';
-    if(navigator.onLine && sb){
-      const p = `signatures/gm_${Date.now()}.${ext(gmFile)}`;
-      if(await upload('branding', p, gmFile)) url = `${URL_}/storage/v1/object/public/branding/${p}`;
+  const tbody=data.rows.map(r=>{
+    if(r.isBreak){
+      return `<tr class="brk"><td>${r.time}</td><td colspan="${flatPairs.length}">☕ ${T('break_lbl')}</td><td>—</td></tr>`;
     }
-    if(!url) url = await fileToDataUrl(gmFile);
-    if(url) s.gm_sig_url = url;
-  }
-
-  const stFile = $('#ds_stamp_file') && $('#ds_stamp_file').files[0];
-  if(stFile){
-    let url = '';
-    if(navigator.onLine && sb){
-      const p = `signatures/stamp_${Date.now()}.${ext(stFile)}`;
-      if(await upload('branding', p, stFile)) url = `${URL_}/storage/v1/object/public/branding/${p}`;
-    }
-    if(!url) url = await fileToDataUrl(stFile);
-    if(url) s.stamp_url = url;
-  }
-
-  const delObj = s.delegates.find(d=>d.id===curDelId);
-  if(delObj){
-    delObj.role_ar = ($('#ds_del_role_ar').value||'').trim() || delObj.role_ar;
-    delObj.role_fr = ($('#ds_del_role_fr').value||'').trim();
-    delObj.name = ($('#ds_del_name').value||'').trim();
-    delObj.scale = Number($('#ds_del_scale').value) || 100;
-    const delFile = $('#ds_del_file') && $('#ds_del_file').files[0];
-    if(delFile){
-      let url = '';
-      if(navigator.onLine && sb){
-        const p = `signatures/${delObj.id}_${Date.now()}.${ext(delFile)}`;
-        if(await upload('branding', p, delFile)) url = `${URL_}/storage/v1/object/public/branding/${p}`;
-      }
-      if(!url) url = await fileToDataUrl(delFile);
-      if(url) delObj.sig_url = url;
-    }
-    s.active_delegate_id = delObj.id;
-  }
-
-  saveDocSignatureSettingsLocal(s);
-  closeF();
-  notifyOp('✅ تم حفظ التواقيع الإلكترونية وختم المجمع بنجاح وستظهر في جميع الأوراق المطبوعة ✓','ok');
-  if(screen) go(screen, true);
-};
-
-const printHead=t=>`<div class="print-banner">
-  <div><b style="color:#064e3b;font-size:13px">${T('rep_name')}</b><div style="font-size:11px;color:#b45309;font-weight:700">${T('rep_motto')}</div></div>
-  <div class="print-logo-wrap">${renderLogo()}</div>
-  <div><b style="color:#1e3a8a;font-size:12px">${esc(orgTitle())}</b><div style="font-size:11px;color:#064e3b;font-weight:700">${T('motto')}</div></div>
-</div>
-<div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:#0f172a;background:#f8fafc;padding:6px;border:1px solid #cbd5e1;border-radius:6px">${t}</div>`;
-
-const tbl=(cols,rows)=>`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-function exportCSV(filename,headers,rows){
-  const csv='\uFEFF'+headers.join(',')+'\n'+rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
-}
-
-function calcStudentAbsenceStats(sid){
-  const recs=(D.att||[]).filter(a=>a.student_id===sid&&a.class_id);
-  const total=recs.length;
-  const absent=recs.filter(a=>a.status==='A').length;
-  const pct=total>0?Math.round((absent/total)*100):0;
-  return {total,absent,pct,critical:total>=3&&pct>=30};
-}
-function getHighAbsenceStudents(){
-  return getScopedStudents().map(st=>{
-    const stats=calcStudentAbsenceStats(st.id);
-    return Object.assign({},st,{absStats:stats});
-  }).filter(x=>x.absStats.critical);
-}
-
-function classPicker(onchangeFn){
-  const list=getScopedClasses();
-  if(!list||!list.length)return '<p class="sub">—</p>';
-  if(!selClass||!list.some(c=>c.id===selClass)){selClass=list[0].id;setLS('selClass',selClass)}
-  return `<select onchange="selClass=this.value;setLS('selClass',selClass);${onchangeFn}">${list.map(c=>`<option value="${c.id}" ${c.id===selClass?'selected':''}>${esc(c.name)} (${c.section==='women'?T('women_sec'):T('men_sec')})</option>`).join('')}</select>`;
-}
-
-function loginView(mode){
-  mode=mode||'login';
-  let body='';
-  if(mode==='login'){
-    body=`<div style="text-align:center;margin-bottom:10px"><div style="width:76px;height:76px;margin:0 auto 6px;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center">${renderLogo()}</div><b style="color:var(--navy);font-size:.9rem">${T('motto')}</b></div>
-    <h2 style="text-align:center;margin-bottom:10px">🔐 ${T('login')}</h2>
-    <label>${T('email')}</label><input id="em" type="email" autocomplete="username">
-    <label>${T('pass')}</label><input id="pw" type="password" autocomplete="current-password">
-    <button style="width:100%;justify-content:center" onclick="doLogin()">${T('login')}</button>
-    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:.8rem">
-      <a href="javascript:void(0)" onclick="loginView('reg')" style="color:var(--p);font-weight:700">${T('register')}</a>
-      <a href="javascript:void(0)" onclick="loginView('forgot')" style="color:var(--g);font-weight:700">${T('forgot')}</a>
-    </div>
-    <button class="s" style="width:100%;justify-content:center;margin-top:10px" onclick="window.open(regPortalUrl(),'_blank')">🔗 ${T('reg_portal')}</button>
-    <button class="o" style="width:100%;justify-content:center;margin-top:8px" onclick="openComplexHome()">🏛️ ${LANG==='fr'?'Accueil du Complexe':LANG==='en'?'Complex Home':'الصفحة الرئيسية للمجمع'}</button>`;
-  }else if(mode==='reg'){
-    const regBranches=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
-    const brOptsHtml=regBranches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
-    body=`<h2>📝 ${T('register')}</h2>
-    <label>${T('name')} *</label><input id="rn">
-    <label>${T('phone')} *</label><input id="rp" type="tel">
-    <label>${T('col_branch')} / Centre *</label><select id="rbr"><option value="">${LANG==='fr'?'— Choisir le centre —':LANG==='en'?'— Select branch —':'— اختر الفرع —'}</option>${brOptsHtml}</select>
-    <label>Rôle / الصفة</label><select id="rr"><option value="student">${roleLabel('student')}</option><option value="teacher">${roleLabel('teacher')}</option><option value="parent">${roleLabel('parent')}</option></select>
-    <label>${T('email')} *</label><input id="em" type="email">
-    <label>${T('pass')} (6+) *</label><input id="pw" type="password">
-    <button style="width:100%;justify-content:center" onclick="doReg()">${T('register')}</button>
-    <p class="sub" style="text-align:center;margin-top:10px"><a href="javascript:void(0)" onclick="loginView('login')" style="color:var(--p);font-weight:700">${T('login')}</a></p>`;
-  }else if(mode==='forgot'){
-    body=`<h2>🔑 ${T('forgot')}</h2>
-    <label>${T('email')}</label><input id="em" type="email">
-    <button style="width:100%;justify-content:center" onclick="doForgot()">${T('reset_btn')}</button>
-    <p class="sub" style="text-align:center;margin-top:10px"><a href="javascript:void(0)" onclick="loginView('login')" style="color:var(--p);font-weight:700">${T('login')}</a></p>`;
-  }else if(mode==='recovery'){
-    body=`<h2>🔒 كلمة مرور جديدة / Nouveau mot de passe</h2>
-    <label>كلمة المرور الجديدة (6 أحرف على الأقل)</label><input id="npw" type="password" autocomplete="new-password">
-    <label>تأكيد كلمة المرور</label><input id="npw2" type="password" autocomplete="new-password">
-    <button style="width:100%;justify-content:center" onclick="doUpdatePass()">✓ حفظ كلمة المرور</button>`;
-  }
-  const lBack = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
-  const lRef = LANG==='fr'?'Actualiser':LANG==='en'?'Refresh':'تحديث';
-  $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
-  <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
-    <button type="button" class="o sm" style="padding:5px 8px;font-size:.72rem;font-weight:800" onclick="handleGlobalBack()">↩ ${lBack}</button>
-    <button type="button" class="s sm" style="padding:5px 8px;font-size:.72rem;font-weight:800" onclick="handleGlobalRefresh()">🔄 ${lRef}</button>
-    <select class="lang-sel" onchange="setLang(this.value)"><option value="ar" ${LANG==='ar'?'selected':''}>عربي</option><option value="fr" ${LANG==='fr'?'selected':''}>FR</option><option value="en" ${LANG==='en'?'selected':''}>EN</option></select>
-  </div></div></header>
-  <main><div class="card login">${body}</div></main>`;
-}
-async function doLogin(){
-  if(!needNet())return;
-  try{
-    const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value});
-    if(error)return alert(error.message);
-    localStorage.removeItem('mj_force_login');
-    await boot();
-  }catch(e){alert(e.message||e)}
-}
-async function doReg(){
-  if(!needNet())return;
-  const n=$('#rn').value.trim(),ph=$('#rp').value.trim(),em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
-  const reqRole=$('#rr').value;
-  const chosenBr=$('#rbr')?$('#rbr').value.trim():'';
-  const availableBr=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
-  if(!n||!ph||!em||pw.length<6)return notifyOp('⚠️ يرجى تعبئة جميع الحقول المطلوبة وكلمة المرور (6 أحرف فأكثر)','err');
-  if(availableBr.length&&!chosenBr){
-    return notifyOp(LANG==='fr'?'⚠️ Veuillez choisir le centre / branche':LANG==='en'?'⚠️ Please select a branch':'⚠️ يُرجى اختيار الفرع المطلوب التسجيل فيه','err');
-  }
-  try{
-    const {data:profMatch}=await sb.from('profiles').select('id,email').eq('email',em).maybeSingle();
-    if(profMatch){return notifyOp('⚠️ هذا البريد الإلكتروني مسجل مسبقاً في النظام — لا يُسمح بتكرار الإيميل','err');}
-  }catch(e){}
-  const meta={full_name:n,phone:ph,requested_role:reqRole};
-  if(chosenBr)meta.branch_id=chosenBr;
-  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:meta}});
-  if(error){
-    const msg=String(error.message||'');
-    if(/user already registered|already exists|email.*taken/i.test(msg)){
-      try{
-        const {data:signInRes,error:signInErr}=await sb.auth.signInWithPassword({email:em,password:pw});
-        if(!signInErr && signInRes && signInRes.user){
-          const existingUid=signInRes.user.id;
-          const profPayload={id:existingUid,full_name:n,phone:ph,email:em,requested_role:reqRole,role:'pending',status:'pending'};
-          if(chosenBr)profPayload.branch_id=chosenBr;
-          await sb.from('profiles').upsert(profPayload);
-          if(reqRole==='teacher'){
-            await sb.from('teacher_applications').upsert({
-              id:existingUid,
-              user_id:existingUid,
-              full_name:n,
-              phone:ph,
-              email:em,
-              branch_id:chosenBr||null,
-              status:'submitted'
-            });
-          }
-          notifyOp('✅ تم استعادة وربط حسابك الموجود مسبقاً وإرسال طلبك للإدارة للتفعيل ✓','ok');
-          return boot();
-        }
-      }catch(e){}
-      return notifyOp('⚠️ هذا البريد الإلكتروني مسجّل مسبقاً في نظام المصادقة (Auth). اضغط «تسجيل الدخول» أو «نسيت كلمة المرور؟» لاستعادة الدخول، أو اطلب من المدير العام حذف الحساب من Authentication -> Users في Supabase لإعادة التسجيل بنفس الإيميل.','err');
-    }
-    if(/signups not allowed|signup disabled|registrations are not allowed/i.test(msg)){
-      return notifyOp('⚠️ التسجيل الذاتي معطّل في إعدادات Auth بـ Supabase — يُرجى تفعيل Enable sign ups في Supabase أو إنشاء الحساب من لوحة المستخدمين والصلاحيات','err');
-    }
-    return notifyOp('⚠️ '+msg,'err');
-  }
-  const uid=(data&&data.user&&data.user.id)||null;
-  if(uid){
-    try{
-      const profPayload={id:uid,full_name:n,phone:ph,email:em,requested_role:reqRole,role:'pending',status:'pending'};
-      if(chosenBr)profPayload.branch_id=chosenBr;
-      const {error:pUpErr}=await sb.from('profiles').upsert(profPayload);
-      if(pUpErr){
-        outbox.push({uid:crypto.randomUUID(),t:'profiles',row:profPayload});
-        setLS('outbox',outbox);badge();
-      }
-      const pfLoc=LS('t_profiles')||[];
-      const pIdx=pfLoc.findIndex(x=>String(x.id)===String(uid));
-      if(pIdx<0)pfLoc.push(profPayload);else pfLoc[pIdx]=Object.assign(pfLoc[pIdx],profPayload);
-      setLS('t_profiles',pfLoc);
-    }catch(e){}
-    if(reqRole==='teacher'){
-      try{
-        await sb.from('teacher_applications').upsert({
-          id:uid,
-          user_id:uid,
-          full_name:n,
-          phone:ph,
-          email:em,
-          branch_id:chosenBr||null,
-          status:'submitted'
-        });
-      }catch(e){}
-    }
-  }
-  if(reqRole==='student'&&chosenBr){
-    const stId=uid||crypto.randomUUID();
-    const stRow={
-      id:stId,
-      user_id:uid||null,
-      branch_id:chosenBr,
-      name:n,
-      phone:ph,
-      email:em,
-      gender:'female',
-      resident_type:'new',
-      arabic_level:'beginner',
-      study_status:'active'
-    };
-    const stLocal=LS('t_students')||[];
-    const idx=stLocal.findIndex(x=>x.id===stId||(uid&&x.user_id===uid));
-    if(idx<0)stLocal.push(stRow);else stLocal[idx]=Object.assign(stLocal[idx],stRow);
-    setLS('t_students',stLocal);
-    if(navigator.onLine){
-      try{await sb.from('students').upsert(stRow);}catch(e){}
-    }
-  }
-  if(data.session){
-    notifyOp('✅ تم إنشاء الحساب بنجاح ✓','ok');
-    boot();
-  }else{
-    notifyOp('✅ تم تسجيل طلب الحساب بنجاح ('+em+') — بانتظار تفعيل الإدارة','ok');
-    loginView('login');
-  }
-}
-async function doForgot(){
-  if(!needNet())return;
-  const em=$('#em').value.trim().toLowerCase();if(!em)return;
-  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
-  if(error)return alert(error.message);
-  alert('OK ✓');loginView('login');
-}
-async function doUpdatePass(){
-  if(!needNet())return;
-  const pw=$('#npw').value;
-  if(pw.length<6)return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
-  if(pw!==$('#npw2').value)return toast('تأكيد كلمة المرور غير مطابق');
-  const {error}=await sb.auth.updateUser({password:pw});
-  if(error)return toast('تعذر تغيير كلمة المرور: '+error.message);
-  window.__recovery=false;
-  try{history.replaceState(null,'',location.pathname)}catch(e){}
-  toast('✅ تم تغيير كلمة المرور بنجاح');
-  boot();
-}
-if(sb&&sb.auth){sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){window.__recovery=true;loginView('recovery')}});}
-async function logout(){
-  if(!confirm(LANG==='fr'?'Voulez-vous vous déconnecter ?':LANG==='en'?'Log out?':'هل تريد تسجيل الخروج؟'))return;
-  try{await sb.auth.signOut()}catch(e){}
-  Object.keys(localStorage).filter(k=>k.startsWith('mj_')&&k!=='mj_lang'&&!k.startsWith('mj_hp_')).forEach(k=>localStorage.removeItem(k));
-  me=null;
-  localStorage.setItem('mj_force_login','1');
-  openComplexHome();
-}
-
-function toggleNav(){const d=$('#navDrop');if(d)d.classList.toggle('open')}
-function closeNav(){const d=$('#navDrop');if(d)d.classList.remove('open')}
-
-async function checkPublicQrVerify(){
-  const params=new URLSearchParams(location.search);
-  const verCode=params.get('verify_receipt');
-  if(!verCode)return false;
-  let rcp=(LS('t_payment_receipts')||[]).find(x=>String(x.receipt_no)===String(verCode)||String(x.id)===String(verCode));
-  if(!rcp&&navigator.onLine){
-    try{
-      const {data}=await sb.from('payment_receipts').select('id,receipt_no,issue_date,student_name,branch_name,amount_paid,status,cancel_reason').eq('receipt_no',verCode).maybeSingle();
-      if(data)rcp=data;
-    }catch(e){}
-  }
-  const isCanc=rcp&&rcp.status==='cancelled';
-  $('#app').innerHTML=`<header><div class="h-top"><div class="logo-box">${renderLogo()}</div><div class="brand-txt"><h1>${esc(ORG)}</h1></div></div></header>
-  <main><div class="card" style="max-width:520px;margin:20px auto;border:2px solid ${!rcp?'#d97706':isCanc?'#dc2626':'#064e3b'}">
-    <h2 style="justify-content:center;color:var(--navy)">🔍 التحقق من صحة الإيصال / Vérification du reçu</h2>
-    ${rcp?`
-      <div style="text-align:center;margin:12px 0">
-        <span class="badge ${isCanc?'r':''}" style="font-size:.95rem;padding:6px 16px">${isCanc?'❌ ملغى / ANNULÉ':'✅ صحيح / VALIDE'}</span>
-      </div>
-      <div class="det-grid">
-        <div class="det-box"><span>رقم الإيصال / N° Reçu</span><b>${esc(rcp.receipt_no)}</b></div>
-        <div class="det-box"><span>تاريخ الإصدار / Date d'émission</span><b>${esc(rcp.issue_date||'-')}</b></div>
-        <div class="det-box"><span>المؤسسة / Établissement</span><b>${esc(ORG)}</b></div>
-        <div class="det-box"><span>الفرع / Branche</span><b>${esc(rcp.branch_name||'-')}</b></div>
-        <div class="det-box"><span>اسم الطالب / Nom de l'élève</span><b>${esc(rcp.student_name||'-')}</b></div>
-        <div class="det-box"><span>المبلغ المدفوع / Montant payé</span><b>${Number(rcp.amount_paid||0).toLocaleString()} GNF</b></div>
-      </div>
-      ${isCanc&&rcp.cancel_reason?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px;font-size:.82rem;color:#991b1b"><b>سبب الإلغاء / Motif :</b> ${esc(rcp.cancel_reason)}</div>`:''}
-    `:`<p style="text-align:center;color:#991b1b;font-weight:700">⚠️ لم يتم العثور على إيصال مطابق للرمز: ${esc(verCode)}</p>`}
-    <button class="o" style="width:100%;justify-content:center;margin-top:12px" onclick="location.href=location.pathname">🏛️ العودة إلى الرئيسية / Accueil</button>
-  </div></main>`;
-  return true;
-}
-
-async function boot(){
-  document.documentElement.lang=LANG;
-  document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
-  try{
-    await _bootInner();
-  }catch(err){
-    var app = document.getElementById('app');
-    if(app){
-      app.innerHTML = '<main><div class="card" style="max-width:460px;margin:24px auto;border:2px solid #d97706"><h3>⚠️ تعذر إكمال التشغيل التلقائي</h3><p class="sub">' + String((err && err.message) || err || '') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="boot()">🔄 إعادة المحاولة</button><button type="button" class="o" onclick="localStorage.removeItem(\'mj_force_login\');boot()">🔐 صفحة الدخول</button></div></div></main>';
-    }
-  }
-}
-function withTimeout(promise, ms, fallbackVal){
-  return Promise.race([
-    Promise.resolve(promise).catch(()=>fallbackVal),
-    new Promise(resolve=>setTimeout(()=>resolve(fallbackVal), ms||4500))
-  ]);
-}
-async function _bootInner(){
-  if(await checkPublicQrVerify())return;
-  var appEl=document.getElementById('app');
-  if(appEl&&(!appEl.innerHTML.trim()||document.getElementById('bootFallbackCard'))){
-    appEl.innerHTML='<header><div class="h-top"><div class="logo-box">'+(typeof renderLogo==='function'?renderLogo():'')+'</div><div class="brand-txt"><h1>'+(typeof orgTitle==='function'?esc(orgTitle()):'المجمع المدرسي الفرنسي العربي')+'</h1></div></div></header><main><div class="card" style="text-align:center;padding:24px"><div class="sub">⏳ جارٍ تحميل البيانات...</div></div></main>';
-  }
-  await withTimeout(pullHomepageState(), 4000, null);
-  try{const brInit=await withTimeout(pull('branches'),4000,[]);if(Array.isArray(brInit)&&brInit.length)D.br=brInit;}catch(e){}
-  const s=await withTimeout(pull('settings'),4000,[]);cfg=Object.fromEntries((Array.isArray(s)?s:[]).filter(Boolean).map(x=>[x.key,x.value]));
-  if(window.__recovery){
-    try{await sb.auth.getSession()}catch(e){}
-    localStorage.removeItem('mj_force_login');
-    return loginView('recovery');
-  }
-  if(window.__linkExpired){
-    window.__linkExpired=false;
-    try{history.replaceState(null,'',location.pathname)}catch(e){}
-    toast('انتهت صلاحية رابط الاستعادة أو استُعمل من قبل. اطلب رابطاً جديداً.');
-    return loginView('forgot');
-  }
-  if(localStorage.getItem('mj_force_login')==='1'){
-    me=null;
-    try{await sb.auth.signOut()}catch(e){}
-    return openComplexHome();
-  }
-  let u=null;
-  try{const sessRes=await withTimeout(sb?sb.auth.getSession():null,4000,null);const data=sessRes&&sessRes.data;u=data&&data.session&&data.session.user}catch(e){}
-  if(!u&&!navigator.onLine&&LS('me')){
-    me=LS('me');
-  }else{
-    if(!u){
-      me=null;
-      return openComplexHome();
-    }
-    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}
-    catch(e){
-      me=LS('me');
-      if(!me){toast('تم الدخول لكن تعذر تحميل ملفك الشخصي: '+(e.message||e));return openComplexHome()}
-    }
-  }
-  if(!me)return openComplexHome();
-  if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';return}
-  if(!selDate)selDate=LS('selDate')||new Date().toISOString().split('T')[0];
-
-  const brList=await pull('branches');
-  D.br=brList;
-  if(!isComplexWideRole(me.role)){
-    if(!localStorage.getItem('mj_active_branch')&&me.branch_id){
-      setActiveBranchId(me.branch_id);
-    }else if(!getActiveBranchId()&&brList.length){
-      setActiveBranchId(brList[0].id);
-    }
-  }
-
-  if(me.role==='teacher'){
-    await ensureUniversityPortalDataLoaded();
-  }
-  const teacherCaps=detectTeacherPortalCapabilities();
-  const isUniTeacherPortal=(me.role==='teacher' && teacherCaps.activeMode==='university');
-  const groups=isUniTeacherPortal?UNI_TEACHER_NAV_GROUPS:(NAV_GROUPS[me.role]||NAV_GROUPS.pending);
-  const firstScreen=groups[0].items[0][0];
-  const canSeeReports = ['general_manager','education_manager','finance_manager'].includes(me.role);
-  const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
-  const portalSwitchNavHtml=(me.role==='teacher' && teacherCaps.isDual)
-    ?`<div class="nav-grp">🔄 التبديل بين المراحل</div>
-      <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal?'general':'university'}')"><span>${isUniTeacherPortal?'🏫':'🎓'}</span><span>${isUniTeacherPortal?'الانتقال إلى واجهة التعليم العام':'الانتقال إلى البوابة الجامعية'}</span></button>`
-    :'';
-  const dropHtml=portalSwitchNavHtml+groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.filter(([k])=>k!=='uni_enrollments'||isSonfoniaFacultyBranch()).map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${UNI_SCREEN_TITLES[k]||T(k)}</span></button>`).join('')).join('')+
-  (canSeeReports?`<div class="nav-grp">📊 ${reportsLabel}</div>
-   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
-  (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
-   <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
-   <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`:'');
-
-  const activeBr=getActiveBranch();
-  const allBranchesLabel = LANG==='fr'?'Tous les centres':LANG==='en'?'All Branches':'كل الفروع';
-  const branchSwitcherHtml=(isComplexWideRole(me.role)&&brList.length>0)
-    ?`<select class="lang-sel" style="background:#1e3a8a;border-color:#fde68a;color:#fde68a" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);selClass='';setLS('selClass','');selStudent='';setLS('selStudent','');go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId()===''?'selected':''}>🏢 ${allBranchesLabel}</option>${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>📍 ${esc(b.name)}</option>`).join('')}</select>`
-    :(activeBr?`<span class="bd">📍 ${esc(activeBr.name)}</span>`:'');
-
-  const backTxt = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
-  const refTxt = LANG==='fr'?'Actualiser':LANG==='en'?'Refresh':'تحديث';
-  $('#app').innerHTML=`<header>
-    <div class="h-top">
-      <div class="logo-box">${renderLogo()}</div>
-      <div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
-      <div class="h-btns-wrap">
-        <button type="button" class="o sm" onclick="handleGlobalBack()" title="${backTxt}">↩ ${backTxt}</button>
-        <button type="button" class="s sm" onclick="handleGlobalRefresh()" title="${refTxt}">🔄 ${refTxt}</button>
-        <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
-      </div>
-    </div>
-    <div class="h-sub">
-      <span class="role-tag">${T('motto')} • ${isUniTeacherPortal?'أستاذ جامعي (البوابة الجامعية)':roleLabel(me.role)}</span>
-      <div class="h-actions">
-        ${branchSwitcherHtml}
-        <span class="bd" id="bd"></span>
-        <select class="lang-sel" onchange="setLang(this.value)">
-          <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
-          <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
-          <option value="en" ${LANG==='en'?'selected':''}>EN</option>
-        </select>
-      </div>
-    </div>
-  </header>
-  <div class="nav-drop" id="navDrop">${dropHtml}</div>
-  <main id="main" onclick="closeNav()"></main>`;
-
-  badge();flush();
-  await loadReceiptsAndSettings();
-  const params=new URLSearchParams(location.search);
-  const verCode=params.get('verify_receipt');
-  go(screen&&groups.some(g=>g.items.some(i=>i[0]===screen))?screen:firstScreen);
-  if(verCode){setTimeout(()=>openReceiptVerificationModal(verCode),300);}
-  const oldSw=document.getElementById('schemaWarn');if(oldSw)oldSw.remove();
-}
-async function checkSchema(){
-  const oldSw=document.getElementById('schemaWarn');
-  if(oldSw)oldSw.remove();
-  return;
-}
-const BRANCH_RESTRICTED_SCREENS=['branches','users','homepage_admin'];
-let navHistory=[];
-function pushNavHistory(s){
-  if(!s)return;
-  if(!navHistory.length||navHistory[navHistory.length-1]!==s){
-    navHistory.push(s);
-    if(navHistory.length>40)navHistory.shift();
-  }
-}
-function handleGlobalBack(){
-  closeNav();
-  if(me&&navHistory.length>1){
-    navHistory.pop();
-    const prev=navHistory[navHistory.length-1];
-    if(prev){go(prev,true);return;}
-  }
-  if(window.history.length>1){
-    window.history.back();
-  }else if(me){
-    const groups=NAV_GROUPS[me.role]||NAV_GROUPS.pending;
-    go(groups[0].items[0][0],true);
-  }else{
-    openComplexHome();
-  }
-}
-function handleGlobalRefresh(){
-  closeNav();
-  if(me&&screen){
-    go(screen,true);
-  }else{
-    boot();
-  }
-}
-
-const FINANCE_ONLY_SCREENS=['finance','email_alerts','me'];
-const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','users','branches'];
-
-const PENDING_ALLOWED_SCREENS=['join','me'];
-function resolveAttendanceBranchId(preferredBranchId, classId, studentOrTeacherId){
-  const activeBid=String(getActiveBranchId()||'').trim();
-  if(activeBid)return activeBid;
-  if(preferredBranchId&&String(preferredBranchId).trim())return String(preferredBranchId).trim();
-  if(classId){
-    const cls=(D.cl||[]).find(c=>String(c.id)===String(classId));
-    if(cls&&cls.branch_id)return String(cls.branch_id).trim();
-  }
-  if(studentOrTeacherId){
-    const st=(D.st||[]).find(s=>String(s.id)===String(studentOrTeacherId));
-    if(st&&st.branch_id)return String(st.branch_id).trim();
-    const pf=(D.pf||[]).find(p=>String(p.id)===String(studentOrTeacherId));
-    if(pf&&pf.branch_id)return String(pf.branch_id).trim();
-  }
-  if(me&&me.branch_id)return String(me.branch_id).trim();
-  const firstBr=(D.br&&D.br[0]&&D.br[0].id)||((LS('t_branches')||[])[0]&&LS('t_branches')[0].id)||null;
-  return firstBr?String(firstBr).trim():null;
-}
-
-async function go(s, skipHistory){
-  if(!me)return;
-  if((me.role==='pending'||me.status==='pending')&&!PENDING_ALLOWED_SCREENS.includes(s)){
-    return notifyOp('⚠️ حسابك بانتظار اعتماد الإدارة ولا يمكنك فتح الصفحات الداخلية قبل التفعيل','err');
-  }
-  if(s==='homepage_admin'&&me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
-  if(me.role==='finance_manager'&&!FINANCE_ONLY_SCREENS.includes(s)){
-    return notifyOp('⚠️ صلاحيات مدير المالية مقتصرة على الشؤون المالية والإيصالات في جميع الفروع والمراحل','err');
-  }
-  if(me.role==='education_manager'&&EDUCATION_BLOCKED_SCREENS.includes(s)){
-    return notifyOp('⚠️ صلاحيات مدير التعليم مقتصرة على الشؤون التعليمية والأكاديمية في جميع الفروع والمراحل','err');
-  }
-  if(me.role==='branch_manager'&&BRANCH_RESTRICTED_SCREENS.includes(s)){
-    return notifyOp(T('no_perm'),'err');
-  }
-  if(String(s||'').startsWith('uni_')){
-    const hasUniAccess=['general_manager','education_manager','branch_manager'].includes(me.role)||(me.role==='teacher'&&getTeacherUniversitySubjects().length>0);
-    if(!hasUniAccess)return notifyOp('⚠️ هذه الواجهة مخصصة لمدرسي المواد الجامعية المسندة إليهم فقط','err');
-  }
-  if(!skipHistory)pushNavHistory(s);
-  screen=s;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('on',b.id==='n_'+s));
-  const m=$('#main');m.innerHTML='<p class="sub" style="text-align:center;padding:24px">…</p>';
-  try{
-    m.innerHTML=await V[s]();
-    if(s==='students_m')drawStudentDir('male');
-    if(s==='students_f')drawStudentDir('female');
-    if(s==='parents')drawParents();
-    if(s==='teachers')drawTeachers();
-    if(s==='attendance')drawAtt();
-    if(s==='prof_att')drawProfAtt();
-    if(s==='exams')drawExams();
-    if(s==='bulletins')drawBulletin();
-    if(s==='honor')drawHonor();
-    if(s==='curriculum')drawCurr();
-    if(s==='schedule')drawSched();
-    if(s==='finance')drawFinance();
-    if(s==='subjects')drawSubjects();
-  }catch(e){m.innerHTML='<div class="card"><p>'+esc(e.message||e)+'</p></div>'}
-}
-
-/* ---------- إدارة الصفحة الرئيسية للمجمع ---------- */
-let hpEditorLang='ar';
-async function vHomepageAdmin(){
-  if(!me||me.role!=='general_manager')return `<div class="card"><h2>${T('no_perm')}</h2></div>`;
-  await pullHomepageState();
-  const c=HP_CFG[hpEditorLang]||HP_CFG.ar;
-  const secNames={
-    hero:'الواجهة الرئيسية (Hero)',
-    mission:'الرسالة والنبذة',
-    vision:'الرؤية والأهداف',
-    audience:'الفئات المستهدفة',
-    achievement:'ثمرة التجربة وأثرها',
-    programs:'مجالات التعلم',
-    gallery:'معرض الخريجين والأنشطة والمرئيات',
-    contact:'معلومات التواصل والعنوان',
-    closing:'الختام ودعوة التسجيل'
-  };
-  const orderList=(HP_ORDER&&HP_ORDER.length?HP_ORDER:DEFAULT_SECTION_ORDER);
-
-  return `<div class="card">
-    <div class="card-h">
-      <h2>🌐 ${T('homepage_admin')}</h2>
-      <div class="toolbar">
-        <button class="s" onclick="previewHomepageModal()">👁️ معاينة الصفحة قبل النشر</button>
-        <button class="y" onclick="saveHomepageAll(true)">🚀 حفظ ونشر للزوار</button>
-      </div>
-    </div>
-    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.8rem;color:#92400e;font-weight:700">
-      🔒 خصوصية المعرض العام: لا تنشر صوراً أو أسماء أو بيانات شخصية أو أكاديمية أو مالية خاصة بالطلاب دون موافقة مناسبة، وخاصة القاصرين.
-    </div>
-    <div class="chips">
-      <button type="button" class="chip ${hpEditorLang==='ar'?'on':''}" onclick="hpEditorLang='ar';go('homepage_admin')">العربية (AR)</button>
-      <button type="button" class="chip ${hpEditorLang==='fr'?'on':''}" onclick="hpEditorLang='fr';go('homepage_admin')">الفرنسية (FR)</button>
-      <button type="button" class="chip ${hpEditorLang==='en'?'on':''}" onclick="hpEditorLang='en';go('homepage_admin')">الإنجليزية (EN)</button>
-    </div>
-
-    <div class="det-grid">
-      <div><label>اسم المجمع</label><input id="hp_title" value="${esc(c.title)}"></div>
-      <div><label>العنوان الفرعي / الشعار اللفظي</label><input id="hp_subtitle" value="${esc(c.subtitle)}"></div>
-    </div>
-    <label>العبارة التمهيدية (Eyebrow)</label><input id="hp_eyebrow" value="${esc(c.eyebrow)}">
-    <label>العنوان الرئيسي (يدعم &lt;br&gt; و&lt;em&gt;)</label><input id="hp_headline" value="${esc(c.headline)}">
-    <label>النبذة التعريفية العامة</label><textarea id="hp_intro" rows="3">${esc(c.intro)}</textarea>
-
-    <div class="det-grid">
-      <div><label>عنوان الرسالة</label><input id="hp_whoTitle" value="${esc(c.whoTitle)}"></div>
-      <div><label>عنوان "لماذا أُنشئ البرنامج؟"</label><input id="hp_whyTitle" value="${esc(c.whyTitle)}"></div>
-    </div>
-    <label>نص الرسالة</label><textarea id="hp_whoText" rows="3">${esc(c.whoText)}</textarea>
-    <label>نص "لماذا أُنشئ البرنامج؟"</label><textarea id="hp_whyText" rows="2">${esc(c.whyText)}</textarea>
-
-    <div class="det-grid">
-      <div><label>عنوان الرؤية والأهداف</label><input id="hp_visionTitle" value="${esc(c.visionTitle)}"></div>
-      <div><label>عنوان صندوق الرؤية</label><input id="hp_visionBoxTitle" value="${esc(c.visionBoxTitle)}"></div>
-    </div>
-    <label>نص الرؤية التعليمية والتربوية</label><textarea id="hp_visionBoxText" rows="2">${esc(c.visionBoxText)}</textarea>
-    <label>الأهداف التربوية والعلمية (كل هدف في سطر)</label><textarea id="hp_goalsList" rows="4">${esc((c.goalsList||[]).join('\n'))}</textarea>
-
-    <div class="det-grid">
-      <div><label>عنوان قسم الأثر / تخريج الدعاة</label><input id="hp_achievementTitle" value="${esc(c.achievementTitle)}"></div>
-      <div><label>عنوان قسم المعرض</label><input id="hp_galleryTitle" value="${esc(c.galleryTitle)}"></div>
-    </div>
-    <label>نص قسم الأثر وتخريج الدعاة</label><textarea id="hp_achievementText" rows="3">${esc(c.achievementText)}</textarea>
-    <label>وصف قسم المعرض</label><textarea id="hp_galleryDesc" rows="2">${esc(c.galleryDesc)}</textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-h"><h2>📞 بيانات التواصل وصورة الواجهة</h2></div>
-    <label>رابط صورة إضافية للواجهة الرئيسية (اختياري)</label>
-    <input id="hp_heroImg" value="${esc(HP_CONTACT.hero_image_url||'')}" placeholder="https://...">
-    <div class="det-grid">
-      <div><label>العنوان (عربي)</label><input id="hp_addr_ar" value="${esc(HP_CONTACT.address_ar||'')}"></div>
-      <div><label>العنوان (فرنسي)</label><input id="hp_addr_fr" value="${esc(HP_CONTACT.address_fr||'')}"></div>
-      <div><label>العنوان (إنجليزي)</label><input id="hp_addr_en" value="${esc(HP_CONTACT.address_en||'')}"></div>
-      <div><label>رقم الهاتف / التواصل</label><input id="hp_phone" value="${esc(HP_CONTACT.phone||'')}"></div>
-    </div>
-    <label>البريد الإلكتروني للتواصل</label><input id="hp_email" value="${esc(HP_CONTACT.email||'')}">
-  </div>
-
-  <div class="card">
-    <div class="card-h"><h2>↕️ ترتيب الأقسام وإظهارها أو إخفاؤها</h2></div>
-    ${orderList.map((secKey,idx)=>{
-      const vis=HP_VIS[secKey]!==false;
-      return `<div class="row">
-        <div><b>${idx+1}. ${esc(secNames[secKey]||secKey)}</b> <span class="badge ${vis?'':'gray'}">${vis?'ظاهر للزوار':'مخفي'}</span></div>
-        <div style="display:flex;gap:4px">
-          <button type="button" class="o sm" onclick="moveHpSection(${idx},-1)">▲</button>
-          <button type="button" class="o sm" onclick="moveHpSection(${idx},1)">▼</button>
-          <button type="button" class="${vis?'s':'w'} sm" onclick="toggleHpSection('${secKey}')">${vis?'إخفاء':'إظهار'}</button>
-        </div>
-      </div>`;
-    }).join('')}
-  </div>
-
-  <div class="card">
-    <div class="card-h">
-      <h2>🖼️ إدارة صور الخريجين والأنشطة والفيديوهات (${HP_MEDIA.length})</h2>
-      <button type="button" class="y" onclick="editHomepageMedia(null)">+ إضافة صورة أو فيديو</button>
-    </div>
-    ${HP_MEDIA.length?HP_MEDIA.map((m,i)=>{
-      const title=getLocalizedField(m,'title')||m.title_ar||m.title_fr||m.title_en||'بدون عنوان';
-      const catMap={activity:'نشاط / فعالية',graduate:'خريجون وإنجازات',video:'فيديو',hero:'واجهة'};
-      return `<div class="row">
-        <div style="flex:1;min-width:0">
-          <b>${i+1}. ${esc(title)}</b>
-          <span class="badge i">${catMap[m.category]||m.category}</span>
-          <span class="badge ${m.is_visible!==false?'':'gray'}">${m.is_visible!==false?'ظاهر':'مخفي'}</span>
-          <div class="sub">${m.event_date?'📅 '+esc(m.event_date)+' • ':''}${esc(m.media_url||'')}</div>
-        </div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap">
-          <button type="button" class="i sm" onclick="openMediaLightbox('${m.id}')">👁️</button>
-          <button type="button" class="o sm" onclick="moveHpMedia(${i},-1)">▲</button>
-          <button type="button" class="o sm" onclick="moveHpMedia(${i},1)">▼</button>
-          <button type="button" class="o sm" onclick="editHomepageMedia('${m.id}')">✏️</button>
-          <button type="button" class="d sm" onclick="deleteHomepageMedia('${m.id}')">🗑️</button>
-        </div>
-      </div>`;
-    }).join(''):'<p class="sub">لا توجد عناصر في المعرض حالياً. اضغط «+ إضافة صورة أو فيديو».</p>'}
-  </div>`;
-}
-
-function collectHomepageFormToState(){
-  const c=HP_CFG[hpEditorLang]||HP_CFG.ar;
-  if($('#hp_title'))c.title=$('#hp_title').value.trim();
-  if($('#hp_subtitle'))c.subtitle=$('#hp_subtitle').value.trim();
-  if($('#hp_eyebrow'))c.eyebrow=$('#hp_eyebrow').value.trim();
-  if($('#hp_headline'))c.headline=$('#hp_headline').value.trim();
-  if($('#hp_intro'))c.intro=$('#hp_intro').value.trim();
-  if($('#hp_whoTitle'))c.whoTitle=$('#hp_whoTitle').value.trim();
-  if($('#hp_whyTitle'))c.whyTitle=$('#hp_whyTitle').value.trim();
-  if($('#hp_whoText'))c.whoText=$('#hp_whoText').value.trim();
-  if($('#hp_whyText'))c.whyText=$('#hp_whyText').value.trim();
-  if($('#hp_visionTitle'))c.visionTitle=$('#hp_visionTitle').value.trim();
-  if($('#hp_visionBoxTitle'))c.visionBoxTitle=$('#hp_visionBoxTitle').value.trim();
-  if($('#hp_visionBoxText'))c.visionBoxText=$('#hp_visionBoxText').value.trim();
-  if($('#hp_goalsList')){
-    const lines=$('#hp_goalsList').value.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(lines.length)c.goalsList=lines;
-  }
-  if($('#hp_achievementTitle'))c.achievementTitle=$('#hp_achievementTitle').value.trim();
-  if($('#hp_achievementText'))c.achievementText=$('#hp_achievementText').value.trim();
-  if($('#hp_galleryTitle'))c.galleryTitle=$('#hp_galleryTitle').value.trim();
-  if($('#hp_galleryDesc'))c.galleryDesc=$('#hp_galleryDesc').value.trim();
-
-  if($('#hp_heroImg'))HP_CONTACT.hero_image_url=$('#hp_heroImg').value.trim();
-  if($('#hp_addr_ar'))HP_CONTACT.address_ar=$('#hp_addr_ar').value.trim();
-  if($('#hp_addr_fr'))HP_CONTACT.address_fr=$('#hp_addr_fr').value.trim();
-  if($('#hp_addr_en'))HP_CONTACT.address_en=$('#hp_addr_en').value.trim();
-  if($('#hp_phone'))HP_CONTACT.phone=$('#hp_phone').value.trim();
-  if($('#hp_email'))HP_CONTACT.email=$('#hp_email').value.trim();
-}
-
-function moveHpSection(idx,delta){
-  collectHomepageFormToState();
-  const j=idx+delta;
-  if(j<0||j>=HP_ORDER.length)return;
-  const tmp=HP_ORDER[idx];HP_ORDER[idx]=HP_ORDER[j];HP_ORDER[j]=tmp;
-  go('homepage_admin');
-}
-function toggleHpSection(key){
-  collectHomepageFormToState();
-  HP_VIS[key]=!(HP_VIS[key]!==false);
-  go('homepage_admin');
-}
-
-async function saveHomepageAll(publishToast){
-  if(!me||me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
-  collectHomepageFormToState();
-  setLS('hp_cfg',HP_CFG);
-  setLS('hp_order',HP_ORDER);
-  setLS('hp_vis',HP_VIS);
-  setLS('hp_contact',HP_CONTACT);
-
-  if(!navigator.onLine){
-    return notifyOp('⚠️ تم الحفظ محلياً؛ اتصل بالإنترنت لنشر التعديلات في قاعدة البيانات للزوار','warn');
-  }
-  const payload={
-    id:'main',
-    data:{langs:HP_CFG,order:HP_ORDER,vis:HP_VIS,contact:HP_CONTACT},
-    updated_by:me.id,
-    updated_at:new Date().toISOString()
-  };
-  const {error}=await sb.from('homepage_content').upsert(payload);
-  if(error){
-    return notifyOp('⚠️ تعذر حفظ محتوى الصفحة في قاعدة البيانات: '+friendlyErr(error),'err');
-  }
-  if(publishToast!==false){
-    notifyOp('✅ تم حفظ ونشر محتوى الصفحة الرئيسية في قاعدة البيانات بنجاح ✓','ok');
-  }
-}
-
-function previewHomepageModal(){
-  collectHomepageFormToState();
-  showModal('👁️ معاينة الصفحة العامة ('+LANG.toUpperCase()+')',`<div style="max-height:70vh;overflow:auto;border:1px solid var(--b);border-radius:12px;padding:8px;background:var(--bg)">${buildPublicHomeHtml(true)}</div>`);
-}
-
-function editHomepageMedia(id){
-  if(!me||me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
-  collectHomepageFormToState();
-  const item=id?HP_MEDIA.find(x=>String(x.id)===String(id)):{category:'activity',media_type:'image',is_visible:true,consent_verified:true,sort_order:HP_MEDIA.length+1};
-  form(id?'✏️ تعديل عنصر المعرض':'➕ إضافة عنصر للمعرض / فيديو',[
-    {k:'category',l:'التصنيف',o:[['activity','نشاط وفعالية'],['graduate','خريجون وإنجازات'],['video','فيديو تعريفي أو تربوي'],['hero','صورة واجهة']],v:item.category||'activity'},
-    {k:'media_type',l:'نوع الوسائط',o:[['image','صورة'],['video','فيديو']],v:item.media_type||(item.category==='video'?'video':'image')},
-    {k:'title_ar',l:'العنوان (عربي) *',v:item.title_ar||'',req:1},
-    {k:'title_fr',l:'العنوان (فرنسي)',v:item.title_fr||''},
-    {k:'title_en',l:'العنوان (إنجليزي)',v:item.title_en||''},
-    {k:'desc_ar',l:'الوصف (عربي)',t:'textarea',v:item.desc_ar||''},
-    {k:'desc_fr',l:'الوصف (فرنسي)',t:'textarea',v:item.desc_fr||''},
-    {k:'desc_en',l:'الوصف (إنجليزي)',t:'textarea',v:item.desc_en||''},
-    {k:'media_url',l:'رابط الصورة أو الفيديو (أو ارفع ملفاً أدناه)',v:item.media_url||''},
-    {k:'file',l:'رفع ملف صورة أو فيديو من الجهاز (اختياري)',t:'file'},
-    {k:'event_date',l:'التاريخ (اختياري)',t:'date',v:item.event_date||''},
-    {k:'is_visible',l:'حالة العرض للزوار',o:[['true','ظاهر للزوار'],['false','مخفي']],v:String(item.is_visible!==false)},
-    {k:'consent_verified',l:'إقرار الخصوصية (عدم نشر بيانات/صور طلاب قاصرين دون موافقة) *',o:[['true','مؤكد: مستوفٍ لضوابط الخصوصية'],['false','غير مؤكد']],v:String(item.consent_verified!==false)}
-  ],async v=>{
-    if(v.consent_verified!=='true'){
-      return notifyOp('⚠️ يُرجى تأكيد الالتزام بضوابط الخصوصية قبل النشر في المعرض العام','err');
-    }
-    let finalUrl=v.media_url;
-    if(v.file&&navigator.onLine){
-      const recId=item.id||crypto.randomUUID();
-      const path='homepage/'+recId+'.'+ext(v.file);
-      const ok=await upload('branding',path,v.file);
-      if(!ok)return;
-      finalUrl=`${URL_}/storage/v1/object/public/branding/${path}`;
-    }
-    if(!finalUrl){
-      return notifyOp('⚠️ أدخل رابط الصورة أو الفيديو أو ارفع ملفاً','err');
-    }
-    const row={
-      id:item.id||crypto.randomUUID(),
-      category:v.category,
-      media_type:v.category==='video'?'video':v.media_type,
-      title_ar:v.title_ar,
-      title_fr:v.title_fr||v.title_ar,
-      title_en:v.title_en||v.title_ar,
-      desc_ar:v.desc_ar||'',
-      desc_fr:v.desc_fr||v.desc_ar||'',
-      desc_en:v.desc_en||v.desc_ar||'',
-      media_url:finalUrl,
-      event_date:v.event_date||null,
-      sort_order:Number(item.sort_order)||HP_MEDIA.length+1,
-      is_visible:v.is_visible==='true',
-      consent_verified:true,
-      created_by:me.id
-    };
-    if(navigator.onLine){
-      const {error}=await sb.from('homepage_media').upsert(row);
-      if(error)return notifyOp('⚠️ تعذر حفظ العنصر في قاعدة البيانات: '+friendlyErr(error),'err');
-    }
-    const idx=HP_MEDIA.findIndex(x=>String(x.id)===String(row.id));
-    if(idx<0)HP_MEDIA.push(row);else HP_MEDIA[idx]=row;
-    setLS('hp_media',HP_MEDIA);
-    notifyOp('✅ تم حفظ عنصر المعرض بنجاح ✓','ok');
-    go('homepage_admin');
-  });
-}
-
-async function moveHpMedia(idx,delta){
-  if(!me||me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
-  const j=idx+delta;
-  if(j<0||j>=HP_MEDIA.length)return;
-  const tmp=HP_MEDIA[idx];HP_MEDIA[idx]=HP_MEDIA[j];HP_MEDIA[j]=tmp;
-  HP_MEDIA.forEach((m,i)=>{m.sort_order=i+1});
-  setLS('hp_media',HP_MEDIA);
-  if(navigator.onLine){
-    for(const m of HP_MEDIA){
-      const {error}=await sb.from('homepage_media').upsert(m);
-      if(error){notifyOp('⚠️ تعذر تحديث الترتيب: '+friendlyErr(error),'err');break}
-    }
-  }
-  go('homepage_admin');
-}
-
-async function deleteHomepageMedia(id){
-  if(!me||me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
-  playTone('warn');
-  if(!confirm(T('confirm_del')))return;
-  if(navigator.onLine){
-    const {error}=await sb.from('homepage_media').delete().eq('id',id);
-    if(error)return notifyOp('⚠️ تعذر الحذف من قاعدة البيانات: '+friendlyErr(error),'err');
-  }
-  HP_MEDIA=HP_MEDIA.filter(x=>String(x.id)!==String(id));
-  setLS('hp_media',HP_MEDIA);
-  notifyOp('🗑️ تم حذف العنصر من المعرض بنجاح ✓','del');
-  go('homepage_admin');
-}
-
-/* ---------- لوحة القيادة ---------- */
-async function vDashboard(){
-  if(me&&me.role==='finance_manager'){return vFinance();}
-  const [st,cl,pf,att,fin,gr]=await Promise.all([pull('students'),pull('classes'),pull('profiles'),pull('attendance'),pull('finance'),pull('grades')]);
-  D.st=st;D.cl=cl;D.pf=pf;D.att=att;D.fin=fin;D.gr=gr;
-  if(navigator.onLine){
-    try{const r=await sb.from('parent_students').select('*');if(!r.error&&Array.isArray(r.data))D.ps=r.data;}catch(e){}
-  }
-  const apps=['general_manager','education_manager'].includes(me.role)?await pull('teacher_applications'):[];
-  const scopedSt=getScopedStudents();
-  const scopedCl=getScopedClasses();
-  const scopedFin=getScopedFinance();
-  const ym=new Date().toISOString().slice(0,7),attM=att.filter(a=>a.class_id&&String(a.session_date||'').startsWith(ym));
-  const attRate=attM.length?Math.round(attM.filter(a=>a.status==='P'||a.status==='L').length/attM.length*100):null;
-  const scopedClsIds=new Set(scopedCl.map(c=>String(c.id)));
-  const scopedStIds=new Set(scopedSt.map(s=>String(s.id)));
-  const activeBidDash=getActiveBranchId();
-  const pendG=W.includes(me.role)?gr.filter(g=>{
-    if(g.score==null||isGradeApproved(g))return false;
-    if(!activeBidDash)return true;
-    return (g.class_id&&scopedClsIds.has(String(g.class_id)))||(g.student_id&&scopedStIds.has(String(g.student_id)));
-  }).length:0;
-  const pendA=apps.filter(a=>{
-    if(a.status!=='submitted'&&a.status!=='needs_docs')return false;
-    if(!activeBidDash)return true;
-    const profApp=(pf||[]).find(p=>String(p.id)===String(a.user_id));
-    return Boolean(profApp&&String(profApp.branch_id||'')===String(activeBidDash));
-  }).length;
-  const activeScopedSt=scopedSt.filter(isStudentActive);const pausedCount=scopedSt.filter(s=>getStudentLifecycleStatus(s)==='paused').length;const gradCount=scopedSt.filter(s=>getStudentLifecycleStatus(s)==='graduated').length;const noClass=activeScopedSt.filter(s=>!s.class_id).length,newSt=activeScopedSt.filter(s=>s.resident_type!=='old').length;
-  const men=filterStudentsByGender('male').length;
-  const women=filterStudentsByGender('female').length;
-  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active').length;
-  const income=scopedFin.filter(x=>x.kind==='payment').reduce((a,b)=>a+Number(b.amount||0),0);
-  const expense=scopedFin.filter(x=>x.kind==='expense').reduce((a,b)=>a+Number(b.amount||0),0);
-
-  return `<div class="card">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <div style="width:58px;height:58px;flex-shrink:0;overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--g);display:flex;align-items:center;justify-content:center">${renderLogo()}</div>
-      <div><h2 style="margin:0;color:var(--navy)">📊 ${T('dashboard')}</h2><div class="sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>${getYearSubText()}</span>${W.includes(me.role)?`<button type="button" class="s sm np" style="padding:2px 8px;font-size:.7rem" onclick="editAcademicYear()">✏️ ${LANG==='fr'?'Modifier l’année':LANG==='en'?'Edit Year':'تعديل العام'}</button>`:''}</div></div>
-    </div>
-    <div class="kpis">
-      <div class="kpi" style="cursor:pointer" onclick="go('students_m')"><b>${men}</b><span class="sub">👨 ${T('kpi_men')}</span></div>
-      <div class="kpi" style="cursor:pointer" onclick="go('students_f')"><b style="color:var(--navy)">${women}</b><span class="sub">👩 ${T('kpi_women')}</span></div>
-      <div class="kpi" style="cursor:pointer" onclick="go('teachers')"><b style="color:var(--g)">${teachers}</b><span class="sub">👨‍🏫 ${T('kpi_teachers')}</span></div>
-      <div class="kpi" style="cursor:pointer" onclick="go('classes')"><b style="color:#15803d">${scopedCl.length}</b><span class="sub">🏫 ${T('kpi_classes')}</span></div>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><b>${newSt}</b><span class="sub">🆕 ${T('kpi_new')}</span></div>
-      <div class="kpi"><b>${activeScopedSt.length-newSt}</b><span class="sub">🔁 ${T('kpi_old')}</span></div>
-      <div class="kpi" style="cursor:pointer" onclick="go('paused_students')"><b style="color:#b45309">${pausedCount}</b><span class="sub">⏸️ ${T('paused_students')}</span></div>
-      <div class="kpi"><b style="color:#1d4ed8">${gradCount}</b><span class="sub">🎓 ${T('graduated_students')}</span></div>
-    </div>
-    ${(pendG||pendA)?`<div class="kpis" style="grid-template-columns:1fr 1fr">${pendG?`<div class="kpi" style="cursor:pointer" onclick="go('exams')"><b style="color:#b45309">${pendG}</b><span class="sub">📝 ${T('pend_grades')}</span></div>`:''}${pendA?`<div class="kpi" style="cursor:pointer" onclick="go('apps')"><b style="color:#b45309">${pendA}</b><span class="sub">📋 ${T('pend_apps')}</span></div>`:''}</div>`:''}
-    ${WF.includes(me.role)?`<div class="kpis" style="grid-template-columns:1fr 1fr">
-      <div class="kpi"><b style="color:#15803d">${income.toLocaleString()} GNF</b><span class="sub">💰 ${T('kpi_inc')}</span></div>
-      <div class="kpi"><b style="color:var(--r)">${expense.toLocaleString()} GNF</b><span class="sub">📉 ${T('kpi_exp')}</span></div>
-    </div>`:''}
-    ${(()=>{
-      const highAbs=getHighAbsenceStudents();
-      if(!highAbs.length)return '';
-      return `<div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:11px 13px;margin-bottom:12px">
-        <div style="font-weight:800;color:#991b1b;font-size:.88rem;margin-bottom:6px">⚠️ تنبيه الغياب المرتفع (30% فأكثر) — (${highAbs.length})</div>
-        ${highAbs.map(s=>`<div style="font-size:.8rem;color:#7f1d1d;padding:3px 0;border-bottom:1px dashed #fecaca">• <b>${esc(s.name)}</b> — نسبة الغياب: <b>${s.absStats.pct}%</b> (${s.absStats.absent}/${s.absStats.total})</div>`).join('')}
-      </div>`;
-    })()}
-    <h3 style="margin:6px 0 8px;font-size:.95rem">⚡ ${LANG==='fr'?'Raccourcis':LANG==='en'?'Shortcuts':'اختصارات سريعة'}</h3>
-    <div class="tiles">${(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>!['dashboard','me'].includes(i[0])&&(i[0]!=='uni_enrollments'||isSonfoniaFacultyBranch())).map(([k,ico])=>`<button class="o tile" onclick="go('${k}')"><span style="font-size:1.4rem">${ico}</span><span>${T(k)}</span></button>`).join('')}
-    ${['general_manager','education_manager','branch_manager','finance_manager'].includes(me.role)?`<button class="o tile" onclick="location.href='reports.html'"><span style="font-size:1.4rem">📊</span><span>${LANG==='fr'?'Rapports':LANG==='en'?'Reports':'التقارير الشاملة'}</span></button>`:''}
-    ${W.includes(me.role)?`<button class="o tile" onclick="copyRegLink()"><span style="font-size:1.4rem">🔗</span><span>${T('copy_reg')}</span></button>`:''}</div>
-  </div>`;
-}
-
-/* ---------- الجدول الدراسي الشامل (ديناميكي حسب الفرع: فاسيا بأسماء مدرسيه، والفروع الأخرى بجدول فارغ للمدرسين) ---------- */
-function canEditSchedRow(r){
-  if(!me||!W.includes(me.role))return false;
-  if(me.role==='general_manager'||me.role==='education_manager')return true;
-  if(me.role==='branch_manager'){
-    const bid=getActiveBranchId();
-    if(r.branch_id)return r.branch_id===bid;
-    if(!r.class_id)return true;
-    const cls=(D.cl||[]).find(c=>c.id===r.class_id);
-    return Boolean(cls&&cls.branch_id===bid);
-  }
-  return false;
-}
-async function vSchedule(){
-  const [cl,sc,sub,pf,st]=await Promise.all([pull('classes'),pull('schedules'),pull('subjects'),pull('profiles'),pull('students')]);D.cl=cl;D.sc=sc;D.sub=sub;D.pf=pf;D.st=st;
-  return `<div class="card"><div class="card-h"><h2>🗓️ ${T('schedule')}</h2>
-  <div class="toolbar np">
-    ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
-    ${W.includes(me.role)?`<button class="s" onclick="editAcademicYear()">📅 ${LANG==='fr'?'Année scolaire':LANG==='en'?'Academic Year':'العام الدراسي'}: ${esc(getAcademicYear())}</button>`:''}
-    ${W.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button>
-  </div></div>
-  <div class="np" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-    <button class="${schedDept==='men'?'':'o'}" style="justify-content:center" onclick="schedDept='men';setLS('schedDept','men');go('schedule')">👨 ${getSectionHeaderText('men')}</button>
-    <button class="${schedDept==='women'?'':'o'}" style="justify-content:center" onclick="schedDept='women';setLS('schedDept','women');go('schedule')">👩 ${getSectionHeaderText('women')}</button>
-  </div>
-  <div id="schedArea"></div></div>`;
-}
-const nzName=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u0652]/g,'').replace(/(^|\s)(ا\/|الشيخ|الاستاذ)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
-function isMineName(cell){
-  if(me.role!=='teacher')return false;
-  const a=nzName(cell),b=nzName(me.full_name);
-  return b.split(' ').length>=2&&a.length>2&&(a.includes(b)||b.includes(a));
-}
-function extraSchedHtml(){
-  const mine=me.role==='teacher',nm=r=>{const p=(D.pf||[]).find(x=>x.id===r.teacher_id);return esc(p?p.full_name:r.teacher_name)};
-  const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
-  const own=['student','parent'].includes(me.role)?new Set(getScopedStudents().map(s=>s.class_id)):null;
-  const activeBid=getActiveBranchId();
-  let rows=(D.sc||[]).filter(r=>r.source!=='official').filter(r=>{
-    if(mine)return r.teacher_id===me.id;
-    if(own)return own.has(r.class_id);
-    if(activeBid){
-      if(r.branch_id)return r.branch_id===activeBid;
-      const cls=(D.cl||[]).find(c=>c.id===r.class_id);
-      if(cls&&cls.branch_id)return cls.branch_id===activeBid;
-    }
-    return true;
-  });
-  if(!rows.length)return '';
-  const anyCanEdit=W.includes(me.role)&&rows.some(canEditSchedRow);
-  return `<h3 style="margin:14px 0 6px;font-size:.95rem">${T('schedule')} (+)</h3>`+tbl([T('col_class'),T('col_time'),T('col_subj'),T('col_teacher'),...(anyCanEdit?[`<span class="np">${T('col_actions')}</span>`]:[])],rows.map(r=>{
-    const x=[esc(cn(r.class_id)),esc(r.time_slot),`<b>${esc(tAcademic(r.subject_name))}</b>`,nm(r)];
-    if(anyCanEdit){
-      x.push(canEditSchedRow(r)
-        ?`<span class="np"><button class="o sm" onclick="editSched('${r.id}')">✏️</button> <button class="d sm" onclick="delSched('${r.id}')">🗑️</button></span>`
-        :'<span class="sub">—</span>');
-    }
-    return x;
-  }));
-}
-function editSched(id){
-  const r=(D.sc||[]).find(x=>x.id===id);
-  if(!r||!canEditSchedRow(r))return notifyOp(T('no_perm'),'err');
-  const allowedCls=getScopedClasses();
-  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
-  form(`✏️ ${T('edit')}`,[
-    {k:'class_id',l:T('col_class'),o:[['',r.class_label?'— '+tSchedCol(r.class_label)+' —':T('none_opt')],...allowedCls.map(c=>[c.id,c.name])],v:r.class_id||''},
-    {k:'time_slot',l:`${T('col_time')} *`,v:r.time_slot||'',req:1},
-    {k:'subject_name',l:`${T('col_subj')} *`,v:r.subject_name||'',req:1},
-    {k:'teacher_id',l:T('col_teacher'),o:[['',T('none_opt')],...teachers.map(p=>[p.id,p.full_name])],v:r.teacher_id||''},
-    {k:'teacher_name',l:T('name'),v:r.teacher_name||''}
-  ],async v=>{
-    const t=teachers.find(p=>p.id===v.teacher_id);
-    const updated=Object.assign({},r,{class_id:v.class_id||null,branch_id:r.branch_id||getActiveBranchId()||null,time_slot:v.time_slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:v.teacher_name});
-    await save('schedules',updated);
-    const idx=D.sc.findIndex(x=>x.id===id);if(idx>=0)D.sc[idx]=updated;
-    notifyOp(T('saved_ok'),'ok');drawSched();
-  });
-}
-const schedKey=t=>String(t||'').replace(/<br\s*\/?>/gi,' ').replace(/\s+/g,' ').trim();
-const officialSched=()=>{
-  const bid=getActiveBranchId();
-  return (D.sc||[]).filter(r=>{
-    if(r.source!=='official'||r.dept!==schedDept)return false;
-    if(!bid)return false;
-    if(r.branch_id)return String(r.branch_id)===String(bid);
-    return isCurrentBranchFasia();
-  });
-};
-const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?p.full_name:(x.teacher_name||'')};
-async function importOfficialSched(){
-  if(!me||!W.includes(me.role))return notifyOp(T('no_perm'),'err');
-  if(!confirm(T('sched_fixed_msg')))return;
-  const data=getTemplateScheduleForActiveBranch(schedDept),rows=[],bid=getActiveBranchId()||null;
-  data.rows.forEach(r=>{
-    if(r.isBreak)return;
     const slot=schedKey(r.time).split(' ').join(' - ');
-    r.cells.forEach((c,i)=>{const label=schedKey(data.cols[i]);rows.push({id:detId('sc|'+(bid||'global')+'|'+schedDept+'|'+label+'|'+slot),branch_id:bid,class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:c[0],teacher_name:c[1]})});
-  });
-  const localArr=LS('t_schedules')||[];
-  const rowIds=new Set(rows.map(x=>x.id));
-  const mergedLocal=localArr.filter(x=>!rowIds.has(x.id)).concat(rows);
-  setLS('t_schedules',mergedLocal);
-  D.sc=mergedLocal;
-  notifyOp(T('saved_ok'),'ok');
-  drawSched();
-  if(navigator.onLine&&sb){
-    const items=[];
-    for(let i=0;i<rows.length;i+=150)items.push({uid:crypto.randomUUID(),t:'schedules',rows:rows.slice(i,i+150)});
-    outbox=outbox.concat(items);
-    setLS('outbox',outbox);
-    badge();
-    flush().catch(()=>{});
-  }
-}
-function addSchedCell(i,slot){
-  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
-  const data=getTemplateScheduleForActiveBranch(schedDept),label=schedKey(data.cols[i]);
-  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
-  const defaultCell=data.rows.find(r=>!r.isBreak&&schedKey(r.time).split(' ').join(' - ')===slot)?.cells[i]||['',''];
-  form(`➕ ${esc(tSchedCol(label))} — ${esc(slot)}`,[
-    {k:'subject_name',l:`${T('col_subj')} *`,v:defaultCell[0]||'',req:1},
-    {k:'teacher_id',l:T('col_teacher'),o:[['',T('none_opt')],...teachers.map(p=>[p.id,p.full_name])],v:''},
-    {k:'teacher_name',l:T('name'),v:defaultCell[1]||''}
-  ],async v=>{
-    const t=teachers.find(p=>p.id===v.teacher_id),bid=getActiveBranchId()||null;
-    const row={id:detId('sc|'+(bid||'global')+'|'+schedDept+'|'+label+'|'+slot),branch_id:bid,class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:(v.teacher_name||'')};
-    D.sc=(D.sc||[]).filter(x=>x.id!==row.id).concat(row);
-    await save('schedules',row);notifyOp(T('saved_ok'),'ok');drawSched();
-  });
-}
-function schedGridHtml(data){
-  const canEdit=W.includes(me.role),rows=officialSched(),labels=data.cols.map(schedKey);
-  const get=(lab,slot)=>rows.find(r=>r.class_label===lab&&r.time_slot===slot);
-  const schedTitle=getSectionHeaderText(schedDept);
-  const yrNow=esc(getAcademicYear());const subBanner=LANG==='fr'?`Année scolaire ${yrNow} • Sections Fondamentales & Collège`:LANG==='en'?`Academic Year ${yrNow} • Foundational & Middle School`:`جدول الحصص للسنة الدراسية ${yrNow}م • الشعبة والإعدادية`;
-  const head=`<thead><tr><th colspan="${labels.length+2}" style="background:#1e3a8a;font-size:.82rem;color:#fde68a">${subBanner}</th></tr><tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr></thead>`;
-  const body=data.rows.map(r=>{
-    if(r.isBreak)return `<tr class="brk"><td>${r.time}</td><td colspan="${labels.length+1}">☕ ${T('break_lbl')}</td></tr>`;
-    const slot=schedKey(r.time).split(' ').join(' - ');
-    return `<tr><td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td><td style="font-weight:800;background:#f8fafc"><div class="cell-subj">${T('col_subj')}</div><div class="cell-prof">${T('col_teacher')}</div></td>${labels.map((lab,i)=>{
-      const x=get(lab,slot);
-      if(!x)return `<td>${canEdit?`<button class="o sm np" onclick="addSchedCell(${i},'${slot}')">➕</button>`:'—'}</td>`;
-      const profName=schedTeacher(x);
-      return `<td${isMineName(profName)?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(tAcademic(x.subject_name))}</div><div class="cell-prof">${profName?esc(profName):'<span class="sub">—</span>'}</div>${canEditSchedRow(x)?`<div class="np" style="margin-top:4px;white-space:nowrap"><button class="o sm" onclick="editSched('${x.id}')">✏️</button> <button class="d sm" onclick="delSched('${x.id}')">🗑️</button></div>`:''}</td>`;
-    }).join('')}</tr>`;
+    const cellsHtml=flatPairs.map(pair=>{
+      const tplCell=(r.cells && r.cells[pair.srcIdx]) || ['',''];
+      const dbRec=interactive ? getDb(pair,slot) : null;
+      const subjVal=dbRec ? dbRec.subject_name : tplCell[0];
+      const profVal=dbRec ? schedTeacher(dbRec) : tplCell[1];
+      if(interactive && rowsDb.length && !dbRec){
+        return `<td>${canEdit?`<button class="o sm np" onclick="addSchedCell(${pair.srcIdx},'${slot}','${esc(pair.flatKey)}')">➕</button>`:'—'}</td>`;
+      }
+      const cleanSubj=(subjVal||'').trim();
+      const hasSubj=cleanSubj && cleanSubj!=='—';
+      const editBtns=(canEdit && dbRec && canEditSchedRow(dbRec))
+        ? `<div class="np" style="margin-top:4px;white-space:nowrap"><button class="o sm" onclick="editSched('${dbRec.id}')">✏️</button> <button class="d sm" onclick="delSched('${dbRec.id}')">🗑️</button></div>`
+        : '';
+      return `<td${isMineName(profVal)?' style="background:#fef3c7;outline:2px solid #d97706"':''}>
+        <div class="cell-subj">${hasSubj?esc(tAcademic(cleanSubj)):'<span class="sub">—</span>'}</div>
+        ${profVal?`<div class="cell-prof">${esc(profVal)}</div>`:''}
+        ${editBtns}
+      </td>`;
+    }).join('');
+    return `<tr>
+      <td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td>
+      ${cellsHtml}
+      <td style="font-weight:700;color:#475569;background:#f8fafc">${esc(r.note||'—')}</td>
+    </tr>`;
   }).join('');
-  return `<div class="tw"><table>${head}<tbody>${body}</tbody></table></div><div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
+
+  return `<div class="tw"><table>${head}<tbody>${tbody}</tbody></table></div>
+  <div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
 }
-async function delSched(id){
-  const r=(D.sc||[]).find(x=>x.id===id);
-  if(!r||!canEditSchedRow(r))return notifyOp(T('no_perm'),'err');
-  if(await delRec('schedules',id)){D.sc=D.sc.filter(x=>x.id!==id);drawSched()}
+
+function schedGridHtml(data){
+  return buildOfficialScheduleTableHtml(data,{interactive:true});
+}
+
+function drawSched(){
+  syncFasiaOfficialScheduleFromMaster();
+  const data=getTemplateScheduleForActiveBranch(schedDept);
+  const schedTitle=getSectionHeaderText(schedDept);
+  const importBar=W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">${T('sched_fixed_msg')}</span><button class="y" onclick="importOfficialSched()">✏️ ${T('convert_sched')}</button></div>`:'';
+  const tableHtml=officialSched().length
+    ? schedGridHtml(data)
+    : importBar + buildOfficialScheduleTableHtml(data,{interactive:false});
+  $('#schedArea').innerHTML=`<div class="pt">${printHead(schedTitle)}</div>${tableHtml}${extraSchedHtml()}`;
+}
+
+function getScheduleSubjectsForClass(clsObj){
+  if(!clsObj)return [];
+  const dept=(clsObj.section==='women')?'women':'men';
+  const data=getTemplateScheduleForActiveBranch(dept);
+  const clsName=String(clsObj.name||'').trim();
+  const stageName=String(clsObj.stage||'').trim();
+  const found=[];
+  const seen=new Set();
+  const addSubjName=raw=>{
+    const s=String(raw||'').trim();
+    if(!s || s==='—' || s==='-' || seen.has(s))return;
+    seen.add(s);
+    found.push(s);
+  };
+
+  // Match columns in MASTER_SCHED groups by class name or stage
+  const groups=(data.groups && data.groups.length) ? data.groups : [];
+  const matchedSrcCols=new Set();
+  groups.forEach(g=>{
+    const gl=String(g.label||'');
+    const isMatch =
+      (clsName && gl && (gl.includes(clsName) || clsName.includes(gl))) ||
+      (stageName && gl && (gl.includes(stageName) || stageName.includes(gl))) ||
+      (/إعدادية|اعدادي/i.test(clsName||stageName) && /إعدادية|اعدادي/i.test(gl)) ||
+      (/أولى|ثانية/i.test(clsName||stageName) && /أولى|ثانية/i.test(gl)) ||
+      (/ثالثة/i.test(clsName||stageName) && /ثالثة/i.test(gl));
+    if(isMatch && Array.isArray(g.srcCols)){
+      g.srcCols.forEach(idx=>matchedSrcCols.add(idx));
+    }
+  });
+
+  (data.rows||[]).forEach(r=>{
+    if(r.isBreak || !Array.isArray(r.cells))return;
+    if(matchedSrcCols.size){
+      matchedSrcCols.forEach(idx=>{
+        if(r.cells[idx])addSubjName(r.cells[idx][0]);
+      });
+    }else{
+      r.cells.forEach(c=>addSubjName(c[0]));
+    }
+  });
+
+  // Also include custom/db schedule rows for this class or branch
+  const bid=getActiveBranchId();
+  (D.sc||[]).forEach(scRow=>{
+    const sameCls = scRow.class_id && String(scRow.class_id)===String(clsObj.id);
+    const sameBr = !scRow.class_id && scRow.branch_id && bid && String(scRow.branch_id)===String(bid) && (!scRow.dept || scRow.dept===dept);
+    if(sameCls || sameBr){
+      addSubjName(scRow.subject_name);
+    }
+  });
+
+  return found;
 }
 
 function syncFasiaOfficialScheduleFromMaster(){
@@ -2926,29 +1447,6 @@ function syncFasiaOfficialScheduleFromMaster(){
   }catch(e){}
 }
 
-function drawSched(){
-  syncFasiaOfficialScheduleFromMaster();
-  const bidNow=getActiveBranchId();
-  const data=getTemplateScheduleForActiveBranch(schedDept);
-  const schedTitle=getSectionHeaderText(schedDept);
-  const yrNow=esc(getAcademicYear());const subBanner=LANG==='fr'?`Année scolaire ${yrNow} • Sections Fondamentales & Collège`:LANG==='en'?`Academic Year ${yrNow} • Foundational & Middle School`:`جدول الحصص للسنة الدراسية ${yrNow}م • الشعبة والإعدادية`;
-  const headerHtml=`<thead>
-    <tr><th colspan="${data.cols.length+2}" style="background:#1e3a8a;font-size:.82rem;color:#fde68a">${subBanner}</th></tr>
-    <tr><th style="width:72px">${T('col_class')}<br>${T('col_time')}</th><th style="width:65px">${T('col_label')}</th>${data.cols.map(c=>`<th>${tSchedCol(c)}</th>`).join('')}</tr>
-  </thead>`;
-  const bodyRows=data.rows.map(r=>{
-    if(r.isBreak)return `<tr class="brk"><td>${r.time}</td><td colspan="${data.cols.length+1}">☕ ${T('break_lbl')}</td></tr>`;
-    return `<tr>
-      <td style="font-weight:800;background:#f1f5f9;color:var(--navy)">${r.time}</td>
-      <td style="font-weight:800;background:#f8fafc"><div class="cell-subj">${T('col_subj')}</div><div class="cell-prof">${T('col_teacher')}</div></td>
-      ${r.cells.map(c=>`<td${isMineName(c[1])?' style="background:#fef3c7;outline:2px solid #d97706"':''}><div class="cell-subj">${esc(tAcademic(c[0]))}</div><div class="cell-prof">${c[1]?esc(c[1]):'<span class="sub">—</span>'}</div></td>`).join('')}
-    </tr>`;
-  }).join('');
-  const importBar=W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">${T('sched_fixed_msg')}</span><button class="y" onclick="importOfficialSched()">✏️ ${T('convert_sched')}</button></div>`:'';
-  const tableHtml=officialSched().length?schedGridHtml(data):importBar+`<div class="tw"><table>${headerHtml}<tbody>${bodyRows}</tbody></table></div>
-  <div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
-  $('#schedArea').innerHTML=`<div class="pt">${printHead(schedTitle)}</div>${tableHtml}${extraSchedHtml()}`;
-}
 function addSched(){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const cn=id=>((D.cl||[]).find(c=>c.id===id)||{}).name||'-';
@@ -6450,7 +4948,21 @@ function drawSubjects(){
   }
   const curCls=clsList.find(c=>c.id===selClass)||{};
   const printTitle=T('subjects')+(curCls.name?' — '+esc(curCls.name):'');
-  const rows=getScopedSubjects().filter(x=>String(x.class_id)===String(selClass));
+  const dbClsSubs=getScopedSubjects().filter(x=>String(x.class_id)===String(selClass));
+  const existingNames=new Set(dbClsSubs.map(x=>String(x.name||'').trim()));
+  const schedSubjNames=getScheduleSubjectsForClass(curCls);
+  const autoSchedSubs=schedSubjNames
+    .filter(nm=>!existingNames.has(String(nm||'').trim()))
+    .map((nm,idx)=>({
+      id:'sched_auto_'+selClass+'_'+idx,
+      class_id:selClass,
+      branch_id:curCls.branch_id||getActiveBranchId()||null,
+      name:nm,
+      max_score:20,
+      teacher_name:'',
+      from_schedule:true
+    }));
+  const rows=[...dbClsSubs, ...autoSchedSubs];
   const anyW=WT.includes(me.role)&&rows.some(canManageBranchSubject);
   $('#subArea').innerHTML=`<div class="pt">${printHead(printTitle)}</div>`+(rows.length?tbl(
     [T('col_subj'),T('col_max'),T('col_teacher'),...(anyW?[`<span class="np">${T('col_actions')}</span>`]:[])],
