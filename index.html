@@ -1541,15 +1541,31 @@ function buildOfficialScheduleTableHtml(data, opts){
   <div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
 }
 function officialSched(){
-  const bid=getActiveBranchId()||'';
-  return (D.sc||[]).filter(r=>{
-    if(!r || r.source!=='official')return false;
-    if(r.dept && r.dept!==schedDept)return false;
-    if(bid){
-      return String(r.branch_id||'')===String(bid);
-    }
-    return !r.branch_id;
+  const bid = String(getActiveBranchId() || '').trim();
+  return (D.sc || []).filter(r => {
+    if (!r || r.source !== 'official') return false;
+    if (r.dept && r.dept !== schedDept) return false;
+    if (!bid) return false;
+    if (r.branch_id) return String(r.branch_id).trim() === bid;
+    return isCurrentBranchFasia();
   });
+}
+
+function schedTeacher(x){
+  if (!x) return '';
+  if (x.source === 'official' && !isCurrentBranchFasia() && !x.teacher_id) {
+    return '';
+  }
+  const scoped = getScopedTeachers();
+  const p = scoped.find(y => String(y.id) === String(x.teacher_id));
+  if (p) return p.full_name;
+  if (x.teacher_id) {
+    const anyProf = (D.pf || []).find(y => String(y.id) === String(x.teacher_id));
+    if (anyProf && String(anyProf.branch_id || '').trim() === String(getActiveBranchId() || '').trim()) {
+      return anyProf.full_name;
+    }
+  }
+  return x.teacher_name || '';
 }
 
 function schedGridHtml(data){
@@ -10912,151 +10928,149 @@ function renderUniversityAcademicSummaryCard(stObj){
 
 
 let navHistory=[];
-async function _bootInner(){
-  return (async function(){
-    if (await withTimeout(checkPublicQrVerify(), 1200, false)) return;
+async function async function _bootInner(){
+  if (await withTimeout(checkPublicQrVerify(), 1200, false)) return;
 
-    const fb = document.getElementById('bootFallbackCard');
-    if (fb) fb.remove();
+  const fb = document.getElementById('bootFallbackCard');
+  if (fb) fb.remove();
 
-    await withTimeout(pullHomepageState(), 1500, null);
-    const brInit = await withTimeout(pull('branches'), 1500, LS('t_branches') || []);
-    if (Array.isArray(brInit) && brInit.length) D.br = brInit;
+  await withTimeout(pullHomepageState(), 1400, null);
+  const brInit = await withTimeout(pull('branches'), 1400, LS('t_branches') || []);
+  if (Array.isArray(brInit) && brInit.length) D.br = brInit;
 
-    const s = await withTimeout(pull('settings'), 1500, LS('t_settings') || []);
-    cfg = Object.fromEntries((Array.isArray(s) ? s : []).filter(Boolean).map(x => [x.key, x.value]));
+  const s = await withTimeout(pull('settings'), 1400, LS('t_settings') || []);
+  cfg = Object.fromEntries((Array.isArray(s) ? s : []).filter(Boolean).map(x => [x.key, x.value]));
 
-    if (window.__recovery) {
-      await withTimeout(sb && sb.auth ? sb.auth.getSession() : null, 1200, null);
-      localStorage.removeItem('mj_force_login');
-      return loginView('recovery');
-    }
-    if (window.__linkExpired) {
-      window.__linkExpired = false;
-      try { history.replaceState(null, '', location.pathname); } catch (e) {}
-      toast('انتهت صلاحية رابط الاستعادة أو استُعمل من قبل. اطلب رابطاً جديداً.');
-      return loginView('forgot');
-    }
-    if (localStorage.getItem('mj_force_login') === '1') {
+  if (window.__recovery) {
+    await withTimeout(sb && sb.auth ? sb.auth.getSession() : null, 1200, null);
+    localStorage.removeItem('mj_force_login');
+    return loginView('recovery');
+  }
+  if (window.__linkExpired) {
+    window.__linkExpired = false;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    toast('انتهت صلاحية رابط الاستعادة أو استُعمل من قبل. اطلب رابطاً جديداً.');
+    return loginView('forgot');
+  }
+  if (localStorage.getItem('mj_force_login') === '1') {
+    me = null;
+    try { if (sb && sb.auth) await withTimeout(sb.auth.signOut(), 1000, null); } catch (e) {}
+    return loginView('login');
+  }
+
+  let u = null;
+  try {
+    const sessRes = await withTimeout(sb && sb.auth ? sb.auth.getSession() : null, 1400, null);
+    const data = sessRes && sessRes.data;
+    u = data && data.session && data.session.user;
+  } catch (e) {}
+
+  if (!u && LS('me')) {
+    me = LS('me');
+  } else {
+    if (!u) {
       me = null;
-      try { if (sb && sb.auth) await withTimeout(sb.auth.signOut(), 1000, null); } catch (e) {}
-      return loginView('login');
+      return openComplexHome();
     }
-
-    let u = null;
     try {
-      const sessRes = await withTimeout(sb && sb.auth ? sb.auth.getSession() : null, 1500, null);
-      const data = sessRes && sessRes.data;
-      u = data && data.session && data.session.user;
-    } catch (e) {}
-
-    if (!u && LS('me')) {
-      me = LS('me');
-    } else {
-      if (!u) {
-        me = null;
-        return openComplexHome();
-      }
-      try {
-        const profRes = await withTimeout(
-          sb.from('profiles').select('*').eq('id', u.id).single(),
-          1500,
-          null
-        );
-        if (profRes && !profRes.error && profRes.data) {
-          me = profRes.data;
-          setLS('me', me);
-        } else {
-          me = LS('me');
-        }
-      } catch (e) {
+      const profRes = await withTimeout(
+        sb.from('profiles').select('*').eq('id', u.id).single(),
+        1400,
+        null
+      );
+      if (profRes && !profRes.error && profRes.data) {
+        me = profRes.data;
+        setLS('me', me);
+      } else {
         me = LS('me');
       }
+    } catch (e) {
+      me = LS('me');
     }
+  }
 
-    if (!me) return openComplexHome();
-    if (me.status !== 'active' && me.role !== 'pending') {
-      $('#app').innerHTML = '<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';
-      return;
+  if (!me) return openComplexHome();
+  if (me.status !== 'active' && me.role !== 'pending') {
+    $('#app').innerHTML = '<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';
+    return;
+  }
+  if (!selDate) selDate = LS('selDate') || new Date().toISOString().split('T')[0];
+
+  const brList = D.br && D.br.length ? D.br : (await withTimeout(pull('branches'), 1400, LS('t_branches') || []));
+  D.br = brList || [];
+  if (!isComplexWideRole(me.role)) {
+    if (!localStorage.getItem('mj_active_branch') && me.branch_id) {
+      setActiveBranchId(me.branch_id);
+    } else if (!getActiveBranchId() && D.br.length) {
+      setActiveBranchId(D.br[0].id);
     }
-    if (!selDate) selDate = LS('selDate') || new Date().toISOString().split('T')[0];
+  }
 
-    const brList = D.br && D.br.length ? D.br : (await withTimeout(pull('branches'), 1500, LS('t_branches') || []));
-    D.br = brList || [];
-    if (!isComplexWideRole(me.role)) {
-      if (!localStorage.getItem('mj_active_branch') && me.branch_id) {
-        setActiveBranchId(me.branch_id);
-      } else if (!getActiveBranchId() && D.br.length) {
-        setActiveBranchId(D.br[0].id);
-      }
-    }
+  if (me.role === 'teacher' && typeof ensureUniversityPortalDataLoaded === 'function') {
+    await withTimeout(ensureUniversityPortalDataLoaded(), 1400, null);
+  }
 
-    if (me.role === 'teacher' && typeof ensureUniversityPortalDataLoaded === 'function') {
-      await withTimeout(ensureUniversityPortalDataLoaded(), 1500, null);
-    }
+  const teacherCaps = (typeof detectTeacherPortalCapabilities === 'function')
+    ? detectTeacherPortalCapabilities()
+    : { activeMode: 'general', isDual: false };
+  const isUniTeacherPortal = (me.role === 'teacher' && teacherCaps.activeMode === 'university');
+  const groups = isUniTeacherPortal ? UNI_TEACHER_NAV_GROUPS : (NAV_GROUPS[me.role] || NAV_GROUPS.pending);
+  const firstScreen = groups[0].items[0][0];
+  const canSeeReports = ['general_manager', 'education_manager', 'finance_manager'].includes(me.role);
+  const reportsLabel = LANG === 'fr' ? 'Rapports Généraux' : LANG === 'en' ? 'General Reports' : 'التقارير الشاملة';
+  const portalSwitchNavHtml = (me.role === 'teacher' && teacherCaps.isDual)
+    ? `<div class="nav-grp">🔄 التبديل بين المراحل</div>
+      <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal ? 'general' : 'university'}')"><span>${isUniTeacherPortal ? '🏫' : '🎓'}</span><span>${isUniTeacherPortal ? 'الانتقال إلى واجهة التعليم العام' : 'الانتقال إلى البوابة الجامعية'}</span></button>`
+    : '';
+  const dropHtml = portalSwitchNavHtml + groups.map(grp => `<div class="nav-grp">${T(grp.g)}</div>` + grp.items.filter(([k]) => k !== 'uni_enrollments' || isSonfoniaFacultyBranch()).map(([k, ico]) => `<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${(typeof UNI_SCREEN_TITLES !== 'undefined' && UNI_SCREEN_TITLES[k]) || T(k)}</span></button>`).join('')).join('') +
+    (canSeeReports ? `<div class="nav-grp">📊 ${reportsLabel}</div>
+     <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>` : '') +
+    (W.includes(me.role) ? `<div class="nav-grp">🔗 ${T('reg_portal')}</div>
+     <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
+     <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>` : '');
 
-    const teacherCaps = (typeof detectTeacherPortalCapabilities === 'function')
-      ? detectTeacherPortalCapabilities()
-      : { activeMode: 'general', isDual: false };
-    const isUniTeacherPortal = (me.role === 'teacher' && teacherCaps.activeMode === 'university');
-    const groups = isUniTeacherPortal ? UNI_TEACHER_NAV_GROUPS : (NAV_GROUPS[me.role] || NAV_GROUPS.pending);
-    const firstScreen = groups[0].items[0][0];
-    const canSeeReports = ['general_manager', 'education_manager', 'finance_manager'].includes(me.role);
-    const reportsLabel = LANG === 'fr' ? 'Rapports Généraux' : LANG === 'en' ? 'General Reports' : 'التقارير الشاملة';
-    const portalSwitchNavHtml = (me.role === 'teacher' && teacherCaps.isDual)
-      ? `<div class="nav-grp">🔄 التبديل بين المراحل</div>
-        <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal ? 'general' : 'university'}')"><span>${isUniTeacherPortal ? '🏫' : '🎓'}</span><span>${isUniTeacherPortal ? 'الانتقال إلى واجهة التعليم العام' : 'الانتقال إلى البوابة الجامعية'}</span></button>`
-      : '';
-    const dropHtml = portalSwitchNavHtml + groups.map(grp => `<div class="nav-grp">${T(grp.g)}</div>` + grp.items.filter(([k]) => k !== 'uni_enrollments' || isSonfoniaFacultyBranch()).map(([k, ico]) => `<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${(typeof UNI_SCREEN_TITLES !== 'undefined' && UNI_SCREEN_TITLES[k]) || T(k)}</span></button>`).join('')).join('') +
-      (canSeeReports ? `<div class="nav-grp">📊 ${reportsLabel}</div>
-       <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>` : '') +
-      (W.includes(me.role) ? `<div class="nav-grp">🔗 ${T('reg_portal')}</div>
-       <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
-       <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>` : '');
+  const activeBr = getActiveBranch();
+  const allBranchesLabel = LANG === 'fr' ? 'Tous les centres' : LANG === 'en' ? 'All Branches' : 'كل الفروع';
+  const branchSwitcherHtml = (isComplexWideRole(me.role) && D.br.length > 0)
+    ? `<select class="lang-sel" style="background:#1e3a8a;border-color:#fde68a;color:#fde68a" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);selClass='';setLS('selClass','');selStudent='';setLS('selStudent','');go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId() === '' ? 'selected' : ''}>🏢 ${allBranchesLabel}</option>${D.br.map(b => `<option value="${b.id}" ${b.id === getActiveBranchId() ? 'selected' : ''}>📍 ${esc(b.name)}</option>`).join('')}</select>`
+    : (activeBr ? `<span class="bd">📍 ${esc(activeBr.name)}</span>` : '');
 
-    const activeBr = getActiveBranch();
-    const allBranchesLabel = LANG === 'fr' ? 'Tous les centres' : LANG === 'en' ? 'All Branches' : 'كل الفروع';
-    const branchSwitcherHtml = (isComplexWideRole(me.role) && D.br.length > 0)
-      ? `<select class="lang-sel" style="background:#1e3a8a;border-color:#fde68a;color:#fde68a" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);selClass='';setLS('selClass','');selStudent='';setLS('selStudent','');go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId() === '' ? 'selected' : ''}>🏢 ${allBranchesLabel}</option>${D.br.map(b => `<option value="${b.id}" ${b.id === getActiveBranchId() ? 'selected' : ''}>📍 ${esc(b.name)}</option>`).join('')}</select>`
-      : (activeBr ? `<span class="bd">📍 ${esc(activeBr.name)}</span>` : '');
-
-    const backTxt = LANG === 'fr' ? 'Retour' : LANG === 'en' ? 'Back' : 'رجوع';
-    const refTxt = LANG === 'fr' ? 'Actualiser' : LANG === 'en' ? 'Refresh' : 'تحديث';
-    $('#app').innerHTML = `<header>
-      <div class="h-top">
-        <div class="logo-box">${renderLogo()}</div>
-        <div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
-        <div class="h-btns-wrap">
-          <button type="button" class="o sm" onclick="handleGlobalBack()" title="${backTxt}">↩ ${backTxt}</button>
-          <button type="button" class="s sm" onclick="handleGlobalRefresh()" title="${refTxt}">🔄 ${refTxt}</button>
-          <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
-        </div>
+  const backTxt = LANG === 'fr' ? 'Retour' : LANG === 'en' ? 'Back' : 'رجوع';
+  const refTxt = LANG === 'fr' ? 'Actualiser' : LANG === 'en' ? 'Refresh' : 'تحديث';
+  $('#app').innerHTML = `<header>
+    <div class="h-top">
+      <div class="logo-box">${renderLogo()}</div>
+      <div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
+      <div class="h-btns-wrap">
+        <button type="button" class="o sm" onclick="handleGlobalBack()" title="${backTxt}">↩ ${backTxt}</button>
+        <button type="button" class="s sm" onclick="handleGlobalRefresh()" title="${refTxt}">🔄 ${refTxt}</button>
+        <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
       </div>
-      <div class="h-sub">
-        <span class="role-tag">${T('motto')} • ${isUniTeacherPortal ? 'أستاذ جامعي (البوابة الجامعية)' : roleLabel(me.role)}</span>
-        <div class="h-actions">
-          ${branchSwitcherHtml}
-          <span class="bd" id="bd"></span>
-          <select class="lang-sel" onchange="setLang(this.value)">
-            <option value="ar" ${LANG === 'ar' ? 'selected' : ''}>عربي</option>
-            <option value="fr" ${LANG === 'fr' ? 'selected' : ''}>FR</option>
-            <option value="en" ${LANG === 'en' ? 'selected' : ''}>EN</option>
-          </select>
-        </div>
+    </div>
+    <div class="h-sub">
+      <span class="role-tag">${T('motto')} • ${isUniTeacherPortal ? 'أستاذ جامعي (البوابة الجامعية)' : roleLabel(me.role)}</span>
+      <div class="h-actions">
+        ${branchSwitcherHtml}
+        <span class="bd" id="bd"></span>
+        <select class="lang-sel" onchange="setLang(this.value)">
+          <option value="ar" ${LANG === 'ar' ? 'selected' : ''}>عربي</option>
+          <option value="fr" ${LANG === 'fr' ? 'selected' : ''}>FR</option>
+          <option value="en" ${LANG === 'en' ? 'selected' : ''}>EN</option>
+        </select>
       </div>
-    </header>
-    <div class="nav-drop" id="navDrop">${dropHtml}</div>
-    <main id="main" onclick="closeNav()"></main>`;
+    </div>
+  </header>
+  <div class="nav-drop" id="navDrop">${dropHtml}</div>
+  <main id="main" onclick="closeNav()"></main>`;
 
-    badge();
-    flush().catch(() => {});
-    await go(screen && groups.some(g => g.items.some(i => i[0] === screen)) ? screen : firstScreen);
-    if (typeof loadReceiptsAndSettings === 'function') {
-      withTimeout(loadReceiptsAndSettings(), 1800, null).then(() => {
-        if (screen === 'finance' && typeof drawFinance === 'function') drawFinance();
-      });
-    }
-  })();
+  badge();
+  flush().catch(() => {});
+  await go(screen && groups.some(g => g.items.some(i => i[0] === screen)) ? screen : firstScreen);
+  if (typeof loadReceiptsAndSettings === 'function') {
+    withTimeout(loadReceiptsAndSettings(), 1600, null).then(() => {
+      if (screen === 'finance' && typeof drawFinance === 'function') drawFinance();
+    });
+  }
 }
 
 function addSchedCell(i,slot){
@@ -11078,13 +11092,15 @@ function addSchedCell(i,slot){
 
 function badge(){const e=$('#bd');if(e)e.textContent=(navigator.onLine?'🟢 '+T('online'):'🔴 '+T('offline'))+(outbox.length?' • ⏳ '+outbox.length:'')}
 
-async function boot(){
+async async function boot(){
   document.documentElement.lang = LANG;
   document.documentElement.dir = (LANG === 'ar' ? 'rtl' : 'ltr');
   const fb = document.getElementById('bootFallbackCard');
   if (fb) fb.remove();
 
-  return withTimeout(_bootInner(), 2500, null).catch(function(){
+  try {
+    await withTimeout(_bootInner(), 2500, null);
+  } catch (err) {
     if (localStorage.getItem('mj_force_login') === '1') {
       loginView('login');
     } else if (typeof openComplexHome === 'function') {
@@ -11092,7 +11108,7 @@ async function boot(){
     } else {
       loginView('login');
     }
-  });
+  }
 }
 
 function calcStudentAbsenceStats(sid){
@@ -12361,7 +12377,7 @@ setTimeout(function(){
   if(document.getElementById('bootFallbackCard') && typeof openComplexHome === 'function'){
     openComplexHome();
   }
-}, 1500);
+}, 1200);
 boot();
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   navigator.serviceWorker.getRegistrations().then(function(regs){
