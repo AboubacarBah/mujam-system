@@ -10312,6 +10312,141 @@ function renderUniversityAcademicSummaryCard(stObj){
   </div>`;
 }
 
+async function boot(){
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
+  try{
+    await _bootInner();
+  }catch(err){
+    var app = document.getElementById('app');
+    if(app){
+      app.innerHTML = '<main><div class="card" style="max-width:460px;margin:24px auto;border:2px solid #d97706"><h3>⚠️ تعذر إكمال التشغيل التلقائي</h3><p class="sub">' + String((err && err.message) || err || '') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="boot()">🔄 إعادة المحاولة</button><button type="button" class="o" onclick="localStorage.removeItem(\'mj_force_login\');boot()">🔐 صفحة الدخول</button></div></div></main>';
+    }
+  }
+}
+function withTimeout(promise, ms, fallbackVal){
+  return Promise.race([
+    Promise.resolve(promise).catch(()=>fallbackVal),
+    new Promise(resolve=>setTimeout(()=>resolve(fallbackVal), ms||4500))
+  ]);
+}
+async function _bootInner(){
+  if(await checkPublicQrVerify())return;
+  var appEl=document.getElementById('app');
+  if(appEl&&(!appEl.innerHTML.trim()||document.getElementById('bootFallbackCard'))){
+    appEl.innerHTML='<header><div class="h-top"><div class="logo-box">'+(typeof renderLogo==='function'?renderLogo():'')+'</div><div class="brand-txt"><h1>'+(typeof orgTitle==='function'?esc(orgTitle()):'المجمع المدرسي الفرنسي العربي')+'</h1></div></div></header><main><div class="card" style="text-align:center;padding:24px"><div class="sub">⏳ جارٍ تحميل البيانات...</div></div></main>';
+  }
+  await withTimeout(pullHomepageState(), 4000, null);
+  try{const brInit=await withTimeout(pull('branches'),4000,[]);if(Array.isArray(brInit)&&brInit.length)D.br=brInit;}catch(e){}
+  const s=await withTimeout(pull('settings'),4000,[]);cfg=Object.fromEntries((Array.isArray(s)?s:[]).filter(Boolean).map(x=>[x.key,x.value]));
+  if(window.__recovery){
+    try{await sb.auth.getSession()}catch(e){}
+    localStorage.removeItem('mj_force_login');
+    return loginView('recovery');
+  }
+  if(window.__linkExpired){
+    window.__linkExpired=false;
+    try{history.replaceState(null,'',location.pathname)}catch(e){}
+    toast('انتهت صلاحية رابط الاستعادة أو استُعمل من قبل. اطلب رابطاً جديداً.');
+    return loginView('forgot');
+  }
+  if(localStorage.getItem('mj_force_login')==='1'){
+    me=null;
+    try{await sb.auth.signOut()}catch(e){}
+    return openComplexHome();
+  }
+  let u=null;
+  try{const sessRes=await withTimeout(sb?sb.auth.getSession():null,4000,null);const data=sessRes&&sessRes.data;u=data&&data.session&&data.session.user}catch(e){}
+  if(!u&&!navigator.onLine&&LS('me')){
+    me=LS('me');
+  }else{
+    if(!u){
+      me=null;
+      return openComplexHome();
+    }
+    try{const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).single();if(error)throw error;me=data;setLS('me',me)}
+    catch(e){
+      me=LS('me');
+      if(!me){toast('تم الدخول لكن تعذر تحميل ملفك الشخصي: '+(e.message||e));return openComplexHome()}
+    }
+  }
+  if(!me)return openComplexHome();
+  if(me.status!=='active'&&me.role!=='pending'){$('#app').innerHTML='<main><div class="card"><h2>Compte inactif / حساب غير فعّال</h2><button onclick="logout()">Logout</button></div></main>';return}
+  if(!selDate)selDate=LS('selDate')||new Date().toISOString().split('T')[0];
+
+  const brList=await pull('branches');
+  D.br=brList;
+  if(!isComplexWideRole(me.role)){
+    if(!localStorage.getItem('mj_active_branch')&&me.branch_id){
+      setActiveBranchId(me.branch_id);
+    }else if(!getActiveBranchId()&&brList.length){
+      setActiveBranchId(brList[0].id);
+    }
+  }
+
+  if(me.role==='teacher'){
+    await ensureUniversityPortalDataLoaded();
+  }
+  const teacherCaps=detectTeacherPortalCapabilities();
+  const isUniTeacherPortal=(me.role==='teacher' && teacherCaps.activeMode==='university');
+  const groups=isUniTeacherPortal?UNI_TEACHER_NAV_GROUPS:(NAV_GROUPS[me.role]||NAV_GROUPS.pending);
+  const firstScreen=groups[0].items[0][0];
+  const canSeeReports = ['general_manager','education_manager','finance_manager'].includes(me.role);
+  const reportsLabel = LANG==='fr'?'Rapports Généraux':LANG==='en'?'General Reports':'التقارير الشاملة';
+  const portalSwitchNavHtml=(me.role==='teacher' && teacherCaps.isDual)
+    ?`<div class="nav-grp">🔄 التبديل بين المراحل</div>
+      <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal?'general':'university'}')"><span>${isUniTeacherPortal?'🏫':'🎓'}</span><span>${isUniTeacherPortal?'الانتقال إلى واجهة التعليم العام':'الانتقال إلى البوابة الجامعية'}</span></button>`
+    :'';
+  const dropHtml=portalSwitchNavHtml+groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.filter(([k])=>k!=='uni_enrollments'||isSonfoniaFacultyBranch()).map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${UNI_SCREEN_TITLES[k]||T(k)}</span></button>`).join('')).join('')+
+  (canSeeReports?`<div class="nav-grp">📊 ${reportsLabel}</div>
+   <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
+  (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
+   <button class="nav-item" onclick="closeNav();window.open(regPortalUrl(),'_blank')"><span>📝</span><span>${T('reg_portal')}</span></button>
+   <button class="nav-item" onclick="closeNav();copyRegLink()"><span>📋</span><span>${T('copy_reg')}</span></button>`:'');
+
+  const activeBr=getActiveBranch();
+  const allBranchesLabel = LANG==='fr'?'Tous les centres':LANG==='en'?'All Branches':'كل الفروع';
+  const branchSwitcherHtml=(isComplexWideRole(me.role)&&brList.length>0)
+    ?`<select class="lang-sel" style="background:#1e3a8a;border-color:#fde68a;color:#fde68a" onchange="setActiveBranchId(this.value==='ALL'?'ALL':this.value);selClass='';setLS('selClass','');selStudent='';setLS('selStudent','');go(screen||'dashboard')"><option value="ALL" ${getActiveBranchId()===''?'selected':''}>🏢 ${allBranchesLabel}</option>${brList.map(b=>`<option value="${b.id}" ${b.id===getActiveBranchId()?'selected':''}>📍 ${esc(b.name)}</option>`).join('')}</select>`
+    :(activeBr?`<span class="bd">📍 ${esc(activeBr.name)}</span>`:'');
+
+  const backTxt = LANG==='fr'?'Retour':LANG==='en'?'Back':'رجوع';
+  const refTxt = LANG==='fr'?'Actualiser':LANG==='en'?'Refresh':'تحديث';
+  $('#app').innerHTML=`<header>
+    <div class="h-top">
+      <div class="logo-box">${renderLogo()}</div>
+      <div class="brand-txt"><h1>${esc(orgTitle())}</h1></div>
+      <div class="h-btns-wrap">
+        <button type="button" class="o sm" onclick="handleGlobalBack()" title="${backTxt}">↩ ${backTxt}</button>
+        <button type="button" class="s sm" onclick="handleGlobalRefresh()" title="${refTxt}">🔄 ${refTxt}</button>
+        <button class="menu-btn" onclick="toggleNav()">☰ ${T('menu')}</button>
+      </div>
+    </div>
+    <div class="h-sub">
+      <span class="role-tag">${T('motto')} • ${isUniTeacherPortal?'أستاذ جامعي (البوابة الجامعية)':roleLabel(me.role)}</span>
+      <div class="h-actions">
+        ${branchSwitcherHtml}
+        <span class="bd" id="bd"></span>
+        <select class="lang-sel" onchange="setLang(this.value)">
+          <option value="ar" ${LANG==='ar'?'selected':''}>عربي</option>
+          <option value="fr" ${LANG==='fr'?'selected':''}>FR</option>
+          <option value="en" ${LANG==='en'?'selected':''}>EN</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <div class="nav-drop" id="navDrop">${dropHtml}</div>
+  <main id="main" onclick="closeNav()"></main>`;
+
+  badge();flush();
+  await loadReceiptsAndSettings();
+  const params=new URLSearchParams(location.search);
+  const verCode=params.get('verify_receipt');
+  go(screen&&groups.some(g=>g.items.some(i=>i[0]===screen))?screen:firstScreen);
+  if(verCode){setTimeout(()=>openReceiptVerificationModal(verCode),300);}
+  const oldSw=document.getElementById('schemaWarn');if(oldSw)oldSw.remove();
+}
+
 const V={digital_library:vDigitalLibrary,uni_enrollments:vUniEnrollments,uni_dashboard:vUniDashboard,uni_subjects:vUniSubjects,uni_curriculum:vUniCurriculum,uni_students:vUniStudents,uni_sunday_schedule:vUniSundaySchedule,uni_lectures:vUniLectures,uni_assignments:vUniAssignments,uni_research:vUniResearch,uni_exams:vUniExams,uni_grades:vUniGrades,uni_attendance:vUniAttendance,uni_guidance:vUniGuidance,uni_progress:vUniProgress,uni_chat:vUniChat,uni_activity_log:vUniActivityLog,dashboard:vDashboard,paused_students:vPausedStudents,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 setTimeout(function(){
