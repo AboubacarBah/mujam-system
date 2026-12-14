@@ -12027,6 +12027,18 @@ function collectHomepageFormToState(){
 
 const V={digital_library:vDigitalLibrary,uni_enrollments:vUniEnrollments,uni_dashboard:vUniDashboard,uni_subjects:vUniSubjects,uni_curriculum:vUniCurriculum,uni_students:vUniStudents,uni_sunday_schedule:vUniSundaySchedule,uni_lectures:vUniLectures,uni_assignments:vUniAssignments,uni_research:vUniResearch,uni_exams:vUniExams,uni_grades:vUniGrades,uni_attendance:vUniAttendance,uni_guidance:vUniGuidance,uni_progress:vUniProgress,uni_chat:vUniChat,uni_activity_log:vUniActivityLog,dashboard:vDashboard,paused_students:vPausedStudents,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
+
+window.__diagBoot = function(){
+  var app = document.getElementById('app');
+  if(!app) return;
+  try {
+    if(typeof openComplexHome === 'function'){ openComplexHome(); return; }
+  } catch(e) {}
+  try {
+    if(typeof loginView === 'function'){ loginView('login'); return; }
+  } catch(e) {}
+};
+
 setTimeout(function(){
   if(document.getElementById('bootFallbackCard') && typeof openComplexHome === 'function'){
     openComplexHome();
