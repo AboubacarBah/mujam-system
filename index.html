@@ -7498,6 +7498,33 @@ async function persistRowWithAdaptiveColumns(tableName, rowObj, fallbackKeys){
       return {ok:true, row:confirmed, error:null};
     }
     const msg = String(error.message || '');
+
+    if(/violates check constraint|branch_scope_check|scope_branch_check/i.test(msg)){
+      const brCandidate = String(
+        payload.branch_id ||
+        getActiveBranchId() ||
+        (me && me.branch_id) ||
+        ((Array.isArray(D.br) && D.br[0] && D.br[0].id) || '') ||
+        ((Array.isArray(LS('t_branches')) && LS('t_branches')[0] && LS('t_branches')[0].id) || '')
+      ).trim() || null;
+
+      const scopeCombos = [
+        {branch_scope: 'central', branch_id: null},
+        ...(brCandidate ? [
+          {branch_scope: 'branch', branch_id: brCandidate},
+          {branch_scope: 'selected_branches', branch_id: brCandidate}
+        ] : []),
+        {branch_scope: 'branch', branch_id: null},
+        {branch_scope: 'selected_branches', branch_id: null}
+      ];
+
+      if(scopeTryIdx < scopeCombos.length){
+        const nextC = scopeCombos[scopeTryIdx++];
+        payload.branch_scope = nextC.branch_scope;
+        payload.branch_id = nextC.branch_id;
+        continue;
+      }
+    }
     const colMatch = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)" of relation/i);
     if(colMatch && colMatch[1] && Object.prototype.hasOwnProperty.call(candidate, colMatch[1]) && colMatch[1] !== 'id'){
       delete candidate[colMatch[1]];
@@ -12229,8 +12256,9 @@ async function upsertDigitalBookAdaptive(row){
   if(!navigator.onLine || !sb) return {ok:false, error:'لا يوجد اتصال نشط بقاعدة البيانات'};
   let payload = normalizeDigitalBookPayloadForDb(row);
   const removedCritical = [];
+  let scopeTryIdx = 0;
 
-  for(let attempt=0; attempt<25; attempt++){
+  for(let attempt=0; attempt<30; attempt++){
     const {data, error} = await sb.from('digital_books').upsert(payload).select();
     if(!error){
       if(removedCritical.length){
