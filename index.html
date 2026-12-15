@@ -12188,6 +12188,7 @@ async function upsertDigitalBookAdaptive(row){
   if(!navigator.onLine || !sb) return {ok:false, error:'لا يوجد اتصال نشط بقاعدة البيانات'};
   let payload = normalizeDigitalBookPayloadForDb(row);
   const removedCritical = [];
+  let scopeConstraintFixed = false;
 
   for(let attempt=0; attempt<25; attempt++){
     const {data, error} = await sb.from('digital_books').upsert(payload).select();
@@ -12203,6 +12204,24 @@ async function upsertDigitalBookAdaptive(row){
       return {ok:true, savedRow:dbConfirmed};
     }
     const msg = String(error.message || '');
+
+    if(!scopeConstraintFixed && /digital_books_scope_branch_check|violates check constraint/i.test(msg)){
+      scopeConstraintFixed = true;
+      const sc = String(payload.branch_scope || '').trim().toLowerCase();
+      if(sc === 'shared_all'){
+        payload.branch_id = null;
+      }else if(sc === 'branch'){
+        if(!payload.branch_id){
+          const fallbackBr = String(getActiveBranchId() || (me && me.branch_id) || ((D.br && D.br[0] && D.br[0].id) || '')).trim();
+          if(fallbackBr) payload.branch_id = fallbackBr;
+        }
+      }else{
+        payload.branch_scope = 'shared_all';
+        payload.branch_id = null;
+      }
+      continue;
+    }
+
     const mCol = msg.match(/Could not find the '([^']+)' column of 'digital_books'/i) || msg.match(/column "([^"]+)" of relation "digital_books" does not exist/i);
     if(mCol && mCol[1] && Object.prototype.hasOwnProperty.call(payload, mCol[1])){
       const colName = mCol[1];
