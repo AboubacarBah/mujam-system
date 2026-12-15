@@ -7452,9 +7452,140 @@ function getProfileAuditLogs(uid){
   return allLogs.filter(x=>String(x.user_id)===String(uid));
 }
 
+function isTeacherEditContext(userObj, linkedStudent){
+  if(!userObj)return false;
+  if(userObj.role==='teacher' || userObj.requested_role==='teacher')return true;
+  if(!linkedStudent && ['branch_manager','education_manager','finance_manager','cashier','general_manager'].includes(userObj.role))return true;
+  return false;
+}
+
 function openMyProfileEditModal(){
   if(!me||!me.id)return notifyOp(T('no_perm'),'err');
   const linkedSt=getUserLinkedStudentRecord(me);
+  const teacherMode=isTeacherEditContext(me, linkedSt);
+
+  if(teacherMode){
+    const curSpec=me.specialty||me.subjects_taught||me.qualification||'';
+    const curBranch=me.branch_id||getActiveBranchId()||'';
+    const brOpts=[['','—'],...(D.br||[]).map(b=>[b.id,b.name])];
+
+    form('✏️ تعديل بياناتي الشخصية (حساب الأستاذ / المعلم)',[
+      {k:'full_name',l:`${T('name')} *`,v:me.full_name||'',req:1},
+      {k:'phone',l:`${T('phone')} *`,t:'tel',v:me.phone||'',req:1},
+      {k:'email',l:T('email'),t:'email',v:me.email||''},
+      {k:'specialty',l:'التخصص العلمي / المواد التي تدرّسها',v:curSpec},
+      {k:'qualification',l:'المؤهل العلمي / الشهادة',v:me.qualification||''},
+      {k:'branch_id',l:T('col_branch'),o:brOpts,v:curBranch}
+    ],async v=>{
+      const prevSnapshot={
+        full_name:me.full_name||'',
+        phone:me.phone||'',
+        email:me.email||'',
+        specialty:curSpec||'',
+        qualification:me.qualification||'',
+        branch_id:curBranch||''
+      };
+      const nextSnapshot={
+        full_name:v.full_name.trim(),
+        phone:v.phone.trim(),
+        email:(v.email||'').trim().toLowerCase()||me.email||'',
+        specialty:(v.specialty||'').trim(),
+        qualification:(v.qualification||'').trim(),
+        branch_id:(v.branch_id||'').trim()
+      };
+
+      const fieldLabels={
+        full_name:'الاسم الكامل',
+        phone:'رقم الجوال',
+        email:'البريد الإلكتروني',
+        specialty:'التخصص / المواد',
+        qualification:'المؤهل العلمي',
+        branch_id:'الفرع'
+      };
+      const bn=id=>((D.br||[]).find(b=>String(b.id)===String(id))||{}).name||(id||'—');
+
+      const changes=[];
+      Object.keys(fieldLabels).forEach(k=>{
+        const oldV=String(prevSnapshot[k]||'').trim();
+        const newV=String(nextSnapshot[k]||'').trim();
+        if(oldV!==newV){
+          changes.push({
+            field:k,
+            label:fieldLabels[k],
+            old_value:k==='branch_id'?bn(oldV):(oldV||'—'),
+            new_value:k==='branch_id'?bn(newV):(newV||'—')
+          });
+        }
+      });
+
+      if(!changes.length){
+        return notifyOp('ℹ️ لم يطرأ أي تغيير على بياناتك','warn');
+      }
+
+      const updatedMe=Object.assign({},me,{
+        full_name:nextSnapshot.full_name,
+        phone:nextSnapshot.phone,
+        email:nextSnapshot.email,
+        specialty:nextSnapshot.specialty,
+        qualification:nextSnapshot.qualification,
+        branch_id:nextSnapshot.branch_id||null
+      });
+      me=updatedMe;
+      setLS('me',me);
+
+      const pfList=LS('t_profiles')||[];
+      const pIdx=pfList.findIndex(x=>String(x.id)===String(me.id));
+      if(pIdx<0)pfList.push(updatedMe);else pfList[pIdx]=Object.assign({},pfList[pIdx],updatedMe);
+      setLS('t_profiles',pfList);
+      if(Array.isArray(D.pf)){
+        const dpIdx=D.pf.findIndex(x=>String(x.id)===String(me.id));
+        if(dpIdx>=0)D.pf[dpIdx]=Object.assign({},D.pf[dpIdx],updatedMe);
+      }
+
+      const profDbPayload={
+        id:me.id,
+        full_name:nextSnapshot.full_name,
+        phone:nextSnapshot.phone,
+        email:nextSnapshot.email,
+        specialty:nextSnapshot.specialty||null,
+        qualification:nextSnapshot.qualification||null,
+        branch_id:nextSnapshot.branch_id||null
+      };
+
+      if(navigator.onLine&&sb){
+        const {error:pErr}=await sb.from('profiles').upsert(profDbPayload);
+        if(pErr){
+          const fallbackProf={id:me.id,full_name:nextSnapshot.full_name,phone:nextSnapshot.phone,email:nextSnapshot.email,branch_id:nextSnapshot.branch_id||null};
+          const {error:pErr2}=await sb.from('profiles').upsert(fallbackProf);
+          if(pErr2){
+            outbox.push({uid:crypto.randomUUID(),t:'profiles',row:fallbackProf});
+            setLS('outbox',outbox);badge();
+          }
+        }
+      }else{
+        outbox.push({uid:crypto.randomUUID(),t:'profiles',row:profDbPayload});
+        setLS('outbox',outbox);badge();
+      }
+
+      const auditEntry={
+        id:crypto.randomUUID(),
+        user_id:me.id,
+        user_name:nextSnapshot.full_name,
+        role:me.role,
+        changed_at:new Date().toISOString(),
+        changes:changes
+      };
+      const allLogs=LS('mj_profile_audit_logs')||[];
+      allLogs.unshift(auditEntry);
+      setLS('mj_profile_audit_logs',allLogs.slice(0,200));
+
+      notifyOp(`✅ تم حفظ (${changes.length}) تعديل على بيانات الأستاذ وإرسالها للإدارة بنجاح ✓`,'ok');
+      await flush();
+      go('me',true);
+    });
+    return;
+  }
+
   const curAge=(linkedSt&&linkedSt.age_group)||me.age_group||'21 - 30 سنة';
   const curGender=(linkedSt&&linkedSt.gender)||me.gender||'female';
   const curFather=(linkedSt&&linkedSt.father_name)||me.father_name||'';
@@ -7465,7 +7596,7 @@ function openMyProfileEditModal(){
   const rawLvl=(linkedSt&&linkedSt.arabic_level)||me.arabic_level||'beginner';
   const curLvl=(rawLvl==='سبق له دراسة العربية'||rawLvl==='studied')?'studied':'beginner';
 
-  form('✏️ تعديل بياناتي الشخصية وبيانات التسجيل',[
+  form('✏️ تعديل بياناتي الشخصية وبيانات التسجيل (الطالب / ولي الأمر)',[
     {k:'full_name',l:`${T('name')} *`,v:me.full_name||'',req:1},
     {k:'phone',l:`${T('phone')} *`,t:'tel',v:me.phone||'',req:1},
     {k:'email',l:T('email'),t:'email',v:me.email||''},
@@ -7655,37 +7786,50 @@ async function vMe(){
   const activeBr=getActiveBranch();
   const linkedSt=getUserLinkedStudentRecord(me);
   const myLogs=getProfileAuditLogs(me.id);
+  const teacherMode=isTeacherEditContext(me, linkedSt);
 
-  const ageVal=(linkedSt&&linkedSt.age_group)||me.age_group||'-';
-  const genderVal=(linkedSt&&linkedSt.gender)||me.gender||'';
-  const fatherVal=(linkedSt&&linkedSt.father_name)||me.father_name||'-';
-  const motherVal=(linkedSt&&linkedSt.mother_name)||me.mother_name||'-';
-  const guardianVal=(linkedSt&&linkedSt.guardian_name)||me.guardian_name||'-';
-  const addrVal=(linkedSt&&linkedSt.neighborhood)||me.neighborhood||'-';
-  const resVal=(linkedSt&&linkedSt.resident_type)||me.resident_type||'new';
-  const lvlVal=(linkedSt&&linkedSt.arabic_level)||me.arabic_level||'beginner';
+  const detailsGridHtml=teacherMode
+    ? `<div class="det-grid" style="margin-top:10px">
+        <div class="det-box"><span>${T('name')}</span><b>${esc(me.full_name||'-')}</b></div>
+        <div class="det-box"><span>${T('phone')}</span><b>${esc(me.phone||'-')}</b></div>
+        <div class="det-box"><span>${T('email')}</span><b>${esc(me.email||'-')}</b></div>
+        <div class="det-box"><span>${T('col_branch')}</span><b>${esc(activeBr&&activeBr.name?activeBr.name:'-')}</b></div>
+        <div class="det-box"><span>التخصص / المواد</span><b>${esc(me.specialty||me.subjects_taught||'-')}</b></div>
+        <div class="det-box"><span>المؤهل العلمي</span><b>${esc(me.qualification||'-')}</b></div>
+      </div>`
+    : (()=>{
+        const ageVal=(linkedSt&&linkedSt.age_group)||me.age_group||'-';
+        const genderVal=(linkedSt&&linkedSt.gender)||me.gender||'';
+        const fatherVal=(linkedSt&&linkedSt.father_name)||me.father_name||'-';
+        const motherVal=(linkedSt&&linkedSt.mother_name)||me.mother_name||'-';
+        const guardianVal=(linkedSt&&linkedSt.guardian_name)||me.guardian_name||'-';
+        const addrVal=(linkedSt&&linkedSt.neighborhood)||me.neighborhood||'-';
+        const resVal=(linkedSt&&linkedSt.resident_type)||me.resident_type||'new';
+        const lvlVal=(linkedSt&&linkedSt.arabic_level)||me.arabic_level||'beginner';
+        return `<div class="det-grid" style="margin-top:10px">
+          <div class="det-box"><span>${T('name')}</span><b>${esc(me.full_name||'-')}</b></div>
+          <div class="det-box"><span>${T('phone')}</span><b>${esc(me.phone||'-')}</b></div>
+          <div class="det-box"><span>${T('email')}</span><b>${esc(me.email||'-')}</b></div>
+          <div class="det-box"><span>${T('col_age')}</span><b>${esc(tAge(ageVal))}</b></div>
+          <div class="det-box"><span>الجنس / Sexe</span><b>${genderVal==='male'?'M / ذكر':genderVal==='female'?'F / أنثى':'-'}</b></div>
+          <div class="det-box"><span>اسم الأب / Père</span><b>${esc(fatherVal)}</b></div>
+          <div class="det-box"><span>اسم الأم / Mère</span><b>${esc(motherVal)}</b></div>
+          <div class="det-box"><span>ولي الأمر / Tuteur</span><b>${esc(guardianVal)}</b></div>
+          <div class="det-box"><span>عنوان السكن والحي</span><b>${esc(addrVal)}</b></div>
+          <div class="det-box"><span>نوع القيد / المستوى</span><b>${resVal==='old'?T('st_old'):T('st_new')} • ${LVL[lvlVal]||'-'}</b></div>
+        </div>`;
+      })();
 
   return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)}${activeBr?' • '+esc(activeBr.name):''} • 📱 ${esc(me.phone)}</span></p>
   <div class="toolbar">
-    <button class="y" onclick="openMyProfileEditModal()">✏️ تعديل بياناتي الشخصية والتسجيل</button>
+    <button class="y" onclick="openMyProfileEditModal()">✏️ ${teacherMode?'تعديل بياناتي الشخصية (أستاذ / معلم)':'تعديل بياناتي الشخصية والتسجيل'}</button>
     <button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button>
     ${W.includes(me.role)?`<button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>`:''}
     ${me.role==='general_manager'?`<button class="i" onclick="go('homepage_admin')">🌐 ${T('homepage_admin')}</button>`:''}
     <button class="o" onclick="loginView('recovery')">🔒 Password</button>
     <button class="d" onclick="logout()">Logout</button>
   </div>
-  <div class="det-grid" style="margin-top:10px">
-    <div class="det-box"><span>${T('name')}</span><b>${esc(me.full_name||'-')}</b></div>
-    <div class="det-box"><span>${T('phone')}</span><b>${esc(me.phone||'-')}</b></div>
-    <div class="det-box"><span>${T('email')}</span><b>${esc(me.email||'-')}</b></div>
-    <div class="det-box"><span>${T('col_age')}</span><b>${esc(tAge(ageVal))}</b></div>
-    <div class="det-box"><span>الجنس / Sexe</span><b>${genderVal==='male'?'M / ذكر':genderVal==='female'?'F / أنثى':'-'}</b></div>
-    <div class="det-box"><span>اسم الأب / Père</span><b>${esc(fatherVal)}</b></div>
-    <div class="det-box"><span>اسم الأم / Mère</span><b>${esc(motherVal)}</b></div>
-    <div class="det-box"><span>ولي الأمر / Tuteur</span><b>${esc(guardianVal)}</b></div>
-    <div class="det-box"><span>عنوان السكن والحي</span><b>${esc(addrVal)}</b></div>
-    <div class="det-box"><span>نوع القيد / المستوى</span><b>${resVal==='old'?T('st_old'):T('st_new')} • ${LVL[lvlVal]||'-'}</b></div>
-  </div>
+  ${detailsGridHtml}
   ${myLogs.length?`<div style="margin-top:10px;background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:10px">
     <b style="font-size:.82rem;color:var(--navy)">📝 سجل تعديلات بياناتي (${myLogs.length})</b>
     ${myLogs.slice(0,5).map(lg=>`<div class="sub" style="margin-top:4px">• ${esc((lg.changed_at||'').replace('T',' ').slice(0,16))}: ${(lg.changes||[]).map(c=>`${esc(c.label)} (${esc(c.old_value)} ← <b>${esc(c.new_value)}</b>)`).join(' ، ')}</div>`).join('')}
