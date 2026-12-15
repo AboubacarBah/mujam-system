@@ -12191,7 +12191,9 @@ async function upsertDigitalBookAdaptive(row){
   let scopeConstraintFixed = false;
 
   for(let attempt=0; attempt<25; attempt++){
-    const {data, error} = await sb.from('digital_books').upsert(payload).select();
+    const cleanUpPayload = Object.assign({}, payload);
+    delete cleanUpPayload.__scopeTry;
+    const {data, error} = await sb.from('digital_books').upsert(cleanUpPayload).select();
     if(!error){
       if(removedCritical.length){
         return {
@@ -12205,21 +12207,21 @@ async function upsertDigitalBookAdaptive(row){
     }
     const msg = String(error.message || '');
 
-    if(!scopeConstraintFixed && /digital_books_scope_branch_check|violates check constraint/i.test(msg)){
-      scopeConstraintFixed = true;
-      const sc = String(payload.branch_scope || '').trim().toLowerCase();
-      if(sc === 'shared_all'){
-        payload.branch_id = null;
-      }else if(sc === 'branch'){
-        if(!payload.branch_id){
-          const fallbackBr = String(getActiveBranchId() || (me && me.branch_id) || ((D.br && D.br[0] && D.br[0].id) || '')).trim();
-          if(fallbackBr) payload.branch_id = fallbackBr;
-        }
-      }else{
-        payload.branch_scope = 'shared_all';
-        payload.branch_id = null;
+    if(/digital_books_scope_branch_check|violates check constraint/i.test(msg)){
+      const fallbackBr = String(payload.branch_id || getActiveBranchId() || (me && me.branch_id) || ((D.br && D.br[0] && D.br[0].id) || '')).trim() || null;
+      const tries = [
+        {branch_scope: 'shared_all', branch_id: null},
+        {branch_scope: 'branch', branch_id: fallbackBr},
+        {branch_scope: 'unspecified', branch_id: null},
+        {branch_scope: 'branch', branch_id: null}
+      ];
+      const step = payload.__scopeTry || 0;
+      if(step < tries.length){
+        payload.branch_scope = tries[step].branch_scope;
+        payload.branch_id = tries[step].branch_id;
+        payload.__scopeTry = step + 1;
+        continue;
       }
-      continue;
     }
 
     const mCol = msg.match(/Could not find the '([^']+)' column of 'digital_books'/i) || msg.match(/column "([^"]+)" of relation "digital_books" does not exist/i);
