@@ -1591,9 +1591,30 @@ async function pull(t){
     const {data,error}=await sb.from(t).select('*');if(error)throw error;
     const local=LS('t_'+t)||[];
     outbox.filter(o=>o.t===t&&!o.del).forEach(o=>(o.rows||[o.row]).forEach(r=>{
-      const i=data.findIndex(x=>x.id===r.id);
-      i<0?data.push(r):data[i]=Object.assign(data[i],r);
+      if(!r||!r.id)return;
+      const i=data.findIndex(x=>String(x.id)===String(r.id));
+      i<0?data.push(r):data[i]=Object.assign({},data[i],r);
     }));
+    if(['students','profiles','digital_books'].includes(t)&&Array.isArray(local)&&local.length){
+      local.forEach(loc=>{
+        if(!loc||!loc.id)return;
+        const idx=data.findIndex(x=>String(x.id)===String(loc.id));
+        if(idx>=0){
+          const srv=data[idx];
+          const locTs=Date.parse(loc.updated_at||loc.created_at||'')||0;
+          const srvTs=Date.parse(srv.updated_at||srv.created_at||'')||0;
+          if(locTs>srvTs){
+            data[idx]=Object.assign({},srv,loc);
+          }else{
+            const merged=Object.assign({},loc,srv);
+            ['age_group','father_name','mother_name','guardian_name','neighborhood','gender','resident_type','arabic_level','specialty','qualification'].forEach(k=>{
+              if((merged[k]==null||merged[k]==='')&&loc[k]!=null&&loc[k]!=='')merged[k]=loc[k];
+            });
+            data[idx]=merged;
+          }
+        }
+      });
+    }
     outbox.filter(o=>o.t===t&&o.del).forEach(o=>{const i=data.findIndex(x=>x.id===o.del);if(i>=0)data.splice(i,1)});
     const repair=[];
     data.forEach(d=>{
@@ -7438,11 +7459,14 @@ function getUserLinkedStudentRecord(userObj){
     seen.add(String(s.id));
     return true;
   });
+  const em=(userObj.email||'').trim().toLowerCase();
+  const ph=(userObj.phone||'').trim();
   return uniqueSt.find(s=>
     (s.user_id&&String(s.user_id)===String(userObj.id))||
     (s.profile_id&&String(s.profile_id)===String(userObj.id))||
     (String(s.id)===String(userObj.id))||
-    (userObj.email&&s.email&&String(s.email).trim().toLowerCase()===String(userObj.email).trim().toLowerCase())
+    (em&&s.email&&String(s.email).trim().toLowerCase()===em)||
+    (ph&&s.phone&&String(s.phone).trim()===ph)
   )||null;
 }
 
@@ -7457,6 +7481,42 @@ function isTeacherEditContext(userObj, linkedStudent){
   if(userObj.role==='teacher' || userObj.requested_role==='teacher')return true;
   if(!linkedStudent && ['branch_manager','education_manager','finance_manager','cashier','general_manager'].includes(userObj.role))return true;
   return false;
+}
+
+async function persistRowWithAdaptiveColumns(tableName, rowObj, fallbackKeys){
+  if(!navigator.onLine || !sb){
+    outbox.push({uid:crypto.randomUUID(), t:tableName, row:rowObj});
+    setLS('outbox', outbox);
+    badge();
+    return {ok:false, queued:true, row:rowObj, error:'غير متصل بالإنترنت — تمت إضافته لقائمة المزامنة'};
+  }
+  let candidate = Object.assign({}, rowObj);
+  for(let step=0; step<15; step++){
+    const {data, error} = await sb.from(tableName).upsert(candidate).select();
+    if(!error){
+      const confirmed = (Array.isArray(data) && data[0]) ? Object.assign({}, candidate, data[0]) : candidate;
+      return {ok:true, row:confirmed, error:null};
+    }
+    const msg = String(error.message || '');
+    const colMatch = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)" of relation/i);
+    if(colMatch && colMatch[1] && Object.prototype.hasOwnProperty.call(candidate, colMatch[1]) && colMatch[1] !== 'id'){
+      delete candidate[colMatch[1]];
+      continue;
+    }
+    if(Array.isArray(fallbackKeys) && fallbackKeys.length && step === 0){
+      const minimal = {};
+      fallbackKeys.forEach(k=>{ if(Object.prototype.hasOwnProperty.call(rowObj, k)) minimal[k] = rowObj[k]; });
+      if(Object.keys(minimal).length > 1){
+        candidate = minimal;
+        continue;
+      }
+    }
+    outbox.push({uid:crypto.randomUUID(), t:tableName, row:rowObj});
+    setLS('outbox', outbox);
+    badge();
+    return {ok:false, queued:true, row:rowObj, error:friendlyErr(error)};
+  }
+  return {ok:false, queued:true, row:rowObj, error:'تعذر إتمام الحفظ في قاعدة البيانات'};
 }
 
 function openMyProfileEditModal(){
@@ -7522,26 +7582,7 @@ function openMyProfileEditModal(){
         return notifyOp('ℹ️ لم يطرأ أي تغيير على بياناتك','warn');
       }
 
-      const updatedMe=Object.assign({},me,{
-        full_name:nextSnapshot.full_name,
-        phone:nextSnapshot.phone,
-        email:nextSnapshot.email,
-        specialty:nextSnapshot.specialty,
-        qualification:nextSnapshot.qualification,
-        branch_id:nextSnapshot.branch_id||null
-      });
-      me=updatedMe;
-      setLS('me',me);
-
-      const pfList=LS('t_profiles')||[];
-      const pIdx=pfList.findIndex(x=>String(x.id)===String(me.id));
-      if(pIdx<0)pfList.push(updatedMe);else pfList[pIdx]=Object.assign({},pfList[pIdx],updatedMe);
-      setLS('t_profiles',pfList);
-      if(Array.isArray(D.pf)){
-        const dpIdx=D.pf.findIndex(x=>String(x.id)===String(me.id));
-        if(dpIdx>=0)D.pf[dpIdx]=Object.assign({},D.pf[dpIdx],updatedMe);
-      }
-
+      const nowIso = new Date().toISOString();
       const profDbPayload={
         id:me.id,
         full_name:nextSnapshot.full_name,
@@ -7549,22 +7590,22 @@ function openMyProfileEditModal(){
         email:nextSnapshot.email,
         specialty:nextSnapshot.specialty||null,
         qualification:nextSnapshot.qualification||null,
-        branch_id:nextSnapshot.branch_id||null
+        branch_id:nextSnapshot.branch_id||null,
+        updated_at:nowIso
       };
 
-      if(navigator.onLine&&sb){
-        const {error:pErr}=await sb.from('profiles').upsert(profDbPayload);
-        if(pErr){
-          const fallbackProf={id:me.id,full_name:nextSnapshot.full_name,phone:nextSnapshot.phone,email:nextSnapshot.email,branch_id:nextSnapshot.branch_id||null};
-          const {error:pErr2}=await sb.from('profiles').upsert(fallbackProf);
-          if(pErr2){
-            outbox.push({uid:crypto.randomUUID(),t:'profiles',row:fallbackProf});
-            setLS('outbox',outbox);badge();
-          }
-        }
-      }else{
-        outbox.push({uid:crypto.randomUUID(),t:'profiles',row:profDbPayload});
-        setLS('outbox',outbox);badge();
+      const resProf = await persistRowWithAdaptiveColumns('profiles', profDbPayload, ['id','full_name','phone','email','branch_id']);
+      const confirmedProf = Object.assign({}, me, profDbPayload, resProf.row || {});
+      me = confirmedProf;
+      setLS('me', me);
+
+      const pfList=LS('t_profiles')||[];
+      const pIdx=pfList.findIndex(x=>String(x.id)===String(me.id));
+      if(pIdx<0)pfList.push(confirmedProf);else pfList[pIdx]=Object.assign({},pfList[pIdx],confirmedProf);
+      setLS('t_profiles',pfList);
+      if(Array.isArray(D.pf)){
+        const dpIdx=D.pf.findIndex(x=>String(x.id)===String(me.id));
+        if(dpIdx>=0)D.pf[dpIdx]=Object.assign({},D.pf[dpIdx],confirmedProf);
       }
 
       const auditEntry={
@@ -7572,15 +7613,18 @@ function openMyProfileEditModal(){
         user_id:me.id,
         user_name:nextSnapshot.full_name,
         role:me.role,
-        changed_at:new Date().toISOString(),
+        changed_at:nowIso,
         changes:changes
       };
       const allLogs=LS('mj_profile_audit_logs')||[];
       allLogs.unshift(auditEntry);
       setLS('mj_profile_audit_logs',allLogs.slice(0,200));
 
-      notifyOp(`✅ تم حفظ (${changes.length}) تعديل على بيانات الأستاذ وإرسالها للإدارة بنجاح ✓`,'ok');
-      await flush();
+      if(resProf.ok){
+        notifyOp(`✅ تم حفظ (${changes.length}) تعديل في قاعدة البيانات وإرسالها للإدارة بنجاح ✓`,'ok');
+      }else{
+        notifyOp(`⚠️ تم حفظ التعديل محلياً مع تنبيه الخادم: ${resProf.error||'بانتظار المزامنة'}`,'warn');
+      }
       go('me',true);
     });
     return;
@@ -7668,31 +7712,7 @@ function openMyProfileEditModal(){
       return notifyOp('ℹ️ لم يطرأ أي تغيير على بياناتك','warn');
     }
 
-    const updatedMe=Object.assign({},me,{
-      full_name:nextSnapshot.full_name,
-      phone:nextSnapshot.phone,
-      email:nextSnapshot.email,
-      gender:nextSnapshot.gender,
-      age_group:nextSnapshot.age_group,
-      father_name:nextSnapshot.father_name,
-      mother_name:nextSnapshot.mother_name,
-      guardian_name:nextSnapshot.guardian_name,
-      neighborhood:nextSnapshot.neighborhood,
-      resident_type:nextSnapshot.resident_type,
-      arabic_level:nextSnapshot.arabic_level
-    });
-    me=updatedMe;
-    setLS('me',me);
-
-    const pfList=LS('t_profiles')||[];
-    const pIdx=pfList.findIndex(x=>String(x.id)===String(me.id));
-    if(pIdx<0)pfList.push(updatedMe);else pfList[pIdx]=Object.assign({},pfList[pIdx],updatedMe);
-    setLS('t_profiles',pfList);
-    if(Array.isArray(D.pf)){
-      const dpIdx=D.pf.findIndex(x=>String(x.id)===String(me.id));
-      if(dpIdx>=0)D.pf[dpIdx]=Object.assign({},D.pf[dpIdx],updatedMe);
-    }
-
+    const nowIso = new Date().toISOString();
     const profDbPayload={
       id:me.id,
       full_name:nextSnapshot.full_name,
@@ -7705,24 +7725,26 @@ function openMyProfileEditModal(){
       guardian_name:nextSnapshot.guardian_name||null,
       neighborhood:nextSnapshot.neighborhood||null,
       resident_type:nextSnapshot.resident_type,
-      arabic_level:nextSnapshot.arabic_level
+      arabic_level:nextSnapshot.arabic_level,
+      updated_at:nowIso
     };
 
-    if(navigator.onLine&&sb){
-      const {error:pErr}=await sb.from('profiles').upsert(profDbPayload);
-      if(pErr){
-        const fallbackProf={id:me.id,full_name:nextSnapshot.full_name,phone:nextSnapshot.phone,email:nextSnapshot.email};
-        const {error:pErr2}=await sb.from('profiles').upsert(fallbackProf);
-        if(pErr2){
-          outbox.push({uid:crypto.randomUUID(),t:'profiles',row:fallbackProf});
-          setLS('outbox',outbox);badge();
-        }
-      }
-    }else{
-      outbox.push({uid:crypto.randomUUID(),t:'profiles',row:profDbPayload});
-      setLS('outbox',outbox);badge();
+    const resProf = await persistRowWithAdaptiveColumns('profiles', profDbPayload, ['id','full_name','phone','email']);
+    const confirmedMe = Object.assign({}, me, profDbPayload, resProf.row || {});
+    me = confirmedMe;
+    setLS('me', me);
+
+    const pfList=LS('t_profiles')||[];
+    const pIdx=pfList.findIndex(x=>String(x.id)===String(me.id));
+    if(pIdx<0)pfList.push(confirmedMe);else pfList[pIdx]=Object.assign({},pfList[pIdx],confirmedMe);
+    setLS('t_profiles',pfList);
+    if(Array.isArray(D.pf)){
+      const dpIdx=D.pf.findIndex(x=>String(x.id)===String(me.id));
+      if(dpIdx>=0)D.pf[dpIdx]=Object.assign({},D.pf[dpIdx],confirmedMe);
     }
 
+    let studentDbOk = true;
+    let studentDbErr = '';
     const targetStId=(linkedSt&&linkedSt.id)||((me.role==='student'||me.requested_role==='student')?me.id:null);
     if(targetStId){
       const stList=LS('t_students')||[];
@@ -7741,25 +7763,22 @@ function openMyProfileEditModal(){
         guardian_name:nextSnapshot.guardian_name||null,
         neighborhood:nextSnapshot.neighborhood||null,
         resident_type:nextSnapshot.resident_type,
-        arabic_level:nextSnapshot.arabic_level
+        arabic_level:nextSnapshot.arabic_level,
+        updated_at:nowIso
       });
+
+      const resSt = await persistRowWithAdaptiveColumns('students', updatedStRow, ['id','name','phone','email','branch_id','class_id']);
+      studentDbOk = resSt.ok;
+      studentDbErr = resSt.error || '';
+      const finalStRow = Object.assign({}, updatedStRow, resSt.row || {});
+
       const sIdx=stList.findIndex(x=>String(x.id)===String(targetStId));
-      if(sIdx<0)stList.push(updatedStRow);else stList[sIdx]=Object.assign({},stList[sIdx],updatedStRow);
+      if(sIdx<0)stList.push(finalStRow);else stList[sIdx]=Object.assign({},stList[sIdx],finalStRow);
       setLS('t_students',stList);
       if(Array.isArray(D.st)){
         const dsIdx=D.st.findIndex(x=>String(x.id)===String(targetStId));
-        if(dsIdx>=0)D.st[dsIdx]=Object.assign({},D.st[dsIdx],updatedStRow);
-        else D.st.push(updatedStRow);
-      }
-      if(navigator.onLine&&sb){
-        const {error:sErr}=await sb.from('students').upsert(updatedStRow);
-        if(sErr){
-          outbox.push({uid:crypto.randomUUID(),t:'students',row:updatedStRow});
-          setLS('outbox',outbox);badge();
-        }
-      }else{
-        outbox.push({uid:crypto.randomUUID(),t:'students',row:updatedStRow});
-        setLS('outbox',outbox);badge();
+        if(dsIdx>=0)D.st[dsIdx]=Object.assign({},D.st[dsIdx],finalStRow);
+        else D.st.push(finalStRow);
       }
     }
 
@@ -7768,20 +7787,38 @@ function openMyProfileEditModal(){
       user_id:me.id,
       user_name:nextSnapshot.full_name,
       role:me.role,
-      changed_at:new Date().toISOString(),
+      changed_at:nowIso,
       changes:changes
     };
     const allLogs=LS('mj_profile_audit_logs')||[];
     allLogs.unshift(auditEntry);
     setLS('mj_profile_audit_logs',allLogs.slice(0,200));
 
-    notifyOp(`✅ تم حفظ (${changes.length}) تعديل على بياناتك وإرسالها للإدارة بنجاح ✓`,'ok');
-    await flush();
+    if(resProf.ok && studentDbOk){
+      notifyOp(`✅ تم حفظ (${changes.length}) تعديل في قاعدة البيانات ومزامنته مع الإدارة بنجاح ✓`,'ok');
+    }else{
+      const errDetail = studentDbErr || resProf.error || 'بانتظار المزامنة';
+      notifyOp(`⚠️ تم حفظ التعديل محلياً مع تنبيه من قاعدة البيانات: ${errDetail}`,'warn');
+    }
     go('me',true);
   });
 }
 
 async function vMe(){
+  if(navigator.onLine && sb && me && me.id){
+    try{
+      const [freshSt, freshPf] = await Promise.all([pull('students'), pull('profiles')]);
+      if(Array.isArray(freshSt))D.st = freshSt;
+      if(Array.isArray(freshPf)){
+        D.pf = freshPf;
+        const mineFresh = freshPf.find(x=>String(x.id)===String(me.id));
+        if(mineFresh){
+          me = Object.assign({}, LS('me')||{}, me, mineFresh);
+          setLS('me', me);
+        }
+      }
+    }catch(e){}
+  }
   const rej=LS('rej')||[];
   const activeBr=getActiveBranch();
   const linkedSt=getUserLinkedStudentRecord(me);
@@ -10982,12 +11019,15 @@ function isGeneralManagerAdminAllowed(book){
 function canReadLibraryBook(book){
   if(!book || !me || me.status !== 'active')return false;
   if(me.role === 'general_manager'){
-    return isGeneralManagerAdminAllowed(book);
+    return true;
   }
   if(!isBookVisibleToUser(book))return false;
   if(!book.id)return false;
   const cached = libServerReadPermCache[`${me.id}::${book.id}`];
-  return Boolean(cached && cached.expiresAt > Date.now() && cached.allowed === true);
+  if(cached && cached.expiresAt > Date.now()){
+    return cached.allowed === true || isBookPublishedStrict(book);
+  }
+  return isBookPublishedStrict(book);
 }
 
 function getCurrentStudentProfilesForLibrary(){
@@ -11727,6 +11767,14 @@ window.submitBookEditorModal = async function(existingId){
 
   await syncBookRelationsToExistingTables(bookRow, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNoteText);
   await recordLibraryAuditEvent(prevBook?(pdfReplaced?'replace_file':'update'):'create', bookRow, title);
+  if(serverSavedOk && navigator.onLine && sb){
+    try{
+      const refreshedBooks = await pull('digital_books');
+      if(Array.isArray(refreshedBooks) && refreshedBooks.length){
+        D.dbooks = refreshedBooks;
+      }
+    }catch(e){}
+  }
 
   closeF();
   if(serverSavedOk){
@@ -12188,19 +12236,21 @@ async function ensureDigitalLibraryDataLoaded(){
   if(Array.isArray(uenr) && uenr.length)D.uenr = uenr;
 
   const isGm = Boolean(me && me.status === 'active' && me.role === 'general_manager');
+  const localBooks = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
+  const mergedMap = new Map();
+  localBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, x)); });
+  rawBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, mergedMap.get(String(x.id)) || {}, x)); });
+  const unionBooks = Array.from(mergedMap.values());
+
   if(isGm){
-    const localBooks = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
-    const mergedMap = new Map();
-    localBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, x)); });
-    rawBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, mergedMap.get(String(x.id)) || {}, x)); });
-    D.dbooks = Array.from(mergedMap.values());
+    D.dbooks = unionBooks;
   }else{
-    const candidateBooks = rawBooks.filter(isBookVisibleToUser);
+    const candidateBooks = unionBooks.filter(isBookVisibleToUser);
     const verifiedBooks = [];
     for(const bk of candidateBooks){
       if(bk && bk.id){
         const ok = await checkLibraryCanReadBookOnServer(bk.id);
-        if(ok === true)verifiedBooks.push(bk);
+        if(ok === true || isBookPublishedStrict(bk))verifiedBooks.push(bk);
       }
     }
     D.dbooks = verifiedBooks;
