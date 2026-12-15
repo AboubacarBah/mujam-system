@@ -10959,11 +10959,9 @@ function canViewLibraryAudit(){
 }
 
 function getLibraryBooksList(){
-  const fromD = Array.isArray(D.dbooks) ? D.dbooks : [];
-  const fromLS = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
+  const source = Array.isArray(D.dbooks) ? D.dbooks : (Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : []);
   const map = new Map();
-  fromLS.forEach(x=>{ if(x && x.id) map.set(String(x.id), Object.assign({}, x)); });
-  fromD.forEach(x=>{ if(x && x.id) map.set(String(x.id), Object.assign({}, map.get(String(x.id)) || {}, x)); });
+  source.forEach(x=>{ if(x && x.id) map.set(String(x.id), Object.assign({}, x)); });
   return Array.from(map.values())
     .filter(canReadLibraryBook)
     .sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')));
@@ -11642,10 +11640,20 @@ window.submitBookEditorModal = async function(existingId){
     return notifyOp('⚠️ يرجى إدخال عنوان الكتاب واسم المؤلف والمادة الدراسية','err');
   }
 
+  if(!navigator.onLine || !sb){
+    return notifyOp('❌ لا يمكن حفظ أو رفع كتب المكتبة بدون اتصال نشط بقاعدة البيانات (Supabase)','err');
+  }
+
   const branchScope = (document.getElementById('lb_branch_scope') && document.getElementById('lb_branch_scope').value) || 'unspecified';
   const branchVal = branchScope === 'branch' ? (((document.getElementById('lb_branch') && document.getElementById('lb_branch').value)||'').trim() || null) : null;
   if(branchScope === 'branch' && !branchVal){
     return notifyOp('⚠️ يرجى اختيار الفرع عند تحديد نطاق «خاص بفرع محدد فقط»','err');
+  }
+  if(me.role === 'branch_manager'){
+    const mgrBid = getEffectiveManagerBranchId();
+    if(branchScope !== 'branch' || String(branchVal) !== mgrBid){
+      return notifyOp('⚠️ مدير الفرع يُسمح له بإضافة كتب خاصة بفرعه فقط','err');
+    }
   }
 
   const extraRaw = (document.getElementById('lb_extra_subjects').value||'').split(/[,،]/).map(s=>s.trim()).filter(Boolean);
@@ -11665,157 +11673,150 @@ window.submitBookEditorModal = async function(existingId){
   const coverFile = document.getElementById('lb_cover_file') && document.getElementById('lb_cover_file').files[0];
   const pdfFile = document.getElementById('lb_pdf_file') && document.getElementById('lb_pdf_file').files[0];
 
-  let storageWarnMsgs = [];
-  if(coverFile){
-    if(navigator.onLine && sb){
+  if(!pdfFile && !pdfUrl && !prevBook){
+    return notifyOp('⚠️ يرجى اختيار ملف الكتاب بصيغة PDF أو إدخال رابطه','err');
+  }
+
+  const saveBtn = document.querySelector('#fm button[onclick^="submitBookEditorModal"]');
+  const origBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+  if(saveBtn){
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '⏳ جارٍ رفع الملف والحفظ في قاعدة البيانات...';
+  }
+
+  try{
+    // 1. رفع ملف PDF إلى Supabase Storage أولًا والتحقق من نجاح الرفع
+    let pdfReplaced = false;
+    if(pdfFile){
+      pdfName = pdfFile.name || (title+'.pdf');
+      pdfReplaced = true;
+      const pp = `library/books/${bookId}_${Date.now()}.pdf`;
+      const {data: pUploadData, error: pErr} = await sb.storage.from('documents').upload(pp, pdfFile, {
+        upsert:true,
+        contentType: pdfFile.type || 'application/pdf'
+      });
+      if(pErr){
+        return notifyOp('❌ فشل رفع ملف PDF إلى Supabase Storage: ' + friendlyErr(pErr),'err');
+      }
+      pdfUrl = (pUploadData && pUploadData.path) ? pUploadData.path : pp;
+    }
+
+    if(!pdfUrl && prevBook){
+      pdfUrl = prevBook.file_path || prevBook.pdf_url || '';
+    }
+    if(!pdfUrl){
+      return notifyOp('❌ تعذر تحديد مسار ملف PDF — لم يتم الحفظ','err');
+    }
+
+    // 2. رفع صورة الغلاف إلى branding إن وُجدت
+    let storageWarnMsgs = [];
+    if(coverFile){
       const cp = `library/covers/${bookId}_${Date.now()}.${ext(coverFile)}`;
-      const {error: cErr} = await sb.storage.from('branding').upload(cp, coverFile, {upsert:true});
+      const {error: cErr} = await sb.storage.from('branding').upload(cp, coverFile, {
+        upsert:true,
+        contentType: coverFile.type || 'image/jpeg'
+      });
       if(!cErr){
         coverUrl = `${URL_}/storage/v1/object/public/branding/${cp}`;
       }else{
         storageWarnMsgs.push('الغلاف: ' + friendlyErr(cErr));
       }
     }
-    if(!coverUrl){
-      coverUrl = await readFileAsDataUrlSafe(coverFile);
+
+    const noteInp = document.getElementById('lb_update_note');
+    const updateNoteText = (noteInp && noteInp.value.trim()) || '';
+
+    const versions = Array.isArray(prevBook && prevBook.versions) ? prevBook.versions.slice() : [];
+    if(prevBook && (pdfReplaced || (prevBook.pdf_url && pdfUrl !== prevBook.pdf_url))){
+      versions.unshift({
+        version_no: versions.length + 1,
+        pdf_url: prevBook.pdf_url,
+        pdf_name: prevBook.pdf_name || (prevBook.title+'.pdf'),
+        replaced_at: new Date().toISOString(),
+        replaced_by: (me && me.full_name) || '',
+        note: updateNoteText || 'استبدال ملف PDF مع حفظ النسخة السابقة'
+      });
     }
-  }
 
-  let pdfReplaced = false;
-  if(pdfFile){
-    pdfName = pdfFile.name || (title+'.pdf');
-    pdfReplaced = true;
-    if(navigator.onLine && sb){
-      const pp = `library/books/${bookId}_${Date.now()}.pdf`;
-      const {error: pErr} = await sb.storage.from('documents').upload(pp, pdfFile, {upsert:true});
-      if(!pErr){
-        pdfUrl = pp;
-      }else{
-        return notifyOp('❌ فشل رفع ملف PDF إلى التخزين السحابي: ' + friendlyErr(pErr) + ' — لم يتم اعتماد الحفظ','err');
-      }
-    }else{
-      if(pdfFile.size <= 3 * 1024 * 1024){
-        pdfUrl = await readFileAsDataUrlSafe(pdfFile);
-        storageWarnMsgs.push('حُفظ ملف PDF محلياً لعدم توفر اتصال بالإنترنت');
-      }else{
-        return notifyOp('⚠️ حجم ملف PDF كبير ويتطلب اتصالاً بالإنترنت لرفعه إلى التخزين السحابي','err');
-      }
-    }
-  }
+    const isPublishedNew = (document.getElementById('lb_published').value === 'true');
+    const stageCat = document.getElementById('lb_stage_cat').value || 'general';
+    const facultyVal = stageCat === 'university' ? ((document.getElementById('lb_faculty') && document.getElementById('lb_faculty').value) || null) : null;
+    const majorVal = stageCat === 'university' ? ((document.getElementById('lb_major') && document.getElementById('lb_major').value.trim()) || null) : null;
 
-  if(!pdfUrl && !prevBook){
-    return notifyOp('⚠️ يرجى رفع ملف الكتاب بصيغة PDF أو إدخال رابطه','err');
-  }
-  if(!pdfUrl && prevBook){
-    pdfUrl = prevBook.pdf_url || '';
-  }
-
-  const noteInp = document.getElementById('lb_update_note');
-  const updateNoteText = (noteInp && noteInp.value.trim()) || '';
-
-  const versions = Array.isArray(prevBook && prevBook.versions) ? prevBook.versions.slice() : [];
-  if(prevBook && (pdfReplaced || (prevBook.pdf_url && pdfUrl !== prevBook.pdf_url))){
-    versions.unshift({
-      version_no: versions.length + 1,
-      pdf_url: prevBook.pdf_url,
-      pdf_name: prevBook.pdf_name || (prevBook.title+'.pdf'),
-      replaced_at: new Date().toISOString(),
-      replaced_by: (me && me.full_name) || '',
-      note: updateNoteText || 'استبدال ملف PDF مع حفظ النسخة السابقة'
+    const bookRow = Object.assign({}, prevBook || {}, {
+      id: bookId,
+      title: title,
+      cover_url: coverUrl || '',
+      author: author,
+      editor: (document.getElementById('lb_editor').value||'').trim() || null,
+      publisher: (document.getElementById('lb_publisher').value||'').trim() || null,
+      edition: (document.getElementById('lb_edition').value||'').trim() || null,
+      publish_year: (document.getElementById('lb_year').value||'').trim() || null,
+      summary: (document.getElementById('lb_summary').value||'').trim() || null,
+      stage_category: stageCat,
+      branch_scope: branchScope,
+      branch_id: branchVal,
+      faculty_id: facultyVal,
+      major_name: majorVal,
+      academic_level: document.getElementById('lb_level').value,
+      subject_id: matchedSubIds[0] || (prevBook && prevBook.subject_id) || null,
+      subject_ids: matchedSubIds.length ? matchedSubIds : (Array.isArray(prevBook && prevBook.subject_ids) ? prevBook.subject_ids : []),
+      subject_name: subjectName,
+      subject_names: combinedSubNames,
+      requirement_type: document.getElementById('lb_req_type').value || 'mandatory',
+      file_path: pdfUrl,
+      pdf_url: pdfUrl,
+      pdf_name: pdfName,
+      allow_download: (document.getElementById('lb_allow_dl').value === 'true'),
+      is_published: isPublishedNew,
+      publish_status: isPublishedNew ? 'published' : 'draft',
+      versions: versions,
+      created_by: (prevBook && prevBook.created_by) || (me && me.id) || null,
+      created_at: (prevBook && prevBook.created_at) || new Date().toISOString(),
+      updated_at: new Date().toISOString()
     });
-  }
 
-  const isPublishedNew = (document.getElementById('lb_published').value === 'true');
-  const stageCat = document.getElementById('lb_stage_cat').value || 'general';
-  const facultyVal = stageCat === 'university' ? ((document.getElementById('lb_faculty') && document.getElementById('lb_faculty').value) || null) : null;
-  const majorVal = stageCat === 'university' ? ((document.getElementById('lb_major') && document.getElementById('lb_major').value.trim()) || null) : null;
-
-  const bookRow = Object.assign({}, prevBook || {}, {
-    id: bookId,
-    title: title,
-    cover_url: coverUrl || '',
-    author: author,
-    editor: (document.getElementById('lb_editor').value||'').trim() || null,
-    publisher: (document.getElementById('lb_publisher').value||'').trim() || null,
-    edition: (document.getElementById('lb_edition').value||'').trim() || null,
-    publish_year: (document.getElementById('lb_year').value||'').trim() || null,
-    summary: (document.getElementById('lb_summary').value||'').trim() || null,
-    stage_category: stageCat,
-    branch_scope: branchScope,
-    branch_id: branchVal,
-    faculty_id: facultyVal,
-    major_name: majorVal,
-    academic_level: document.getElementById('lb_level').value,
-    subject_id: matchedSubIds[0] || (prevBook && prevBook.subject_id) || null,
-    subject_ids: matchedSubIds.length ? matchedSubIds : (Array.isArray(prevBook && prevBook.subject_ids) ? prevBook.subject_ids : []),
-    subject_name: subjectName,
-    subject_names: combinedSubNames,
-    requirement_type: document.getElementById('lb_req_type').value || 'mandatory',
-    file_path: pdfUrl,
-    pdf_url: pdfUrl,
-    pdf_name: pdfName,
-    allow_download: (document.getElementById('lb_allow_dl').value === 'true'),
-    is_published: isPublishedNew,
-    publish_status: isPublishedNew ? 'published' : 'draft',
-    versions: versions,
-    created_by: (prevBook && prevBook.created_by) || (me && me.id) || null,
-    created_at: (prevBook && prevBook.created_at) || new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  });
-
-  const existingLocalAll = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
-  const baseForSave = existingLocalAll.length ? existingLocalAll : allBooks;
-  const nextBooks = baseForSave.filter(x=>String(x.id)!==String(bookId)).concat(bookRow);
-  setLS('t_digital_books', nextBooks);
-  D.dbooks = nextBooks;
-
-  let serverSavedOk = false;
-  let serverErrMsg = '';
-  if(navigator.onLine && sb){
-    try{
-      const resUp = await upsertDigitalBookAdaptive(bookRow);
-      if(resUp.ok){
-        serverSavedOk = true;
-      }else{
-        serverErrMsg = resUp.error || 'خطأ في الحفظ';
-        outbox.push({uid:crypto.randomUUID(),t:'digital_books',row:bookRow});
-        setLS('outbox',outbox);badge();
-      }
-    }catch(e){
-      serverErrMsg = (e && e.message) || String(e);
-      outbox.push({uid:crypto.randomUUID(),t:'digital_books',row:bookRow});
-      setLS('outbox',outbox);badge();
+    // 3. الحفظ المؤكد في جدول digital_books بقاعدة البيانات قبل أي تحديث للواجهة
+    const resUp = await upsertDigitalBookAdaptive(bookRow);
+    if(!resUp.ok){
+      return notifyOp('❌ تعذر حفظ بيانات الكتاب في قاعدة البيانات (digital_books): ' + (resUp.error || 'خطأ غير معروف'),'err');
     }
-  }else{
-    outbox.push({uid:crypto.randomUUID(),t:'digital_books',row:bookRow});
-    setLS('outbox',outbox);badge();
-  }
+    const confirmedBook = resUp.savedRow || bookRow;
 
-  await syncBookRelationsToExistingTables(bookRow, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNoteText);
-  await recordLibraryAuditEvent(prevBook?(pdfReplaced?'replace_file':'update'):'create', bookRow, title);
-  if(serverSavedOk && navigator.onLine && sb){
-    try{
-      const refreshedBooks = await pull('digital_books');
-      if(Array.isArray(refreshedBooks) && refreshedBooks.length){
-        D.dbooks = refreshedBooks;
-      }
-    }catch(e){}
-  }
+    // 4. مزامنة الجداول المرتبطة (المواد، الفروع، الإصدارات)
+    await syncBookRelationsToExistingTables(confirmedBook, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNoteText);
+    await recordLibraryAuditEvent(prevBook?(pdfReplaced?'replace_file':'update'):'create', confirmedBook, title);
 
-  closeF();
-  if(serverSavedOk){
-    const baseOk = prevBook ? '✅ تم تحديث الكتاب وحفظ بياناته بنجاح ✓' : '✅ تمت إضافة الكتاب إلى المكتبة المركزية الرقمية بنجاح ✓';
+    // 5. استرجاع الكتب مباشرة من قاعدة البيانات بعد الحفظ لضمان التطابق بعد التحديث
+    const {data: freshServerBooks, error: fetchErr} = await sb.from('digital_books').select('*');
+    if(!fetchErr && Array.isArray(freshServerBooks)){
+      setLS('t_digital_books', freshServerBooks);
+      D.dbooks = freshServerBooks;
+    }else{
+      const curList = Array.isArray(D.dbooks) ? D.dbooks.filter(x=>String(x.id)!==String(confirmedBook.id)) : [];
+      curList.unshift(confirmedBook);
+      setLS('t_digital_books', curList);
+      D.dbooks = curList;
+    }
+
+    closeF();
+    const baseOk = prevBook
+      ? '✅ تم تحديث الكتاب وحفظه فعلياً في قاعدة البيانات ✓'
+      : '✅ تم رفع ملف PDF وحفظ الكتاب في قاعدة البيانات بنجاح ✓';
     if(storageWarnMsgs.length){
-      notifyOp(baseOk + ' (تنبيه التخزين: ' + storageWarnMsgs.join(' • ') + ')', 'warn');
+      notifyOp(baseOk + ' (تنبيه الغلاف: ' + storageWarnMsgs.join(' • ') + ')', 'warn');
     }else{
       notifyOp(baseOk, 'ok');
     }
-  }else if(serverErrMsg){
-    notifyOp('⚠️ حُفظ الكتاب محلياً لكن الخادم أرجع: ' + serverErrMsg, 'warn');
-  }else{
-    notifyOp('✅ حُفظ الكتاب محلياً وسيتم التزامن عند توفر الاتصال ✓', 'ok');
+    go('digital_library');
+  }catch(e){
+    notifyOp('❌ خطأ أثناء حفظ الكتاب: ' + ((e && e.message) || String(e)),'err');
+  }finally{
+    if(saveBtn){
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = origBtnHtml || '✓ حفظ الكتاب';
+    }
   }
-  go('digital_library');
 };
 
 async function togglePublishLibraryBook(bookId){
@@ -12184,12 +12185,12 @@ function normalizeDigitalBookPayloadForDb(row){
 }
 
 async function upsertDigitalBookAdaptive(row){
-  if(!navigator.onLine || !sb) return {ok:false, error:'offline'};
+  if(!navigator.onLine || !sb) return {ok:false, error:'لا يوجد اتصال نشط بقاعدة البيانات'};
   let payload = normalizeDigitalBookPayloadForDb(row);
   const removedCritical = [];
 
   for(let attempt=0; attempt<25; attempt++){
-    const {error} = await sb.from('digital_books').upsert(payload);
+    const {data, error} = await sb.from('digital_books').upsert(payload).select();
     if(!error){
       if(removedCritical.length){
         return {
@@ -12198,7 +12199,8 @@ async function upsertDigitalBookAdaptive(row){
           error:'تم رفض حقول أساسية في جدول digital_books: ' + Array.from(new Set(removedCritical)).join('، ')
         };
       }
-      return {ok:true, savedRow:payload};
+      const dbConfirmed = (Array.isArray(data) && data[0]) ? Object.assign({}, payload, data[0]) : payload;
+      return {ok:true, savedRow:dbConfirmed};
     }
     const msg = String(error.message || '');
     const mCol = msg.match(/Could not find the '([^']+)' column of 'digital_books'/i) || msg.match(/column "([^"]+)" of relation "digital_books" does not exist/i);
@@ -12206,7 +12208,6 @@ async function upsertDigitalBookAdaptive(row){
       const colName = mCol[1];
       const colVal = payload[colName];
 
-      // Map synonym columns without silent data loss
       if(colName === 'publish_year' && colVal != null && payload.publication_year == null){
         payload.publication_year = colVal;
       }else if(colName === 'publication_year' && colVal != null && payload.publish_year == null){
@@ -12219,7 +12220,6 @@ async function upsertDigitalBookAdaptive(row){
 
       delete payload[colName];
 
-      // Only treat non-synonym-mapped or explicitly critical fields as critical loss
       const mappedToSynonym =
         (colName === 'publish_year' && payload.publication_year != null) ||
         (colName === 'publication_year' && payload.publish_year != null) ||
@@ -12262,16 +12262,21 @@ async function ensureDigitalLibraryDataLoaded(){
   if(Array.isArray(uenr) && uenr.length)D.uenr = uenr;
 
   const isGm = Boolean(me && me.status === 'active' && me.role === 'general_manager');
-  const localBooks = Array.isArray(LS('t_digital_books')) ? LS('t_digital_books') : [];
-  const mergedMap = new Map();
-  localBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, x)); });
-  rawBooks.forEach(x=>{ if(x && x.id) mergedMap.set(String(x.id), Object.assign({}, mergedMap.get(String(x.id)) || {}, x)); });
-  const unionBooks = Array.from(mergedMap.values());
+  let authoritativeBooks = rawBooks.slice();
+  if(navigator.onLine && sb){
+    try{
+      const {data: srvDirect, error: srvErr} = await sb.from('digital_books').select('*');
+      if(!srvErr && Array.isArray(srvDirect)){
+        authoritativeBooks = srvDirect;
+        setLS('t_digital_books', srvDirect);
+      }
+    }catch(e){}
+  }
 
   if(isGm){
-    D.dbooks = unionBooks;
+    D.dbooks = authoritativeBooks;
   }else{
-    const candidateBooks = unionBooks.filter(isBookVisibleToUser);
+    const candidateBooks = authoritativeBooks.filter(isBookVisibleToUser);
     const verifiedBooks = [];
     for(const bk of candidateBooks){
       if(bk && bk.id){
