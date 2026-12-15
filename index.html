@@ -1264,45 +1264,108 @@ function copyRegLink(){
 
 const MASTER_SCHED={
   men:{
-    title:'جدول الحصص للسنة الدراسية 2026 / 2027م • قسم الرجال',
+    title:'جدول الحصص المعتمد من إدارة التعليم بالمجمع - أقسام الرجال (فاسيا)',
     groups:[
-      {label:'الشعبة الأولى — فصل أ',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[0,0]},
-      {label:'الشعبة الأولى — فصل ب',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[1,1]},
-      {label:'الشعبة الثانية — فصل أ',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[2,2]},
-      {label:'الشعبة الثانية — فصل ب',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[3,3]},
-      {label:'الشعبة الثالثة',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[4,4]},
-      {label:'الأول الإعدادي',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[5,5]},
-      {label:'الثاني الإعدادي',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[6,6]},
-      {label:'ثالث إعدادي',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[7,7]}
+      {label:'الشعبة الأولى والثانية',cols:['الفترة الأولى','الفترة الثانية'],groupIdx:0},
+      {label:'الشعبة الثالثة',cols:['الفترة الأولى','الفترة الثانية'],groupIdx:1},
+      {label:'الإعدادية',cols:['الفترة الأولى','الفترة الثانية'],groupIdx:2}
     ],
-    cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية<br>فصل أ','الشعبة الثانية<br>فصل ب','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
+    cols:['الشعبة الأولى والثانية — الفترة الأولى','الشعبة الأولى والثانية — الفترة الثانية','الشعبة الثالثة — الفترة الأولى','الشعبة الثالثة — الفترة الثانية','الإعدادية — الفترة الأولى','الإعدادية — الفترة الثانية'],
     rows:[
-      {time:'8h00<br>9h00',note:'الحصة الأولى',cells:[['القرآن الكريم / التوحيد','أ. تيجان جالو'],['المحادثة','أ. محمد موسى جالو'],['المحادثة','أ. الحسن جالو'],['المحادثة','أ. أبوبكر صو'],['القراءة والحساب / قواعد الإملاء','أ. حامد باه'],['النحو والصرف','أ. محمد إبراهيم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ. عبد العزيز باه'],['القرآن والتجويد والتفسير','أ. سليمان باري']]},
-      {time:'9h00<br>10h00',note:'الحصة الثانية',cells:[['المحادثة','أ. الحسن جالو'],['الخط والحساب','أ. محمد ملل جالو'],['القرآن الكريم','أ. تيجان جالو'],['القرآن الكريم والتجويد','أ. أبوبكر باه'],['المحادثة والخط','أ. محمد موسى باري'],['التوحيد والفقه / الحديث والسيرة','أ. أبوبكر صو'],['النحو والصرف','أ. حامد باه'],['النصوص والمطالعة / الإملاء والإنشاء','أ. عبد العزيز باه']]},
-      {time:'10h00<br>11h00',note:'الحصة الثالثة',cells:[['الخط والحساب','أ. حامد باه'],['القرآن الكريم / التوحيد','أ. تيجان جالو'],['القراءة','أ. محمد إبراهيم'],['القراءة','أ. محمد ملل جالو'],['نحو صرف','أ. عبد العزيز باه'],['القرآن والتجويد / التفسير','أ. سليمان باري'],['التوحيد والفقه / الحديث والسيرة','أ. محمد سالم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ. محمد بوي صو']]},
-      {time:'11h00<br>11h30',isBreak:true,label:'الاسـتـراحـة'},
-      {time:'11h30<br>12h30',note:'الحصة الرابعة',cells:[['القراءة','أ. إبراهيم جالو'],['الحديث / الفقه','أ. محمد موسى باري'],['الحديث','أ. محمد سالم جالو'],['الخط والحساب','أ. أبوبكر صو'],['القرآن والتجويد / الفقه','أ. محمد ملل جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ. محمد بوي صو'],['القرآن والتجويد / التفسير','أبوبكر باه'],['النحو والصرف','أ. إبراهيم جالو']]},
-      {time:'12h30<br>13h30',note:'الحصة الخامسة',cells:[['الحديث / الفقه','أ. محمد موسى باري'],['القراءة','أ. إبراهيم جالو'],['الخط والحساب','أ. محمد ملل جالو'],['الحديث','أبوبكر باه'],['الحديث / التوحيد','أ. محمد عالم جالو'],['النصوص والمطالعة / قواعد الإملاء والإنشاء','أ. محمد إبراهيم جالو'],['التاريخ والفرنسية / الجغرافيا والتربية','أ. محمد بوي صو'],['التوحيد والفقه والحديث والتفسير','أ. أبوبكر صو']]}
+      {
+        time:'8h00 - 9h00',
+        note:'الحصة الأولى',
+        periodCells:[
+          [['القراءة','أ. إبراهيم جالو'], ['القراءة','أ. محمد ملل جالو']],
+          [['القراءة والحساب / قواعد الإملاء','أ. حامد باه'], ['المحادثة والخط','أ. محمد موسى باري']],
+          [['النحو والصرف','أ. محمد إبراهيم جالو'], ['قواعد الإملاء','أ. عبد العزيز باه']]
+        ]
+      },
+      {
+        time:'9h00 - 10h00',
+        note:'الحصة الثانية',
+        periodCells:[
+          [['الخط والحساب','أ. محمد ملل جالو'], ['الخط والحساب','أ. حامد باه']],
+          [['المحادثة والخط','أ. محمد موسى باري'], ['القراءة والحساب','أ. محمد إبراهيم']],
+          [['التوحيد والفقه','أ. أبوبكر صو'], ['الحديث والسيرة','أ. محمد سالم جالو']]
+        ]
+      },
+      {
+        time:'10h00 - 11h00',
+        note:'الحصة الثالثة',
+        periodCells:[
+          [['المحادثة','أ. الحسن جالو'], ['المحادثة','أ. أبوبكر صو']],
+          [['النحو والصرف','أ. عبد العزيز باه'], ['القراءة والحساب','أ. حامد باه']],
+          [['القرآن والتجويد','أ. سليمان باري'], ['المطالعة والإنشاء','أ. عبد العزيز باه']]
+        ]
+      },
+      {time:'11h00 - 11h30',isBreak:true,label:'الاسـتـراحـة'},
+      {
+        time:'11h30 - 12h30',
+        note:'الحصة الرابعة',
+        periodCells:[
+          [['القرآن الكريم','أ. تيجان جالو'], ['القرآن والتجويد','أبوبكر باه']],
+          [['الحديث','أ. محمد سالم جالو'], ['التوحيد والفقه','أ. محمد ملل جالو']],
+          [['التاريخ والجغرافيا','أ. محمد بوي صو'], ['التفسير','أبوبكر باه']]
+        ]
+      },
+      {
+        time:'12h30 - 13h30',
+        note:'الحصة الخامسة',
+        periodCells:[
+          [['الحديث','أبوبكر باه'], ['والفقه','أ. محمد موسى باري']],
+          [['الإملاء والخط','أ. محمد إبراهيم جالو'], ['التوحيد والفقه','أ. أبوبكر صو']],
+          [['التربية الوطنية والفرنسية','أ. محمد بوي صو'], ['التفسير والحديث','أ. محمد سالم جالو']]
+        ]
+      }
     ]
   },
   women:{
-    title:'جدول الحصص للسنة الدراسية 2026 / 2027م • قسم النسوة',
+    title:'جدول الحصص المعتمد من إدارة التعليم بالمجمع - أقسام النسوة',
     groups:[
-      {label:'الشعبة الأولى — فصل أ',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[0,0]},
-      {label:'الشعبة الأولى — فصل ب',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[1,1]},
-      {label:'الشعبة الثانية',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[2,2]},
-      {label:'الشعبة الثالثة',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[3,3]},
-      {label:'الأول الإعدادي',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[4,4]},
-      {label:'الثاني الإعدادي',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[5,5]},
-      {label:'ثالث إعدادي',cols:['الفترة الأولى','الفترة الثانية'],srcCols:[6,6]}
+      {label:'الشعبة الأولى والثانية',cols:['الفترة الأولى','الفترة الثانية'],groupIdx:0},
+      {label:'الشعبة الثالثة',cols:['الفترة الأولى','الفترة الثانية'],groupIdx:1},
+      {label:'الإعدادية',cols:['الفترة الأولى','الفترة الثانية'],groupIdx:2}
     ],
-    cols:['الشعبة الأولى<br>فصل أ','الشعبة الأولى<br>فصل ب','الشعبة الثانية','الشعبة الثالثة','الأول الإعدادي','الثاني الإعدادي','ثالث إعدادي'],
+    cols:['الشعبة الأولى والثانية — الفترة الأولى','الشعبة الأولى والثانية — الفترة الثانية','الشعبة الثالثة — الفترة الأولى','الشعبة الثالثة — الفترة الثانية','الإعدادية — الفترة الأولى','الإعدادية — الفترة الثانية'],
     rows:[
-      {time:'14h00<br>15h00',note:'الحصة الأولى',cells:[['القرآن والحديث / التوحيد والفقه','أ/ الحسن جالو'],['المحادثة','أ/ محمد عالم جالو'],['المحادثة','أ/ محمد ملل جالو'],['القراءة','أ/ محمد إبراهيم'],['التاريخ والفرنسية / الجغرافيا والتربية','أ/ عبد الرحمن جالو'],['النصوص والمطالعة','أ/ محمد نومو باه'],['التوحيد والفقه','أ/ سليمان باري']]},
-      {time:'15h00<br>16h00',note:'الحصة الثانية',cells:[['المحادثة','أ/ محمد ملل جالو'],['القراءة','أ/ محمد ملل جالو'],['القرآن والحديث','أ/ الحسن جالو'],['الخط والمحادثة','أ/ إبراهيم جالو'],['النصوص والمطالعة / التوحيد والفقه','أ/ موسى باري'],['النحو والصرف','أ/ محمد إبراهيم جالو'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو']]},
-      {time:'16h00<br>17h00',note:'الحصة الثالثة',cells:[['الخط والحساب','أ/ إبراهيم جالو'],['القرآن والحديث','أ/ مريم باري'],['القراءة','أ/ محمد عالم جالو'],['النحو والصرف','أ/ محمد بوي جالو'],['القرآن والتجويد والتفسير / الحديث والسيرة','أ/ سليمان باري'],['التاريخ والفرنسية','أ/ عبد الرحمن جالو'],['النحو والصرف','أ/ محمد بوي صو']]},
-      {time:'17h00<br>17h15',isBreak:true,label:'الاسـتـراحـة'},
-      {time:'17h15<br>18h00',note:'الحصة الرابعة',cells:[['القراءة','أ/ محمد عالم جالو'],['الخط والحساب','أ/ موسى باري'],['القراءة','أ/ محمد ملل جالو'],['القرآن والحديث','أ/ مريم باري'],['النحو والصرف / قواعد الإملاء','أ/ إبراهيم جالو'],['التوحيد والفقه','أ/ محمد إبراهيم جالو'],['القرآن والتجويد والفقه','أ/ سليمان باري']]}
+      {
+        time:'14h00 - 15h00',
+        note:'الحصة الأولى',
+        periodCells:[
+          [['الخط والحساب',''], ['الخط والحساب','']],
+          [['المحادثة والخط',''], ['المحادثة والخط','']],
+          [['النحو والصرف',''], ['قواعد الإملاء','']]
+        ]
+      },
+      {
+        time:'15h00 - 16h00',
+        note:'الحصة الثانية',
+        periodCells:[
+          [['المحادثة',''], ['المحادثة','']],
+          [['القراءة والحساب',''], ['القراءة وقواعد الإملاء','']],
+          [['المطالعة والإنشاء',''], ['التوحيد والفقه','']]
+        ]
+      },
+      {
+        time:'16h00 - 16h45',
+        note:'الحصة الثالثة',
+        periodCells:[
+          [['القراءة',''], ['القراءة','']],
+          [['النحو والصرف',''], ['النحو والصرف','']],
+          [['التاريخ والجغرافيا',''], ['التربية الوطنية والفرنسية','']]
+        ]
+      },
+      {time:'16h45 - 17h15',isBreak:true,label:'الاسـتـراحـة'},
+      {
+        time:'17h15 - 18h00',
+        note:'الحصة الرابعة',
+        periodCells:[
+          [['القرآن والحديث',''], ['التوحيد والفقه','']],
+          [['القرآن والحديث',''], ['التوحيد والفقه','']],
+          [['القرآن والتجويد',''], ['الحديث والسيرة','']]
+        ]
+      }
     ]
   }
 };
@@ -1318,7 +1381,7 @@ function getTemplateScheduleForActiveBranch(dept){
     rows:base.rows.map(r=>{
       if(r.isBreak)return r;
       return Object.assign({},r,{
-        cells:r.cells.map(c=>[c[0],''])
+        periodCells:(r.periodCells||[]).map(grp=>grp.map(c=>[c[0],'']))
       });
     })
   });
@@ -2875,17 +2938,15 @@ const schedTeacher=x=>{const p=(D.pf||[]).find(y=>y.id===x.teacher_id);return p?
 function getScheduleFlatPairs(data){
   const groups=(data.groups && data.groups.length)
     ? data.groups
-    : [{label:T('col_class'),cols:data.cols,srcCols:data.cols.map((_,idx)=>idx)}];
+    : [{label:T('col_class'),cols:['الفترة الأولى','الفترة الثانية'],groupIdx:0}];
   const flatPairs=[];
   groups.forEach((g,gIdx)=>{
     (g.cols||[]).forEach((cLbl,cIdx)=>{
-      const srcIdx=(g.srcCols && g.srcCols[cIdx]!=null)?g.srcCols[cIdx]:cIdx;
       flatPairs.push({
         gIdx,
         groupLabel:g.label||'',
         periodLabel:cLbl,
         periodIdx:cIdx,
-        srcIdx,
         flatKey:schedKey((g.label||'')+' '+cLbl),
         legacyKey:schedKey(g.label||'')
       });
@@ -2894,16 +2955,11 @@ function getScheduleFlatPairs(data){
   return {groups, flatPairs};
 }
 
-function splitSubjectForPeriod(rawSubj, periodIdx){
-  const s=String(rawSubj||'').trim();
-  if(!s)return '';
-  if(s.includes('/')){
-    const parts=s.split('/').map(x=>x.trim()).filter(Boolean);
-    if(parts.length>=2){
-      return periodIdx===0 ? parts[0] : parts.slice(1).join(' / ');
-    }
+function getTplPeriodCell(r, pair){
+  if(r && Array.isArray(r.periodCells) && r.periodCells[pair.gIdx] && r.periodCells[pair.gIdx][pair.periodIdx]){
+    return r.periodCells[pair.gIdx][pair.periodIdx];
   }
-  return s;
+  return ['',''];
 }
 
 async function importOfficialSched(){
@@ -2915,8 +2971,7 @@ async function importOfficialSched(){
     if(r.isBreak)return;
     const slot=schedKey(r.time).split(' ').join(' - ');
     flatPairs.forEach(pair=>{
-      const c=(r.cells && r.cells[pair.srcIdx]) || ['',''];
-      const subjForPeriod=splitSubjectForPeriod(c[0], pair.periodIdx);
+      const c=getTplPeriodCell(r, pair);
       const label=pair.flatKey;
       rows.push({
         id:detId('sc|'+(bid||'global')+'|'+schedDept+'|'+label+'|'+slot),
@@ -2926,7 +2981,7 @@ async function importOfficialSched(){
         dept:schedDept,
         source:'official',
         time_slot:slot,
-        subject_name:subjForPeriod,
+        subject_name:c[0]||'',
         teacher_name:c[1]||''
       });
     });
@@ -2948,12 +3003,15 @@ async function importOfficialSched(){
   }
 }
 
-function addSchedCell(i,slot,customFlatKey){
+function addSchedCell(pairIdx,slot,customFlatKey){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
   const data=getTemplateScheduleForActiveBranch(schedDept);
-  const label=customFlatKey ? schedKey(customFlatKey) : schedKey(data.cols[i]);
+  const {flatPairs}=getScheduleFlatPairs(data);
+  const pair=flatPairs[pairIdx]||{flatKey:'',groupLabel:'',periodLabel:'',gIdx:0,periodIdx:0};
+  const label=customFlatKey ? schedKey(customFlatKey) : pair.flatKey;
   const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
-  const defaultCell=data.rows.find(r=>!r.isBreak&&schedKey(r.time).split(' ').join(' - ')===slot)?.cells[i]||['',''];
+  const rowObj=data.rows.find(r=>!r.isBreak&&schedKey(r.time).split(' ').join(' - ')===slot);
+  const defaultCell=rowObj ? getTplPeriodCell(rowObj, pair) : ['',''];
   form(`➕ ${esc(tSchedCol(label))} — ${esc(slot)}`,[
     {k:'subject_name',l:`${T('col_subj')} *`,v:defaultCell[0]||'',req:1},
     {k:'teacher_id',l:T('col_teacher'),o:[['',T('none_opt')],...teachers.map(p=>[p.id,p.full_name])],v:''},
@@ -3003,14 +3061,14 @@ function buildOfficialScheduleTableHtml(data, opts){
       return `<tr class="brk"><td>${r.time}</td><td colspan="${flatPairs.length}">☕ ${T('break_lbl')}</td><td>—</td></tr>`;
     }
     const slot=schedKey(r.time).split(' ').join(' - ');
-    const cellsHtml=flatPairs.map(pair=>{
-      const tplCell=(r.cells && r.cells[pair.srcIdx]) || ['',''];
+    const cellsHtml=flatPairs.map((pair,pIdx)=>{
+      const tplCell=getTplPeriodCell(r, pair);
       const dbRec=interactive ? getDb(pair,slot) : null;
-      const subjVal=dbRec ? dbRec.subject_name : splitSubjectForPeriod(tplCell[0], pair.periodIdx);
+      const subjVal=dbRec ? dbRec.subject_name : tplCell[0];
       const profVal=dbRec ? schedTeacher(dbRec) : tplCell[1];
 
       if(hasImportedRows && !dbRec){
-        return `<td>${canEdit?`<button type="button" class="o sm np" onclick="addSchedCell(${pair.srcIdx},'${slot}','${esc(pair.flatKey)}')">➕</button>`:'—'}</td>`;
+        return `<td>${canEdit?`<button type="button" class="o sm np" onclick="addSchedCell(${pIdx},'${slot}','${esc(pair.flatKey)}')">➕</button>`:'—'}</td>`;
       }
 
       const cleanSubj=String(subjVal||'').trim();
@@ -3023,7 +3081,7 @@ function buildOfficialScheduleTableHtml(data, opts){
 
       return `<td${isMineName(cleanProf)?' style="background:#fef3c7;outline:2px solid #d97706"':''}>
         <div class="cell-subj">${hasSubj?esc(tAcademic(cleanSubj)):'<span class="sub">—</span>'}</div>
-        ${hasProf?`<div class="cell-prof">${esc(cleanProf)}</div>`:'<div class="cell-prof"><span class="sub">—</span></div>'}
+        ${hasProf?`<div class="cell-prof">${esc(cleanProf)}</div>`:''}
         ${editBtns}
       </td>`;
     }).join('');
