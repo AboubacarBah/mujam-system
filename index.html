@@ -1556,16 +1556,7 @@ function schedGridHtml(data){
   return buildOfficialScheduleTableHtml(data,{interactive:true});
 }
 
-function drawSched(){
-  syncFasiaOfficialScheduleFromMaster();
-  const data=getTemplateScheduleForActiveBranch(schedDept);
-  const schedTitle=getSectionHeaderText(schedDept);
-  const importBar=W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">${T('sched_fixed_msg')}</span><button class="y" onclick="importOfficialSched()">✏️ ${T('convert_sched')}</button></div>`:'';
-  const tableHtml=officialSched().length
-    ? schedGridHtml(data)
-    : importBar + buildOfficialScheduleTableHtml(data,{interactive:false});
-  $('#schedArea').innerHTML=`<div class="pt">${printHead(schedTitle)}</div>${tableHtml}${extraSchedHtml()}`;
-}
+
 
 function getScheduleSubjectTeacherPairsForClass(clsObj){
   if(!clsObj)return [];
@@ -12080,10 +12071,14 @@ window.__diagBoot = function(){
 };
 
 setTimeout(function(){
-  if(document.getElementById('bootFallbackCard') && typeof openComplexHome === 'function'){
-    openComplexHome();
+  if(document.getElementById('bootFallbackCard')){
+    if(typeof openComplexHome === 'function'){
+      openComplexHome();
+    }else if(typeof loginView === 'function'){
+      loginView('login');
+    }
   }
-}, 2500);
+}, 1200);
 boot();
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   navigator.serviceWorker.getRegistrations().then(function(regs){
