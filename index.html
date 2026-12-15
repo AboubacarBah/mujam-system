@@ -10929,7 +10929,29 @@ function getBookBranchIds(book){
 }
 
 function canManageCentralLibrary(){
-  return Boolean(me && me.status === 'active' && me.role === 'general_manager');
+  return Boolean(me && me.status === 'active' && ['general_manager','branch_manager'].includes(me.role));
+}
+
+function getEffectiveManagerBranchId(){
+  if(!me || me.status !== 'active')return '';
+  if(me.role === 'branch_manager'){
+    return String(me.branch_id || getActiveBranchId() || '').trim();
+  }
+  return String(getActiveBranchId() || '').trim();
+}
+
+function canManageLibraryBookItem(book){
+  if(!book || !me || me.status !== 'active')return false;
+  if(me.role === 'general_manager')return true;
+  if(me.role === 'branch_manager'){
+    const mgrBid = getEffectiveManagerBranchId();
+    if(!mgrBid)return false;
+    const sc = getBookBranchScope(book);
+    if(sc === 'shared_all')return false;
+    const bIds = getBookBranchIds(book);
+    return sc === 'branch' && bIds.length > 0 && bIds.every(id => String(id) === mgrBid);
+  }
+  return false;
 }
 
 function canViewLibraryAudit(){
@@ -11300,6 +11322,7 @@ function openBookEditorModal(bookId){
   }
   const existing = bookId ? getLibraryBooksList().find(b=>String(b.id)===String(bookId)) : null;
   if(bookId && !existing)return notifyOp('⚠️ تعذر العثور على الكتاب','err');
+  if(existing && !canManageLibraryBookItem(existing))return notifyOp('⚠️ لا تملك صلاحية تعديل هذا الكتاب','err');
 
   const isEdit = Boolean(existing);
   const b = existing || {
@@ -11608,6 +11631,9 @@ window.submitBookEditorModal = async function(existingId){
   }
   const allBooks = getLibraryBooksList();
   const prevBook = existingId ? allBooks.find(x=>String(x.id)===String(existingId)) : null;
+  if(prevBook && !canManageLibraryBookItem(prevBook)){
+    return notifyOp('⚠️ لا تملك صلاحية تعديل هذا الكتاب (قد يكون كتاباً مركزياً أو تابعاً لفرع آخر)','err');
+  }
 
   const title = (document.getElementById('lb_title').value||'').trim();
   const author = (document.getElementById('lb_author').value||'').trim();
@@ -11665,14 +11691,14 @@ window.submitBookEditorModal = async function(existingId){
       if(!pErr){
         pdfUrl = pp;
       }else{
-        storageWarnMsgs.push('ملف PDF: ' + friendlyErr(pErr));
+        return notifyOp('❌ فشل رفع ملف PDF إلى التخزين السحابي: ' + friendlyErr(pErr) + ' — لم يتم اعتماد الحفظ','err');
       }
-    }
-    if(!pdfUrl){
+    }else{
       if(pdfFile.size <= 3 * 1024 * 1024){
         pdfUrl = await readFileAsDataUrlSafe(pdfFile);
-      }else if(!pdfUrl){
-        pdfUrl = `library/books/${bookId}_${Date.now()}.pdf`;
+        storageWarnMsgs.push('حُفظ ملف PDF محلياً لعدم توفر اتصال بالإنترنت');
+      }else{
+        return notifyOp('⚠️ حجم ملف PDF كبير ويتطلب اتصالاً بالإنترنت لرفعه إلى التخزين السحابي','err');
       }
     }
   }
@@ -12305,6 +12331,12 @@ async function vDigitalLibrary(){
   const recentCutoffMs = 21 * 24 * 60 * 60 * 1000;
 
   let filtered = visibleBooks.filter(b=>{
+    if(libTabView === 'central'){
+      if(getBookBranchScope(b) !== 'shared_all')return false;
+    }
+    if(libTabView === 'branch'){
+      if(getBookBranchScope(b) !== 'branch')return false;
+    }
     if(libTabView === 'recent'){
       const tMs = Date.parse(b.created_at || b.updated_at || '') || 0;
       if(!tMs || (nowMs - tMs) > recentCutoffMs)return false;
@@ -12399,9 +12431,9 @@ async function vDigitalLibrary(){
                 ${verCount>0?`<button type="button" class="i sm" onclick="openBookVersionsModal('${b.id}')">🗂️ الإصدارات (${verCount})</button>`:''}
               </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap">
-                ${canManage?`<button type="button" class="o sm" onclick="openBookEditorModal('${b.id}')">✏️ تعديل / تحديث</button>`:''}
-                ${canManage?`<button type="button" class="s sm" onclick="togglePublishLibraryBook('${b.id}')">${isPub?'أرشفة / إخفاء':'نشر'}</button>`:''}
-                ${canManage?`<button type="button" class="d sm" onclick="deleteLibraryBook('${b.id}')">🗑️</button>`:''}
+                ${canManageLibraryBookItem(b)?`<button type="button" class="o sm" onclick="openBookEditorModal('${b.id}')">✏️ تعديل / تحديث</button>`:''}
+                ${canManageLibraryBookItem(b)?`<button type="button" class="s sm" onclick="togglePublishLibraryBook('${b.id}')">${isPub?'أرشفة / إخفاء':'نشر'}</button>`:''}
+                ${canManageLibraryBookItem(b)?`<button type="button" class="d sm" onclick="deleteLibraryBook('${b.id}')">🗑️</button>`:''}
               </div>
             </div>
           </div>`;
@@ -12423,8 +12455,10 @@ async function vDigitalLibrary(){
     </div>
 
     <div class="chips np">
-      <button type="button" class="chip ${libTabView==='catalog'?'on':''}" onclick="libTabView='catalog';go('digital_library')">📖 جميع الكتب المتاحة (${visibleBooks.length})</button>
-      <button type="button" class="chip ${libTabView==='recent'?'on':''}" onclick="libTabView='recent';go('digital_library')">🆕 الكتب الجديدة والمضافة حديثاً</button>
+      <button type="button" class="chip ${libTabView==='catalog'?'on':''}" onclick="libTabView='catalog';go('digital_library')">📖 الكتب المقررة والمتاحة (${visibleBooks.length})</button>
+      <button type="button" class="chip ${libTabView==='central'?'on':''}" onclick="libTabView='central';go('digital_library')">🌐 الكتب المركزية (${visibleBooks.filter(x=>getBookBranchScope(x)==='shared_all').length})</button>
+      <button type="button" class="chip ${libTabView==='branch'?'on':''}" onclick="libTabView='branch';go('digital_library')">📍 كتب الفرع (${visibleBooks.filter(x=>getBookBranchScope(x)==='branch').length})</button>
+      <button type="button" class="chip ${libTabView==='recent'?'on':''}" onclick="libTabView='recent';go('digital_library')">🆕 الكتب الجديدة</button>
       ${canViewLibraryAudit()?`<button type="button" class="chip ${libTabView==='audit'?'on':''}" onclick="libTabView='audit';go('digital_library')">📜 سجل العمليات (${getLibraryAuditList().length})</button>`:''}
     </div>
 
