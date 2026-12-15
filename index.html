@@ -7503,9 +7503,7 @@ async function persistRowWithAdaptiveColumns(tableName, rowObj, fallbackKeys){
       const brCandidate = String(
         payload.branch_id ||
         getActiveBranchId() ||
-        (me && me.branch_id) ||
-        ((Array.isArray(D.br) && D.br[0] && D.br[0].id) || '') ||
-        ((Array.isArray(LS('t_branches')) && LS('t_branches')[0] && LS('t_branches')[0].id) || '')
+        (me && me.branch_id) || ''
       ).trim() || null;
 
       const scopeCombos = [
@@ -7513,9 +7511,7 @@ async function persistRowWithAdaptiveColumns(tableName, rowObj, fallbackKeys){
         ...(brCandidate ? [
           {branch_scope: 'branch', branch_id: brCandidate},
           {branch_scope: 'selected_branches', branch_id: brCandidate}
-        ] : []),
-        {branch_scope: 'branch', branch_id: null},
-        {branch_scope: 'selected_branches', branch_id: null}
+        ] : [])
       ];
 
       if(scopeTryIdx < scopeCombos.length){
@@ -10844,12 +10840,11 @@ function isBookPublishedStrict(book){
 function getBookBranchScope(book){
   if(!book || typeof book !== 'object')return 'unspecified';
   const explicit = String(book.branch_scope || '').trim().toLowerCase();
-  if(explicit === 'central' || explicit === 'shared_all')return 'shared_all';
-  if(explicit === 'branch' || explicit === 'selected_branches')return 'branch';
-  if(explicit === 'unspecified'){
-    if(book.branch_id)return 'branch';
-    return 'unspecified';
-  }
+  if(explicit === 'central')return 'central';
+  if(explicit === 'shared_all')return 'shared_all';
+  if(explicit === 'branch')return 'branch';
+  if(explicit === 'selected_branches')return 'selected_branches';
+  if(explicit === 'unspecified')return 'unspecified';
   if(book.branch_id)return 'branch';
   return 'unspecified';
 }
@@ -10945,16 +10940,25 @@ function getBookSubjectIds(book){
 }
 
 function getBookBranchIds(book){
-  const bids = [];
-  if(book && book.id){
-    getBookLinkedBranchRows(book.id).forEach(lnk => {
-      if(lnk.branch_id && String(lnk.branch_id).trim()) bids.push(String(lnk.branch_id).trim());
-    });
+  if(!book || typeof book !== 'object')return [];
+  const sc = getBookBranchScope(book);
+  if(sc === 'central' || sc === 'shared_all' || sc === 'unspecified')return [];
+  if(sc === 'selected_branches'){
+    const selectedBids = [];
+    if(book.id){
+      getBookLinkedBranchRows(book.id).forEach(lnk => {
+        if(lnk && lnk.branch_id && String(lnk.branch_id).trim()){
+          selectedBids.push(String(lnk.branch_id).trim());
+        }
+      });
+    }
+    return Array.from(new Set(selectedBids));
   }
-  if(book && book.branch_id && String(book.branch_id).trim()){
-    bids.push(String(book.branch_id).trim());
+  if(sc === 'branch'){
+    const bId = book.branch_id ? String(book.branch_id).trim() : '';
+    return bId ? [bId] : [];
   }
-  return Array.from(new Set(bids));
+  return [];
 }
 
 function canManageCentralLibrary(){
@@ -10976,9 +10980,9 @@ function canManageLibraryBookItem(book){
     const mgrBid = getEffectiveManagerBranchId();
     if(!mgrBid)return false;
     const sc = getBookBranchScope(book);
-    if(sc === 'shared_all')return false;
-    const bIds = getBookBranchIds(book);
-    return sc === 'branch' && bIds.length > 0 && bIds.every(id => String(id) === mgrBid);
+    if(sc !== 'branch')return false;
+    const bookBid = book.branch_id ? String(book.branch_id).trim() : '';
+    return Boolean(bookBid) && bookBid === mgrBid;
   }
   return false;
 }
@@ -11099,13 +11103,16 @@ function evaluateBookAccessForSingleStudent(book, st){
   const stMajor = String(st.major_name || '').trim();
   const stSection = String(st.gender || (cls && cls.section) || '').trim().toLowerCase();
 
-  if(scope === 'unspecified' && !linkedBranchIds.length)return false;
-  if(scope === 'branch' || linkedBranchIds.length){
-    const allowedBranches = new Set(linkedBranchIds);
-    if(book.branch_id)allowedBranches.add(String(book.branch_id).trim());
-    if(!stBranch || !allowedBranches.has(stBranch))return false;
-  }else if(scope === 'shared_all'){
+  if(scope === 'unspecified')return false;
+  if(scope === 'branch'){
+    const brId = book.branch_id ? String(book.branch_id).trim() : '';
+    if(!brId || !stBranch || stBranch !== brId)return false;
+  }else if(scope === 'selected_branches'){
+    if(!stBranch || !linkedBranchIds.includes(stBranch))return false;
+  }else if(scope === 'central' || scope === 'shared_all'){
     if(book.branch_id)return false;
+  }else{
+    return false;
   }
 
   if(book.section && stSection){
@@ -11136,21 +11143,31 @@ function evaluateBookAccessForSingleStudent(book, st){
     const enrolledSubNames = new Set(enrolledSubs.map(sbj=>String(sbj.name||'').trim().toLowerCase()).filter(Boolean));
 
     if(bSubIds.length){
-      if(!bSubIds.every(id=>enrolledSubIds.has(id)))return false;
-      for(const id of bSubIds){
+      return bSubIds.some(id=>{
+        if(!enrolledSubIds.has(id))return false;
         const esub = enrolledSubs.find(s=>String(s.id)===id);
         if(!esub)return false;
         if(esub.branch_id && stBranch && String(esub.branch_id).trim() !== stBranch)return false;
         if(esub.faculty_id && String(esub.faculty_id).trim() !== stFaculty)return false;
         if(esub.major_name && String(esub.major_name).trim() !== stMajor)return false;
         if(esub.academic_level && String(esub.academic_level).trim() !== stLevel)return false;
-      }
-      if(bSubNames.length && !bSubNames.every(nm=>enrolledSubNames.has(nm)))return false;
-      return true;
+        return true;
+      });
     }
 
-    if(!bSubNames.every(nm=>enrolledSubNames.has(nm)))return false;
-    return true;
+    const validEnrolledNames = new Set(
+      enrolledSubs
+        .filter(esub=>{
+          if(esub.branch_id && stBranch && String(esub.branch_id).trim() !== stBranch)return false;
+          if(esub.faculty_id && String(esub.faculty_id).trim() !== stFaculty)return false;
+          if(esub.major_name && String(esub.major_name).trim() !== stMajor)return false;
+          if(esub.academic_level && String(esub.academic_level).trim() !== stLevel)return false;
+          return true;
+        })
+        .map(esub=>String(esub.name||'').trim().toLowerCase())
+        .filter(Boolean)
+    );
+    return bSubNames.some(nm=>validEnrolledNames.has(nm));
   }
 
   if(stIsUni || !st.class_id || !stLevel)return false;
@@ -11159,20 +11176,24 @@ function evaluateBookAccessForSingleStudent(book, st){
   const classSubs = allSubs.filter(sbj=>String(sbj.class_id)===String(st.class_id));
   if(!classSubs.length)return false;
   const classSubIds = new Set(classSubs.map(sbj=>String(sbj.id||'').trim()).filter(Boolean));
-  const classSubNames = new Set(classSubs.map(sbj=>String(sbj.name||'').trim().toLowerCase()).filter(Boolean));
 
   if(bSubIds.length){
-    if(!bSubIds.every(id=>classSubIds.has(id)))return false;
-    for(const id of bSubIds){
+    return bSubIds.some(id=>{
+      if(!classSubIds.has(id))return false;
       const csub = classSubs.find(s=>String(s.id)===id);
       if(!csub)return false;
       if(csub.branch_id && stBranch && String(csub.branch_id).trim() !== stBranch)return false;
-    }
-    if(bSubNames.length && !bSubNames.every(nm=>classSubNames.has(nm)))return false;
-    return true;
+      return true;
+    });
   }
 
-  return bSubNames.every(nm=>classSubNames.has(nm));
+  const validClassNames = new Set(
+    classSubs
+      .filter(csub=>!(csub.branch_id && stBranch && String(csub.branch_id).trim() !== stBranch))
+      .map(csub=>String(csub.name||'').trim().toLowerCase())
+      .filter(Boolean)
+  );
+  return bSubNames.some(nm=>validClassNames.has(nm));
 }
 
 function isBookVisibleToUser(book){
@@ -11182,62 +11203,16 @@ function isBookVisibleToUser(book){
     return true;
   }
 
+  if(me.role === 'branch_manager'){
+    return canManageLibraryBookItem(book);
+  }
+
   if(!isBookPublishedStrict(book)){
     return false;
   }
 
-  const scope = getBookBranchScope(book);
-  const linkedBranchIds = getBookBranchIds(book);
-  if(scope === 'unspecified' && !linkedBranchIds.length)return false;
-
   if(me.role === 'teacher'){
-    const assignedAll = (typeof getTeacherAssignedSubjectsAll === 'function')
-      ? getTeacherAssignedSubjectsAll(me.id, me.full_name)
-      : (D.sub||[]).filter(s=>String(s.teacher_id)===String(me.id));
-    if(!assignedAll.length)return false;
-
-    const bSubIds = getBookSubjectIds(book);
-    const bSubNames = getBookSubjectNames(book).map(n=>n.toLowerCase());
-    if(!bSubIds.length && !bSubNames.length)return false;
-
-    const matchesAssignment = (subObj)=>{
-      const cls = (D.cl||[]).find(c=>String(c.id)===String(subObj.class_id));
-      const subBr = String(subObj.branch_id || (cls && cls.branch_id) || '').trim();
-      const subLvl = String(subObj.academic_level || (cls && cls.stage) || '').trim();
-      const subFac = String(subObj.faculty_id || '').trim();
-      const subMaj = String(subObj.major_name || '').trim();
-
-      if(scope === 'branch' || linkedBranchIds.length){
-        const allowedBranches = new Set(linkedBranchIds);
-        if(book.branch_id)allowedBranches.add(String(book.branch_id).trim());
-        if(!allowedBranches.size)return false;
-        if(me.branch_id && !allowedBranches.has(String(me.branch_id).trim()))return false;
-        if(subBr && !allowedBranches.has(subBr))return false;
-      }else if(scope === 'shared_all'){
-        if(book.branch_id)return false;
-      }else{
-        return false;
-      }
-
-      if(book.faculty_id && (!subFac || String(book.faculty_id).trim() !== subFac))return false;
-      if(book.major_name && String(book.major_name).trim() && (!subMaj || String(book.major_name).trim() !== subMaj))return false;
-      if(book.academic_level && String(book.academic_level).trim() && (!subLvl || String(book.academic_level).trim() !== subLvl))return false;
-
-      if(bSubIds.length){
-        const allIdsAssigned = bSubIds.every(id=>String(subObj.id)===id);
-        if(!allIdsAssigned)return false;
-        if(bSubNames.length){
-          const nm = String(subObj.name||'').trim().toLowerCase();
-          if(!bSubNames.every(x=>x===nm))return false;
-        }
-        return true;
-      }
-
-      const nm = String(subObj.name||'').trim().toLowerCase();
-      return bSubNames.every(x=>x===nm);
-    };
-
-    return assignedAll.some(matchesAssignment);
+    return true;
   }
 
   if(me.role === 'student'){
@@ -11549,7 +11524,9 @@ function readFileAsDataUrlSafe(file){
 }
 
 async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNote){
-  if(!canManageCentralLibrary() || !bookRow || !bookRow.id)return;
+  if(!canManageCentralLibrary() || !bookRow || !bookRow.id){
+    return {ok:false, error:'غير مصرح بمزامنة العلاقات'};
+  }
 
   const validSubIds = Array.from(new Set((Array.isArray(matchedSubIds) ? matchedSubIds : [])
     .map(sid => String(sid || '').trim())
@@ -11591,30 +11568,61 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
     });
   }
 
+  let syncOk = true;
+  const syncErrors = [];
+
   if(navigator.onLine && sb){
     try{
       if(validSubIds.length){
-        const keepSubIds = new Set(subRowsToSave.map(r => String(r.id)));
-        const existingSubRows = (Array.isArray(D.dbs_links) ? D.dbs_links : []).filter(r => r && String(r.book_id) === String(bookRow.id));
-        for(const oldSub of existingSubRows){
-          if(oldSub && oldSub.id && !keepSubIds.has(String(oldSub.id))){
-            await sb.from('digital_book_subjects').delete().eq('id', oldSub.id);
+        const {error: subUpErr} = await sb.from('digital_book_subjects').upsert(subRowsToSave);
+        if(subUpErr){
+          syncOk = false;
+          syncErrors.push('ربط المواد: ' + friendlyErr(subUpErr));
+        }else{
+          const keepSubIds = new Set(subRowsToSave.map(r => String(r.id)));
+          const existingSubRows = (Array.isArray(D.dbs_links) ? D.dbs_links : []).filter(r => r && String(r.book_id) === String(bookRow.id));
+          for(const oldSub of existingSubRows){
+            if(oldSub && oldSub.id && !keepSubIds.has(String(oldSub.id))){
+              const {error: subDelErr} = await sb.from('digital_book_subjects').delete().eq('id', oldSub.id);
+              if(subDelErr){
+                syncOk = false;
+                syncErrors.push('حذف ربط مادة قديم: ' + friendlyErr(subDelErr));
+              }
+            }
           }
         }
-        const {error: subErr} = await sb.from('digital_book_subjects').upsert(subRowsToSave);
-        if(subErr)notifyOp('⚠️ تعذر مزامنة ربط المواد في الخادم: '+friendlyErr(subErr),'warn');
-      }
-
-      const keepBrIds = new Set(brRowsToSave.map(r => String(r.id)));
-      const existingBrRows = (Array.isArray(D.dbb_links) ? D.dbb_links : []).filter(r => r && String(r.book_id) === String(bookRow.id));
-      for(const oldBr of existingBrRows){
-        if(oldBr && oldBr.id && !keepBrIds.has(String(oldBr.id))){
-          await sb.from('digital_book_branches').delete().eq('id', oldBr.id);
+      }else{
+        const {error: subClearErr} = await sb.from('digital_book_subjects').delete().eq('book_id', bookRow.id);
+        if(subClearErr){
+          syncOk = false;
+          syncErrors.push('إزالة روابط المواد: ' + friendlyErr(subClearErr));
         }
       }
+
       if(brRowsToSave.length){
-        const {error: brErr} = await sb.from('digital_book_branches').upsert(brRowsToSave);
-        if(brErr)notifyOp('⚠️ تعذر مزامنة ربط الفروع في الخادم: '+friendlyErr(brErr),'warn');
+        const {error: brUpErr} = await sb.from('digital_book_branches').upsert(brRowsToSave);
+        if(brUpErr){
+          syncOk = false;
+          syncErrors.push('ربط الفروع: ' + friendlyErr(brUpErr));
+        }else{
+          const keepBrIds = new Set(brRowsToSave.map(r => String(r.id)));
+          const existingBrRows = (Array.isArray(D.dbb_links) ? D.dbb_links : []).filter(r => r && String(r.book_id) === String(bookRow.id));
+          for(const oldBr of existingBrRows){
+            if(oldBr && oldBr.id && !keepBrIds.has(String(oldBr.id))){
+              const {error: brDelErr} = await sb.from('digital_book_branches').delete().eq('id', oldBr.id);
+              if(brDelErr){
+                syncOk = false;
+                syncErrors.push('حذف ربط فرع قديم: ' + friendlyErr(brDelErr));
+              }
+            }
+          }
+        }
+      }else{
+        const {error: brClearErr} = await sb.from('digital_book_branches').delete().eq('book_id', bookRow.id);
+        if(brClearErr){
+          syncOk = false;
+          syncErrors.push('إزالة روابط الفروع: ' + friendlyErr(brClearErr));
+        }
       }
 
       if(nextVerEntry){
@@ -11628,28 +11636,35 @@ async function syncBookRelationsToExistingTables(bookRow, combinedSubNames, matc
           uploaded_by: nextVerEntry.uploaded_by
         };
         const {error: verErr} = await sb.from('digital_book_versions').upsert(dbVerPayload);
-        if(verErr)notifyOp('⚠️ تعذر حفظ سجل إصدار الملف في الخادم: '+friendlyErr(verErr),'warn');
+        if(verErr){
+          syncOk = false;
+          syncErrors.push('سجل الإصدار: ' + friendlyErr(verErr));
+        }
       }
     }catch(e){
-      notifyOp('⚠️ حدث خطأ أثناء مزامنة علاقات الكتاب: '+((e&&e.message)||String(e)),'warn');
+      syncOk = false;
+      syncErrors.push((e && e.message) || String(e));
     }
   }
 
-  if(validSubIds.length){
+  if(syncOk){
     D.dbs_links = (Array.isArray(D.dbs_links) ? D.dbs_links : [])
       .filter(x => String(x.book_id) !== String(bookRow.id))
       .concat(subRowsToSave);
+
+    D.dbb_links = (Array.isArray(D.dbb_links) ? D.dbb_links : [])
+      .filter(x => String(x.book_id) !== String(bookRow.id))
+      .concat(brRowsToSave);
+
+    if(nextVerEntry){
+      const prevDbVers = Array.isArray(D.db_versions) ? D.db_versions.slice() : [];
+      const withoutDupVer = prevDbVers.filter(v => !(v && String(v.book_id) === String(bookRow.id) && Number(v.version_number != null ? v.version_number : v.version_no) === Number(nextVerEntry.version_number)));
+      D.db_versions = [nextVerEntry, ...withoutDupVer];
+    }
+    return {ok:true};
   }
 
-  D.dbb_links = (Array.isArray(D.dbb_links) ? D.dbb_links : [])
-    .filter(x => String(x.book_id) !== String(bookRow.id))
-    .concat(brRowsToSave);
-
-  if(nextVerEntry){
-    const prevDbVers = Array.isArray(D.db_versions) ? D.db_versions.slice() : [];
-    const withoutDupVer = prevDbVers.filter(v => !(v && String(v.book_id) === String(bookRow.id) && Number(v.version_number != null ? v.version_number : v.version_no) === Number(nextVerEntry.version_number)));
-    D.db_versions = [nextVerEntry, ...withoutDupVer];
-  }
+  return {ok:false, error:syncErrors.join(' • ')};
 }
 
 window.submitBookEditorModal = async function(existingId){
@@ -11685,10 +11700,13 @@ window.submitBookEditorModal = async function(existingId){
   if(branchScope === 'branch' && !branchVal){
     return notifyOp('⚠️ يرجى اختيار الفرع عند تحديد نطاق «خاص بفرع محدد فقط»','err');
   }
+  if(branchScope === 'selected_branches'){
+    return notifyOp('⚠️ نطاق الفروع المختارة (selected_branches) غير متاح للحفظ النهائي قبل تحديث قيد قاعدة البيانات في مرحلة SQL مستقلة','warn');
+  }
   if(me.role === 'branch_manager'){
     const mgrBid = getEffectiveManagerBranchId();
-    if(branchScope !== 'branch' || String(branchVal) !== mgrBid){
-      return notifyOp('⚠️ مدير الفرع يُسمح له بإضافة كتب خاصة بفرعه فقط','err');
+    if(branchScope !== 'branch' || !branchVal || String(branchVal) !== mgrBid){
+      return notifyOp('⚠️ مدير الفرع يُسمح له بإضافة وتعديل كتب فرعه فقط','err');
     }
   }
 
@@ -11720,8 +11738,8 @@ window.submitBookEditorModal = async function(existingId){
     saveBtn.innerHTML = '⏳ جارٍ رفع الملف والحفظ في قاعدة البيانات...';
   }
 
+  let pdfUploadedThisAttempt = false;
   try{
-    // 1. رفع ملف PDF إلى Supabase Storage أولًا والتحقق من نجاح الرفع
     let pdfReplaced = false;
     if(pdfFile){
       pdfName = pdfFile.name || (title+'.pdf');
@@ -11734,6 +11752,7 @@ window.submitBookEditorModal = async function(existingId){
       if(pErr){
         return notifyOp('❌ فشل رفع ملف PDF إلى Supabase Storage: ' + friendlyErr(pErr),'err');
       }
+      pdfUploadedThisAttempt = true;
       pdfUrl = (pUploadData && pUploadData.path) ? pUploadData.path : pp;
     }
 
@@ -11744,7 +11763,6 @@ window.submitBookEditorModal = async function(existingId){
       return notifyOp('❌ تعذر تحديد مسار ملف PDF — لم يتم الحفظ','err');
     }
 
-    // 2. رفع صورة الغلاف إلى branding إن وُجدت
     let storageWarnMsgs = [];
     if(coverFile){
       const cp = `library/covers/${bookId}_${Date.now()}.${ext(coverFile)}`;
@@ -11812,18 +11830,20 @@ window.submitBookEditorModal = async function(existingId){
       updated_at: new Date().toISOString()
     });
 
-    // 3. الحفظ المؤكد في جدول digital_books بقاعدة البيانات قبل أي تحديث للواجهة
     const resUp = await upsertDigitalBookAdaptive(bookRow);
     if(!resUp.ok){
-      return notifyOp('❌ تعذر حفظ بيانات الكتاب في قاعدة البيانات (digital_books): ' + (resUp.error || 'خطأ غير معروف'),'err');
+      const savedHint = resUp.saved ? ' (تم حفظ السجل في digital_books لكن مع ملاحظة على الحقول)' : (pdfUploadedThisAttempt ? ' (تم رفع ملف PDF للتخزين ولم يُنشأ سجل الكتاب في digital_books)' : '');
+      return notifyOp('❌ تعذر إتمام حفظ بيانات الكتاب في قاعدة البيانات (digital_books): ' + (resUp.error || 'خطأ غير معروف') + savedHint,'err');
     }
     const confirmedBook = resUp.savedRow || bookRow;
 
-    // 4. مزامنة الجداول المرتبطة (المواد، الفروع، الإصدارات)
-    await syncBookRelationsToExistingTables(confirmedBook, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNoteText);
+    const relSync = await syncBookRelationsToExistingTables(confirmedBook, combinedSubNames, matchedSubIds, branchScope, branchVal, pdfReplaced, updateNoteText);
+    if(!relSync || !relSync.ok){
+      return notifyOp('⚠️ تم حفظ سجل الكتاب في digital_books، لكن لم تكتمل مزامنة العلاقات: ' + ((relSync && relSync.error) || 'خطأ غير معروف'),'warn');
+    }
+
     await recordLibraryAuditEvent(prevBook?(pdfReplaced?'replace_file':'update'):'create', confirmedBook, title);
 
-    // 5. استرجاع الكتب مباشرة من قاعدة البيانات بعد الحفظ لضمان التطابق بعد التحديث
     const {data: freshServerBooks, error: fetchErr} = await sb.from('digital_books').select('*');
     if(!fetchErr && Array.isArray(freshServerBooks)){
       setLS('t_digital_books', freshServerBooks);
@@ -12217,35 +12237,23 @@ function normalizeDigitalBookPayloadForDb(row){
     p.summary = p.description;
   }
 
-  // مواءمة branch_scope و branch_id مع قيد قاعدة البيانات digital_books_scope_branch_check:
-  // - branch_scope = 'central' يتطلب branch_id = null
-  // - branch_scope = 'branch' أو 'selected_branches' يتطلب branch_id غير فارغ
-  const brFallback = String(
-    p.branch_id ||
-    getActiveBranchId() ||
-    (me && me.branch_id) ||
-    ((Array.isArray(D.br) && D.br[0] && D.br[0].id) || '') ||
-    ((Array.isArray(LS('t_branches')) && LS('t_branches')[0] && LS('t_branches')[0].id) || '')
-  ).trim() || null;
-
   const rawScope = String(p.branch_scope || '').trim().toLowerCase();
-  if(rawScope === 'shared_all' || rawScope === 'unspecified' || rawScope === 'central' || rawScope === ''){
-    if(rawScope === 'unspecified' && brFallback){
-      p.branch_scope = 'branch';
-      p.branch_id = brFallback;
-    }else{
-      p.branch_scope = 'central';
-      p.branch_id = null;
-    }
-  }else if(rawScope === 'branch' || rawScope === 'selected_branches'){
-    p.branch_scope = rawScope;
-    p.branch_id = brFallback;
-    if(!p.branch_id){
-      p.branch_scope = 'central';
-      p.branch_id = null;
-    }
-  }else{
+  const explicitBranchId = (p.branch_id != null && String(p.branch_id).trim()) ? String(p.branch_id).trim() : null;
+
+  if(rawScope === 'shared_all' || rawScope === 'central'){
     p.branch_scope = 'central';
+    p.branch_id = null;
+  }else if(rawScope === 'branch'){
+    p.branch_scope = 'branch';
+    p.branch_id = explicitBranchId;
+  }else if(rawScope === 'selected_branches'){
+    p.branch_scope = 'selected_branches';
+    p.branch_id = explicitBranchId;
+  }else if(rawScope === 'unspecified' || rawScope === ''){
+    p.branch_scope = 'unspecified';
+    p.branch_id = null;
+  }else{
+    p.branch_scope = 'unspecified';
     p.branch_id = null;
   }
 
@@ -12253,23 +12261,30 @@ function normalizeDigitalBookPayloadForDb(row){
 }
 
 async function upsertDigitalBookAdaptive(row){
-  if(!navigator.onLine || !sb) return {ok:false, error:'لا يوجد اتصال نشط بقاعدة البيانات'};
+  if(!navigator.onLine || !sb) return {ok:false, saved:false, error:'لا يوجد اتصال نشط بقاعدة البيانات'};
   let payload = normalizeDigitalBookPayloadForDb(row);
+  if(payload.branch_scope === 'branch' && !payload.branch_id){
+    return {ok:false, saved:false, error:'يجب تحديد فرع صحيح عند اختيار نطاق الفرع (branch)'};
+  }
+  if(payload.branch_scope === 'selected_branches' && !payload.branch_id){
+    return {ok:false, saved:false, error:'نطاق selected_branches مع branch_id فارغ غير متاح قبل تحديث قيد قاعدة البيانات'};
+  }
   const removedCritical = [];
-  let scopeTryIdx = 0;
 
   for(let attempt=0; attempt<30; attempt++){
     const {data, error} = await sb.from('digital_books').upsert(payload).select();
     if(!error){
+      const dbConfirmed = (Array.isArray(data) && data[0]) ? Object.assign({}, payload, data[0]) : payload;
       if(removedCritical.length){
         return {
           ok:false,
+          saved:true,
           partial:true,
-          error:'تم رفض حقول أساسية في جدول digital_books: ' + Array.from(new Set(removedCritical)).join('، ')
+          savedRow:dbConfirmed,
+          error:'تم حفظ السجل في digital_books ولكن تم إسقاط حقول أساسية: ' + Array.from(new Set(removedCritical)).join('، ')
         };
       }
-      const dbConfirmed = (Array.isArray(data) && data[0]) ? Object.assign({}, payload, data[0]) : payload;
-      return {ok:true, savedRow:dbConfirmed};
+      return {ok:true, saved:true, savedRow:dbConfirmed};
     }
     const msg = String(error.message || '');
 
@@ -12301,9 +12316,9 @@ async function upsertDigitalBookAdaptive(row){
       }
       continue;
     }
-    return {ok:false, error:friendlyErr(error)};
+    return {ok:false, saved:false, error:friendlyErr(error)};
   }
-  return {ok:false, error:'تعذر إتمام حفظ الكتاب دون إسقاط حقول مهمة'};
+  return {ok:false, saved:false, error:'تعذر إتمام حفظ الكتاب دون إسقاط حقول مهمة'};
 }
 
 async function ensureDigitalLibraryDataLoaded(){
@@ -12407,10 +12422,12 @@ async function vDigitalLibrary(){
 
   let filtered = visibleBooks.filter(b=>{
     if(libTabView === 'central'){
-      if(getBookBranchScope(b) !== 'shared_all')return false;
+      const sc = getBookBranchScope(b);
+      if(sc !== 'central' && sc !== 'shared_all')return false;
     }
     if(libTabView === 'branch'){
-      if(getBookBranchScope(b) !== 'branch')return false;
+      const sc = getBookBranchScope(b);
+      if(sc !== 'branch' && sc !== 'selected_branches')return false;
     }
     if(libTabView === 'recent'){
       const tMs = Date.parse(b.created_at || b.updated_at || '') || 0;
@@ -12471,9 +12488,14 @@ async function vDigitalLibrary(){
           const lastPg = getLibraryBookLastPage(b.id);
           const verCount = getBookVersionRows(b).length;
           const bSubText = getBookSubjectNames(b).join('، ') || '-';
-          const scLabel = getBookBranchScope(b) === 'shared_all'
+          const curSc = getBookBranchScope(b);
+          const scLabel = (curSc === 'central' || curSc === 'shared_all')
             ? '🌐 مشترك لجميع الفروع'
-            : (brNames.length ? '📍 '+esc(brNames.join('، ')) : '⚠️ نطاق غير محدد');
+            : (curSc === 'selected_branches'
+                ? (brNames.length ? '🔀 فروع مختارة: '+esc(brNames.join('، ')) : '🔀 فروع مختارة')
+                : (curSc === 'branch'
+                    ? (brNames.length ? '📍 '+esc(brNames.join('، ')) : '📍 فرع محدد')
+                    : '⚠️ نطاق غير محدد'));
           return `<div class="st-card">
             <div>
               ${getLibraryBookCoverHtml(b, false)}
@@ -12531,8 +12553,8 @@ async function vDigitalLibrary(){
 
     <div class="chips np">
       <button type="button" class="chip ${libTabView==='catalog'?'on':''}" onclick="libTabView='catalog';go('digital_library')">📖 الكتب المقررة والمتاحة (${visibleBooks.length})</button>
-      <button type="button" class="chip ${libTabView==='central'?'on':''}" onclick="libTabView='central';go('digital_library')">🌐 الكتب المركزية (${visibleBooks.filter(x=>getBookBranchScope(x)==='shared_all').length})</button>
-      <button type="button" class="chip ${libTabView==='branch'?'on':''}" onclick="libTabView='branch';go('digital_library')">📍 كتب الفرع (${visibleBooks.filter(x=>getBookBranchScope(x)==='branch').length})</button>
+      <button type="button" class="chip ${libTabView==='central'?'on':''}" onclick="libTabView='central';go('digital_library')">🌐 الكتب المركزية (${visibleBooks.filter(x=>{const s=getBookBranchScope(x);return s==='central'||s==='shared_all';}).length})</button>
+      <button type="button" class="chip ${libTabView==='branch'?'on':''}" onclick="libTabView='branch';go('digital_library')">📍 كتب الفرع (${visibleBooks.filter(x=>{const s=getBookBranchScope(x);return s==='branch'||s==='selected_branches';}).length})</button>
       <button type="button" class="chip ${libTabView==='recent'?'on':''}" onclick="libTabView='recent';go('digital_library')">🆕 الكتب الجديدة</button>
       ${canViewLibraryAudit()?`<button type="button" class="chip ${libTabView==='audit'?'on':''}" onclick="libTabView='audit';go('digital_library')">📜 سجل العمليات (${getLibraryAuditList().length})</button>`:''}
     </div>
