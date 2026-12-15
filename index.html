@@ -10817,9 +10817,11 @@ function isBookPublishedStrict(book){
 function getBookBranchScope(book){
   if(!book || typeof book !== 'object')return 'unspecified';
   const explicit = String(book.branch_scope || '').trim().toLowerCase();
-  if(explicit === 'shared_all' || explicit === 'branch' || explicit === 'unspecified'){
-    if(explicit === 'unspecified' && book.branch_id)return 'branch';
-    return explicit;
+  if(explicit === 'central' || explicit === 'shared_all')return 'shared_all';
+  if(explicit === 'branch' || explicit === 'selected_branches')return 'branch';
+  if(explicit === 'unspecified'){
+    if(book.branch_id)return 'branch';
+    return 'unspecified';
   }
   if(book.branch_id)return 'branch';
   return 'unspecified';
@@ -12181,6 +12183,38 @@ function normalizeDigitalBookPayloadForDb(row){
     p.summary = p.description;
   }
 
+  // مواءمة branch_scope و branch_id مع قيد قاعدة البيانات digital_books_scope_branch_check:
+  // - branch_scope = 'central' يتطلب branch_id = null
+  // - branch_scope = 'branch' أو 'selected_branches' يتطلب branch_id غير فارغ
+  const brFallback = String(
+    p.branch_id ||
+    getActiveBranchId() ||
+    (me && me.branch_id) ||
+    ((Array.isArray(D.br) && D.br[0] && D.br[0].id) || '') ||
+    ((Array.isArray(LS('t_branches')) && LS('t_branches')[0] && LS('t_branches')[0].id) || '')
+  ).trim() || null;
+
+  const rawScope = String(p.branch_scope || '').trim().toLowerCase();
+  if(rawScope === 'shared_all' || rawScope === 'unspecified' || rawScope === 'central' || rawScope === ''){
+    if(rawScope === 'unspecified' && brFallback){
+      p.branch_scope = 'branch';
+      p.branch_id = brFallback;
+    }else{
+      p.branch_scope = 'central';
+      p.branch_id = null;
+    }
+  }else if(rawScope === 'branch' || rawScope === 'selected_branches'){
+    p.branch_scope = rawScope;
+    p.branch_id = brFallback;
+    if(!p.branch_id){
+      p.branch_scope = 'central';
+      p.branch_id = null;
+    }
+  }else{
+    p.branch_scope = 'central';
+    p.branch_id = null;
+  }
+
   return p;
 }
 
@@ -12188,12 +12222,9 @@ async function upsertDigitalBookAdaptive(row){
   if(!navigator.onLine || !sb) return {ok:false, error:'لا يوجد اتصال نشط بقاعدة البيانات'};
   let payload = normalizeDigitalBookPayloadForDb(row);
   const removedCritical = [];
-  let scopeConstraintFixed = false;
 
   for(let attempt=0; attempt<25; attempt++){
-    const cleanUpPayload = Object.assign({}, payload);
-    delete cleanUpPayload.__scopeTry;
-    const {data, error} = await sb.from('digital_books').upsert(cleanUpPayload).select();
+    const {data, error} = await sb.from('digital_books').upsert(payload).select();
     if(!error){
       if(removedCritical.length){
         return {
@@ -12206,23 +12237,6 @@ async function upsertDigitalBookAdaptive(row){
       return {ok:true, savedRow:dbConfirmed};
     }
     const msg = String(error.message || '');
-
-    if(/digital_books_scope_branch_check|violates check constraint/i.test(msg)){
-      const fallbackBr = String(payload.branch_id || getActiveBranchId() || (me && me.branch_id) || ((D.br && D.br[0] && D.br[0].id) || '')).trim() || null;
-      const tries = [
-        {branch_scope: 'shared_all', branch_id: null},
-        {branch_scope: 'branch', branch_id: fallbackBr},
-        {branch_scope: 'unspecified', branch_id: null},
-        {branch_scope: 'branch', branch_id: null}
-      ];
-      const step = payload.__scopeTry || 0;
-      if(step < tries.length){
-        payload.branch_scope = tries[step].branch_scope;
-        payload.branch_id = tries[step].branch_id;
-        payload.__scopeTry = step + 1;
-        continue;
-      }
-    }
 
     const mCol = msg.match(/Could not find the '([^']+)' column of 'digital_books'/i) || msg.match(/column "([^"]+)" of relation "digital_books" does not exist/i);
     if(mCol && mCol[1] && Object.prototype.hasOwnProperty.call(payload, mCol[1])){
