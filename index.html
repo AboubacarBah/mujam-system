@@ -11635,10 +11635,17 @@ window.submitBookEditorModal = async function(existingId){
     return notifyOp('⚠️ لا تملك صلاحية تعديل هذا الكتاب (قد يكون كتاباً مركزياً أو تابعاً لفرع آخر)','err');
   }
 
-  const title = (document.getElementById('lb_title').value||'').trim();
-  const author = (document.getElementById('lb_author').value||'').trim();
-  const subjectName = (document.getElementById('lb_subject').value||'').trim();
+  const titleEl = document.getElementById('lb_title');
+  const authorEl = document.getElementById('lb_author');
+  const subjectEl = document.getElementById('lb_subject');
+  const title = (titleEl && titleEl.value || '').trim();
+  const author = (authorEl && authorEl.value || '').trim();
+  const subjectName = (subjectEl && subjectEl.value || '').trim();
   if(!title || !author || !subjectName){
+    if(!subjectName && subjectEl){
+      try{ subjectEl.scrollIntoView({behavior:'smooth', block:'center'}); subjectEl.focus(); }catch(e){}
+      return notifyOp('⚠️ يرجى إدخال أو اختيار «المادة الدراسية الأساسية المرتبطة بالكتاب» أسفل وصف الكتاب','err');
+    }
     return notifyOp('⚠️ يرجى إدخال عنوان الكتاب واسم المؤلف والمادة الدراسية','err');
   }
 
