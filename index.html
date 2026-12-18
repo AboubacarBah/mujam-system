@@ -1457,6 +1457,7 @@
 
       try {
         initializeSupabase();
+        initializeAuthListener();
 
         await getCurrentSession();
 
@@ -2288,8 +2289,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     addRegistrationLink();
 
-    initializeAuthListener();
-
     if (typeof bindApplicationEvents === "function") {
       bindApplicationEvents();
     }
@@ -2297,7 +2296,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (typeof bootApplication === "function") {
       await bootApplication();
     }
-
     /*
      * نبني القائمة بعد محاولة تحميل الملف الشخصي.
      * إذا لم يكن المستخدم مسجلاً، فلن تظهر قائمة محمية.
