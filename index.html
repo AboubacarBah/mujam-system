@@ -1826,6 +1826,160 @@ function setActiveNavigation(pageId) {
 }
 
 /* فتح صفحة */
+    
+/* =========================================================
+   ربط وحدات التعليم الجامعي
+   لا يغير قاعدة البيانات ولا الصلاحيات
+========================================================= */
+
+function buildUniversityHub(workspace) {
+  workspace.innerHTML = `
+    <section class="page-container">
+      <div class="page-header">
+        <div>
+          <h1>التعليم الجامعي</h1>
+          <p class="page-description">
+            إدارة ومتابعة شؤون الطلاب الجامعيين.
+          </p>
+        </div>
+      </div>
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <h3>🎓 الطلاب الجامعيون</h3>
+          <p>إدارة بيانات الطلاب الجامعيين.</p>
+          <button class="btn btn-primary" data-university-module="students">
+            فتح إدارة الطلاب
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>📅 التسجيل السنوي</h3>
+          <p>متابعة تسجيل الطلاب في السنوات الدراسية.</p>
+          <button class="btn btn-primary" data-university-module="enrollments">
+            فتح التسجيل السنوي
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>📊 النتائج والدرجات</h3>
+          <p>متابعة النتائج واعتماد الدرجات.</p>
+          <button class="btn btn-primary" data-university-module="grades">
+            فتح النتائج
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>💰 الشؤون المالية</h3>
+          <p>متابعة العمليات المالية والإيصالات.</p>
+          <button class="btn btn-primary" data-university-module="finance">
+            فتح المتابعة المالية
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>📋 الحضور والسلوك</h3>
+          <p>متابعة الحضور والغياب والسجلات السلوكية.</p>
+          <button class="btn btn-primary" data-university-module="attendance">
+            فتح الحضور والسلوك
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>📈 التقارير والإحصائيات</h3>
+          <p>عرض الإحصائيات الجامعية الشاملة.</p>
+          <button class="btn btn-primary" data-university-module="reports">
+            فتح التقارير
+          </button>
+        </div>
+
+      </div>
+    </section>
+  `;
+
+  workspace.querySelectorAll('[data-university-module]')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        openUniversityModule(
+          workspace,
+          button.dataset.universityModule
+        );
+      });
+    });
+}
+
+async function openUniversityModule(workspace, moduleName) {
+  const modules = {
+    students: {
+      title: 'إدارة الطلاب الجامعيين',
+      builder: buildUniversityStudentsPage
+    },
+    enrollments: {
+      title: 'التسجيل السنوي',
+      builder: buildUniversityAnnualEnrollmentsPage
+    },
+    grades: {
+      title: 'النتائج والدرجات',
+      builder: buildUniversityGradesPage
+    },
+    finance: {
+      title: 'المتابعة المالية',
+      builder: buildUniversityFinancePage
+    },
+    attendance: {
+      title: 'الحضور والسلوك',
+      builder: buildUniversityAttendanceConductPage
+    },
+    reports: {
+      title: 'التقارير الجامعية',
+      builder: buildUniversityComprehensiveReportPage
+    }
+  };
+
+  const selected = modules[moduleName];
+
+  if (!selected || typeof selected.builder !== 'function') {
+    showToast('هذه الوحدة غير متاحة حالياً.', 'error');
+    return;
+  }
+
+  workspace.innerHTML = `
+    <section class="page-container">
+      <div style="margin-bottom:16px">
+        <button type="button" class="btn btn-secondary"
+          id="universityBackButton">
+          ← العودة إلى التعليم الجامعي
+        </button>
+      </div>
+
+      <div id="pageContent"></div>
+    </section>
+  `;
+
+  const backButton = document.getElementById(
+    'universityBackButton'
+  );
+
+  backButton?.addEventListener('click', () => {
+    buildUniversityHub(workspace);
+  });
+
+  try {
+    await selected.builder();
+  } catch (error) {
+    console.error('University module error:', error);
+
+    const container = document.getElementById('pageContent');
+
+    if (container) {
+      container.innerHTML = academicErrorBox(
+        'تعذر فتح هذه الوحدة. تحقق من البيانات وصلاحيات القراءة.'
+      );
+    }
+  }
+}
+
 function navigateTo(pageId) {
   if (!canOpenPage(pageId)) {
     showToast(
@@ -1833,6 +1987,7 @@ function navigateTo(pageId) {
       "error"
     );
     return;
+    
   }
 
   AppState.currentPage = pageId;
@@ -1858,6 +2013,11 @@ function renderPage(pageId) {
 
   if (pageId === "dashboard") {
     renderDashboard(workspace);
+    return;
+  }
+
+  if (pageId === "university") {
+    buildUniversityHub(workspace);
     return;
   }
 
@@ -10773,6 +10933,306 @@ async function buildUniversityAttendanceConductPage() {
         );
       }
     });
+  }
+}
+
+/* =========================================================
+   الجزء 28: لوحة التقارير والإحصائيات الجامعية
+   قراءة فقط - لا ينشئ أو يعدل أو يحذف أي بيانات
+========================================================= */
+
+async function loadUniversityComprehensiveReport() {
+  const studentsResult = await sb
+    .from('students')
+    .select('id, faculty_id, major_name, enrollment_year')
+    .not('faculty_id', 'is', null);
+
+  if (studentsResult.error) throw studentsResult.error;
+
+  const students = studentsResult.data || [];
+  const studentIds = students.map(student => student.id);
+
+  if (!studentIds.length) {
+    return {
+      students,
+      enrollments: [],
+      grades: [],
+      attendance: [],
+      conduct: [],
+      finance: [],
+      payments: [],
+      receipts: []
+    };
+  }
+
+  const queries = await Promise.allSettled([
+    sb.from('student_academic_enrollments')
+      .select('id, student_id, enrollment_status, academic_year_id')
+      .in('student_id', studentIds),
+
+    sb.from('grades')
+      .select('id, student_id, score, max_score, approved')
+      .in('student_id', studentIds),
+
+    sb.from('attendance')
+      .select('id, student_id, status, session_date, day')
+      .in('student_id', studentIds),
+
+    sb.from('conduct')
+      .select('id, student_id, term, conduct')
+      .in('student_id', studentIds),
+
+    sb.from('finance')
+      .select('id, student_id, amount, kind')
+      .in('student_id', studentIds),
+
+    sb.from('payments')
+      .select('id, student_id, amount, paid_on')
+      .in('student_id', studentIds),
+
+    sb.from('payment_receipts')
+      .select('id, student_id, amount_paid, status')
+      .in('student_id', studentIds)
+  ]);
+
+  const names = [
+    'التسجيلات السنوية',
+    'الدرجات',
+    'الحضور',
+    'السلوك',
+    'العمليات المالية',
+    'المدفوعات',
+    'الإيصالات'
+  ];
+
+  const data = {
+    students,
+    enrollments: [],
+    grades: [],
+    attendance: [],
+    conduct: [],
+    finance: [],
+    payments: [],
+    receipts: []
+  };
+
+  const keys = [
+    'enrollments',
+    'grades',
+    'attendance',
+    'conduct',
+    'finance',
+    'payments',
+    'receipts'
+  ];
+
+  const errors = [];
+
+  queries.forEach((result, index) => {
+    if (result.status === 'fulfilled' && !result.value.error) {
+      data[keys[index]] = result.value.data || [];
+    } else {
+      const error = result.status === 'rejected'
+        ? result.reason
+        : result.value.error;
+
+      errors.push({
+        name: names[index],
+        message: error?.message || 'تعذر تحميل البيانات'
+      });
+    }
+  });
+
+  return { ...data, errors };
+}
+
+function universityReportCard(title, value, description) {
+  return `
+    <div class="card">
+      <div class="summary-label">${escapeHTML(title)}</div>
+      <div class="summary-value">${escapeHTML(String(value))}</div>
+      <div class="muted">${escapeHTML(description)}</div>
+    </div>
+  `;
+}
+
+async function buildUniversityComprehensiveReportPage() {
+  const container = document.getElementById('pageContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    ${academicPageHeader(
+      'التقارير والإحصائيات الجامعية',
+      'لوحة متابعة شاملة للطلاب والتسجيل والنتائج والمالية والحضور'
+    )}
+
+    <div id="universityReportContent">
+      <div class="muted">جارٍ تحميل التقارير الجامعية...</div>
+    </div>
+  `;
+
+  try {
+    const report = await loadUniversityComprehensiveReport();
+
+    const approvedGrades = report.grades.filter(
+      row => row.approved === true
+    );
+
+    const absentRecords = report.attendance.filter(
+      row => ['absent', 'غياب', 'غائب'].includes(
+        String(row.status || '').toLowerCase()
+      )
+    );
+
+    const enrollmentStatuses = {};
+
+    report.enrollments.forEach(row => {
+      const status = row.enrollment_status || 'غير محدد';
+      enrollmentStatuses[status] =
+        (enrollmentStatuses[status] || 0) + 1;
+    });
+
+    const statusRows = Object.entries(enrollmentStatuses)
+      .map(([status, count]) => `
+        <tr>
+          <td>${escapeHTML(status)}</td>
+          <td>${count}</td>
+        </tr>
+      `).join('');
+
+    const errorRows = report.errors.map(error => `
+      <li>
+        ${escapeHTML(error.name)}:
+        ${escapeHTML(error.message)}
+      </li>
+    `).join('');
+
+    const content = document.getElementById(
+      'universityReportContent'
+    );
+
+    if (!content) return;
+
+    content.innerHTML = `
+      <div class="academic-summary">
+        ${universityReportCard(
+          'الطلاب الجامعيون',
+          report.students.length,
+          'عدد الطلاب المسجلين في القسم الجامعي'
+        )}
+
+        ${universityReportCard(
+          'التسجيلات السنوية',
+          report.enrollments.length,
+          'إجمالي سجلات التسجيل السنوي'
+        )}
+
+        ${universityReportCard(
+          'سجلات الدرجات',
+          report.grades.length,
+          'إجمالي سجلات الدرجات'
+        )}
+
+        ${universityReportCard(
+          'الدرجات المعتمدة',
+          approvedGrades.length,
+          'السجلات التي تحمل approved = true'
+        )}
+
+        ${universityReportCard(
+          'سجلات الحضور',
+          report.attendance.length,
+          'إجمالي سجلات الحضور والغياب'
+        )}
+
+        ${universityReportCard(
+          'سجلات الغياب',
+          absentRecords.length,
+          'السجلات التي حالتها غياب'
+        )}
+
+        ${universityReportCard(
+          'ملاحظات السلوك',
+          report.conduct.length,
+          'إجمالي السجلات السلوكية'
+        )}
+
+        ${universityReportCard(
+          'العمليات المالية',
+          report.finance.length,
+          'عدد سجلات جدول finance'
+        )}
+
+        ${universityReportCard(
+          'المدفوعات',
+          report.payments.length,
+          'عدد سجلات جدول payments'
+        )}
+
+        ${universityReportCard(
+          'الإيصالات',
+          report.receipts.length,
+          'عدد سجلات جدول payment_receipts'
+        )}
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">تفصيل حالات التسجيل السنوي</h3>
+
+        ${
+          statusRows
+            ? `
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>حالة التسجيل</th>
+                      <th>العدد</th>
+                    </tr>
+                  </thead>
+                  <tbody>${statusRows}</tbody>
+                </table>
+              </div>
+            `
+            : '<div class="muted">لا توجد تسجيلات سنوية.</div>'
+        }
+      </div>
+
+      ${
+        errorRows
+          ? `
+            <div class="card">
+              <h3 class="section-title">تنبيهات تحميل البيانات</h3>
+              <ul>${errorRows}</ul>
+              <p class="muted">
+                قد تكون بعض الإحصائيات غير مكتملة بسبب صلاحيات القراءة أو سياسات RLS.
+              </p>
+            </div>
+          `
+          : ''
+      }
+
+      <div class="card">
+        <p class="muted">
+          هذه إحصائيات عددية فقط. لا تمثل الإيرادات أو الأرباح،
+          ولا تجمع مبالغ finance وpayments والإيصالات منعاً للتكرار.
+          كما أن عدد سجلات الغياب ليس نسبة غياب الطلاب.
+        </p>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error('University comprehensive report error:', error);
+
+    const content = document.getElementById(
+      'universityReportContent'
+    );
+
+    if (content) {
+      content.innerHTML = academicErrorBox(
+        'تعذر تحميل التقرير الجامعي. تحقق من اتصال قاعدة البيانات وصلاحيات القراءة.'
+      );
+    }
   }
 }
 
