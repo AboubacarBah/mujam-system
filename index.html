@@ -9917,11 +9917,13 @@ function renderUniversityGradesTable(data) {
                   </td>
                   <td>
                     <span class="status-badge">
-                      ${escapeHTML(
-                        universityGradeApprovalLabel(
-                          latestBatch?.status || grade.status
-                        )}
-                      )}
+                   
+${escapeHTML(
+  universityGradeApprovalLabel(
+    latestBatch?.status || grade.status
+  )
+)}
+
                     </span>
                   </td>
                   <td>
