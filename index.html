@@ -3279,6 +3279,7500 @@ function renderPage(pageId) {
 /* =========================================================
    نهاية الجزء الرابع
    ========================================================= */
-</script>
-</body>
-</html>
+
+/* =========================================================
+   الجزء الخامس: تحميل وعرض الفصول والمواد الدراسية
+   قراءة فقط من Supabase
+   دون إضافة أو تعديل أو حذف
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل الفصول الدراسية
+   ========================================================= */
+
+async function loadAcademicClasses() {
+  try {
+    const { data, error } = await sb
+      .from("classes")
+      .select("id, name, stage, section, branch_id")
+      .order("stage", { ascending: true })
+      .order("name", { ascending: true });
+
+    if (error) throw error;
+
+    return data || [];
+  } catch (error) {
+    console.error("loadAcademicClasses:", error);
+    throw error;
+  }
+}
+
+/* =========================================================
+   2. تحميل المواد الدراسية
+   ========================================================= */
+
+async function loadAcademicSubjects() {
+  try {
+    const { data, error } = await sb
+      .from("subjects")
+      .select(`
+        id,
+        class_id,
+        name,
+        max_score,
+        teacher_id,
+        teacher_name,
+        branch_id
+      `)
+      .order("name", { ascending: true });
+
+    if (error) throw error;
+
+    return data || [];
+  } catch (error) {
+    console.error("loadAcademicSubjects:", error);
+    throw error;
+  }
+}
+
+/* =========================================================
+   3. عرض جدول الفصول
+   ========================================================= */
+
+function renderAcademicClassesTable(classes) {
+  if (!classes.length) {
+    return academicInfoBox(
+      "لا توجد فصول",
+      "لم يتم العثور على فصول دراسية مسجلة."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم الفصل</th>
+              <th>المستوى / الشعبة</th>
+              <th>القسم</th>
+              <th>معرّف الفرع</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${classes.map(item => `
+              <tr>
+                <td>${escapeHTML(item.name || "—")}</td>
+                <td>${escapeHTML(item.stage || "—")}</td>
+                <td>${escapeHTML(
+                  item.section === "men" ? "ذكور" :
+                  item.section === "women" ? "إناث" : "—"
+                )}</td>
+                <td>
+                  <span class="muted">
+                    ${escapeHTML(item.branch_id || "غير محدد")}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   4. عرض جدول المواد
+   ========================================================= */
+
+function renderAcademicSubjectsTable(subjects, classes) {
+  if (!subjects.length) {
+    return academicInfoBox(
+      "لا توجد مواد دراسية",
+      "لم يتم العثور على مواد دراسية مسجلة."
+    );
+  }
+
+  const classNames = new Map(
+    classes.map(item => [item.id, item.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم المادة</th>
+              <th>الفصل</th>
+              <th>الدرجة القصوى</th>
+              <th>المدرس</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${subjects.map(item => `
+              <tr>
+                <td>${escapeHTML(item.name || "—")}</td>
+                <td>
+                  ${escapeHTML(
+                    classNames.get(item.class_id) || "غير مرتبط بفصل"
+                  )}
+                </td>
+                <td>${escapeHTML(
+                  item.max_score == null ? "—" : String(item.max_score)
+                )}</td>
+                <td>${escapeHTML(item.teacher_name || "غير محدد")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   5. تجهيز صفحة الفصول
+   ========================================================= */
+
+async function buildAcademicClassesPage() {
+  try {
+    const classes = await loadAcademicClasses();
+
+    return `
+      ${academicPageHeader(
+        ACADEMIC_PAGE_TITLES.classes,
+        "عرض الفصول والشعب والمستويات المسجلة في المنصة."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي الفصول</span>
+          <strong class="summary-value">${classes.length}</strong>
+        </div>
+      </div>
+
+      ${renderAcademicClassesTable(classes)}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   6. تجهيز صفحة المواد
+   ========================================================= */
+
+async function buildAcademicSubjectsPage() {
+  try {
+    const [subjects, classes] = await Promise.all([
+      loadAcademicSubjects(),
+      loadAcademicClasses()
+    ]);
+
+    return `
+      ${academicPageHeader(
+        ACADEMIC_PAGE_TITLES.subjects,
+        "عرض المواد الدراسية والمدرسين والفصول المرتبطة بها."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي المواد</span>
+          <strong class="summary-value">${subjects.length}</strong>
+        </div>
+      </div>
+
+      ${renderAcademicSubjectsTable(subjects, classes)}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء السادس: السنوات والفترات الدراسية
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل السنوات الدراسية
+   ========================================================= */
+
+async function loadAcademicYears() {
+  const { data, error } = await sb
+    .from("academic_years")
+    .select("id, name, start_date, end_date, status")
+    .order("name", { ascending: false });
+
+  if (error) {
+    console.error("loadAcademicYears:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. تحميل الفترات الدراسية
+   ========================================================= */
+
+async function loadAcademicPeriods(yearId = null) {
+  let query = sb
+    .from("academic_periods")
+    .select(`
+      id,
+      academic_year_id,
+      period_number,
+      name_ar,
+      name_fr,
+      name_en,
+      start_date,
+      end_date,
+      status
+    `)
+    .order("period_number", { ascending: true });
+
+  if (yearId) {
+    query = query.eq("academic_year_id", yearId);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error("loadAcademicPeriods:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   3. ترجمة حالة السنة والفترة
+   ========================================================= */
+
+function academicStatusLabel(status) {
+  const labels = {
+    draft: "مسودة",
+    active: "نشطة",
+    closed: "مغلقة",
+    planned: "مخطط لها",
+    open: "مفتوحة"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* =========================================================
+   4. تنسيق التاريخ
+   ========================================================= */
+
+function academicDateLabel(value) {
+  if (!value) return "غير محدد";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "غير محدد";
+  }
+
+  return date.toLocaleDateString("ar");
+}
+
+/* =========================================================
+   5. عرض السنوات الدراسية
+   ========================================================= */
+
+function renderAcademicYearsTable(years) {
+  if (!years.length) {
+    return academicInfoBox(
+      "لا توجد سنوات دراسية",
+      "لم يتم تسجيل أي سنة دراسية."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>السنة الدراسية</th>
+              <th>تاريخ البداية</th>
+              <th>تاريخ النهاية</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${years.map(year => `
+              <tr>
+                <td>${escapeHTML(year.name)}</td>
+                <td>${escapeHTML(academicDateLabel(year.start_date))}</td>
+                <td>${escapeHTML(academicDateLabel(year.end_date))}</td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(academicStatusLabel(year.status))}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   6. عرض الفترات الدراسية
+   ========================================================= */
+
+function renderAcademicPeriodsTable(periods, years) {
+  if (!periods.length) {
+    return academicInfoBox(
+      "لا توجد فترات دراسية",
+      "لم يتم العثور على فترات مرتبطة بالسنوات الدراسية."
+    );
+  }
+
+  const yearNames = new Map(
+    years.map(year => [year.id, year.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>السنة الدراسية</th>
+              <th>الفترة</th>
+              <th>تاريخ البداية</th>
+              <th>تاريخ النهاية</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${periods.map(period => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    yearNames.get(period.academic_year_id) || "—"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    period.name_ar ||
+                    (period.period_number === 1
+                      ? "الفترة الأولى"
+                      : "الفترة الثانية")
+                  )}
+                </td>
+                <td>${escapeHTML(academicDateLabel(period.start_date))}</td>
+                <td>${escapeHTML(academicDateLabel(period.end_date))}</td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(academicStatusLabel(period.status))}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   7. تجهيز صفحة السنوات والفترات
+   ========================================================= */
+
+async function buildAcademicCalendarPage() {
+  try {
+    const [years, periods] = await Promise.all([
+      loadAcademicYears(),
+      loadAcademicPeriods()
+    ]);
+
+    return `
+      ${academicPageHeader(
+        "السنوات والفترات الدراسية",
+        "عرض السنوات الدراسية والفترتين المرتبطتين بكل سنة."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">عدد السنوات</span>
+          <strong class="summary-value">${years.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">عدد الفترات</span>
+          <strong class="summary-value">${periods.length}</strong>
+        </div>
+      </div>
+
+      <h2 class="section-title">السنوات الدراسية</h2>
+      ${renderAcademicYearsTable(years)}
+
+      <h2 class="section-title">الفترات الدراسية</h2>
+      ${renderAcademicPeriodsTable(periods, years)}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء السابع: السجلات الأكاديمية للفصول والطلاب
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل السجلات الأكاديمية للفصول
+   ========================================================= */
+
+async function loadClassAcademicRecords() {
+  const { data, error } = await sb
+    .from("class_academic_records")
+    .select(`
+      id,
+      class_id,
+      academic_year_id,
+      status,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("loadClassAcademicRecords:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. تحميل التسجيلات الأكاديمية للطلاب
+   ========================================================= */
+
+async function loadStudentAcademicEnrollments() {
+  const { data, error } = await sb
+    .from("student_academic_enrollments")
+    .select(`
+      id,
+      student_id,
+      class_academic_record_id,
+      academic_year_id,
+      enrollment_status,
+      enrolled_at,
+      notes
+    `)
+    .order("enrolled_at", { ascending: false });
+
+  if (error) {
+    console.error("loadStudentAcademicEnrollments:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   3. تحميل أسماء الفصول والطلاب والسنوات
+   ========================================================= */
+
+async function loadAcademicReferenceData() {
+  const [classesResult, studentsResult, yearsResult] =
+    await Promise.all([
+      sb.from("classes").select("id, name"),
+      sb.from("students").select("id, name"),
+      sb.from("academic_years").select("id, name")
+    ]);
+
+  if (classesResult.error) throw classesResult.error;
+  if (studentsResult.error) throw studentsResult.error;
+  if (yearsResult.error) throw yearsResult.error;
+
+  return {
+    classes: classesResult.data || [],
+    students: studentsResult.data || [],
+    years: yearsResult.data || []
+  };
+}
+
+/* =========================================================
+   4. ترجمة حالة التسجيل الأكاديمي
+   ========================================================= */
+
+function studentAcademicStatusLabel(status) {
+  const labels = {
+    active: "منتظم",
+    enrolled: "مسجل",
+    suspended: "موقوف",
+    withdrawn: "منسحب",
+    completed: "مكتمل",
+    graduated: "متخرج"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* =========================================================
+   5. عرض السجلات الأكاديمية للفصول
+   ========================================================= */
+
+function renderClassAcademicRecordsTable(records, references) {
+  if (!records.length) {
+    return academicInfoBox(
+      "لا توجد سجلات أكاديمية",
+      "لم يتم العثور على سجلات للفصول في السنوات الدراسية."
+    );
+  }
+
+  const classNames = new Map(
+    references.classes.map(item => [item.id, item.name])
+  );
+
+  const yearNames = new Map(
+    references.years.map(item => [item.id, item.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الفصل</th>
+              <th>السنة الدراسية</th>
+              <th>الحالة</th>
+              <th>تاريخ الإنشاء</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${records.map(record => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    classNames.get(record.class_id) || "غير معروف"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    yearNames.get(record.academic_year_id) || "غير معروف"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(academicStatusLabel(record.status))}
+                </td>
+                <td>
+                  ${escapeHTML(academicDateLabel(record.created_at))}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   6. عرض التسجيلات الأكاديمية للطلاب
+   ========================================================= */
+
+function renderStudentAcademicEnrollmentsTable(
+  enrollments,
+  records,
+  references
+) {
+  if (!enrollments.length) {
+    return academicInfoBox(
+      "لا توجد تسجيلات أكاديمية للطلاب",
+      "لم يتم العثور على تسجيلات مرتبطة بالسنوات الدراسية."
+    );
+  }
+
+  const studentNames = new Map(
+    references.students.map(item => [item.id, item.name])
+  );
+
+  const yearNames = new Map(
+    references.years.map(item => [item.id, item.name])
+  );
+
+  const recordClasses = new Map(
+    records.map(record => [record.id, record.class_id])
+  );
+
+  const classNames = new Map(
+    references.classes.map(item => [item.id, item.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم الطالب</th>
+              <th>الفصل</th>
+              <th>السنة الدراسية</th>
+              <th>حالة التسجيل</th>
+              <th>تاريخ التسجيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${enrollments.map(item => {
+              const classId = recordClasses.get(
+                item.class_academic_record_id
+              );
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(
+                      studentNames.get(item.student_id) || "غير معروف"
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      classNames.get(classId) || "غير معروف"
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      yearNames.get(item.academic_year_id) || "غير معروف"
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      studentAcademicStatusLabel(item.enrollment_status)
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(academicDateLabel(item.enrolled_at))}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   7. تجهيز صفحة السجلات الأكاديمية
+   ========================================================= */
+
+async function buildAcademicRecordsPage() {
+  try {
+    const [
+      records,
+      enrollments,
+      references
+    ] = await Promise.all([
+      loadClassAcademicRecords(),
+      loadStudentAcademicEnrollments(),
+      loadAcademicReferenceData()
+    ]);
+
+    return `
+      ${academicPageHeader(
+        "السجلات الأكاديمية",
+        "عرض السجلات السنوية للفصول والتسجيلات الأكاديمية للطلاب."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">سجلات الفصول</span>
+          <strong class="summary-value">${records.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">تسجيلات الطلاب</span>
+          <strong class="summary-value">${enrollments.length}</strong>
+        </div>
+      </div>
+
+      <h2 class="section-title">السجلات السنوية للفصول</h2>
+
+      ${renderClassAcademicRecordsTable(records, references)}
+
+      <h2 class="section-title">التسجيلات الأكاديمية للطلاب</h2>
+
+      ${renderStudentAcademicEnrollmentsTable(
+        enrollments,
+        records,
+        references
+      )}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الثامن: المواد والمدرسون في السجلات الأكاديمية
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل المواد الأكاديمية السنوية
+   ========================================================= */
+
+async function loadClassAcademicSubjects() {
+  const { data, error } = await sb
+    .from("class_academic_subjects")
+    .select(`
+      id,
+      class_academic_record_id,
+      subject_id,
+      teacher_id,
+      subject_name_snapshot,
+      teacher_name_snapshot,
+      created_at
+    `)
+    .order("subject_name_snapshot", { ascending: true });
+
+  if (error) {
+    console.error("loadClassAcademicSubjects:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. تجهيز أسماء الفصول والسنوات
+   ========================================================= */
+
+function buildAcademicSubjectReferences(records, references) {
+  const classNames = new Map(
+    references.classes.map(item => [item.id, item.name])
+  );
+
+  const yearNames = new Map(
+    references.years.map(item => [item.id, item.name])
+  );
+
+  const recordMap = new Map(
+    records.map(record => [
+      record.id,
+      {
+        className: classNames.get(record.class_id) || "غير معروف",
+        yearName: yearNames.get(record.academic_year_id) || "غير معروف"
+      }
+    ])
+  );
+
+  return recordMap;
+}
+
+/* =========================================================
+   3. عرض المواد الأكاديمية السنوية
+   ========================================================= */
+
+function renderClassAcademicSubjectsTable(
+  academicSubjects,
+  records,
+  references
+) {
+  if (!academicSubjects.length) {
+    return academicInfoBox(
+      "لا توجد مواد أكاديمية سنوية",
+      "لم يتم العثور على مواد مرتبطة بالسجلات الأكاديمية للفصول."
+    );
+  }
+
+  const recordMap = buildAcademicSubjectReferences(
+    records,
+    references
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المادة الدراسية</th>
+              <th>الفصل</th>
+              <th>السنة الدراسية</th>
+              <th>المدرس</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${academicSubjects.map(item => {
+              const record = recordMap.get(
+                item.class_academic_record_id
+              ) || {};
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(
+                      item.subject_name_snapshot || "غير محدد"
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(record.className || "غير معروف")}
+                  </td>
+                  <td>
+                    ${escapeHTML(record.yearName || "غير معروف")}
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      item.teacher_name_snapshot || "غير مسند"
+                    )}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   4. تجهيز صفحة المواد الأكاديمية السنوية
+   ========================================================= */
+
+async function buildClassAcademicSubjectsPage() {
+  try {
+    const [
+      academicSubjects,
+      records,
+      references
+    ] = await Promise.all([
+      loadClassAcademicSubjects(),
+      loadClassAcademicRecords(),
+      loadAcademicReferenceData()
+    ]);
+
+    return `
+      ${academicPageHeader(
+        "المواد والمدرسون في السجلات السنوية",
+        "عرض المواد والمدرسين المرتبطين بكل فصل في كل سنة دراسية."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي المواد السنوية</span>
+          <strong class="summary-value">
+            ${academicSubjects.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الفصول المسجلة</span>
+          <strong class="summary-value">
+            ${records.length}
+          </strong>
+        </div>
+      </div>
+
+      ${renderClassAcademicSubjectsTable(
+        academicSubjects,
+        records,
+        references
+      )}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء التاسع: متابعة كشوف الدرجات ودورة الاعتماد
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل كشوف الدرجات
+   ========================================================= */
+
+async function loadGradeSubmissionBatches() {
+  const { data, error } = await sb
+    .from("grade_submission_batches")
+    .select(`
+      id,
+      branch_id,
+      class_id,
+      subject,
+      academic_year,
+      term_number,
+      term_label,
+      teacher_id,
+      status,
+      submitted_at,
+      created_at,
+      notes,
+      academic_period_id,
+      class_academic_record_id
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("loadGradeSubmissionBatches:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. تحميل عناصر كشوف الدرجات
+   ========================================================= */
+
+async function loadGradeSubmissionItems() {
+  const { data, error } = await sb
+    .from("grade_submission_items")
+    .select(`
+      id,
+      batch_id,
+      grade_id,
+      student_id,
+      created_at
+    `)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("loadGradeSubmissionItems:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   3. تحميل قرارات الاعتماد
+   ========================================================= */
+
+async function loadGradeSubmissionApprovals() {
+  const { data, error } = await sb
+    .from("grade_submission_approvals")
+    .select(`
+      id,
+      batch_id,
+      stage,
+      stage_order,
+      approver_id,
+      approver_role,
+      decision,
+      signature_path,
+      signer_name_snapshot,
+      comments,
+      decided_at,
+      round_no
+    `)
+    .order("decided_at", { ascending: true });
+
+  if (error) {
+    console.error("loadGradeSubmissionApprovals:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   4. ترجمة حالات كشوف الدرجات
+   ========================================================= */
+
+function gradeBatchStatusLabel(status) {
+  const labels = {
+    draft: "مسودة",
+    submitted: "مرسل للاعتماد",
+    branch_approved: "اعتمده مدير الفرع",
+    education_approved: "اعتمده مدير التعليم",
+    general_approved: "اعتمده المدير العام",
+    returned: "معاد إلى المدرس",
+    rejected: "مرفوض"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* =========================================================
+   5. ترجمة مراحل الاعتماد
+   ========================================================= */
+
+function gradeApprovalStageLabel(stage) {
+  const labels = {
+    branch_manager: "مدير الفرع",
+    education_manager: "مدير التعليم",
+    general_manager: "المدير العام"
+  };
+
+  return labels[stage] || stage || "غير محدد";
+}
+
+/* =========================================================
+   6. ترجمة قرارات الاعتماد
+   ========================================================= */
+
+function gradeApprovalDecisionLabel(decision) {
+  const labels = {
+    approved: "موافقة",
+    returned: "إرجاع",
+    rejected: "رفض"
+  };
+
+  return labels[decision] || decision || "غير محدد";
+}
+
+/* =========================================================
+   7. تجهيز مراجع كشوف الدرجات
+   ========================================================= */
+
+function buildGradeBatchReferences(
+  batches,
+  items,
+  approvals,
+  classes,
+  periods
+) {
+  const classNames = new Map(
+    classes.map(item => [item.id, item.name])
+  );
+
+  const periodNames = new Map(
+    periods.map(item => [item.id, item.name_ar])
+  );
+
+  const itemCounts = new Map();
+
+  items.forEach(item => {
+    itemCounts.set(
+      item.batch_id,
+      (itemCounts.get(item.batch_id) || 0) + 1
+    );
+  });
+
+  const approvalGroups = new Map();
+
+  approvals.forEach(item => {
+    if (!approvalGroups.has(item.batch_id)) {
+      approvalGroups.set(item.batch_id, []);
+    }
+
+    approvalGroups.get(item.batch_id).push(item);
+  });
+
+  return {
+    classNames,
+    periodNames,
+    itemCounts,
+    approvalGroups
+  };
+}
+
+/* =========================================================
+   8. عرض كشوف الدرجات
+   ========================================================= */
+
+function renderGradeSubmissionBatches(
+  batches,
+  references
+) {
+  if (!batches.length) {
+    return academicInfoBox(
+      "لا توجد كشوف درجات",
+      "لم يتم إنشاء كشوف درجات حتى الآن."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المادة</th>
+              <th>الفصل</th>
+              <th>السنة الدراسية</th>
+              <th>الفترة</th>
+              <th>عدد الطلاب</th>
+              <th>الحالة</th>
+              <th>تاريخ الإنشاء</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${batches.map(batch => `
+              <tr>
+                <td>${escapeHTML(batch.subject || "—")}</td>
+                <td>
+                  ${escapeHTML(
+                    references.classNames.get(batch.class_id) || "غير معروف"
+                  )}
+                </td>
+                <td>${escapeHTML(batch.academic_year || "—")}</td>
+                <td>
+                  ${escapeHTML(
+                    references.periodNames.get(batch.academic_period_id) ||
+                    batch.term_label || "—"
+                  )}
+                </td>
+                <td>
+                  ${references.itemCounts.get(batch.id) || 0}
+                </td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(gradeBatchStatusLabel(batch.status))}
+                  </span>
+                </td>
+                <td>
+                  ${escapeHTML(academicDateLabel(batch.created_at))}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   9. عرض سجل قرارات الاعتماد
+   ========================================================= */
+
+function renderGradeSubmissionApprovals(approvals, batches) {
+  if (!approvals.length) {
+    return academicInfoBox(
+      "لا توجد قرارات اعتماد",
+      "لم يتم تسجيل أي قرار اعتماد لكشوف الدرجات."
+    );
+  }
+
+  const batchSubjects = new Map(
+    batches.map(batch => [batch.id, batch.subject])
+  );
+
+  const sortedApprovals = [...approvals].sort((a, b) => {
+    const dateA = a.decided_at
+      ? new Date(a.decided_at).getTime()
+      : 0;
+
+    const dateB = b.decided_at
+      ? new Date(b.decided_at).getTime()
+      : 0;
+
+    return dateB - dateA;
+  });
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المادة</th>
+              <th>جولة الاعتماد</th>
+              <th>المسؤول</th>
+              <th>اسم المعتمد</th>
+              <th>القرار</th>
+              <th>التاريخ</th>
+              <th>الملاحظات</th>
+              <th>التوقيع</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedApprovals.map(item => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    batchSubjects.get(item.batch_id) || "—"
+                  )}
+                </td>
+                <td>${item.round_no}</td>
+                <td>
+                  ${escapeHTML(
+                    gradeApprovalStageLabel(item.stage)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    item.signer_name_snapshot || "—"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    gradeApprovalDecisionLabel(item.decision)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(academicDateLabel(item.decided_at))}
+                </td>
+                <td>
+                  ${escapeHTML(item.comments || "—")}
+                </td>
+                <td>
+                  ${item.signature_path
+                    ? '<span class="status-badge">مسجل</span>'
+                    : '<span class="muted">غير متوفر</span>'}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   10. تجهيز صفحة متابعة كشوف الدرجات
+   ========================================================= */
+
+async function buildGradeSubmissionTrackingPage() {
+  try {
+    const [
+      batches,
+      items,
+      approvals,
+      classes,
+      periods
+    ] = await Promise.all([
+      loadGradeSubmissionBatches(),
+      loadGradeSubmissionItems(),
+      loadGradeSubmissionApprovals(),
+      loadAcademicClasses(),
+      loadAcademicPeriods()
+    ]);
+
+    const references = buildGradeBatchReferences(
+      batches,
+      items,
+      approvals,
+      classes,
+      periods
+    );
+
+    return `
+      ${academicPageHeader(
+        "متابعة كشوف الدرجات والاعتماد",
+        "عرض كشوف الدرجات ومراحل اعتمادها وسجل القرارات والتوقيعات."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي الكشوف</span>
+          <strong class="summary-value">${batches.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">إجمالي الطلاب في الكشوف</span>
+          <strong class="summary-value">${items.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">قرارات الاعتماد</span>
+          <strong class="summary-value">${approvals.length}</strong>
+        </div>
+      </div>
+
+      <h2 class="section-title">كشوف الدرجات</h2>
+
+      ${renderGradeSubmissionBatches(batches, references)}
+
+      <h2 class="section-title">سجل قرارات الاعتماد والتوقيعات</h2>
+
+      ${renderGradeSubmissionApprovals(approvals, batches)}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء العاشر: عرض تفاصيل درجات الطلاب
+   قراءة فقط - دون إضافة أو تعديل أو حذف
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل درجات الطلاب
+   ========================================================= */
+
+async function loadAcademicGrades() {
+  const { data, error } = await sb
+    .from("grades")
+    .select(`
+      id,
+      student_id,
+      subject,
+      subject_name,
+      term,
+      score,
+      max_score,
+      status,
+      approved,
+      approved_by,
+      class_id,
+      academic_year,
+      academic_period_id,
+      student_academic_enrollment_id,
+      recorded_by
+    `)
+    .order("subject_name", { ascending: true });
+
+  if (error) {
+    console.error("loadAcademicGrades:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. ترجمة حالة الدرجة
+   ========================================================= */
+
+function academicGradeStatusLabel(status, approved) {
+  if (approved === true) return "معتمدة";
+
+  const labels = {
+    pending: "قيد الانتظار",
+    returned: "معادة للمراجعة",
+    rejected: "مرفوضة"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* =========================================================
+   3. عرض درجات الطلاب
+   ========================================================= */
+
+function renderAcademicGradesTable(
+  grades,
+  students,
+  classes,
+  periods
+) {
+  if (!grades.length) {
+    return academicInfoBox(
+      "لا توجد درجات مسجلة",
+      "لم يتم العثور على درجات في قاعدة البيانات."
+    );
+  }
+
+  const studentNames = new Map(
+    students.map(item => [item.id, item.name])
+  );
+
+  const classNames = new Map(
+    classes.map(item => [item.id, item.name])
+  );
+
+  const periodNames = new Map(
+    periods.map(item => [item.id, item.name_ar])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الفصل</th>
+              <th>المادة</th>
+              <th>الدرجة</th>
+              <th>الدرجة القصوى</th>
+              <th>السنة الدراسية</th>
+              <th>الفترة</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${grades.map(grade => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    studentNames.get(grade.student_id) || "غير معروف"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    classNames.get(grade.class_id) || "غير معروف"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    grade.subject_name || grade.subject || "—"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    grade.score == null ? "—" : String(grade.score)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(String(grade.max_score ?? "—"))}
+                </td>
+                <td>
+                  ${escapeHTML(grade.academic_year || "—")}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    periodNames.get(grade.academic_period_id) ||
+                    grade.term || "—"
+                  )}
+                </td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      academicGradeStatusLabel(
+                        grade.status,
+                        grade.approved
+                      )
+                    )}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   4. تجهيز صفحة درجات الطلاب
+   ========================================================= */
+
+async function buildAcademicGradesPage() {
+  try {
+    const [
+      grades,
+      studentsResult,
+      classes,
+      periods
+    ] = await Promise.all([
+      loadAcademicGrades(),
+      sb.from("students").select("id, name"),
+      loadAcademicClasses(),
+      loadAcademicPeriods()
+    ]);
+
+    if (studentsResult.error) {
+      throw studentsResult.error;
+    }
+
+    const students = studentsResult.data || [];
+
+    const approvedCount = grades.filter(
+      item => item.approved === true
+    ).length;
+
+    const pendingCount = grades.filter(
+      item => item.approved !== true
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "درجات الطلاب",
+        "عرض الدرجات المسجلة وحالات اعتمادها حسب الفصل والمادة والفترة."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي الدرجات</span>
+          <strong class="summary-value">${grades.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الدرجات المعتمدة</span>
+          <strong class="summary-value">${approvedCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">غير المعتمدة</span>
+          <strong class="summary-value">${pendingCount}</strong>
+        </div>
+      </div>
+
+      ${renderAcademicGradesTable(
+        grades,
+        students,
+        classes,
+        periods
+      )}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الحادي عشر: المنهج الدراسي
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   مطابق لأعمدة جدول curriculum الفعلية
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل المنهج الدراسي
+   ========================================================= */
+
+async function loadAcademicCurriculum() {
+  const { data, error } = await sb
+    .from("curriculum")
+    .select(`
+      id,
+      class_id,
+      stage_name,
+      month_name,
+      subject_name,
+      topic,
+      source,
+      sort_no,
+      target_id,
+      deleted
+    `)
+    .or("deleted.is.null,deleted.eq.false")
+    .order("stage_name", { ascending: true })
+    .order("month_name", { ascending: true })
+    .order("sort_no", { ascending: true });
+
+  if (error) {
+    console.error("loadAcademicCurriculum:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. عرض جدول المنهج الدراسي
+   ========================================================= */
+
+function renderAcademicCurriculumTable(curriculum, classes) {
+  if (!curriculum.length) {
+    return academicInfoBox(
+      "لا توجد دروس في المنهج",
+      "لم يتم العثور على موضوعات دراسية مسجلة."
+    );
+  }
+
+  const classNames = new Map(
+    classes.map(item => [item.id, item.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المرحلة</th>
+              <th>الفصل</th>
+              <th>الشهر</th>
+              <th>المادة</th>
+              <th>موضوع الدرس</th>
+              <th>المصدر</th>
+              <th>الترتيب</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${curriculum.map(item => `
+              <tr>
+                <td>${escapeHTML(item.stage_name || "—")}</td>
+                <td>
+                  ${escapeHTML(
+                    classNames.get(item.class_id) || "غير محدد"
+                  )}
+                </td>
+                <td>${escapeHTML(item.month_name || "—")}</td>
+                <td>${escapeHTML(item.subject_name || "—")}</td>
+                <td>${escapeHTML(item.topic || "—")}</td>
+                <td>${escapeHTML(item.source || "—")}</td>
+                <td>${escapeHTML(
+                  item.sort_no == null ? "—" : String(item.sort_no)
+                )}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   3. تجهيز صفحة المنهج الدراسي
+   ========================================================= */
+
+async function buildAcademicCurriculumPage() {
+  try {
+    const [curriculum, classes] = await Promise.all([
+      loadAcademicCurriculum(),
+      loadAcademicClasses()
+    ]);
+
+    const subjectsCount = new Set(
+      curriculum
+        .map(item => item.subject_name)
+        .filter(Boolean)
+    ).size;
+
+    const stagesCount = new Set(
+      curriculum
+        .map(item => item.stage_name)
+        .filter(Boolean)
+    ).size;
+
+    return `
+      ${academicPageHeader(
+        "المنهج الدراسي",
+        "عرض المراحل والمواد والموضوعات الدراسية المسجلة في المنهج."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي الدروس</span>
+          <strong class="summary-value">${curriculum.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المواد الدراسية</span>
+          <strong class="summary-value">${subjectsCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المراحل الدراسية</span>
+          <strong class="summary-value">${stagesCount}</strong>
+        </div>
+      </div>
+
+      ${renderAcademicCurriculumTable(curriculum, classes)}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الثاني عشر: متابعة حضور وغياب الطلاب
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   مطابق لأعمدة attendance الفعلية
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل سجلات الحضور
+   ========================================================= */
+
+async function loadAcademicAttendance() {
+  const { data, error } = await sb
+    .from("attendance")
+    .select(`
+      id,
+      student_id,
+      class_id,
+      day,
+      status,
+      session_date,
+      recorded_by,
+      branch_id
+    `)
+    .order("session_date", { ascending: false })
+    .order("day", { ascending: false });
+
+  if (error) {
+    console.error("loadAcademicAttendance:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. ترجمة حالات الحضور
+   ========================================================= */
+
+function attendanceStatusLabel(status) {
+  const labels = {
+    present: "حاضر",
+    absent: "غائب",
+    late: "متأخر",
+    excused: "غياب بعذر",
+    permission: "استئذان",
+    حاضر: "حاضر",
+    غائب: "غائب",
+    متأخر: "متأخر"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* =========================================================
+   3. تنسيق تاريخ الحضور
+   ========================================================= */
+
+function attendanceDateLabel(record) {
+  return academicDateLabel(
+    record.session_date || record.day
+  );
+}
+
+/* =========================================================
+   4. عرض سجلات الحضور
+   ========================================================= */
+
+function renderAcademicAttendanceTable(
+  attendance,
+  students,
+  classes
+) {
+  if (!attendance.length) {
+    return academicInfoBox(
+      "لا توجد سجلات حضور",
+      "لم يتم العثور على سجلات حضور أو غياب."
+    );
+  }
+
+  const studentNames = new Map(
+    students.map(item => [item.id, item.name])
+  );
+
+  const classNames = new Map(
+    classes.map(item => [item.id, item.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الفصل</th>
+              <th>تاريخ الحضور</th>
+              <th>الحالة</th>
+              <th>الفرع</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${attendance.map(item => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    studentNames.get(item.student_id) || "غير معروف"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    classNames.get(item.class_id) || "غير محدد"
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(attendanceDateLabel(item))}
+                </td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(attendanceStatusLabel(item.status))}
+                  </span>
+                </td>
+                <td>
+                  <span class="muted">
+                    ${escapeHTML(item.branch_id || "—")}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   5. تجهيز صفحة الحضور والغياب
+   ========================================================= */
+
+async function buildAcademicAttendancePage() {
+  try {
+    const [
+      attendance,
+      studentsResult,
+      classes
+    ] = await Promise.all([
+      loadAcademicAttendance(),
+      sb.from("students").select("id, name"),
+      loadAcademicClasses()
+    ]);
+
+    if (studentsResult.error) {
+      throw studentsResult.error;
+    }
+
+    const students = studentsResult.data || [];
+
+    const presentCount = attendance.filter(
+      item => item.status === "present" || item.status === "حاضر"
+    ).length;
+
+    const absentCount = attendance.filter(
+      item => item.status === "absent" || item.status === "غائب"
+    ).length;
+
+    const lateCount = attendance.filter(
+      item => item.status === "late" || item.status === "متأخر"
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "متابعة الحضور والغياب",
+        "عرض سجلات حضور الطلاب وغيابهم وتأخرهم."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي السجلات</span>
+          <strong class="summary-value">${attendance.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الحضور</span>
+          <strong class="summary-value">${presentCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الغياب</span>
+          <strong class="summary-value">${absentCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">التأخر</span>
+          <strong class="summary-value">${lateCount}</strong>
+        </div>
+      </div>
+
+      ${renderAcademicAttendanceTable(
+        attendance,
+        students,
+        classes
+      )}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الثالث عشر: الجدول الدراسي والحصص
+   قراءة وعرض فقط - دون إضافة أو تعديل أو حذف
+   مطابق لأعمدة schedules الفعلية
+   ========================================================= */
+
+/* =========================================================
+   1. تحميل الجدول الدراسي
+   ========================================================= */
+
+async function loadAcademicSchedules() {
+  const { data, error } = await sb
+    .from("schedules")
+    .select(`
+      id,
+      class_id,
+      time_slot,
+      subject_name,
+      teacher_name,
+      teacher_id,
+      source,
+      dept,
+      class_label,
+      branch_id
+    `)
+    .order("dept", { ascending: true })
+    .order("time_slot", { ascending: true });
+
+  if (error) {
+    console.error("loadAcademicSchedules:", error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/* =========================================================
+   2. ألوان المواد
+   ========================================================= */
+
+function academicSubjectColor(subjectName) {
+  const palette = [
+    "#e8f1ff",
+    "#e8f6ed",
+    "#fff2df",
+    "#f3eaff",
+    "#ffe9ed",
+    "#e5f5f5",
+    "#f5f0df"
+  ];
+
+  if (!subjectName) return "#f1f3f5";
+
+  let hash = 0;
+
+  for (let i = 0; i < subjectName.length; i++) {
+    hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  return palette[Math.abs(hash) % palette.length];
+}
+
+/* =========================================================
+   3. تجميع الحصص حسب الفصل
+   ========================================================= */
+
+function groupAcademicSchedules(schedules, classes) {
+  const classNames = new Map(
+    classes.map(item => [item.id, item.name])
+  );
+
+  const groups = new Map();
+
+  schedules.forEach(item => {
+    const key = item.class_id || item.class_label || "unknown";
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        className:
+          classNames.get(item.class_id) ||
+          item.class_label ||
+          "فصل غير محدد",
+        dept: item.dept || "",
+        lessons: []
+      });
+    }
+
+    groups.get(key).lessons.push(item);
+  });
+
+  return Array.from(groups.values());
+}
+
+/* =========================================================
+   4. عرض حصص الفصل
+   ========================================================= */
+
+function renderAcademicScheduleGroup(group) {
+  return `
+    <div class="card academic-schedule-card">
+      <h3>${escapeHTML(group.className)}</h3>
+
+      ${group.dept
+        ? `<p class="muted">${escapeHTML(group.dept)}</p>`
+        : ""}
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الحصة / الوقت</th>
+              <th>المادة</th>
+              <th>المدرس</th>
+              <th>المصدر</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${group.lessons.map(item => `
+              <tr>
+                <td>${escapeHTML(item.time_slot || "—")}</td>
+
+                <td>
+                  <span
+                    class="schedule-subject"
+                    style="background-color:${academicSubjectColor(item.subject_name)}"
+                  >
+                    ${escapeHTML(item.subject_name || "استراحة / غير محدد")}
+                  </span>
+                </td>
+
+                <td>
+                  ${escapeHTML(item.teacher_name || "غير محدد")}
+                </td>
+
+                <td>
+                  ${escapeHTML(item.source || "—")}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   5. تجهيز صفحة الجدول الدراسي
+   ========================================================= */
+
+async function buildAcademicSchedulesPage() {
+  try {
+    const [schedules, classes] = await Promise.all([
+      loadAcademicSchedules(),
+      loadAcademicClasses()
+    ]);
+
+    if (!schedules.length) {
+      return `
+        ${academicPageHeader(
+          "الجدول الدراسي",
+          "عرض الحصص والمواد والمدرسين حسب الفصول."
+        )}
+
+        ${academicInfoBox(
+          "لا توجد حصص مسجلة",
+          "لم يتم العثور على بيانات في جدول المواعيد الدراسية."
+        )}
+      `;
+    }
+
+    const groups = groupAcademicSchedules(
+      schedules,
+      classes
+    );
+
+    return `
+      ${academicPageHeader(
+        "الجدول الدراسي",
+        "عرض الحصص والمواد والمدرسين المسجلين لكل فصل."
+      )}
+
+      <div class="academic-summary">
+        <div class="card">
+          <span class="summary-label">إجمالي الحصص</span>
+          <strong class="summary-value">${schedules.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">عدد الفصول</span>
+          <strong class="summary-value">${groups.length}</strong>
+        </div>
+      </div>
+
+      ${groups.map(group =>
+        renderAcademicScheduleGroup(group)
+      ).join("")}
+    `;
+  } catch (error) {
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الرابع عشر: الاختبارات والامتحانات
+   قراءة فقط - لا ينشئ اختبارات ولا يعدل النتائج
+   ========================================================= */
+
+/* 1. تحميل الاختبارات */
+
+async function loadAcademicExams() {
+  const { data, error } = await sb
+    .from("exams")
+    .select(`
+      id,
+      branch_id,
+      class_id,
+      subject_id,
+      teacher_id,
+      title,
+      description,
+      exam_type,
+      term,
+      academic_year,
+      max_score,
+      duration_minutes,
+      attempt_limit,
+      available_from,
+      available_until,
+      status,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل أسئلة الاختبارات */
+
+async function loadAcademicExamQuestions() {
+  const { data, error } = await sb
+    .from("exam_questions")
+    .select(`
+      id,
+      exam_id,
+      question_text,
+      question_type,
+      options,
+      score,
+      auto_grade,
+      sort_order,
+      created_at
+    `)
+    .order("sort_order", { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تحميل محاولات الطلاب */
+
+async function loadAcademicExamAttempts() {
+  const { data, error } = await sb
+    .from("exam_attempts")
+    .select(`
+      id,
+      exam_id,
+      student_id,
+      attempt_number,
+      started_at,
+      submitted_at,
+      status,
+      created_at
+    `)
+    .order("started_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 4. تحميل نتائج الاختبارات */
+
+async function loadAcademicExamResults() {
+  const { data, error } = await sb
+    .from("exam_results")
+    .select(`
+      id,
+      attempt_id,
+      total_score,
+      max_score,
+      percentage,
+      remarks,
+      published_at,
+      created_at,
+      updated_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 5. تسميات الحالات */
+
+function examStatusLabel(status) {
+  const labels = {
+    draft: "مسودة",
+    published: "منشور",
+    active: "متاح",
+    scheduled: "مجدول",
+    completed: "مكتمل",
+    closed: "مغلق",
+    cancelled: "ملغى",
+    archived: "مؤرشف"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+function examAttemptStatusLabel(status) {
+  const labels = {
+    in_progress: "قيد المحاولة",
+    submitted: "تم التسليم",
+    completed: "مكتملة",
+    graded: "تم التصحيح",
+    abandoned: "متروكة",
+    expired: "انتهى الوقت"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+function examDateLabel(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("ar", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+/* 6. تجهيز مرجع الاختبارات */
+
+function buildExamReferences(exams) {
+  return new Map(exams.map(exam => [exam.id, exam]));
+}
+
+/* 7. عرض جدول الاختبارات */
+
+function renderAcademicExamsTable(exams, questions, attempts) {
+  if (!exams.length) {
+    return academicInfoBox(
+      "لا توجد اختبارات",
+      "لم يتم العثور على اختبارات مسجلة."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">قائمة الاختبارات</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاختبار</th>
+              <th>النوع</th>
+              <th>السنة الدراسية</th>
+              <th>الفترة</th>
+              <th>الدرجة</th>
+              <th>الأسئلة</th>
+              <th>المحاولات</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${exams.map(exam => {
+              const questionCount = questions.filter(
+                q => q.exam_id === exam.id
+              ).length;
+
+              const attemptCount = attempts.filter(
+                a => a.exam_id === exam.id
+              ).length;
+
+              return `
+                <tr>
+                  <td>
+                    <strong>${escapeHTML(exam.title)}</strong>
+                    <div class="muted">
+                      ${escapeHTML(exam.description || "")}
+                    </div>
+                  </td>
+
+                  <td>${escapeHTML(exam.exam_type)}</td>
+
+                  <td>${escapeHTML(exam.academic_year)}</td>
+
+                  <td>${escapeHTML(exam.term)}</td>
+
+                  <td>${escapeHTML(exam.max_score)}</td>
+
+                  <td>${questionCount}</td>
+
+                  <td>${attemptCount}</td>
+
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(examStatusLabel(exam.status))}
+                    </span>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 8. عرض محاولات الطلاب */
+
+function renderAcademicExamAttempts(attempts, examMap) {
+  if (!attempts.length) {
+    return academicInfoBox(
+      "لا توجد محاولات",
+      "لم يسجل الطلاب أي محاولات للاختبارات."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">محاولات الطلاب</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاختبار</th>
+              <th>معرّف الطالب</th>
+              <th>رقم المحاولة</th>
+              <th>بداية المحاولة</th>
+              <th>وقت التسليم</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${attempts.map(attempt => {
+              const exam = examMap.get(attempt.exam_id);
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(exam?.title || "اختبار غير محدد")}
+                  </td>
+
+                  <td>
+                    <small>${escapeHTML(attempt.student_id)}</small>
+                  </td>
+
+                  <td>${attempt.attempt_number}</td>
+
+                  <td>${examDateLabel(attempt.started_at)}</td>
+
+                  <td>${examDateLabel(attempt.submitted_at)}</td>
+
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(
+                        examAttemptStatusLabel(attempt.status)
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 9. عرض النتائج */
+
+function renderAcademicExamResults(results, attempts, examMap) {
+  if (!results.length) {
+    return academicInfoBox(
+      "لا توجد نتائج",
+      "لم يتم تسجيل نتائج للاختبارات حتى الآن."
+    );
+  }
+
+  const attemptMap = new Map(
+    attempts.map(item => [item.id, item])
+  );
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">نتائج الاختبارات</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاختبار</th>
+              <th>معرّف الطالب</th>
+              <th>الدرجة المحصلة</th>
+              <th>الدرجة الكاملة</th>
+              <th>النسبة</th>
+              <th>النشر</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${results.map(result => {
+              const attempt = attemptMap.get(result.attempt_id);
+              const exam = attempt
+                ? examMap.get(attempt.exam_id)
+                : null;
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(exam?.title || "اختبار غير محدد")}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(attempt?.student_id || "—")}
+                  </td>
+
+                  <td>${escapeHTML(result.total_score)}</td>
+
+                  <td>${escapeHTML(result.max_score)}</td>
+
+                  <td>
+                    ${result.percentage == null
+                      ? "—"
+                      : escapeHTML(result.percentage) + "%"}
+                  </td>
+
+                  <td>
+                    ${result.published_at
+                      ? "منشورة"
+                      : "غير منشورة"}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 10. بناء صفحة الاختبارات */
+
+async function buildAcademicExamsPage() {
+  try {
+    const [
+      exams,
+      questions,
+      attempts,
+      results
+    ] = await Promise.all([
+      loadAcademicExams(),
+      loadAcademicExamQuestions(),
+      loadAcademicExamAttempts(),
+      loadAcademicExamResults()
+    ]);
+
+    const examMap = buildExamReferences(exams);
+
+    return `
+      ${academicPageHeader(
+        "الاختبارات والامتحانات",
+        "متابعة الاختبارات والأسئلة ومحاولات الطلاب والنتائج."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">الاختبارات</span>
+          <strong class="summary-value">${exams.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الأسئلة</span>
+          <strong class="summary-value">${questions.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المحاولات</span>
+          <strong class="summary-value">${attempts.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">النتائج</span>
+          <strong class="summary-value">${results.length}</strong>
+        </div>
+
+      </div>
+
+      ${renderAcademicExamsTable(
+        exams,
+        questions,
+        attempts
+      )}
+
+      ${renderAcademicExamAttempts(
+        attempts,
+        examMap
+      )}
+
+      ${renderAcademicExamResults(
+        results,
+        attempts,
+        examMap
+      )}
+    `;
+
+  } catch (error) {
+    console.error("buildAcademicExamsPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الخامس عشر: المكتبة الرقمية
+   قراءة وعرض فقط - دون تعديل الكتب أو الملفات
+   ========================================================= */
+
+/* 1. تحميل الكتب */
+
+async function loadDigitalLibraryBooks() {
+  const { data, error } = await sb
+    .from("digital_books")
+    .select(`
+      id,
+      title,
+      author,
+      description,
+      publisher,
+      publication_year,
+      branch_scope,
+      branch_id,
+      academic_level,
+      faculty_id,
+      major_name,
+      target_levels,
+      subject_id,
+      subject_ids,
+      subject_names,
+      file_bucket,
+      file_path,
+      cover_bucket,
+      cover_path,
+      allow_download,
+      is_published,
+      publish_status,
+      versions,
+      metadata,
+      created_at,
+      updated_at,
+      published_at,
+      cover_url,
+      pdf_url,
+      pdf_name,
+      stage_category,
+      requirement_type
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل إصدارات الكتب */
+
+async function loadDigitalBookVersions() {
+  const { data, error } = await sb
+    .from("digital_book_versions")
+    .select(`
+      id,
+      book_id,
+      version_number,
+      file_bucket,
+      file_path,
+      version_notes,
+      uploaded_by,
+      created_at
+    `)
+    .order("version_number", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تحميل الفروع المرتبطة بالكتب */
+
+async function loadDigitalBookBranches() {
+  const { data, error } = await sb
+    .from("digital_book_branches")
+    .select(`
+      id,
+      book_id,
+      branch_id,
+      created_at
+    `);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 4. تحميل المواد المرتبطة بالكتب */
+
+async function loadDigitalBookSubjects() {
+  const { data, error } = await sb
+    .from("digital_book_subjects")
+    .select(`
+      id,
+      book_id,
+      subject_id,
+      created_at
+    `);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 5. تسميات حالة النشر */
+
+function digitalBookStatusLabel(book) {
+  if (book.is_published) return "منشور";
+
+  const labels = {
+    draft: "مسودة",
+    pending: "بانتظار النشر",
+    published: "منشور",
+    archived: "مؤرشف",
+    rejected: "مرفوض"
+  };
+
+  return labels[book.publish_status] ||
+    book.publish_status ||
+    "غير محدد";
+}
+
+/* 6. تحديد نطاق الكتاب */
+
+function digitalBookScopeLabel(book) {
+  const labels = {
+    all: "جميع الفروع",
+    global: "جميع الفروع",
+    branch: "فرع محدد",
+    selected: "فروع مختارة"
+  };
+
+  return labels[book.branch_scope] ||
+    book.branch_scope ||
+    "غير محدد";
+}
+
+/* 7. بناء مراجع الكتب */
+
+function buildDigitalBookReferences(
+  books,
+  versions,
+  branches,
+  subjects
+) {
+  return books.map(book => ({
+    ...book,
+
+    versionsList: versions.filter(
+      item => item.book_id === book.id
+    ),
+
+    branchesList: branches.filter(
+      item => item.book_id === book.id
+    ),
+
+    subjectsList: subjects.filter(
+      item => item.book_id === book.id
+    )
+  }));
+}
+
+/* 8. عرض بطاقات الكتب */
+
+function renderDigitalLibraryBooks(books) {
+  if (!books.length) {
+    return academicInfoBox(
+      "المكتبة فارغة",
+      "لا توجد كتب مسجلة أو لا تسمح صلاحيات الحساب بعرضها."
+    );
+  }
+
+  return `
+    <div class="digital-library-grid">
+
+      ${books.map(book => `
+        <div class="card digital-book-card">
+
+          <div class="digital-book-cover">
+            ${
+              book.cover_url
+                ? `<img
+                    src="${escapeHTML(book.cover_url)}"
+                    alt="${escapeHTML(book.title)}"
+                    loading="lazy"
+                    style="width:100%;height:190px;object-fit:contain;"
+                  >`
+                : `<div class="digital-book-no-cover">
+                    <span>📚</span>
+                    <span>غلاف غير متوفر</span>
+                  </div>`
+            }
+          </div>
+
+          <div class="digital-book-content">
+
+            <h3>${escapeHTML(book.title)}</h3>
+
+            <p class="muted">
+              ${escapeHTML(book.author || "المؤلف غير محدد")}
+            </p>
+
+            ${
+              book.description
+                ? `<p>${escapeHTML(book.description)}</p>`
+                : ""
+            }
+
+            <div class="digital-book-details">
+              <div>
+                <strong>الناشر:</strong>
+                ${escapeHTML(book.publisher || "—")}
+              </div>
+
+              <div>
+                <strong>سنة النشر:</strong>
+                ${escapeHTML(book.publication_year || "—")}
+              </div>
+
+              <div>
+                <strong>المستوى:</strong>
+                ${escapeHTML(book.academic_level || "—")}
+              </div>
+
+              <div>
+                <strong>التخصص:</strong>
+                ${escapeHTML(book.major_name || "—")}
+              </div>
+
+              <div>
+                <strong>النطاق:</strong>
+                ${escapeHTML(digitalBookScopeLabel(book))}
+              </div>
+
+              <div>
+                <strong>الإصدارات:</strong>
+                ${book.versionsList.length}
+              </div>
+            </div>
+
+            <div class="digital-book-status">
+              <span class="status-badge">
+                ${escapeHTML(digitalBookStatusLabel(book))}
+              </span>
+            </div>
+
+            ${
+              book.pdf_url
+                ? `<a
+                    href="${escapeHTML(book.pdf_url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary"
+                  >فتح الكتاب</a>`
+                : `<p class="muted">
+                    مسار الكتاب محفوظ في التخزين.
+                  </p>`
+            }
+
+            ${
+              book.allow_download
+                ? `<span class="muted">التنزيل مسموح حسب إعداد الكتاب.</span>`
+                : `<span class="muted">التنزيل غير مسموح حسب إعداد الكتاب.</span>`
+            }
+
+          </div>
+        </div>
+      `).join("")}
+
+    </div>
+  `;
+}
+
+/* 9. بناء صفحة المكتبة الرقمية */
+
+async function buildDigitalLibraryPage() {
+  try {
+    const [
+      books,
+      versions,
+      branches,
+      subjects
+    ] = await Promise.all([
+      loadDigitalLibraryBooks(),
+      loadDigitalBookVersions(),
+      loadDigitalBookBranches(),
+      loadDigitalBookSubjects()
+    ]);
+
+    const libraryBooks = buildDigitalBookReferences(
+      books,
+      versions,
+      branches,
+      subjects
+    );
+
+    const publishedCount = books.filter(
+      book => book.is_published
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "المكتبة الرقمية",
+        "إدارة وعرض الكتب والمراجع العلمية والإصدارات."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">إجمالي الكتب</span>
+          <strong class="summary-value">${books.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الكتب المنشورة</span>
+          <strong class="summary-value">${publishedCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الإصدارات</span>
+          <strong class="summary-value">${versions.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">روابط الفروع والمواد</span>
+          <strong class="summary-value">
+            ${branches.length + subjects.length}
+          </strong>
+        </div>
+
+      </div>
+
+      ${renderDigitalLibraryBooks(libraryBooks)}
+
+    `;
+
+  } catch (error) {
+    console.error("buildDigitalLibraryPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء السادس عشر: الإدارة المالية
+   قراءة فقط - لا ينفذ أي عمليات مالية
+   ========================================================= */
+
+/* 1. تحميل الرسوم الدراسية */
+
+async function loadAcademicFees() {
+  const { data, error } = await sb
+    .from("fees")
+    .select("class_id, amount")
+    .order("class_id", { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل سجل المالية */
+
+async function loadFinanceRecords() {
+  const { data, error } = await sb
+    .from("finance")
+    .select(`
+      id,
+      kind,
+      student_id,
+      amount,
+      note,
+      recorded_by,
+      created_at,
+      branch_id
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تحميل المدفوعات */
+
+async function loadAcademicPayments() {
+  const { data, error } = await sb
+    .from("payments")
+    .select(`
+      id,
+      student_id,
+      amount,
+      kind,
+      paid_on,
+      note,
+      created_by,
+      branch_id
+    `)
+    .order("paid_on", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 4. تحميل المصروفات */
+
+async function loadAcademicExpenses() {
+  const { data, error } = await sb
+    .from("expenses")
+    .select(`
+      id,
+      branch_id,
+      category,
+      amount,
+      spent_on,
+      note
+    `)
+    .order("spent_on", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 5. تحميل رواتب المدرسين */
+
+async function loadAcademicSalaryPayments() {
+  const { data, error } = await sb
+    .from("salary_payments")
+    .select(`
+      id,
+      teacher_id,
+      month,
+      amount,
+      paid_on
+    `)
+    .order("paid_on", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 6. تحميل إيصالات الدفع */
+
+async function loadAcademicPaymentReceipts() {
+  const { data, error } = await sb
+    .from("payment_receipts")
+    .select(`
+      id,
+      finance_id,
+      receipt_no,
+      issue_date,
+      student_id,
+      student_name,
+      matricule,
+      cycle,
+      level,
+      class_name,
+      academic_year,
+      branch_id,
+      branch_name,
+      amount_due,
+      amount_paid,
+      amount_remaining,
+      discount,
+      payment_method,
+      status,
+      cancel_reason,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 7. تنسيق المبالغ */
+
+function financeAmountLabel(value) {
+  if (value === null || value === undefined) return "—";
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) return "—";
+
+  return number.toLocaleString("fr-FR", {
+    maximumFractionDigits: 2
+  });
+}
+
+/* 8. تنسيق التاريخ المالي */
+
+function financeDateLabel(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return escapeHTML(value);
+  }
+
+  return date.toLocaleDateString("ar", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+}
+
+/* 9. إنشاء جدول مالي عام */
+
+function renderFinanceTable(title, columns, rows) {
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">${escapeHTML(title)}</h3>
+
+      ${
+        !rows.length
+          ? `<p class="muted">لا توجد سجلات متاحة.</p>`
+          : `
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${columns.map(column =>
+                      `<th>${escapeHTML(column.label)}</th>`
+                    ).join("")}
+                  </tr>
+                </thead>
+
+                <tbody>
+                  ${rows.map(row => `
+                    <tr>
+                      ${columns.map(column => `
+                        <td>
+                          ${escapeHTML(
+                            column.format
+                              ? column.format(row[column.key], row)
+                              : row[column.key] ?? "—"
+                          )}
+                        </td>
+                      `).join("")}
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `
+      }
+    </div>
+  `;
+}
+
+/* 10. بناء صفحة الإدارة المالية */
+
+async function buildAcademicFinancePage() {
+  try {
+    const [
+      fees,
+      financeRecords,
+      payments,
+      expenses,
+      salaryPayments,
+      receipts
+    ] = await Promise.all([
+      loadAcademicFees(),
+      loadFinanceRecords(),
+      loadAcademicPayments(),
+      loadAcademicExpenses(),
+      loadAcademicSalaryPayments(),
+      loadAcademicPaymentReceipts()
+    ]);
+
+    const totalFees = fees.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    const totalFinance = financeRecords.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    const totalPayments = payments.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    const totalExpenses = expenses.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    const totalSalaries = salaryPayments.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    return `
+      ${academicPageHeader(
+        "الإدارة المالية",
+        "متابعة الرسوم والمدفوعات والمصروفات والرواتب والإيصالات."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">سجلات الرسوم</span>
+          <strong class="summary-value">${fees.length}</strong>
+          <span class="muted">${financeAmountLabel(totalFees)}</span>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">سجلات المالية</span>
+          <strong class="summary-value">${financeRecords.length}</strong>
+          <span class="muted">${financeAmountLabel(totalFinance)}</span>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المدفوعات</span>
+          <strong class="summary-value">${payments.length}</strong>
+          <span class="muted">${financeAmountLabel(totalPayments)}</span>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المصروفات</span>
+          <strong class="summary-value">${expenses.length}</strong>
+          <span class="muted">${financeAmountLabel(totalExpenses)}</span>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الرواتب المدفوعة</span>
+          <strong class="summary-value">${salaryPayments.length}</strong>
+          <span class="muted">${financeAmountLabel(totalSalaries)}</span>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">إيصالات الدفع</span>
+          <strong class="summary-value">${receipts.length}</strong>
+        </div>
+
+      </div>
+
+      ${renderFinanceTable(
+        "الرسوم الدراسية حسب الفصل",
+        [
+          { key: "class_id", label: "معرّف الفصل" },
+          {
+            key: "amount",
+            label: "مبلغ الرسوم",
+            format: financeAmountLabel
+          }
+        ],
+        fees
+      )}
+
+      ${renderFinanceTable(
+        "سجل العمليات المالية",
+        [
+          { key: "kind", label: "نوع العملية" },
+          { key: "student_id", label: "معرّف الطالب" },
+          {
+            key: "amount",
+            label: "المبلغ",
+            format: financeAmountLabel
+          },
+          { key: "note", label: "ملاحظات" },
+          {
+            key: "created_at",
+            label: "التاريخ",
+            format: financeDateLabel
+          }
+        ],
+        financeRecords
+      )}
+
+      ${renderFinanceTable(
+        "المدفوعات",
+        [
+          { key: "student_id", label: "معرّف الطالب" },
+          { key: "kind", label: "نوع الدفع" },
+          {
+            key: "amount",
+            label: "المبلغ",
+            format: financeAmountLabel
+          },
+          {
+            key: "paid_on",
+            label: "تاريخ الدفع",
+            format: financeDateLabel
+          },
+          { key: "note", label: "ملاحظات" }
+        ],
+        payments
+      )}
+
+      ${renderFinanceTable(
+        "المصروفات",
+        [
+          { key: "category", label: "التصنيف" },
+          {
+            key: "amount",
+            label: "المبلغ",
+            format: financeAmountLabel
+          },
+          {
+            key: "spent_on",
+            label: "تاريخ الصرف",
+            format: financeDateLabel
+          },
+          { key: "note", label: "التفاصيل" }
+        ],
+        expenses
+      )}
+
+      ${renderFinanceTable(
+        "رواتب المدرسين",
+        [
+          { key: "teacher_id", label: "معرّف المدرس" },
+          { key: "month", label: "الشهر" },
+          {
+            key: "amount",
+            label: "المبلغ",
+            format: financeAmountLabel
+          },
+          {
+            key: "paid_on",
+            label: "تاريخ الدفع",
+            format: financeDateLabel
+          }
+        ],
+        salaryPayments
+      )}
+
+      ${renderFinanceTable(
+        "إيصالات الدفع",
+        [
+          { key: "receipt_no", label: "رقم الإيصال" },
+          { key: "student_name", label: "اسم الطالب" },
+          { key: "matricule", label: "رقم الطالب" },
+          {
+            key: "amount_due",
+            label: "المستحق",
+            format: financeAmountLabel
+          },
+          {
+            key: "amount_paid",
+            label: "المدفوع",
+            format: financeAmountLabel
+          },
+          {
+            key: "amount_remaining",
+            label: "المتبقي",
+            format: financeAmountLabel
+          },
+          { key: "status", label: "الحالة" }
+        ],
+        receipts
+      )}
+
+    `;
+
+  } catch (error) {
+    console.error("buildAcademicFinancePage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء السابع عشر: إدارة المستخدمين والموظفين
+   قراءة فقط - دون تغيير الأدوار أو الصلاحيات
+   ========================================================= */
+
+/* 1. تحميل المستخدمين */
+
+async function loadAcademicProfiles() {
+  const { data, error } = await sb
+    .from("profiles")
+    .select(`
+      id,
+      full_name,
+      phone,
+      requested_role,
+      role,
+      status,
+      branch_id,
+      photo_path,
+      created_at,
+      section,
+      email,
+      gender,
+      age_group,
+      resident_type,
+      father_name,
+      neighborhood
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل الفروع */
+
+async function loadAcademicBranches() {
+  const { data, error } = await sb
+    .from("branches")
+    .select(`
+      id,
+      name,
+      code,
+      is_default
+    `)
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تحميل طلبات المدرسين */
+
+async function loadTeacherApplications() {
+  const { data, error } = await sb
+    .from("teacher_applications")
+    .select(`
+      id,
+      user_id,
+      status,
+      admin_note,
+      details,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 4. تحميل تكليفات المدرسين */
+
+async function loadTeacherAssignments() {
+  const { data, error } = await sb
+    .from("teacher_assignments")
+    .select(`
+      teacher_id,
+      class_id,
+      subject
+    `);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 5. تحميل مستندات المدرسين */
+
+async function loadTeacherDocuments() {
+  const { data, error } = await sb
+    .from("teacher_documents")
+    .select(`
+      id,
+      user_id,
+      kind,
+      file_path,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 6. تسميات الأدوار */
+
+function academicRoleLabel(role) {
+  const labels = {
+    general_manager: "المدير العام",
+    branch_manager: "مدير الفرع",
+    education_manager: "مدير التعليم",
+    finance_manager: "مدير المالية",
+    teacher: "مدرس",
+    student: "طالب",
+    parent: "ولي أمر",
+    cashier: "أمين الصندوق",
+    admin: "مدير",
+    super_admin: "مدير النظام",
+    general_director: "مدير عام"
+  };
+
+  return labels[role] || role || "غير محدد";
+}
+
+/* 7. تسميات حالة الحساب */
+
+function academicProfileStatusLabel(status) {
+  const labels = {
+    active: "نشط",
+    pending: "بانتظار الموافقة",
+    suspended: "موقوف",
+    rejected: "مرفوض",
+    inactive: "غير نشط",
+    approved: "مقبول"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* 8. تسميات طلب المدرس */
+
+function teacherApplicationStatusLabel(status) {
+  const labels = {
+    pending: "بانتظار المراجعة",
+    approved: "مقبول",
+    rejected: "مرفوض",
+    under_review: "قيد المراجعة"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* 9. بناء مراجع المستخدمين والفروع */
+
+function buildAcademicUserReferences(
+  profiles,
+  branches
+) {
+  const branchMap = new Map(
+    branches.map(branch => [branch.id, branch.name])
+  );
+
+  return profiles.map(profile => ({
+    ...profile,
+    branchName:
+      branchMap.get(profile.branch_id) ||
+      "غير محدد"
+  }));
+}
+
+/* 10. عرض المستخدمين */
+
+function renderAcademicProfilesTable(profiles) {
+  if (!profiles.length) {
+    return academicInfoBox(
+      "لا يوجد مستخدمون",
+      "لا توجد حسابات متاحة للعرض."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">المستخدمون والحسابات</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>البريد الإلكتروني</th>
+              <th>الهاتف</th>
+              <th>الدور</th>
+              <th>الفرع</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${profiles.map(profile => `
+              <tr>
+                <td>${escapeHTML(profile.full_name || "—")}</td>
+                <td>${escapeHTML(profile.email || "—")}</td>
+                <td>${escapeHTML(profile.phone || "—")}</td>
+                <td>${escapeHTML(academicRoleLabel(profile.role))}</td>
+                <td>${escapeHTML(profile.branchName)}</td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      academicProfileStatusLabel(profile.status)
+                    )}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 11. عرض طلبات المدرسين */
+
+function renderTeacherApplicationsTable(
+  applications,
+  profiles
+) {
+  if (!applications.length) {
+    return academicInfoBox(
+      "لا توجد طلبات",
+      "لا توجد طلبات توظيف مدرسين مسجلة."
+    );
+  }
+
+  const profileMap = new Map(
+    profiles.map(profile => [profile.id, profile])
+  );
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">طلبات المدرسين</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم مقدم الطلب</th>
+              <th>الحالة</th>
+              <th>ملاحظة الإدارة</th>
+              <th>تاريخ الطلب</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${applications.map(application => {
+              const profile = profileMap.get(application.user_id);
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(
+                      profile?.full_name || "حساب غير موجود في profiles"
+                    )}
+                  </td>
+
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(
+                        teacherApplicationStatusLabel(
+                          application.status
+                        )
+                      )}
+                    </span>
+                  </td>
+
+                  <td>${escapeHTML(application.admin_note || "—")}</td>
+
+                  <td>${financeDateLabel(application.created_at)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 12. عرض تكليفات المدرسين */
+
+function renderTeacherAssignmentsTable(
+  assignments,
+  profiles
+) {
+  if (!assignments.length) {
+    return academicInfoBox(
+      "لا توجد تكليفات",
+      "لا توجد تكليفات مدرسين متاحة للعرض."
+    );
+  }
+
+  const profileMap = new Map(
+    profiles.map(profile => [profile.id, profile])
+  );
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">تكليفات المدرسين</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المدرس</th>
+              <th>معرّف الفصل</th>
+              <th>المادة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${assignments.map(item => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    profileMap.get(item.teacher_id)?.full_name || "—"
+                  )}
+                </td>
+
+                <td>${escapeHTML(item.class_id)}</td>
+
+                <td>${escapeHTML(item.subject)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 13. بناء صفحة إدارة المستخدمين */
+
+async function buildAcademicUsersPage() {
+  try {
+    const [
+      profiles,
+      branches,
+      applications,
+      assignments,
+      documents
+    ] = await Promise.all([
+      loadAcademicProfiles(),
+      loadAcademicBranches(),
+      loadTeacherApplications(),
+      loadTeacherAssignments(),
+      loadTeacherDocuments()
+    ]);
+
+    const users = buildAcademicUserReferences(
+      profiles,
+      branches
+    );
+
+    const activeUsers = users.filter(
+      item => item.status === "active"
+    ).length;
+
+    const pendingUsers = users.filter(
+      item => item.status === "pending"
+    ).length;
+
+    const teachers = users.filter(
+      item => item.role === "teacher"
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "إدارة المستخدمين والموظفين",
+        "متابعة الحسابات والأدوار والفروع وطلبات المدرسين."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">إجمالي المستخدمين</span>
+          <strong class="summary-value">${users.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الحسابات النشطة</span>
+          <strong class="summary-value">${activeUsers}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">بانتظار الموافقة</span>
+          <strong class="summary-value">${pendingUsers}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المدرسون</span>
+          <strong class="summary-value">${teachers}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">طلبات المدرسين</span>
+          <strong class="summary-value">${applications.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المستندات</span>
+          <strong class="summary-value">${documents.length}</strong>
+        </div>
+
+      </div>
+
+      ${renderAcademicProfilesTable(users)}
+
+      ${renderTeacherApplicationsTable(
+        applications,
+        users
+      )}
+
+      ${renderTeacherAssignmentsTable(
+        assignments,
+        users
+      )}
+
+    `;
+
+  } catch (error) {
+    console.error("buildAcademicUsersPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الثامن عشر: شؤون الطلاب وأولياء الأمور
+   قراءة فقط - دون تعديل بيانات الطلاب أو روابط أولياء الأمور
+   ========================================================= */
+
+/* 1. تحميل الطلاب */
+
+async function loadStudentAffairsStudents() {
+  const { data, error } = await sb
+    .from("students")
+    .select(`
+      id,
+      branch_id,
+      class_id,
+      user_id,
+      name,
+      father_name,
+      mother_name,
+      guardian_name,
+      phone,
+      neighborhood,
+      resident_type,
+      arabic_level,
+      photo_path,
+      created_at,
+      section,
+      gender,
+      matricule,
+      age_group,
+      global_id,
+      current_level,
+      study_status,
+      paused_at,
+      pause_reason,
+      graduated_at,
+      faculty_id,
+      major_name,
+      enrollment_year
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل روابط أولياء الأمور والطلاب */
+
+async function loadParentStudentLinks() {
+  const { data, error } = await sb
+    .from("parent_students")
+    .select(`
+      parent_id,
+      student_id
+    `);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تحميل السجل الأكاديمي التاريخي */
+
+async function loadStudentAcademicHistory() {
+  const { data, error } = await sb
+    .from("student_academic_history")
+    .select(`
+      id,
+      student_id,
+      branch_id,
+      stage_level,
+      class_id,
+      class_name,
+      academic_year,
+      status_note,
+      grades_snapshot,
+      promoted_by,
+      promoted_at,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 4. تحميل التسجيل الأكاديمي السنوي */
+
+async function loadStudentAffairsEnrollments() {
+  const { data, error } = await sb
+    .from("student_academic_enrollments")
+    .select(`
+      id,
+      student_id,
+      class_academic_record_id,
+      academic_year_id,
+      enrollment_status,
+      enrolled_at,
+      notes,
+      created_at
+    `)
+    .order("enrolled_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 5. تسميات حالة الطالب */
+
+function studentAffairsStatusLabel(status) {
+  const labels = {
+    active: "نشط",
+    paused: "متوقف مؤقتاً",
+    suspended: "موقوف",
+    graduated: "متخرج",
+    transferred: "منتقل",
+    withdrawn: "منسحب",
+    pending: "بانتظار التسجيل"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* 6. تسميات حالة التسجيل السنوي */
+
+function studentEnrollmentStatusLabel(status) {
+  const labels = {
+    active: "منتظم",
+    regular: "منتظم",
+    pending: "بانتظار الاعتماد",
+    transferred: "منتقل",
+    withdrawn: "منسحب",
+    completed: "مكتمل"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* 7. بناء علاقات الطلاب وأولياء الأمور */
+
+function buildStudentAffairsReferences(
+  students,
+  profiles,
+  parentLinks,
+  enrollments,
+  history
+) {
+  const profileMap = new Map(
+    profiles.map(profile => [profile.id, profile])
+  );
+
+  return students.map(student => {
+    const links = parentLinks.filter(
+      link => link.student_id === student.id
+    );
+
+    const studentEnrollments = enrollments.filter(
+      item => item.student_id === student.id
+    );
+
+    const studentHistory = history.filter(
+      item => item.student_id === student.id
+    );
+
+    return {
+      ...student,
+
+      parents: links.map(link => ({
+        id: link.parent_id,
+        name:
+          profileMap.get(link.parent_id)?.full_name ||
+          "ولي أمر غير موجود في profiles",
+        phone:
+          profileMap.get(link.parent_id)?.phone || "—"
+      })),
+
+      enrollments: studentEnrollments,
+      history: studentHistory
+    };
+  });
+}
+
+/* 8. عرض بيانات الطلاب */
+
+function renderStudentAffairsTable(students) {
+  if (!students.length) {
+    return academicInfoBox(
+      "لا يوجد طلاب",
+      "لا توجد سجلات طلاب متاحة للعرض."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">سجل الطلاب</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>رقم الطالب</th>
+              <th>اسم الطالب</th>
+              <th>الأب</th>
+              <th>الفصل</th>
+              <th>المستوى</th>
+              <th>الحالة الدراسية</th>
+              <th>الهاتف</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${students.map(student => `
+              <tr>
+                <td>${escapeHTML(student.matricule || "—")}</td>
+                <td>${escapeHTML(student.name)}</td>
+                <td>${escapeHTML(student.father_name || "—")}</td>
+                <td>${escapeHTML(student.section || "—")}</td>
+                <td>${escapeHTML(student.current_level || "—")}</td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      studentAffairsStatusLabel(student.study_status)
+                    )}
+                  </span>
+                </td>
+                <td>${escapeHTML(student.phone || "—")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 9. عرض روابط أولياء الأمور */
+
+function renderParentStudentLinks(students) {
+  const linkedStudents = students.filter(
+    student => student.parents.length
+  );
+
+  if (!linkedStudents.length) {
+    return academicInfoBox(
+      "لا توجد روابط متاحة",
+      "لم يتم العثور على روابط بين أولياء الأمور والطلاب."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">أولياء الأمور وأبناؤهم</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>رقم الطالب</th>
+              <th>ولي الأمر</th>
+              <th>هاتف ولي الأمر</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${linkedStudents.flatMap(student =>
+              student.parents.map(parent => `
+                <tr>
+                  <td>${escapeHTML(student.name)}</td>
+                  <td>${escapeHTML(student.matricule || "—")}</td>
+                  <td>${escapeHTML(parent.name)}</td>
+                  <td>${escapeHTML(parent.phone)}</td>
+                </tr>
+              `)
+            ).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 10. عرض التسجيل الأكاديمي السنوي */
+
+function renderStudentAnnualEnrollments(
+  students,
+  academicYears
+) {
+  const studentMap = new Map(
+    students.map(student => [student.id, student])
+  );
+
+  const yearMap = new Map(
+    academicYears.map(year => [year.id, year.name])
+  );
+
+  const records = students.flatMap(student =>
+    student.enrollments.map(enrollment => ({
+      student,
+      enrollment
+    }))
+  );
+
+  if (!records.length) {
+    return academicInfoBox(
+      "لا توجد تسجيلات سنوية",
+      "لا توجد تسجيلات أكاديمية سنوية متاحة."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">التسجيل الأكاديمي السنوي</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>السنة الدراسية</th>
+              <th>حالة التسجيل</th>
+              <th>تاريخ التسجيل</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${records.map(({ student, enrollment }) => `
+              <tr>
+                <td>${escapeHTML(student.name)}</td>
+
+                <td>
+                  ${escapeHTML(
+                    yearMap.get(enrollment.academic_year_id) || "—"
+                  )}
+                </td>
+
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      studentEnrollmentStatusLabel(
+                        enrollment.enrollment_status
+                      )
+                    )}
+                  </span>
+                </td>
+
+                <td>
+                  ${financeDateLabel(enrollment.enrolled_at)}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 11. عرض السجل التاريخي */
+
+function renderStudentAcademicHistory(students) {
+  const records = students.flatMap(student =>
+    student.history.map(item => ({
+      student,
+      item
+    }))
+  );
+
+  if (!records.length) {
+    return academicInfoBox(
+      "لا يوجد سجل تاريخي",
+      "لا توجد سجلات انتقال أو ترقية أكاديمية متاحة."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">السجل الأكاديمي التاريخي</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>المستوى</th>
+              <th>الفصل السابق</th>
+              <th>السنة الدراسية</th>
+              <th>ملاحظة الحالة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${records.map(({ student, item }) => `
+              <tr>
+                <td>${escapeHTML(student.name)}</td>
+                <td>${escapeHTML(item.stage_level)}</td>
+                <td>${escapeHTML(item.class_name || "—")}</td>
+                <td>${escapeHTML(item.academic_year || "—")}</td>
+                <td>${escapeHTML(item.status_note || "—")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 12. بناء صفحة شؤون الطلاب */
+
+async function buildStudentAffairsPage() {
+  try {
+    const [
+      students,
+      profiles,
+      parentLinks,
+      enrollments,
+      history,
+      academicYears
+    ] = await Promise.all([
+      loadStudentAffairsStudents(),
+      loadAcademicProfiles(),
+      loadParentStudentLinks(),
+      loadStudentAffairsEnrollments(),
+      loadStudentAcademicHistory(),
+      loadAcademicYears()
+    ]);
+
+    const studentRecords = buildStudentAffairsReferences(
+      students,
+      profiles,
+      parentLinks,
+      enrollments,
+      history
+    );
+
+    const activeCount = students.filter(
+      student => student.study_status === "active"
+    ).length;
+
+    const pausedCount = students.filter(
+      student => student.study_status === "paused"
+    ).length;
+
+    const linkedCount = studentRecords.filter(
+      student => student.parents.length
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "شؤون الطلاب وأولياء الأمور",
+        "متابعة بيانات الطلاب وروابط أولياء الأمور والتسجيلات السنوية."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">إجمالي الطلاب</span>
+          <strong class="summary-value">${students.length}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الطلاب النشطون</span>
+          <strong class="summary-value">${activeCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المتوقفون مؤقتاً</span>
+          <strong class="summary-value">${pausedCount}</strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">طلاب مرتبطون بأولياء أمور</span>
+          <strong class="summary-value">${linkedCount}</strong>
+        </div>
+
+      </div>
+
+      ${renderStudentAffairsTable(studentRecords)}
+
+      ${renderParentStudentLinks(studentRecords)}
+
+      ${renderStudentAnnualEnrollments(
+        studentRecords,
+        academicYears
+      )}
+
+      ${renderStudentAcademicHistory(studentRecords)}
+
+    `;
+
+  } catch (error) {
+    console.error("buildStudentAffairsPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء التاسع عشر: الرسائل والمحادثات
+   قراءة فقط - لا يرسل رسائل ولا يعدل حالة القراءة
+   ========================================================= */
+
+/* 1. تحميل الرسائل */
+
+async function loadAcademicMessages() {
+  const { data, error } = await sb
+    .from("messages")
+    .select(`
+      id,
+      sender_id,
+      receiver_id,
+      body,
+      read_at,
+      created_at,
+      media_type,
+      media_url,
+      edited_at,
+      deleted_for_everyone,
+      deleted_by,
+      deleted_at,
+      deleted_for_users,
+      branch_id
+    `)
+    .order("created_at", { ascending: false })
+    .limit(500);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تنسيق تاريخ الرسالة */
+
+function messageDateLabel(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("ar", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+/* 3. تحديد حالة الرسالة */
+
+function academicMessageStatus(message) {
+  if (message.deleted_for_everyone) {
+    return "محذوفة للجميع";
+  }
+
+  if (message.read_at) {
+    return "مقروءة";
+  }
+
+  return "غير مقروءة";
+}
+
+/* 4. تحديد نوع المرفق */
+
+function academicMessageMediaLabel(type) {
+  const labels = {
+    image: "صورة",
+    video: "فيديو",
+    audio: "ملف صوتي",
+    file: "ملف",
+    document: "مستند"
+  };
+
+  return labels[type] || type || "لا يوجد";
+}
+
+/* 5. بناء مراجع أسماء المستخدمين */
+
+function buildMessageUserReferences(profiles) {
+  return new Map(
+    profiles.map(profile => [
+      profile.id,
+      {
+        name: profile.full_name || "مستخدم غير معروف",
+        role: profile.role || "—",
+        phone: profile.phone || "—"
+      }
+    ])
+  );
+}
+
+/* 6. إخفاء محتوى الرسائل المحذوفة */
+
+function academicMessageBody(message) {
+  if (message.deleted_for_everyone) {
+    return "تم حذف هذه الرسالة للجميع";
+  }
+
+  return message.body || "";
+}
+
+/* 7. عرض جدول الرسائل */
+
+function renderAcademicMessagesTable(messages, userMap) {
+  if (!messages.length) {
+    return academicInfoBox(
+      "لا توجد رسائل",
+      "لم يتم العثور على رسائل متاحة للعرض."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">سجل الرسائل</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المرسل</th>
+              <th>المستلم</th>
+              <th>محتوى الرسالة</th>
+              <th>المرفق</th>
+              <th>الحالة</th>
+              <th>تاريخ الإرسال</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${messages.map(message => {
+              const sender = userMap.get(message.sender_id);
+              const receiver = userMap.get(message.receiver_id);
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(sender?.name || "غير معروف")}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(receiver?.name || "غير معروف")}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(academicMessageBody(message))}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(
+                      academicMessageMediaLabel(message.media_type)
+                    )}
+                  </td>
+
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(academicMessageStatus(message))}
+                    </span>
+                  </td>
+
+                  <td>
+                    ${escapeHTML(messageDateLabel(message.created_at))}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 8. تجميع المحادثات الفردية */
+
+function groupAcademicConversations(messages, userMap) {
+  const conversations = new Map();
+
+  messages.forEach(message => {
+    const ids = [
+      message.sender_id,
+      message.receiver_id
+    ].sort();
+
+    const key = ids.join("_");
+
+    if (!conversations.has(key)) {
+      conversations.set(key, {
+        key,
+        userA: ids[0],
+        userB: ids[1],
+        messages: []
+      });
+    }
+
+    conversations.get(key).messages.push(message);
+  });
+
+  return Array.from(conversations.values())
+    .map(conversation => {
+      const ordered = [...conversation.messages].sort(
+        (a, b) =>
+          new Date(b.created_at || 0) -
+          new Date(a.created_at || 0)
+      );
+
+      return {
+        ...conversation,
+        lastMessage: ordered[0],
+        count: ordered.length,
+        userAName:
+          userMap.get(conversation.userA)?.name || "غير معروف",
+        userBName:
+          userMap.get(conversation.userB)?.name || "غير معروف"
+      };
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.lastMessage?.created_at || 0) -
+        new Date(a.lastMessage?.created_at || 0)
+    );
+}
+
+/* 9. عرض قائمة المحادثات */
+
+function renderAcademicConversations(conversations) {
+  if (!conversations.length) {
+    return academicInfoBox(
+      "لا توجد محادثات",
+      "لا توجد محادثات متاحة للعرض."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">المحادثات</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المستخدم الأول</th>
+              <th>المستخدم الثاني</th>
+              <th>عدد الرسائل</th>
+              <th>آخر رسالة</th>
+              <th>تاريخ آخر رسالة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${conversations.map(item => `
+              <tr>
+                <td>${escapeHTML(item.userAName)}</td>
+                <td>${escapeHTML(item.userBName)}</td>
+                <td>${item.count}</td>
+                <td>
+                  ${escapeHTML(
+                    academicMessageBody(item.lastMessage)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    messageDateLabel(item.lastMessage?.created_at)
+                  )}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 10. بناء صفحة الرسائل */
+
+async function buildAcademicMessagesPage() {
+  try {
+    const [messages, profiles] = await Promise.all([
+      loadAcademicMessages(),
+      loadAcademicProfiles()
+    ]);
+
+    const userMap = buildMessageUserReferences(profiles);
+
+    const visibleMessages = messages.filter(message => {
+      if (message.deleted_for_everyone) return true;
+
+      const deletedUsers = Array.isArray(
+        message.deleted_for_users
+      )
+        ? message.deleted_for_users
+        : [];
+
+      return !deletedUsers.includes(message.sender_id);
+    });
+
+    const conversations = groupAcademicConversations(
+      visibleMessages,
+      userMap
+    );
+
+    const unreadCount = visibleMessages.filter(
+      message => !message.read_at &&
+        !message.deleted_for_everyone
+    ).length;
+
+    const attachmentCount = visibleMessages.filter(
+      message => message.media_url
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "الرسائل والمحادثات",
+        "عرض سجل الرسائل والمحادثات بين مستخدمي المنصة."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">إجمالي الرسائل المحمّلة</span>
+          <strong class="summary-value">
+            ${visibleMessages.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">المحادثات</span>
+          <strong class="summary-value">
+            ${conversations.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">رسائل غير مقروءة</span>
+          <strong class="summary-value">
+            ${unreadCount}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">رسائل تحتوي على مرفقات</span>
+          <strong class="summary-value">
+            ${attachmentCount}
+          </strong>
+        </div>
+
+      </div>
+
+      ${renderAcademicConversations(conversations)}
+
+      ${renderAcademicMessagesTable(
+        visibleMessages,
+        userMap
+      )}
+    `;
+
+  } catch (error) {
+    console.error("buildAcademicMessagesPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء العشرون: سجل العمليات والتدقيق الإداري
+   قراءة فقط - لا ينشئ أو يعدل أو يحذف سجلات
+   ========================================================= */
+
+/* 1. تحميل سجل عمليات المكتبة الرقمية */
+
+async function loadDigitalLibraryAuditLogs() {
+  const { data, error } = await sb
+    .from("digital_library_audit")
+    .select(`
+      id,
+      book_id,
+      actor_id,
+      actor_name,
+      actor_role,
+      branch_id,
+      action,
+      details,
+      created_at
+    `)
+    .order("created_at", { ascending: false })
+    .limit(300);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل سجل البريد الإلكتروني */
+
+async function loadAcademicEmailLogs() {
+  const { data, error } = await sb
+    .from("email_logs")
+    .select(`
+      id,
+      rule_id,
+      schedule_type,
+      target_group,
+      subject,
+      body,
+      recipients_count,
+      recipients_sample,
+      created_by,
+      sent_at
+    `)
+    .order("sent_at", { ascending: false })
+    .limit(300);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تنسيق تفاصيل العملية */
+
+function auditDetailsLabel(details) {
+  if (!details) return "—";
+
+  if (typeof details === "string") {
+    return details;
+  }
+
+  try {
+    return JSON.stringify(details);
+  } catch {
+    return "تعذر عرض التفاصيل";
+  }
+}
+
+/* 4. تسمية عمليات المكتبة */
+
+function digitalAuditActionLabel(action) {
+  const labels = {
+    create: "إضافة كتاب",
+    update: "تعديل كتاب",
+    delete: "حذف كتاب",
+    publish: "نشر كتاب",
+    unpublish: "إلغاء نشر كتاب",
+    upload: "رفع ملف",
+    download: "تنزيل ملف",
+    archive: "أرشفة كتاب",
+    restore: "استعادة كتاب"
+  };
+
+  return labels[action] || action || "غير محدد";
+}
+
+/* 5. تسمية مجموعة المستلمين */
+
+function emailTargetGroupLabel(group) {
+  const labels = {
+    all: "جميع المستخدمين",
+    students: "الطلاب",
+    parents: "أولياء الأمور",
+    teachers: "المعلمون",
+    staff: "الموظفون",
+    branch: "فرع محدد"
+  };
+
+  return labels[group] || group || "غير محدد";
+}
+
+/* 6. عرض سجل عمليات المكتبة */
+
+function renderDigitalLibraryAuditTable(logs) {
+  if (!logs.length) {
+    return academicInfoBox(
+      "لا توجد عمليات مسجلة",
+      "لم يتم العثور على سجلات تدقيق للمكتبة الرقمية."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">سجل عمليات المكتبة الرقمية</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المستخدم</th>
+              <th>الدور</th>
+              <th>العملية</th>
+              <th>رقم الكتاب</th>
+              <th>التفاصيل</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${logs.map(log => `
+              <tr>
+                <td>${escapeHTML(log.actor_name || "غير معروف")}</td>
+                <td>${escapeHTML(log.actor_role || "—")}</td>
+                <td>
+                  ${escapeHTML(digitalAuditActionLabel(log.action))}
+                </td>
+                <td>${escapeHTML(log.book_id || "—")}</td>
+                <td>
+                  ${escapeHTML(auditDetailsLabel(log.details))}
+                </td>
+                <td>
+                  ${escapeHTML(messageDateLabel(log.created_at))}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 7. عرض سجل البريد الإلكتروني */
+
+function renderAcademicEmailLogs(logs) {
+  if (!logs.length) {
+    return academicInfoBox(
+      "لا توجد رسائل بريد مسجلة",
+      "لم يتم العثور على سجلات إرسال البريد الإلكتروني."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">سجل البريد الإلكتروني</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>عنوان الرسالة</th>
+              <th>المستلمون</th>
+              <th>عدد المستلمين</th>
+              <th>نوع الإرسال</th>
+              <th>تاريخ الإرسال</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${logs.map(log => `
+              <tr>
+                <td>${escapeHTML(log.subject || "—")}</td>
+
+                <td>
+                  ${escapeHTML(
+                    emailTargetGroupLabel(log.target_group)
+                  )}
+                </td>
+
+                <td>${log.recipients_count ?? "—"}</td>
+
+                <td>${escapeHTML(log.schedule_type || "—")}</td>
+
+                <td>
+                  ${escapeHTML(messageDateLabel(log.sent_at))}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 8. عرض ملخص السجل الأكاديمي التاريخي */
+
+function renderAcademicHistoryAuditSummary(history) {
+  if (!history.length) {
+    return academicInfoBox(
+      "لا توجد سجلات تاريخية",
+      "لا توجد سجلات انتقال أو ترقية أكاديمية."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">عمليات السجل الأكاديمي التاريخي</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>رقم الطالب</th>
+              <th>المرحلة</th>
+              <th>الفصل</th>
+              <th>السنة الدراسية</th>
+              <th>المسؤول عن الترقية</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${history.map(item => `
+              <tr>
+                <td>${escapeHTML(item.student_id)}</td>
+                <td>${escapeHTML(item.stage_level)}</td>
+                <td>${escapeHTML(item.class_name || "—")}</td>
+                <td>${escapeHTML(item.academic_year || "—")}</td>
+                <td>${escapeHTML(item.promoted_by || "—")}</td>
+                <td>
+                  ${escapeHTML(
+                    messageDateLabel(item.created_at)
+                  )}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 9. بناء صفحة التدقيق الإداري */
+
+async function buildAcademicAuditPage() {
+  try {
+    const [
+      libraryLogs,
+      emailLogs,
+      academicHistory
+    ] = await Promise.all([
+      loadDigitalLibraryAuditLogs(),
+      loadAcademicEmailLogs(),
+      loadStudentAcademicHistory()
+    ]);
+
+    return `
+      ${academicPageHeader(
+        "سجل العمليات والتدقيق الإداري",
+        "متابعة سجلات المكتبة الرقمية والبريد الإلكتروني والتاريخ الأكاديمي."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">عمليات المكتبة</span>
+          <strong class="summary-value">
+            ${libraryLogs.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">سجلات البريد</span>
+          <strong class="summary-value">
+            ${emailLogs.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">السجلات الأكاديمية</span>
+          <strong class="summary-value">
+            ${academicHistory.length}
+          </strong>
+        </div>
+
+      </div>
+
+      ${renderDigitalLibraryAuditTable(libraryLogs)}
+
+      ${renderAcademicEmailLogs(emailLogs)}
+
+      ${renderAcademicHistoryAuditSummary(academicHistory)}
+    `;
+
+  } catch (error) {
+    console.error("buildAcademicAuditPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الحادي والعشرون: إعدادات المنصة والفروع
+   قراءة فقط - لا يحفظ أي تغييرات
+   ========================================================= */
+
+/* 1. تحميل الفروع */
+
+async function loadPlatformBranches() {
+  const { data, error } = await sb
+    .from("branches")
+    .select("id, name, code, is_default")
+    .order("name");
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل إعدادات الصفحة الرئيسية */
+
+async function loadHomePageSettings() {
+  const { data, error } = await sb
+    .from("home_page_settings")
+    .select(`
+      id,
+      org_name_ar,
+      org_name_fr,
+      org_name_en,
+      hero_badge_ar,
+      hero_badge_fr,
+      hero_badge_en,
+      about_ar,
+      about_fr,
+      about_en,
+      quote_1_ar,
+      quote_2_ar,
+      quote_1_fr,
+      quote_2_fr,
+      quote_1_en,
+      quote_2_en,
+      vision_ar,
+      mission_ar,
+      goals_ar,
+      programs_ar,
+      impact_ar,
+      contact_phone,
+      contact_email,
+      contact_address_ar,
+      contact_address_fr,
+      contact_address_en,
+      hero_image_url,
+      sections_order,
+      hidden_sections,
+      published,
+      updated_at,
+      updated_by
+    `)
+    .limit(10);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تحميل إعدادات الإيصالات */
+
+async function loadPlatformReceiptSettings() {
+  const { data, error } = await sb
+    .from("receipt_settings")
+    .select(`
+      branch_id,
+      config,
+      updated_at
+    `)
+    .order("branch_id");
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 4. تحميل الإعدادات العامة */
+
+async function loadPlatformSettings() {
+  const { data, error } = await sb
+    .from("settings")
+    .select("key, value")
+    .order("key");
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 5. بناء مراجع الفروع */
+
+function buildPlatformBranchReferences(branches) {
+  return new Map(
+    branches.map(branch => [
+      branch.id,
+      {
+        name: branch.name,
+        code: branch.code || "—",
+        isDefault: branch.is_default
+      }
+    ])
+  );
+}
+
+/* 6. عرض الفروع */
+
+function renderPlatformBranches(branches) {
+  if (!branches.length) {
+    return academicInfoBox(
+      "لا توجد فروع",
+      "لم يتم العثور على فروع متاحة."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">فروع المؤسسة</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم الفرع</th>
+              <th>رمز الفرع</th>
+              <th>الفرع الافتراضي</th>
+              <th>المعرف</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${branches.map(branch => `
+              <tr>
+                <td>${escapeHTML(branch.name)}</td>
+                <td>${escapeHTML(branch.code || "—")}</td>
+                <td>
+                  ${branch.is_default ? "نعم" : "لا"}
+                </td>
+                <td>${escapeHTML(branch.id)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 7. عرض إعدادات الصفحة الرئيسية */
+
+function renderHomePageSettings(settings) {
+  if (!settings.length) {
+    return academicInfoBox(
+      "لا توجد إعدادات للصفحة الرئيسية",
+      "لم يتم العثور على إعدادات الصفحة الرئيسية."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">إعدادات الصفحة الرئيسية</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم المؤسسة</th>
+              <th>النشر</th>
+              <th>رقم التواصل</th>
+              <th>البريد الإلكتروني</th>
+              <th>آخر تحديث</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${settings.map(item => `
+              <tr>
+                <td>${escapeHTML(item.org_name_ar)}</td>
+                <td>${item.published ? "منشورة" : "غير منشورة"}</td>
+                <td>${escapeHTML(item.contact_phone)}</td>
+                <td>${escapeHTML(item.contact_email)}</td>
+                <td>
+                  ${escapeHTML(messageDateLabel(item.updated_at))}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 8. عرض إعدادات الإيصالات */
+
+function renderPlatformReceiptSettings(settings, branchMap) {
+  if (!settings.length) {
+    return academicInfoBox(
+      "لا توجد إعدادات إيصالات",
+      "لم يتم العثور على إعدادات إيصالات للفروع."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">إعدادات الإيصالات حسب الفرع</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الفرع</th>
+              <th>الإعدادات</th>
+              <th>آخر تحديث</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${settings.map(item => `
+              <tr>
+                <td>
+                  ${escapeHTML(
+                    branchMap.get(item.branch_id)?.name ||
+                    item.branch_id
+                  )}
+                </td>
+
+                <td>
+                  ${escapeHTML(auditDetailsLabel(item.config))}
+                </td>
+
+                <td>
+                  ${escapeHTML(
+                    messageDateLabel(item.updated_at)
+                  )}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 9. عرض الإعدادات العامة */
+
+function renderPlatformGeneralSettings(settings) {
+  if (!settings.length) {
+    return academicInfoBox(
+      "لا توجد إعدادات عامة",
+      "لم يتم العثور على إعدادات عامة."
+    );
+  }
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">الإعدادات العامة</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المفتاح</th>
+              <th>القيمة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${settings.map(item => `
+              <tr>
+                <td>${escapeHTML(item.key)}</td>
+                <td>${escapeHTML(item.value || "—")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 10. بناء صفحة إعدادات المنصة */
+
+async function buildPlatformSettingsPage() {
+  try {
+    const [
+      branches,
+      homeSettings,
+      receiptSettings,
+      generalSettings
+    ] = await Promise.all([
+      loadPlatformBranches(),
+      loadHomePageSettings(),
+      loadPlatformReceiptSettings(),
+      loadPlatformSettings()
+    ]);
+
+    const branchMap = buildPlatformBranchReferences(branches);
+
+    return `
+      ${academicPageHeader(
+        "إعدادات المنصة والفروع",
+        "عرض إعدادات المؤسسة والصفحة الرئيسية والإيصالات والفروع."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">الفروع</span>
+          <strong class="summary-value">
+            ${branches.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">إعدادات الصفحة الرئيسية</span>
+          <strong class="summary-value">
+            ${homeSettings.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">إعدادات الإيصالات</span>
+          <strong class="summary-value">
+            ${receiptSettings.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">الإعدادات العامة</span>
+          <strong class="summary-value">
+            ${generalSettings.length}
+          </strong>
+        </div>
+
+      </div>
+
+      ${renderPlatformBranches(branches)}
+
+      ${renderHomePageSettings(homeSettings)}
+
+      ${renderPlatformReceiptSettings(
+        receiptSettings,
+        branchMap
+      )}
+
+      ${renderPlatformGeneralSettings(generalSettings)}
+    `;
+
+  } catch (error) {
+    console.error("buildPlatformSettingsPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء الثاني والعشرون: التسجيلات الأكاديمية وطلبات المعلمين
+   قراءة فقط
+   ========================================================= */
+
+/* 1. تحميل التسجيلات الأكاديمية */
+
+async function loadAdmissionAcademicEnrollments() {
+  const { data, error } = await sb
+    .from("student_academic_enrollments")
+    .select(`
+      id,
+      student_id,
+      class_academic_record_id,
+      academic_year_id,
+      enrollment_status,
+      enrolled_at,
+      notes,
+      created_at,
+      created_by
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 2. تحميل طلبات المعلمين */
+
+async function loadAdmissionTeacherApplications() {
+  const { data, error } = await sb
+    .from("teacher_applications")
+    .select(`
+      id,
+      user_id,
+      status,
+      admin_note,
+      details,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/* 3. تسميات حالات طلبات المعلمين */
+
+function teacherAdmissionStatusLabel(status) {
+  const labels = {
+    pending: "قيد المراجعة",
+    approved: "مقبول",
+    accepted: "مقبول",
+    rejected: "مرفوض",
+    under_review: "قيد الدراسة",
+    cancelled: "ملغى"
+  };
+
+  return labels[status] || status || "غير محدد";
+}
+
+/* 4. عرض التسجيلات الأكاديمية */
+
+function renderAdmissionAcademicEnrollments(
+  enrollments,
+  students,
+  academicYears
+) {
+  if (!enrollments.length) {
+    return academicInfoBox(
+      "لا توجد تسجيلات أكاديمية",
+      "لم يتم العثور على تسجيلات سنوية للطلاب."
+    );
+  }
+
+  const studentMap = new Map(
+    students.map(student => [student.id, student])
+  );
+
+  const yearMap = new Map(
+    academicYears.map(year => [year.id, year.name])
+  );
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">تسجيلات الطلاب الأكاديمية</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>رقم الطالب</th>
+              <th>السنة الدراسية</th>
+              <th>حالة التسجيل</th>
+              <th>تاريخ التسجيل</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${enrollments.map(item => {
+              const student = studentMap.get(item.student_id);
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(student?.name || "طالب غير موجود")}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(student?.matricule || "—")}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(
+                      yearMap.get(item.academic_year_id) || "—"
+                    )}
+                  </td>
+
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(
+                        studentEnrollmentStatusLabel(
+                          item.enrollment_status
+                        )
+                      )}
+                    </span>
+                  </td>
+
+                  <td>
+                    ${escapeHTML(
+                      messageDateLabel(item.enrolled_at)
+                    )}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(item.notes || "—")}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 5. استخراج تفاصيل طلب المعلم */
+
+function teacherApplicationDetailLabel(details, key) {
+  if (!details || typeof details !== "object") return "—";
+
+  const value = details[key];
+
+  if (value === null || value === undefined || value === "") {
+    return "—";
+  }
+
+  if (typeof value === "object") {
+    return JSON.stringify(value);
+  }
+
+  return String(value);
+}
+
+/* 6. عرض طلبات المعلمين */
+
+function renderAdmissionTeacherApplications(applications, profiles) {
+  if (!applications.length) {
+    return academicInfoBox(
+      "لا توجد طلبات معلمين",
+      "لم يتم العثور على طلبات التحاق بالعمل."
+    );
+  }
+
+  const profileMap = new Map(
+    profiles.map(profile => [profile.id, profile])
+  );
+
+  return `
+    <div class="card table-card">
+      <h3 class="section-title">طلبات التحاق المعلمين</h3>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم مقدم الطلب</th>
+              <th>الهاتف</th>
+              <th>حالة الطلب</th>
+              <th>التفاصيل</th>
+              <th>ملاحظة الإدارة</th>
+              <th>تاريخ الطلب</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${applications.map(item => {
+              const profile = profileMap.get(item.user_id);
+
+              return `
+                <tr>
+                  <td>
+                    ${escapeHTML(
+                      profile?.full_name || "حساب غير موجود"
+                    )}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(profile?.phone || "—")}
+                  </td>
+
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(
+                        teacherAdmissionStatusLabel(item.status)
+                      )}
+                    </span>
+                  </td>
+
+                  <td>
+                    ${escapeHTML(
+                      auditDetailsLabel(item.details)
+                    )}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(item.admin_note || "—")}
+                  </td>
+
+                  <td>
+                    ${escapeHTML(
+                      messageDateLabel(item.created_at)
+                    )}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 7. بناء صفحة التسجيلات والقبول */
+
+async function buildAcademicAdmissionsPage() {
+  try {
+    const [
+      enrollments,
+      teacherApplications,
+      students,
+      academicYears,
+      profiles
+    ] = await Promise.all([
+      loadAdmissionAcademicEnrollments(),
+      loadAdmissionTeacherApplications(),
+      loadStudentAffairsStudents(),
+      loadAcademicYears(),
+      loadAcademicProfiles()
+    ]);
+
+    const pendingTeachers = teacherApplications.filter(
+      item => item.status === "pending" ||
+        item.status === "under_review"
+    ).length;
+
+    return `
+      ${academicPageHeader(
+        "التسجيلات والقبول",
+        "متابعة التسجيلات الأكاديمية السنوية وطلبات التحاق المعلمين."
+      )}
+
+      <div class="academic-summary">
+
+        <div class="card">
+          <span class="summary-label">التسجيلات الأكاديمية</span>
+          <strong class="summary-value">
+            ${enrollments.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">طلبات المعلمين</span>
+          <strong class="summary-value">
+            ${teacherApplications.length}
+          </strong>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">طلبات قيد المراجعة</span>
+          <strong class="summary-value">
+            ${pendingTeachers}
+          </strong>
+        </div>
+
+      </div>
+
+      ${renderAdmissionAcademicEnrollments(
+        enrollments,
+        students,
+        academicYears
+      )}
+
+      ${renderAdmissionTeacherApplications(
+        teacherApplications,
+        profiles
+      )}
+    `;
+
+  } catch (error) {
+    console.error("buildAcademicAdmissionsPage:", error);
+    return academicErrorBox(error);
+  }
+}
+
+/* =========================================================
+   الجزء 23: إدارة الطلاب الجامعيين
+   قراءة وعرض فقط - دون تعديل قاعدة البيانات
+========================================================= */
+
+async function loadUniversityStudents() {
+  const { data, error } = await sb
+    .from('students')
+    .select(`
+      id,
+      branch_id,
+      class_id,
+      name,
+      father_name,
+      phone,
+      gender,
+      matricule,
+      study_status,
+      faculty_id,
+      major_name,
+      enrollment_year,
+      created_at
+    `)
+    .not('faculty_id', 'is', null)
+    .order('enrollment_year', { ascending: false })
+    .order('name', { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+}
+
+function universityFacultyLabel(value) {
+  const faculties = {
+    sharia: 'كلية الشريعة'
+  };
+
+  return faculties[value] || value || 'غير محدد';
+}
+
+function universityStudentStatusLabel(value) {
+  const statuses = {
+    active: 'منتظم',
+    regular: 'منتظم',
+    suspended: 'موقوف',
+    paused: 'متوقف',
+    graduated: 'متخرج',
+    withdrawn: 'منسحب',
+    pending: 'قيد المراجعة'
+  };
+
+  return statuses[value] || value || 'غير محدد';
+}
+
+function renderUniversityStudentsTable(students) {
+  if (!students.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد سجلات طلاب جامعيين لعرضها.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الرقم الجامعي</th>
+              <th>الكلية</th>
+              <th>التخصص</th>
+              <th>سنة الالتحاق</th>
+              <th>الهاتف</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students.map(student => `
+              <tr>
+                <td>
+                  <strong>${escapeHTML(student.name || '')}</strong>
+                  <div class="muted">
+                    ${escapeHTML(student.father_name || '')}
+                  </div>
+                </td>
+                <td>
+                  ${escapeHTML(student.matricule || 'غير محدد')}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    universityFacultyLabel(student.faculty_id)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(student.major_name || 'غير محدد')}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    student.enrollment_year ?? 'غير محدد'
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(student.phone || 'غير مسجل')}
+                </td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      universityStudentStatusLabel(
+                        student.study_status
+                      )
+                    )}
+                  </span>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function buildUniversityStudentsPage() {
+  const container = document.getElementById('pageContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    ${academicPageHeader(
+      'إدارة الطلاب الجامعيين',
+      'عرض بيانات الطلاب المسجلين في الكليات الجامعية'
+    )}
+
+    <div class="academic-summary">
+      <div class="card">
+        <div class="summary-label">إجمالي الطلاب الجامعيين</div>
+        <div class="summary-value" id="universityStudentsCount">...</div>
+      </div>
+      <div class="card">
+        <div class="summary-label">الكليات المسجلة</div>
+        <div class="summary-value" id="universityFacultiesCount">...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="universityStudentSearch">
+        البحث عن طالب جامعي
+      </label>
+      <input
+        type="search"
+        id="universityStudentSearch"
+        class="form-control"
+        placeholder="ابحث بالاسم أو الرقم الجامعي أو التخصص..."
+      />
+    </div>
+
+    <div id="universityStudentsTable">
+      <div class="muted">جارٍ تحميل بيانات الطلاب...</div>
+    </div>
+  `;
+
+  try {
+    const students = await loadUniversityStudents();
+
+    const faculties = [
+      ...new Set(
+        students
+          .map(student => student.faculty_id)
+          .filter(Boolean)
+      )
+    ];
+
+    const countElement = document.getElementById(
+      'universityStudentsCount'
+    );
+
+    const facultiesElement = document.getElementById(
+      'universityFacultiesCount'
+    );
+
+    if (countElement) countElement.textContent = students.length;
+    if (facultiesElement) {
+      facultiesElement.textContent = faculties.length;
+    }
+
+    const tableContainer = document.getElementById(
+      'universityStudentsTable'
+    );
+
+    const searchInput = document.getElementById(
+      'universityStudentSearch'
+    );
+
+    function updateUniversityStudentsTable() {
+      const query = (searchInput?.value || '')
+        .trim()
+        .toLowerCase();
+
+      const filtered = students.filter(student => {
+        const searchable = [
+          student.name,
+          student.father_name,
+          student.matricule,
+          student.faculty_id,
+          student.major_name,
+          student.enrollment_year,
+          student.phone
+        ]
+          .filter(value => value !== null && value !== undefined)
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      });
+
+      if (tableContainer) {
+        tableContainer.innerHTML =
+          renderUniversityStudentsTable(filtered);
+      }
+    }
+
+    searchInput?.addEventListener(
+      'input',
+      updateUniversityStudentsTable
+    );
+
+    updateUniversityStudentsTable();
+
+  } catch (error) {
+    console.error('University students loading error:', error);
+
+    const tableContainer = document.getElementById(
+      'universityStudentsTable'
+    );
+
+    if (tableContainer) {
+      tableContainer.innerHTML = academicErrorBox(
+        'تعذر تحميل بيانات الطلاب الجامعيين. تحقق من صلاحيات القراءة وسياسات RLS.'
+      );
+    }
+  }
+}
+
+/* =========================================================
+   الجزء 24: السجلات الأكاديمية السنوية للطلاب الجامعيين
+   قراءة وعرض فقط - دون تعديل قاعدة البيانات
+========================================================= */
+
+async function loadUniversityAnnualEnrollments() {
+  const { data, error } = await sb
+    .from('student_academic_enrollments')
+    .select(`
+      id,
+      student_id,
+      class_academic_record_id,
+      academic_year_id,
+      enrollment_status,
+      enrolled_at,
+      notes,
+      students (
+        id,
+        name,
+        father_name,
+        matricule,
+        faculty_id,
+        major_name,
+        enrollment_year
+      ),
+      academic_years (
+        id,
+        name,
+        status
+      ),
+      class_academic_records (
+        id,
+        class_id,
+        status,
+        classes (
+          id,
+          name,
+          stage,
+          section
+        )
+      )
+    `)
+    .order('enrolled_at', { ascending: false });
+
+  if (error) throw error;
+
+  return (data || []).filter(item =>
+    item.students?.faculty_id
+  );
+}
+
+function universityEnrollmentStatusLabel(value) {
+  const labels = {
+    enrolled: 'مسجل',
+    active: 'منتظم',
+    pending: 'قيد المراجعة',
+    suspended: 'موقوف',
+    withdrawn: 'منسحب',
+    completed: 'مكتمل',
+    graduated: 'متخرج'
+  };
+
+  return labels[value] || value || 'غير محدد';
+}
+
+function renderUniversityAnnualEnrollments(rows) {
+  if (!rows.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد تسجيلات أكاديمية سنوية جامعية.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الكلية</th>
+              <th>التخصص</th>
+              <th>السنة الدراسية</th>
+              <th>الفصل</th>
+              <th>حالة التسجيل</th>
+              <th>تاريخ التسجيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(item => {
+              const student = item.students || {};
+              const year = item.academic_years || {};
+              const record = item.class_academic_records || {};
+              const classInfo = record.classes || {};
+
+              return `
+                <tr>
+                  <td>
+                    <strong>${escapeHTML(student.name || '')}</strong>
+                    <div class="muted">
+                      ${escapeHTML(student.matricule || 'دون رقم جامعي')}
+                    </div>
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      universityFacultyLabel(student.faculty_id)
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(student.major_name || 'غير محدد')}
+                  </td>
+                  <td>
+                    ${escapeHTML(year.name || 'غير محددة')}
+                  </td>
+                  <td>
+                    ${escapeHTML(classInfo.name || 'غير محدد')}
+                  </td>
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(
+                        universityEnrollmentStatusLabel(
+                          item.enrollment_status
+                        )
+                      )}
+                    </span>
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      academicDateLabel(item.enrolled_at)
+                    )}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function buildUniversityAnnualEnrollmentsPage() {
+  const container = document.getElementById('pageContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    ${academicPageHeader(
+      'التسجيل الأكاديمي السنوي الجامعي',
+      'متابعة تسجيل الطلاب الجامعيين في السنوات والفصول الدراسية'
+    )}
+
+    <div class="academic-summary">
+      <div class="card">
+        <div class="summary-label">إجمالي التسجيلات</div>
+        <div class="summary-value" id="universityEnrollmentCount">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">السنوات الدراسية</div>
+        <div class="summary-value" id="universityEnrollmentYearsCount">...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="universityEnrollmentSearch">
+        البحث في التسجيلات
+      </label>
+      <input
+        type="search"
+        id="universityEnrollmentSearch"
+        class="form-control"
+        placeholder="اسم الطالب أو الرقم الجامعي أو السنة أو الفصل..."
+      />
+    </div>
+
+    <div id="universityAnnualEnrollmentsTable">
+      <div class="muted">جارٍ تحميل التسجيلات...</div>
+    </div>
+  `;
+
+  try {
+    const rows = await loadUniversityAnnualEnrollments();
+
+    const countElement = document.getElementById(
+      'universityEnrollmentCount'
+    );
+
+    const yearsElement = document.getElementById(
+      'universityEnrollmentYearsCount'
+    );
+
+    const tableElement = document.getElementById(
+      'universityAnnualEnrollmentsTable'
+    );
+
+    const searchInput = document.getElementById(
+      'universityEnrollmentSearch'
+    );
+
+    const years = new Set(
+      rows
+        .map(item => item.academic_years?.id)
+        .filter(Boolean)
+    );
+
+    if (countElement) countElement.textContent = rows.length;
+
+    if (yearsElement) {
+      yearsElement.textContent = years.size;
+    }
+
+    function updateUniversityEnrollmentTable() {
+      const query = (searchInput?.value || '')
+        .trim()
+        .toLowerCase();
+
+      const filtered = rows.filter(item => {
+        const student = item.students || {};
+        const year = item.academic_years || {};
+        const record = item.class_academic_records || {};
+        const classInfo = record.classes || {};
+
+        const searchable = [
+          student.name,
+          student.matricule,
+          student.faculty_id,
+          student.major_name,
+          year.name,
+          classInfo.name,
+          item.enrollment_status
+        ]
+          .filter(value => value !== null && value !== undefined)
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      });
+
+      if (tableElement) {
+        tableElement.innerHTML =
+          renderUniversityAnnualEnrollments(filtered);
+      }
+    }
+
+    searchInput?.addEventListener(
+      'input',
+      updateUniversityEnrollmentTable
+    );
+
+    updateUniversityEnrollmentTable();
+
+  } catch (error) {
+    console.error(
+      'University annual enrollments error:',
+      error
+    );
+
+    if (tableElement) {
+      tableElement.innerHTML = academicErrorBox(
+        'تعذر تحميل التسجيلات الأكاديمية. تحقق من علاقات الجداول وصلاحيات RLS.'
+      );
+    }
+  }
+}
+
+/* =========================================================
+   الجزء 25: نتائج الطلاب الجامعيين واعتماد الدرجات
+   قراءة فقط - لا ينفذ أي تعديل على قاعدة البيانات
+========================================================= */
+
+async function loadUniversityGradeTracking() {
+  const students = await loadUniversityStudents();
+
+  if (!students.length) {
+    return {
+      students: [],
+      grades: [],
+      enrollments: [],
+      years: [],
+      periods: [],
+      items: [],
+      batches: [],
+      approvals: []
+    };
+  }
+
+  const studentIds = students.map(s => s.id);
+
+  const { data: grades, error: gradesError } = await sb
+    .from('grades')
+    .select(`
+      id,
+      student_id,
+      subject,
+      subject_name,
+      term,
+      score,
+      max_score,
+      status,
+      approved,
+      approved_by,
+      class_id,
+      academic_year,
+      academic_period_id,
+      student_academic_enrollment_id
+    `)
+    .in('student_id', studentIds)
+    .order('academic_year', { ascending: false });
+
+  if (gradesError) throw gradesError;
+
+  const gradeRows = grades || [];
+  const gradeIds = gradeRows.map(g => g.id);
+
+  const enrollmentIds = [
+    ...new Set(
+      gradeRows
+        .map(g => g.student_academic_enrollment_id)
+        .filter(Boolean)
+    )
+  ];
+
+  const periodIds = [
+    ...new Set(
+      gradeRows
+        .map(g => g.academic_period_id)
+        .filter(Boolean)
+    )
+  ];
+
+  let enrollments = [];
+  let years = [];
+  let periods = [];
+  let items = [];
+  let batches = [];
+  let approvals = [];
+
+  if (enrollmentIds.length) {
+    const { data, error } = await sb
+      .from('student_academic_enrollments')
+      .select('id, student_id, academic_year_id, enrollment_status')
+      .in('id', enrollmentIds);
+
+    if (error) throw error;
+    enrollments = data || [];
+  }
+
+  const yearIds = [
+    ...new Set(enrollments.map(e => e.academic_year_id))
+  ];
+
+  if (yearIds.length) {
+    const { data, error } = await sb
+      .from('academic_years')
+      .select('id, name, status')
+      .in('id', yearIds);
+
+    if (error) throw error;
+    years = data || [];
+  }
+
+  if (periodIds.length) {
+    const { data, error } = await sb
+      .from('academic_periods')
+      .select('id, name_ar, period_number, status')
+      .in('id', periodIds);
+
+    if (error) throw error;
+    periods = data || [];
+  }
+
+  if (gradeIds.length) {
+    const { data, error } = await sb
+      .from('grade_submission_items')
+      .select('id, batch_id, grade_id, student_id')
+      .in('grade_id', gradeIds);
+
+    if (error) throw error;
+    items = data || [];
+  }
+
+  const batchIds = [
+    ...new Set(items.map(item => item.batch_id))
+  ];
+
+  if (batchIds.length) {
+    const { data, error } = await sb
+      .from('grade_submission_batches')
+      .select(`
+        id,
+        subject,
+        academic_year,
+        term_number,
+        term_label,
+        status,
+        submitted_at,
+        academic_period_id
+      `)
+      .in('id', batchIds);
+
+    if (error) throw error;
+    batches = data || [];
+
+    const { data: approvalData, error: approvalError } = await sb
+      .from('grade_submission_approvals')
+      .select(`
+        id,
+        batch_id,
+        stage,
+        stage_order,
+        approver_role,
+        decision,
+        signer_name_snapshot,
+        signature_path,
+        comments,
+        decided_at,
+        round_no
+      `)
+      .in('batch_id', batchIds)
+      .order('stage_order', { ascending: true });
+
+    if (approvalError) throw approvalError;
+    approvals = approvalData || [];
+  }
+
+  return {
+    students,
+    grades: gradeRows,
+    enrollments,
+    years,
+    periods,
+    items,
+    batches,
+    approvals
+  };
+}
+
+function universityGradeApprovalLabel(value) {
+  const labels = {
+    pending: 'بانتظار الاعتماد',
+    approved: 'معتمد',
+    returned: 'مُعاد للمراجعة',
+    rejected: 'مرفوض',
+    submitted: 'تم التقديم',
+    draft: 'مسودة',
+    accepted: 'مقبول'
+  };
+
+  return labels[value] || value || 'غير محدد';
+}
+
+function universityGradeDecisionLabel(value) {
+  const labels = {
+    approved: 'تم الاعتماد',
+    returned: 'إرجاع',
+    rejected: 'رفض',
+    pending: 'بانتظار القرار'
+  };
+
+  return labels[value] || value || 'غير محدد';
+}
+
+function renderUniversityGradeApprovals(approvals) {
+  if (!approvals.length) {
+    return `
+      <div class="muted">
+        لا توجد قرارات اعتماد مرتبطة بهذه الدرجات.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>المسؤول</th>
+            <th>المرحلة</th>
+            <th>القرار</th>
+            <th>الجولة</th>
+            <th>تاريخ القرار</th>
+            <th>التعليقات</th>
+            <th>التوقيع</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${approvals.map(approval => `
+            <tr>
+              <td>
+                ${escapeHTML(
+                  approval.signer_name_snapshot || 'غير محدد'
+                )}
+              </td>
+              <td>
+                ${escapeHTML(approval.stage || '')}
+              </td>
+              <td>
+                ${escapeHTML(
+                  universityGradeDecisionLabel(approval.decision)
+                )}
+              </td>
+              <td>
+                ${escapeHTML(approval.round_no)}
+              </td>
+              <td>
+                ${escapeHTML(
+                  academicDateLabel(approval.decided_at)
+                )}
+              </td>
+              <td>
+                ${escapeHTML(approval.comments || '—')}
+              </td>
+              <td>
+                ${approval.signature_path
+                  ? 'توقيع محفوظ'
+                  : 'لا يوجد توقيع'}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderUniversityGradesTable(data) {
+  if (!data.grades.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد درجات مسجلة للطلاب الجامعيين.
+      </div>
+    `;
+  }
+
+  const studentMap = new Map(
+    data.students.map(student => [student.id, student])
+  );
+
+  const enrollmentMap = new Map(
+    data.enrollments.map(enrollment => [
+      enrollment.id,
+      enrollment
+    ])
+  );
+
+  const yearMap = new Map(
+    data.years.map(year => [year.id, year])
+  );
+
+  const periodMap = new Map(
+    data.periods.map(period => [period.id, period])
+  );
+
+  const itemMap = new Map();
+
+  data.items.forEach(item => {
+    if (!itemMap.has(item.grade_id)) {
+      itemMap.set(item.grade_id, []);
+    }
+    itemMap.get(item.grade_id).push(item);
+  });
+
+  const batchMap = new Map(
+    data.batches.map(batch => [batch.id, batch])
+  );
+
+  const approvalMap = new Map();
+
+  data.approvals.forEach(approval => {
+    if (!approvalMap.has(approval.batch_id)) {
+      approvalMap.set(approval.batch_id, []);
+    }
+    approvalMap.get(approval.batch_id).push(approval);
+  });
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الرقم الجامعي</th>
+              <th>المادة</th>
+              <th>السنة</th>
+              <th>الفترة</th>
+              <th>الدرجة</th>
+              <th>الحالة</th>
+              <th>تفاصيل الاعتماد</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.grades.map(grade => {
+              const student = studentMap.get(grade.student_id) || {};
+              const enrollment = enrollmentMap.get(
+                grade.student_academic_enrollment_id
+              ) || {};
+
+              const year = yearMap.get(
+                enrollment.academic_year_id
+              );
+
+              const period = periodMap.get(
+                grade.academic_period_id
+              );
+
+              const relatedItems = itemMap.get(grade.id) || [];
+
+              const relatedBatches = relatedItems
+                .map(item => batchMap.get(item.batch_id))
+                .filter(Boolean);
+
+              const latestBatch = relatedBatches.length
+                ? relatedBatches[relatedBatches.length - 1]
+                : null;
+
+              const relatedApprovals = latestBatch
+                ? approvalMap.get(latestBatch.id) || []
+                : [];
+
+              const approvalDetails = relatedApprovals.length
+                ? relatedApprovals.map(approval => `
+                    <div class="muted">
+                      ${escapeHTML(approval.stage)}:
+                      ${escapeHTML(
+                        universityGradeDecisionLabel(
+                          approval.decision
+                        )
+                      )}
+                    </div>
+                  `).join('')
+                : '<span class="muted">لا توجد قرارات مسجلة</span>';
+
+              const subjectName =
+                grade.subject_name || grade.subject || 'غير محدد';
+
+              return `
+                <tr>
+                  <td>
+                    <strong>${escapeHTML(student.name || '')}</strong>
+                  </td>
+                  <td>
+                    ${escapeHTML(student.matricule || '—')}
+                  </td>
+                  <td>
+                    ${escapeHTML(subjectName)}
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      year?.name || grade.academic_year || '—'
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(
+                      period?.name_ar || grade.term || '—'
+                    )}
+                  </td>
+                  <td>
+                    ${escapeHTML(grade.score ?? '—')}
+                    /
+                    ${escapeHTML(grade.max_score)}
+                  </td>
+                  <td>
+                    <span class="status-badge">
+                      ${escapeHTML(
+                        universityGradeApprovalLabel(
+                          latestBatch?.status || grade.status
+                        )}
+                      )}
+                    </span>
+                  </td>
+                  <td>
+                    ${approvalDetails}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function buildUniversityGradesPage() {
+  const container = document.getElementById('pageContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    ${academicPageHeader(
+      'نتائج الطلاب الجامعيين',
+      'متابعة الدرجات والفترات الدراسية ومراحل اعتماد النتائج'
+    )}
+
+    <div class="academic-summary">
+      <div class="card">
+        <div class="summary-label">عدد الدرجات</div>
+        <div class="summary-value" id="universityGradesCount">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">كشوف التقديم</div>
+        <div class="summary-value" id="universityGradeBatchesCount">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">قرارات الاعتماد</div>
+        <div class="summary-value" id="universityGradeApprovalsCount">...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="universityGradesSearch">
+        البحث في النتائج
+      </label>
+      <input
+        type="search"
+        id="universityGradesSearch"
+        class="form-control"
+        placeholder="اسم الطالب أو الرقم الجامعي أو المادة..."
+      />
+    </div>
+
+    <div id="universityGradesTable">
+      <div class="muted">جارٍ تحميل النتائج...</div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">
+        تفاصيل قرارات الاعتماد
+      </h3>
+      <div id="universityGradeApprovals">
+        <div class="muted">جارٍ تحميل قرارات الاعتماد...</div>
+      </div>
+    </div>
+  `;
+
+  const tableElement = document.getElementById(
+    'universityGradesTable'
+  );
+
+  const approvalsElement = document.getElementById(
+    'universityGradeApprovals'
+  );
+
+  try {
+    const data = await loadUniversityGradeTracking();
+
+    const gradesCount = document.getElementById(
+      'universityGradesCount'
+    );
+
+    const batchesCount = document.getElementById(
+      'universityGradeBatchesCount'
+    );
+
+    const approvalsCount = document.getElementById(
+      'universityGradeApprovalsCount'
+    );
+
+    if (gradesCount) {
+      gradesCount.textContent = data.grades.length;
+    }
+
+    if (batchesCount) {
+      batchesCount.textContent = data.batches.length;
+    }
+
+    if (approvalsCount) {
+      approvalsCount.textContent = data.approvals.length;
+    }
+
+    const searchInput = document.getElementById(
+      'universityGradesSearch'
+    );
+
+    function updateUniversityGradesTable() {
+      const query = (searchInput?.value || '')
+        .trim()
+        .toLowerCase();
+
+      const studentMap = new Map(
+        data.students.map(student => [student.id, student])
+      );
+
+      const filtered = data.grades.filter(grade => {
+        const student = studentMap.get(grade.student_id) || {};
+
+        const searchable = [
+          student.name,
+          student.matricule,
+          grade.subject,
+          grade.subject_name,
+          grade.term,
+          grade.academic_year,
+          grade.status
+        ]
+          .filter(value => value !== null && value !== undefined)
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      });
+
+      if (tableElement) {
+        tableElement.innerHTML =
+          renderUniversityGradesTable({
+            ...data,
+            grades: filtered
+          });
+      }
+    }
+
+    searchInput?.addEventListener(
+      'input',
+      updateUniversityGradesTable
+    );
+
+    updateUniversityGradesTable();
+
+    if (approvalsElement) {
+      approvalsElement.innerHTML =
+        renderUniversityGradeApprovals(data.approvals);
+    }
+
+  } catch (error) {
+    console.error('University grades loading error:', error);
+
+    if (tableElement) {
+      tableElement.innerHTML = academicErrorBox(
+        'تعذر تحميل النتائج الجامعية. تحقق من صلاحيات القراءة وسياسات RLS.'
+      );
+    }
+
+    if (approvalsElement) {
+      approvalsElement.innerHTML = academicErrorBox(
+        'تعذر تحميل قرارات الاعتماد.'
+      );
+    }
+  }
+}
+
+/* =========================================================
+   الجزء 26: متابعة مالية الطلاب الجامعيين
+   قراءة فقط - لا ينشئ أو يعدل أي عملية مالية
+========================================================= */
+
+async function loadUniversityFinanceData() {
+  const students = await loadUniversityStudents();
+
+  if (!students.length) {
+    return {
+      students: [],
+      finance: [],
+      payments: [],
+      receipts: []
+    };
+  }
+
+  const studentIds = students.map(s => s.id);
+  const studentIdStrings = studentIds.map(String);
+
+  const [
+    financeResult,
+    paymentsResult,
+    receiptsResult
+  ] = await Promise.all([
+    sb
+      .from('finance')
+      .select(`
+        id,
+        kind,
+        student_id,
+        amount,
+        note,
+        created_at,
+        branch_id
+      `)
+      .in('student_id', studentIds)
+      .order('created_at', { ascending: false }),
+
+    sb
+      .from('payments')
+      .select(`
+        id,
+        student_id,
+        amount,
+        kind,
+        paid_on,
+        note,
+        branch_id
+      `)
+      .in('student_id', studentIds)
+      .order('paid_on', { ascending: false }),
+
+    sb
+      .from('payment_receipts')
+      .select(`
+        id,
+        finance_id,
+        receipt_no,
+        issue_date,
+        student_id,
+        student_name,
+        matricule,
+        academic_year,
+        amount_due,
+        amount_paid,
+        amount_remaining,
+        discount,
+        payment_method,
+        status,
+        created_at
+      `)
+      .in('student_id', studentIdStrings)
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (financeResult.error) throw financeResult.error;
+  if (paymentsResult.error) throw paymentsResult.error;
+  if (receiptsResult.error) throw receiptsResult.error;
+
+  return {
+    students,
+    finance: financeResult.data || [],
+    payments: paymentsResult.data || [],
+    receipts: receiptsResult.data || []
+  };
+}
+
+function universityFinanceDate(value) {
+  if (!value) return 'غير محدد';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return date.toLocaleDateString('ar');
+}
+
+function universityFinanceAmount(value) {
+  if (value === null || value === undefined || value === '') {
+    return '—';
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) return '—';
+
+  return number.toLocaleString('fr-FR', {
+    maximumFractionDigits: 2
+  }) + ' GNF';
+}
+
+function universityFinanceStatusLabel(value) {
+  const labels = {
+    paid: 'مدفوع',
+    partial: 'مدفوع جزئياً',
+    unpaid: 'غير مدفوع',
+    pending: 'قيد المعالجة',
+    cancelled: 'ملغى',
+    canceled: 'ملغى',
+    active: 'نشط'
+  };
+
+  return labels[value] || value || 'غير محدد';
+}
+
+function renderUniversityFinanceOperations(rows) {
+  if (!rows.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد عمليات مالية مسجلة للطلاب الجامعيين.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>نوع العملية</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>البيان</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr>
+                <td>
+                  ${escapeHTML(row.student?.name || 'غير محدد')}
+                </td>
+                <td>
+                  ${escapeHTML(row.kind || 'غير محدد')}
+                </td>
+                <td>
+                  ${escapeHTML(universityFinanceAmount(row.amount))}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    universityFinanceDate(
+                      row.paid_on || row.created_at
+                    )
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(row.note || '—')}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderUniversityFinanceReceipts(rows) {
+  if (!rows.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد إيصالات مالية مرتبطة بالطلاب الجامعيين.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>رقم الإيصال</th>
+              <th>الطالب</th>
+              <th>السنة الدراسية</th>
+              <th>المستحق المسجل</th>
+              <th>المدفوع المسجل</th>
+              <th>المتبقي المسجل</th>
+              <th>طريقة الدفع</th>
+              <th>الحالة</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(receipt => `
+              <tr>
+                <td>
+                  ${escapeHTML(receipt.receipt_no || receipt.id || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(receipt.student_name || 'غير محدد')}
+                  <div class="muted">
+                    ${escapeHTML(receipt.matricule || '')}
+                  </div>
+                </td>
+                <td>
+                  ${escapeHTML(receipt.academic_year || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    universityFinanceAmount(receipt.amount_due)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    universityFinanceAmount(receipt.amount_paid)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    universityFinanceAmount(receipt.amount_remaining)
+                  )}
+                </td>
+                <td>
+                  ${escapeHTML(receipt.payment_method || '—')}
+                </td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      universityFinanceStatusLabel(receipt.status)
+                    )}
+                  </span>
+                </td>
+                <td>
+                  ${escapeHTML(
+                    universityFinanceDate(
+                      receipt.issue_date || receipt.created_at
+                    )
+                  )}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function buildUniversityFinancePage() {
+  const container = document.getElementById('pageContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    ${academicPageHeader(
+      'الإدارة المالية الجامعية',
+      'متابعة العمليات المالية والمدفوعات والإيصالات المسجلة للطلاب الجامعيين'
+    )}
+
+    <div class="academic-summary">
+      <div class="card">
+        <div class="summary-label">الطلاب الجامعيون</div>
+        <div class="summary-value" id="universityFinanceStudents">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">السجلات المالية</div>
+        <div class="summary-value" id="universityFinanceRecords">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">المدفوعات</div>
+        <div class="summary-value" id="universityFinancePayments">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">الإيصالات</div>
+        <div class="summary-value" id="universityFinanceReceipts">...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="universityFinanceSearch">
+        البحث عن طالب
+      </label>
+      <input
+        type="search"
+        id="universityFinanceSearch"
+        class="form-control"
+        placeholder="اسم الطالب أو الرقم الجامعي..."
+      />
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">السجلات المالية</h3>
+      <div id="universityFinanceOperations">
+        <div class="muted">جارٍ تحميل السجلات...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">المدفوعات المسجلة</h3>
+      <div id="universityFinancePaymentsTable">
+        <div class="muted">جارٍ تحميل المدفوعات...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">الإيصالات المالية</h3>
+      <div id="universityFinanceReceiptsTable">
+        <div class="muted">جارٍ تحميل الإيصالات...</div>
+      </div>
+    </div>
+  `;
+
+  try {
+    const data = await loadUniversityFinanceData();
+
+    const elements = {
+      students: document.getElementById('universityFinanceStudents'),
+      records: document.getElementById('universityFinanceRecords'),
+      payments: document.getElementById('universityFinancePayments'),
+      receipts: document.getElementById('universityFinanceReceipts')
+    };
+
+    if (elements.students) {
+      elements.students.textContent = data.students.length;
+    }
+
+    if (elements.records) {
+      elements.records.textContent = data.finance.length;
+    }
+
+    if (elements.payments) {
+      elements.payments.textContent = data.payments.length;
+    }
+
+    if (elements.receipts) {
+      elements.receipts.textContent = data.receipts.length;
+    }
+
+    const studentMap = new Map(
+      data.students.map(student => [student.id, student])
+    );
+
+    const operations = data.finance.map(row => ({
+      ...row,
+      student: studentMap.get(row.student_id)
+    }));
+
+    const payments = data.payments.map(row => ({
+      ...row,
+      student: studentMap.get(row.student_id)
+    }));
+
+    const searchInput = document.getElementById(
+      'universityFinanceSearch'
+    );
+
+    const operationsElement = document.getElementById(
+      'universityFinanceOperations'
+    );
+
+    const paymentsElement = document.getElementById(
+      'universityFinancePaymentsTable'
+    );
+
+    const receiptsElement = document.getElementById(
+      'universityFinanceReceiptsTable'
+    );
+
+    function updateUniversityFinanceTables() {
+      const query = (searchInput?.value || '')
+        .trim()
+        .toLowerCase();
+
+      function matchesStudent(row) {
+        const student = row.student || {};
+
+        const searchable = [
+          student.name,
+          student.matricule,
+          student.faculty_id,
+          student.major_name
+        ]
+          .filter(value => value !== null && value !== undefined)
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      }
+
+      const filteredOperations = operations.filter(matchesStudent);
+      const filteredPayments = payments.filter(matchesStudent);
+
+      const filteredReceipts = data.receipts.filter(receipt => {
+        const searchable = [
+          receipt.student_name,
+          receipt.matricule,
+          receipt.academic_year,
+          receipt.receipt_no
+        ]
+          .filter(value => value !== null && value !== undefined)
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      });
+
+      if (operationsElement) {
+        operationsElement.innerHTML =
+          renderUniversityFinanceOperations(filteredOperations);
+      }
+
+      if (paymentsElement) {
+        paymentsElement.innerHTML =
+          renderUniversityFinanceOperations(filteredPayments);
+      }
+
+      if (receiptsElement) {
+        receiptsElement.innerHTML =
+          renderUniversityFinanceReceipts(filteredReceipts);
+      }
+    }
+
+    searchInput?.addEventListener(
+      'input',
+      updateUniversityFinanceTables
+    );
+
+    updateUniversityFinanceTables();
+
+  } catch (error) {
+    console.error('University finance loading error:', error);
+
+    const targets = [
+      'universityFinanceOperations',
+      'universityFinancePaymentsTable',
+      'universityFinanceReceiptsTable'
+    ];
+
+    targets.forEach(id => {
+      const element = document.getElementById(id);
+
+      if (element) {
+        element.innerHTML = academicErrorBox(
+          'تعذر تحميل البيانات المالية. تحقق من صلاحيات القراءة وسياسات RLS.'
+        );
+      }
+    });
+  }
+}
+
+/* =========================================================
+   الجزء 27: الحضور والغياب والسلوك الجامعي
+   قراءة فقط - لا يغير سجلات الطلاب
+========================================================= */
+
+async function loadUniversityAttendanceConduct() {
+  const students = await loadUniversityStudents();
+
+  if (!students.length) {
+    return {
+      students: [],
+      attendance: [],
+      conduct: []
+    };
+  }
+
+  const studentIds = students.map(student => student.id);
+
+  const [attendanceResult, conductResult] = await Promise.all([
+    sb
+      .from('attendance')
+      .select(`
+        id,
+        student_id,
+        class_id,
+        day,
+        status,
+        session_date,
+        recorded_by,
+        branch_id
+      `)
+      .in('student_id', studentIds)
+      .order('session_date', { ascending: false }),
+
+    sb
+      .from('conduct')
+      .select(`
+        id,
+        student_id,
+        class_id,
+        term,
+        conduct,
+        note,
+        recorded_by,
+        updated_at
+      `)
+      .in('student_id', studentIds)
+      .order('updated_at', { ascending: false })
+  ]);
+
+  if (attendanceResult.error) throw attendanceResult.error;
+  if (conductResult.error) throw conductResult.error;
+
+  return {
+    students,
+    attendance: attendanceResult.data || [],
+    conduct: conductResult.data || []
+  };
+}
+
+function universityAttendanceStatusLabel(value) {
+  const labels = {
+    present: 'حاضر',
+    absent: 'غائب',
+    late: 'متأخر',
+    excused: 'غياب بعذر',
+    leave: 'إجازة'
+  };
+
+  return labels[value] || value || 'غير محدد';
+}
+
+function universityAttendanceStatusColor(value) {
+  const colors = {
+    present: 'success',
+    absent: 'danger',
+    late: 'warning',
+    excused: 'info',
+    leave: 'secondary'
+  };
+
+  return colors[value] || 'secondary';
+}
+
+function renderUniversityAttendanceTable(rows) {
+  if (!rows.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد سجلات حضور أو غياب للطلاب الجامعيين.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الرقم الجامعي</th>
+              <th>التاريخ</th>
+              <th>الحالة</th>
+              <th>الفصل</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr>
+                <td>
+                  ${escapeHTML(row.student?.name || '')}
+                </td>
+                <td>
+                  ${escapeHTML(row.student?.matricule || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    academicDateLabel(
+                      row.session_date || row.day
+                    )
+                  )}
+                </td>
+                <td>
+                  <span class="status-badge">
+                    ${escapeHTML(
+                      universityAttendanceStatusLabel(row.status)
+                    )}
+                  </span>
+                </td>
+                <td>
+                  ${escapeHTML(row.class_name || '—')}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderUniversityConductTable(rows) {
+  if (!rows.length) {
+    return `
+      <div class="empty-state muted">
+        لا توجد ملاحظات سلوكية مسجلة للطلاب الجامعيين.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>الرقم الجامعي</th>
+              <th>الفترة</th>
+              <th>السلوك</th>
+              <th>الملاحظة</th>
+              <th>تاريخ التحديث</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr>
+                <td>
+                  ${escapeHTML(row.student?.name || '')}
+                </td>
+                <td>
+                  ${escapeHTML(row.student?.matricule || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(row.term || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(row.conduct || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(row.note || '—')}
+                </td>
+                <td>
+                  ${escapeHTML(
+                    academicDateLabel(row.updated_at)
+                  )}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function buildUniversityAttendanceConductPage() {
+  const container = document.getElementById('pageContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    ${academicPageHeader(
+      'الحضور والغياب والسلوك الجامعي',
+      'متابعة انتظام الطلاب الجامعيين وسجلاتهم السلوكية'
+    )}
+
+    <div class="academic-summary">
+      <div class="card">
+        <div class="summary-label">إجمالي الطلاب</div>
+        <div class="summary-value" id="universityAttendanceStudents">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">سجلات الحضور والغياب</div>
+        <div class="summary-value" id="universityAttendanceCount">...</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-label">سجلات السلوك</div>
+        <div class="summary-value" id="universityConductCount">...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="universityAttendanceSearch">
+        البحث عن طالب
+      </label>
+      <input
+        type="search"
+        id="universityAttendanceSearch"
+        class="form-control"
+        placeholder="اسم الطالب أو الرقم الجامعي..."
+      />
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">سجلات الحضور والغياب</h3>
+      <div id="universityAttendanceTable">
+        <div class="muted">جارٍ تحميل الحضور...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">السجل السلوكي</h3>
+      <div id="universityConductTable">
+        <div class="muted">جارٍ تحميل السلوك...</div>
+      </div>
+    </div>
+  `;
+
+  try {
+    const data = await loadUniversityAttendanceConduct();
+
+    const studentMap = new Map(
+      data.students.map(student => [student.id, student])
+    );
+
+    const attendance = data.attendance.map(row => ({
+      ...row,
+      student: studentMap.get(row.student_id)
+    }));
+
+    const conduct = data.conduct.map(row => ({
+      ...row,
+      student: studentMap.get(row.student_id)
+    }));
+
+    const attendanceCount = document.getElementById(
+      'universityAttendanceCount'
+    );
+
+    const conductCount = document.getElementById(
+      'universityConductCount'
+    );
+
+    const studentsCount = document.getElementById(
+      'universityAttendanceStudents'
+    );
+
+    if (attendanceCount) {
+      attendanceCount.textContent = attendance.length;
+    }
+
+    if (conductCount) {
+      conductCount.textContent = conduct.length;
+    }
+
+    if (studentsCount) {
+      studentsCount.textContent = data.students.length;
+    }
+
+    const searchInput = document.getElementById(
+      'universityAttendanceSearch'
+    );
+
+    const attendanceElement = document.getElementById(
+      'universityAttendanceTable'
+    );
+
+    const conductElement = document.getElementById(
+      'universityConductTable'
+    );
+
+    function updateUniversityAttendanceTables() {
+      const query = (searchInput?.value || '')
+        .trim()
+        .toLowerCase();
+
+      function matchesStudent(row) {
+        const student = row.student || {};
+
+        const searchable = [
+          student.name,
+          student.matricule,
+          student.faculty_id,
+          student.major_name
+        ]
+          .filter(value => value !== null && value !== undefined)
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      }
+
+      const filteredAttendance = attendance.filter(matchesStudent);
+      const filteredConduct = conduct.filter(matchesStudent);
+
+      if (attendanceElement) {
+        attendanceElement.innerHTML =
+          renderUniversityAttendanceTable(
+            filteredAttendance.map(row => ({
+              ...row,
+              class_name: row.class_id || '—'
+            }))
+          );
+      }
+
+      if (conductElement) {
+        conductElement.innerHTML =
+          renderUniversityConductTable(filteredConduct);
+      }
+    }
+
+    searchInput?.addEventListener(
+      'input',
+      updateUniversityAttendanceTables
+    );
+
+    updateUniversityAttendanceTables();
+
+  } catch (error) {
+    console.error(
+      'University attendance and conduct error:',
+      error
+    );
+
+    [
+      'universityAttendanceTable',
+      'universityConductTable'
+    ].forEach(id => {
+      const element = document.getElementById(id);
+
+      if (element) {
+        element.innerHTML = academicErrorBox(
+          'تعذر تحميل البيانات. تحقق من صلاحيات القراءة وسياسات RLS.'
+        );
+      }
+    });
+  }
+}
+
