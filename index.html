@@ -1401,7 +1401,14 @@ const APP_CONFIG = Object.freeze({
       AppState.profile = data;
       AppState.currentRole = data.role;
       AppState.activeBranchId = data.branch_id || null;
-
+console.log("PROFILE DIAGNOSTIC:", {
+  userId: AppState.user?.id,
+  profileId: data.id,
+  role: data.role,
+  status: data.status,
+  branchId: data.branch_id,
+  projectUrl: APP_CONFIG.SUPABASE_URL
+});
       return data;
     }
 
