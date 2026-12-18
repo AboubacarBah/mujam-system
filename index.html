@@ -229,6 +229,34 @@
       background: #fff;
     }
 
+    /* حماية عرض التطبيق ومنع تجاوز الشاشة */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    .workspace,
+    .main-content,
+    .content-container {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .main-content {
+      flex: 1 1 auto;
+    }
+
+    .content-container {
+      overflow-wrap: anywhere;
+    }
+
     /* الهيكل الرئيسي */
 
     .workspace {
@@ -896,7 +924,15 @@
       }
 
       .main-content {
+        min-width: 0;
+        width: 100%;
         padding: 15px 11px;
+        overflow-x: hidden;
+      }
+
+      .content-container {
+        width: 100%;
+        min-width: 0;
       }
 
       .page-title {
@@ -1766,21 +1802,16 @@ function canOpenPage(pageId) {
 
 /* بناء القائمة الجانبية */
 function buildNavigation() {
-  const sidebar = getElement(
-    "#sidebar",
-    "[data-sidebar]",
-    ".sidebar"
-  );
+  const navigationItems = getElement("#navigationItems");
 
-  if (!sidebar) {
-    console.warn("لم يتم العثور على القائمة الجانبية.");
+  if (!navigationItems) {
+    console.warn("لم يتم العثور على مساحة روابط القائمة الجانبية.");
     return;
   }
 
   const role = getCurrentRole();
-
   if (!role) {
-    sidebar.innerHTML = "";
+    navigationItems.innerHTML = "";
     return;
   }
 
@@ -1788,42 +1819,40 @@ function buildNavigation() {
     item.roles.includes(role)
   );
 
-  sidebar.innerHTML = `
-    <div class="sidebar-heading">
-      <span>القائمة الرئيسية</span>
-    </div>
+  navigationItems.innerHTML = visibleItems.map(item => `
+    <li>
+      <button
+        type="button"
+        class="nav-link"
+        data-page="${escapeHTML(item.id)}"
+        aria-label="${escapeHTML(item.label)}"
+      >
+        <span class="nav-icon">${item.icon}</span>
+        <span class="nav-label">${escapeHTML(item.label)}</span>
+      </button>
+    </li>
+  `).join("");
 
-    <nav class="sidebar-navigation" aria-label="القائمة الرئيسية">
-      ${visibleItems.map(item => `
-        <button
-          type="button"
-          class="nav-item"
-          data-page="${escapeHTML(item.id)}"
-          aria-label="${escapeHTML(item.label)}"
-        >
-          <span class="nav-icon">${item.icon}</span>
-          <span class="nav-label">${escapeHTML(item.label)}</span>
-        </button>
-      `).join("")}
-    </nav>
-  `;
-
-  sidebar.querySelectorAll("[data-page]").forEach(button => {
+  navigationItems.querySelectorAll("[data-page]").forEach(button => {
     button.addEventListener("click", () => {
       navigateTo(button.dataset.page);
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        getElement("#sidebar")?.classList.remove("open");
+      }
     });
   });
 }
 
+
 /* تمييز الصفحة المفتوحة في القائمة */
 function setActiveNavigation(pageId) {
-  document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+  document.querySelectorAll(".nav-link[data-page]").forEach(button => {
     const active = button.dataset.page === pageId;
-
     button.classList.toggle("active", active);
     button.setAttribute("aria-current", active ? "page" : "false");
   });
 }
+
 
 /* فتح صفحة */
     
@@ -1838,147 +1867,55 @@ function buildUniversityHub(workspace) {
       <div class="page-header">
         <div>
           <h1>التعليم الجامعي</h1>
-          <p class="page-description">
-            إدارة ومتابعة شؤون الطلاب الجامعيين.
-          </p>
+          <p class="page-description">إدارة ومتابعة شؤون الطلاب الجامعيين.</p>
         </div>
       </div>
-
       <div class="academic-summary">
-
-        <div class="card">
-          <h3>🎓 الطلاب الجامعيون</h3>
-          <p>إدارة بيانات الطلاب الجامعيين.</p>
-          <button class="btn btn-primary" data-university-module="students">
-            فتح إدارة الطلاب
-          </button>
-        </div>
-
-        <div class="card">
-          <h3>📅 التسجيل السنوي</h3>
-          <p>متابعة تسجيل الطلاب في السنوات الدراسية.</p>
-          <button class="btn btn-primary" data-university-module="enrollments">
-            فتح التسجيل السنوي
-          </button>
-        </div>
-
-        <div class="card">
-          <h3>📊 النتائج والدرجات</h3>
-          <p>متابعة النتائج واعتماد الدرجات.</p>
-          <button class="btn btn-primary" data-university-module="grades">
-            فتح النتائج
-          </button>
-        </div>
-
-        <div class="card">
-          <h3>💰 الشؤون المالية</h3>
-          <p>متابعة العمليات المالية والإيصالات.</p>
-          <button class="btn btn-primary" data-university-module="finance">
-            فتح المتابعة المالية
-          </button>
-        </div>
-
-        <div class="card">
-          <h3>📋 الحضور والسلوك</h3>
-          <p>متابعة الحضور والغياب والسجلات السلوكية.</p>
-          <button class="btn btn-primary" data-university-module="attendance">
-            فتح الحضور والسلوك
-          </button>
-        </div>
-
-        <div class="card">
-          <h3>📈 التقارير والإحصائيات</h3>
-          <p>عرض الإحصائيات الجامعية الشاملة.</p>
-          <button class="btn btn-primary" data-university-module="reports">
-            فتح التقارير
-          </button>
-        </div>
-
+        <div class="card"><h3>🎓 الطلاب الجامعيون</h3><p>إدارة بيانات الطلاب الجامعيين.</p><button class="btn btn-primary" data-university-module="students">فتح إدارة الطلاب</button></div>
+        <div class="card"><h3>📅 التسجيل السنوي</h3><p>متابعة تسجيل الطلاب في السنوات الدراسية.</p><button class="btn btn-primary" data-university-module="enrollments">فتح التسجيل السنوي</button></div>
+        <div class="card"><h3>📊 النتائج والدرجات</h3><p>متابعة النتائج واعتماد الدرجات.</p><button class="btn btn-primary" data-university-module="grades">فتح النتائج</button></div>
+        <div class="card"><h3>💰 الشؤون المالية</h3><p>متابعة العمليات المالية والإيصالات.</p><button class="btn btn-primary" data-university-module="finance">فتح المتابعة المالية</button></div>
+        <div class="card"><h3>📋 الحضور والسلوك</h3><p>متابعة الحضور والغياب والسجلات السلوكية.</p><button class="btn btn-primary" data-university-module="attendance">فتح الحضور والسلوك</button></div>
+        <div class="card"><h3>📈 التقارير والإحصائيات</h3><p>عرض الإحصائيات الجامعية الشاملة.</p><button class="btn btn-primary" data-university-module="reports">فتح التقارير</button></div>
       </div>
     </section>
   `;
-
-  workspace.querySelectorAll('[data-university-module]')
-    .forEach(button => {
-      button.addEventListener('click', () => {
-        openUniversityModule(
-          workspace,
-          button.dataset.universityModule
-        );
-      });
-    });
+  workspace.querySelectorAll('[data-university-module]').forEach(button => {
+    button.addEventListener('click', () => openUniversityModule(workspace, button.dataset.universityModule));
+  });
 }
+
 
 async function openUniversityModule(workspace, moduleName) {
   const modules = {
-    students: {
-      title: 'إدارة الطلاب الجامعيين',
-      builder: buildUniversityStudentsPage
-    },
-    enrollments: {
-      title: 'التسجيل السنوي',
-      builder: buildUniversityAnnualEnrollmentsPage
-    },
-    grades: {
-      title: 'النتائج والدرجات',
-      builder: buildUniversityGradesPage
-    },
-    finance: {
-      title: 'المتابعة المالية',
-      builder: buildUniversityFinancePage
-    },
-    attendance: {
-      title: 'الحضور والسلوك',
-      builder: buildUniversityAttendanceConductPage
-    },
-    reports: {
-      title: 'التقارير الجامعية',
-      builder: buildUniversityComprehensiveReportPage
-    }
+    students: { title: 'إدارة الطلاب الجامعيين', builder: buildUniversityStudentsPage },
+    enrollments: { title: 'التسجيل السنوي', builder: buildUniversityAnnualEnrollmentsPage },
+    grades: { title: 'النتائج والدرجات', builder: buildUniversityGradesPage },
+    finance: { title: 'المتابعة المالية', builder: buildUniversityFinancePage },
+    attendance: { title: 'الحضور والسلوك', builder: buildUniversityAttendanceConductPage },
+    reports: { title: 'التقارير الجامعية', builder: buildUniversityComprehensiveReportPage }
   };
-
   const selected = modules[moduleName];
-
   if (!selected || typeof selected.builder !== 'function') {
     showToast('هذه الوحدة غير متاحة حالياً.', 'error');
     return;
   }
-
   workspace.innerHTML = `
     <section class="page-container">
-      <div style="margin-bottom:16px">
-        <button type="button" class="btn btn-secondary"
-          id="universityBackButton">
-          ← العودة إلى التعليم الجامعي
-        </button>
-      </div>
-
+      <div style="margin-bottom:16px"><button type="button" class="btn btn-secondary" id="universityBackButton">← العودة إلى التعليم الجامعي</button></div>
       <div id="pageContent"></div>
     </section>
   `;
-
-  const backButton = document.getElementById(
-    'universityBackButton'
-  );
-
-  backButton?.addEventListener('click', () => {
-    buildUniversityHub(workspace);
-  });
-
+  getElement('#universityBackButton')?.addEventListener('click', () => buildUniversityHub(workspace));
   try {
     await selected.builder();
   } catch (error) {
     console.error('University module error:', error);
-
-    const container = document.getElementById('pageContent');
-
-    if (container) {
-      container.innerHTML = academicErrorBox(
-        'تعذر فتح هذه الوحدة. تحقق من البيانات وصلاحيات القراءة.'
-      );
-    }
+    const container = getElement('#pageContent');
+    if (container) container.innerHTML = academicErrorBox('تعذر فتح هذه الوحدة. تحقق من البيانات وصلاحيات القراءة.');
   }
 }
+
 
 function navigateTo(pageId) {
   if (!canOpenPage(pageId)) {
@@ -2201,25 +2138,18 @@ function updateUserHeader() {
 
 /* عرض رسالة عند عدم وجود صلاحية */
 function showPermissionMessage() {
-  const workspace = getElement(
-    "#workspace",
-    "[data-workspace]",
-    ".workspace"
-  );
-
-  if (!workspace) return;
-
-  workspace.innerHTML = `
+  const pageContainer = getElement("#pageContainer");
+  if (!pageContainer) return;
+  pageContainer.innerHTML = `
     <section class="page-container">
       <div class="card">
         <h2>تعذر الوصول</h2>
-        <p>
-          لا يوجد حساب نشط أو لا تتوفر صلاحية مناسبة.
-        </p>
+        <p>لا يوجد حساب نشط أو لا تتوفر صلاحية مناسبة.</p>
       </div>
     </section>
   `;
 }
+
 
 /* التعامل مع تغيّر جلسة Supabase */
 function initializeAuthListener() {
@@ -3364,74 +3294,54 @@ async function renderSubjectsPage(workspace) {
  */
 
 function renderPage(pageId) {
-  const workspace = getElement(
-    "#workspace",
-    "[data-workspace]",
-    ".workspace"
-  );
-
-  if (!workspace) {
-    console.error("مساحة العمل غير موجودة.");
+  const pageContainer = getElement("#pageContainer");
+  if (!pageContainer) {
+    console.error("لم يتم العثور على منطقة محتوى الصفحة.");
     return;
   }
-
   if (!canOpenPage(pageId)) {
     showPermissionMessage();
     return;
   }
 
   AppState.currentPage = pageId;
-
   setActiveNavigation(pageId);
 
   switch (pageId) {
-
     case "dashboard":
-      renderDashboard(workspace);
+      renderDashboard(pageContainer);
       break;
-
     case "branches":
-      renderBranchesPage(workspace);
+      renderBranchesPage(pageContainer);
       break;
-
     case "students":
-      renderStudentsPage(workspace);
+      renderStudentsPage(pageContainer);
       break;
-
     case "teachers":
-      renderTeachersPage(workspace);
+      renderTeachersPage(pageContainer);
       break;
-
     case "classes":
-      renderClassesPage(workspace);
+      renderClassesPage(pageContainer);
       break;
-
     case "subjects":
-      renderSubjectsPage(workspace);
+      renderSubjectsPage(pageContainer);
       break;
-
+    case "university":
+      buildUniversityHub(pageContainer);
+      break;
     default:
-      workspace.innerHTML = `
+      pageContainer.innerHTML = `
         <section class="page-container">
-          <div class="page-header">
-            <h1>
-              ${escapeHTML(
-                PAGE_TITLES[pageId] || "المنصة"
-              )}
-            </h1>
-          </div>
-
+          <div class="page-header"><h1>${escapeHTML(PAGE_TITLES[pageId] || "المنصة")}</h1></div>
           <div class="card page-placeholder">
             <h2>الوحدة قيد البناء</h2>
-            <p>
-              سنربط هذه الوحدة بقاعدة البيانات
-              بعد مراجعة بنيتها وصلاحياتها.
-            </p>
+            <p>سنربط هذه الوحدة بقاعدة البيانات بعد مراجعة بنيتها وصلاحياتها.</p>
           </div>
         </section>
       `;
   }
 }
+
 
 /* =========================================================
    نهاية الجزء الرابع
