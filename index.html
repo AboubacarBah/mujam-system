@@ -1401,14 +1401,7 @@ const APP_CONFIG = Object.freeze({
       AppState.profile = data;
       AppState.currentRole = data.role;
       AppState.activeBranchId = data.branch_id || null;
-console.log("PROFILE DIAGNOSTIC:", {
-  userId: AppState.user?.id,
-  profileId: data.id,
-  role: data.role,
-  status: data.status,
-  branchId: data.branch_id,
-  projectUrl: APP_CONFIG.SUPABASE_URL
-});
+
       return data;
     }
 
@@ -3366,7 +3359,7 @@ function renderPage(pageId) {
 
 async function loadAcademicClasses() {
   try {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from("classes")
       .select("id, name, stage, section, branch_id")
       .order("stage", { ascending: true })
@@ -3387,7 +3380,7 @@ async function loadAcademicClasses() {
 
 async function loadAcademicSubjects() {
   try {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from("subjects")
       .select(`
         id,
@@ -3575,7 +3568,7 @@ async function buildAcademicSubjectsPage() {
    ========================================================= */
 
 async function loadAcademicYears() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("academic_years")
     .select("id, name, start_date, end_date, status")
     .order("name", { ascending: false });
@@ -3593,7 +3586,7 @@ async function loadAcademicYears() {
    ========================================================= */
 
 async function loadAcademicPeriods(yearId = null) {
-  let query = sb
+  let query = getDatabaseClient()
     .from("academic_periods")
     .select(`
       id,
@@ -3809,7 +3802,7 @@ async function buildAcademicCalendarPage() {
    ========================================================= */
 
 async function loadClassAcademicRecords() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("class_academic_records")
     .select(`
       id,
@@ -3833,7 +3826,7 @@ async function loadClassAcademicRecords() {
    ========================================================= */
 
 async function loadStudentAcademicEnrollments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("student_academic_enrollments")
     .select(`
       id,
@@ -3861,9 +3854,9 @@ async function loadStudentAcademicEnrollments() {
 async function loadAcademicReferenceData() {
   const [classesResult, studentsResult, yearsResult] =
     await Promise.all([
-      sb.from("classes").select("id, name"),
-      sb.from("students").select("id, name"),
-      sb.from("academic_years").select("id, name")
+      getDatabaseClient().from("classes").select("id, name"),
+      getDatabaseClient().from("students").select("id, name"),
+      getDatabaseClient().from("academic_years").select("id, name")
     ]);
 
   if (classesResult.error) throw classesResult.error;
@@ -4101,7 +4094,7 @@ async function buildAcademicRecordsPage() {
    ========================================================= */
 
 async function loadClassAcademicSubjects() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("class_academic_subjects")
     .select(`
       id,
@@ -4274,7 +4267,7 @@ async function buildClassAcademicSubjectsPage() {
    ========================================================= */
 
 async function loadGradeSubmissionBatches() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("grade_submission_batches")
     .select(`
       id,
@@ -4307,7 +4300,7 @@ async function loadGradeSubmissionBatches() {
    ========================================================= */
 
 async function loadGradeSubmissionItems() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("grade_submission_items")
     .select(`
       id,
@@ -4331,7 +4324,7 @@ async function loadGradeSubmissionItems() {
    ========================================================= */
 
 async function loadGradeSubmissionApprovals() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("grade_submission_approvals")
     .select(`
       id,
@@ -4677,7 +4670,7 @@ async function buildGradeSubmissionTrackingPage() {
    ========================================================= */
 
 async function loadAcademicGrades() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("grades")
     .select(`
       id,
@@ -4834,7 +4827,7 @@ async function buildAcademicGradesPage() {
       periods
     ] = await Promise.all([
       loadAcademicGrades(),
-      sb.from("students").select("id, name"),
+      getDatabaseClient().from("students").select("id, name"),
       loadAcademicClasses(),
       loadAcademicPeriods()
     ]);
@@ -4899,7 +4892,7 @@ async function buildAcademicGradesPage() {
    ========================================================= */
 
 async function loadAcademicCurriculum() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("curriculum")
     .select(`
       id,
@@ -5046,7 +5039,7 @@ async function buildAcademicCurriculumPage() {
    ========================================================= */
 
 async function loadAcademicAttendance() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("attendance")
     .select(`
       id,
@@ -5182,7 +5175,7 @@ async function buildAcademicAttendancePage() {
       classes
     ] = await Promise.all([
       loadAcademicAttendance(),
-      sb.from("students").select("id, name"),
+      getDatabaseClient().from("students").select("id, name"),
       loadAcademicClasses()
     ]);
 
@@ -5254,7 +5247,7 @@ async function buildAcademicAttendancePage() {
    ========================================================= */
 
 async function loadAcademicSchedules() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("schedules")
     .select(`
       id,
@@ -5455,7 +5448,7 @@ async function buildAcademicSchedulesPage() {
 /* 1. تحميل الاختبارات */
 
 async function loadAcademicExams() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("exams")
     .select(`
       id,
@@ -5485,7 +5478,7 @@ async function loadAcademicExams() {
 /* 2. تحميل أسئلة الاختبارات */
 
 async function loadAcademicExamQuestions() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("exam_questions")
     .select(`
       id,
@@ -5507,7 +5500,7 @@ async function loadAcademicExamQuestions() {
 /* 3. تحميل محاولات الطلاب */
 
 async function loadAcademicExamAttempts() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("exam_attempts")
     .select(`
       id,
@@ -5528,7 +5521,7 @@ async function loadAcademicExamAttempts() {
 /* 4. تحميل نتائج الاختبارات */
 
 async function loadAcademicExamResults() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("exam_results")
     .select(`
       id,
@@ -5891,7 +5884,7 @@ async function buildAcademicExamsPage() {
 /* 1. تحميل الكتب */
 
 async function loadDigitalLibraryBooks() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("digital_books")
     .select(`
       id,
@@ -5936,7 +5929,7 @@ async function loadDigitalLibraryBooks() {
 /* 2. تحميل إصدارات الكتب */
 
 async function loadDigitalBookVersions() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("digital_book_versions")
     .select(`
       id,
@@ -5957,7 +5950,7 @@ async function loadDigitalBookVersions() {
 /* 3. تحميل الفروع المرتبطة بالكتب */
 
 async function loadDigitalBookBranches() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("digital_book_branches")
     .select(`
       id,
@@ -5973,7 +5966,7 @@ async function loadDigitalBookBranches() {
 /* 4. تحميل المواد المرتبطة بالكتب */
 
 async function loadDigitalBookSubjects() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("digital_book_subjects")
     .select(`
       id,
@@ -6232,7 +6225,7 @@ async function buildDigitalLibraryPage() {
 /* 1. تحميل الرسوم الدراسية */
 
 async function loadAcademicFees() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("fees")
     .select("class_id, amount")
     .order("class_id", { ascending: true });
@@ -6244,7 +6237,7 @@ async function loadAcademicFees() {
 /* 2. تحميل سجل المالية */
 
 async function loadFinanceRecords() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("finance")
     .select(`
       id,
@@ -6265,7 +6258,7 @@ async function loadFinanceRecords() {
 /* 3. تحميل المدفوعات */
 
 async function loadAcademicPayments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("payments")
     .select(`
       id,
@@ -6286,7 +6279,7 @@ async function loadAcademicPayments() {
 /* 4. تحميل المصروفات */
 
 async function loadAcademicExpenses() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("expenses")
     .select(`
       id,
@@ -6305,7 +6298,7 @@ async function loadAcademicExpenses() {
 /* 5. تحميل رواتب المدرسين */
 
 async function loadAcademicSalaryPayments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("salary_payments")
     .select(`
       id,
@@ -6323,7 +6316,7 @@ async function loadAcademicSalaryPayments() {
 /* 6. تحميل إيصالات الدفع */
 
 async function loadAcademicPaymentReceipts() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("payment_receipts")
     .select(`
       id,
@@ -6653,7 +6646,7 @@ async function buildAcademicFinancePage() {
 /* 1. تحميل المستخدمين */
 
 async function loadAcademicProfiles() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("profiles")
     .select(`
       id,
@@ -6682,7 +6675,7 @@ async function loadAcademicProfiles() {
 /* 2. تحميل الفروع */
 
 async function loadAcademicBranches() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("branches")
     .select(`
       id,
@@ -6699,7 +6692,7 @@ async function loadAcademicBranches() {
 /* 3. تحميل طلبات المدرسين */
 
 async function loadTeacherApplications() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("teacher_applications")
     .select(`
       id,
@@ -6718,7 +6711,7 @@ async function loadTeacherApplications() {
 /* 4. تحميل تكليفات المدرسين */
 
 async function loadTeacherAssignments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("teacher_assignments")
     .select(`
       teacher_id,
@@ -6733,7 +6726,7 @@ async function loadTeacherAssignments() {
 /* 5. تحميل مستندات المدرسين */
 
 async function loadTeacherDocuments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("teacher_documents")
     .select(`
       id,
@@ -7087,7 +7080,7 @@ async function buildAcademicUsersPage() {
 /* 1. تحميل الطلاب */
 
 async function loadStudentAffairsStudents() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("students")
     .select(`
       id,
@@ -7127,7 +7120,7 @@ async function loadStudentAffairsStudents() {
 /* 2. تحميل روابط أولياء الأمور والطلاب */
 
 async function loadParentStudentLinks() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("parent_students")
     .select(`
       parent_id,
@@ -7141,7 +7134,7 @@ async function loadParentStudentLinks() {
 /* 3. تحميل السجل الأكاديمي التاريخي */
 
 async function loadStudentAcademicHistory() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("student_academic_history")
     .select(`
       id,
@@ -7166,7 +7159,7 @@ async function loadStudentAcademicHistory() {
 /* 4. تحميل التسجيل الأكاديمي السنوي */
 
 async function loadStudentAffairsEnrollments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("student_academic_enrollments")
     .select(`
       id,
@@ -7582,7 +7575,7 @@ async function buildStudentAffairsPage() {
 /* 1. تحميل الرسائل */
 
 async function loadAcademicMessages() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("messages")
     .select(`
       id,
@@ -7947,7 +7940,7 @@ async function buildAcademicMessagesPage() {
 /* 1. تحميل سجل عمليات المكتبة الرقمية */
 
 async function loadDigitalLibraryAuditLogs() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("digital_library_audit")
     .select(`
       id,
@@ -7970,7 +7963,7 @@ async function loadDigitalLibraryAuditLogs() {
 /* 2. تحميل سجل البريد الإلكتروني */
 
 async function loadAcademicEmailLogs() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("email_logs")
     .select(`
       id,
@@ -8259,7 +8252,7 @@ async function buildAcademicAuditPage() {
 /* 1. تحميل الفروع */
 
 async function loadPlatformBranches() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("branches")
     .select("id, name, code, is_default")
     .order("name");
@@ -8271,7 +8264,7 @@ async function loadPlatformBranches() {
 /* 2. تحميل إعدادات الصفحة الرئيسية */
 
 async function loadHomePageSettings() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("home_page_settings")
     .select(`
       id,
@@ -8316,7 +8309,7 @@ async function loadHomePageSettings() {
 /* 3. تحميل إعدادات الإيصالات */
 
 async function loadPlatformReceiptSettings() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("receipt_settings")
     .select(`
       branch_id,
@@ -8332,7 +8325,7 @@ async function loadPlatformReceiptSettings() {
 /* 4. تحميل الإعدادات العامة */
 
 async function loadPlatformSettings() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("settings")
     .select("key, value")
     .order("key");
@@ -8615,7 +8608,7 @@ async function buildPlatformSettingsPage() {
 /* 1. تحميل التسجيلات الأكاديمية */
 
 async function loadAdmissionAcademicEnrollments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("student_academic_enrollments")
     .select(`
       id,
@@ -8637,7 +8630,7 @@ async function loadAdmissionAcademicEnrollments() {
 /* 2. تحميل طلبات المعلمين */
 
 async function loadAdmissionTeacherApplications() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from("teacher_applications")
     .select(`
       id,
@@ -8932,7 +8925,7 @@ async function buildAcademicAdmissionsPage() {
 ========================================================= */
 
 async function loadUniversityStudents() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from('students')
     .select(`
       id,
@@ -9175,7 +9168,7 @@ async function buildUniversityStudentsPage() {
 ========================================================= */
 
 async function loadUniversityAnnualEnrollments() {
-  const { data, error } = await sb
+  const { data, error } = await getDatabaseClient()
     .from('student_academic_enrollments')
     .select(`
       id,
@@ -9458,7 +9451,7 @@ async function loadUniversityGradeTracking() {
 
   const studentIds = students.map(s => s.id);
 
-  const { data: grades, error: gradesError } = await sb
+  const { data: grades, error: gradesError } = await getDatabaseClient()
     .from('grades')
     .select(`
       id,
@@ -9508,7 +9501,7 @@ async function loadUniversityGradeTracking() {
   let approvals = [];
 
   if (enrollmentIds.length) {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from('student_academic_enrollments')
       .select('id, student_id, academic_year_id, enrollment_status')
       .in('id', enrollmentIds);
@@ -9522,7 +9515,7 @@ async function loadUniversityGradeTracking() {
   ];
 
   if (yearIds.length) {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from('academic_years')
       .select('id, name, status')
       .in('id', yearIds);
@@ -9532,7 +9525,7 @@ async function loadUniversityGradeTracking() {
   }
 
   if (periodIds.length) {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from('academic_periods')
       .select('id, name_ar, period_number, status')
       .in('id', periodIds);
@@ -9542,7 +9535,7 @@ async function loadUniversityGradeTracking() {
   }
 
   if (gradeIds.length) {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from('grade_submission_items')
       .select('id, batch_id, grade_id, student_id')
       .in('grade_id', gradeIds);
@@ -9556,7 +9549,7 @@ async function loadUniversityGradeTracking() {
   ];
 
   if (batchIds.length) {
-    const { data, error } = await sb
+    const { data, error } = await getDatabaseClient()
       .from('grade_submission_batches')
       .select(`
         id,
@@ -9573,7 +9566,7 @@ async function loadUniversityGradeTracking() {
     if (error) throw error;
     batches = data || [];
 
-    const { data: approvalData, error: approvalError } = await sb
+    const { data: approvalData, error: approvalError } = await getDatabaseClient()
       .from('grade_submission_approvals')
       .select(`
         id,
@@ -10039,7 +10032,7 @@ async function loadUniversityFinanceData() {
     paymentsResult,
     receiptsResult
   ] = await Promise.all([
-    sb
+    getDatabaseClient()
       .from('finance')
       .select(`
         id,
@@ -10053,7 +10046,7 @@ async function loadUniversityFinanceData() {
       .in('student_id', studentIds)
       .order('created_at', { ascending: false }),
 
-    sb
+    getDatabaseClient()
       .from('payments')
       .select(`
         id,
@@ -10067,7 +10060,7 @@ async function loadUniversityFinanceData() {
       .in('student_id', studentIds)
       .order('paid_on', { ascending: false }),
 
-    sb
+    getDatabaseClient()
       .from('payment_receipts')
       .select(`
         id,
@@ -10500,7 +10493,7 @@ async function loadUniversityAttendanceConduct() {
   const studentIds = students.map(student => student.id);
 
   const [attendanceResult, conductResult] = await Promise.all([
-    sb
+    getDatabaseClient()
       .from('attendance')
       .select(`
         id,
@@ -10515,7 +10508,7 @@ async function loadUniversityAttendanceConduct() {
       .in('student_id', studentIds)
       .order('session_date', { ascending: false }),
 
-    sb
+    getDatabaseClient()
       .from('conduct')
       .select(`
         id,
@@ -10858,7 +10851,7 @@ async function buildUniversityAttendanceConductPage() {
 ========================================================= */
 
 async function loadUniversityComprehensiveReport() {
-  const studentsResult = await sb
+  const studentsResult = await getDatabaseClient()
     .from('students')
     .select('id, faculty_id, major_name, enrollment_year')
     .not('faculty_id', 'is', null);
@@ -10882,31 +10875,31 @@ async function loadUniversityComprehensiveReport() {
   }
 
   const queries = await Promise.allSettled([
-    sb.from('student_academic_enrollments')
+    getDatabaseClient().from('student_academic_enrollments')
       .select('id, student_id, enrollment_status, academic_year_id')
       .in('student_id', studentIds),
 
-    sb.from('grades')
+    getDatabaseClient().from('grades')
       .select('id, student_id, score, max_score, approved')
       .in('student_id', studentIds),
 
-    sb.from('attendance')
+    getDatabaseClient().from('attendance')
       .select('id, student_id, status, session_date, day')
       .in('student_id', studentIds),
 
-    sb.from('conduct')
+    getDatabaseClient().from('conduct')
       .select('id, student_id, term, conduct')
       .in('student_id', studentIds),
 
-    sb.from('finance')
+    getDatabaseClient().from('finance')
       .select('id, student_id, amount, kind')
       .in('student_id', studentIds),
 
-    sb.from('payments')
+    getDatabaseClient().from('payments')
       .select('id, student_id, amount, paid_on')
       .in('student_id', studentIds),
 
-    sb.from('payment_receipts')
+    getDatabaseClient().from('payment_receipts')
       .select('id, student_id, amount_paid, status')
       .in('student_id', studentIds)
   ]);
