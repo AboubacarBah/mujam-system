@@ -3,193 +3,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#145c3a">
+<meta name="theme-color" content="#064e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="منصة المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا">
-<title>المجمع المدرسي الفرنسي العربي | منصة الإدارة والتعليم</title>
+<title>المجمع المدرسي الفرنسي العربي | منصة الإدارة المتكاملة</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<style>
+<style id="professional-ui-redesign">
 :root{
-  --g950:#073b27; --g900:#0b4931; --g800:#145c3a; --g700:#1b7048; --g100:#e8f3ec; --g50:#f3f8f4;
-  --gold:#c9a64b; --gold-d:#a98435;
-  --bg:#f3f6f4; --surface:#fff; --border:#e1e9e4; --text:#1d2b23; --muted:#6c7a71;
-  --danger:#b42318; --danger-bg:#fff0ee; --warn:#9a6700; --warn-bg:#fff7df;
-  --info:#175cd3; --info-bg:#eff6ff; --ok:#187044; --ok-bg:#e9f7ef;
-  --sidebar:272px; --header:68px; --r:14px;
-  --shadow:0 4px 18px rgba(20,55,35,.07); --shadow-lg:0 18px 50px rgba(20,55,35,.15);
+  --g950:#042f24; --g900:#064e3b; --g800:#065f46; --g700:#047857; --g100:#ecfdf5; --g50:#f4faf7;
+  --navy:#1e3a8a; --navy-bg:#eef2ff;
+  --gold:#d97706; --gold-l:#f59e0b;
+  --bg:#f1f5f9; --surface:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
+  --danger:#dc2626; --danger-bg:#fef2f2; --warn:#b45309; --warn-bg:#fffbeb;
+  --info:#1d4ed8; --info-bg:#eff6ff; --ok:#15803d; --ok-bg:#dcfce7;
+  --sidebar:276px; --header:70px; --r:16px;
+  --shadow:0 4px 18px rgba(15,23,42,.06); --shadow-lg:0 20px 50px rgba(15,23,42,.16);
   --font:"Cairo",Tahoma,Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.7 var(--font);overflow-x:hidden}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.65 var(--font);overflow-x:hidden}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.55}
 a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid rgba(201,166,75,.45);outline-offset:2px}
+:focus-visible{outline:3px solid rgba(217,119,6,.45);outline-offset:2px}
 
-/* الشريط العلوي */
-.topbar{position:sticky;top:0;z-index:100;height:var(--header);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;color:#fff;background:linear-gradient(110deg,var(--g950),var(--g800));border-bottom:3px solid var(--gold);box-shadow:var(--shadow)}
+.topbar{
+  position:sticky;top:0;z-index:100;min-height:var(--header);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 18px;color:#fff;
+  background:linear-gradient(125deg,var(--g950) 0%,var(--g900) 58%,#0f3d3e 100%);
+  border-bottom:3px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18);
+}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-logo{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%;background:#fff;color:var(--g800);font-weight:800}
-.brand-title{margin:0;font-size:14px;font-weight:800;line-height:1.5}
-.brand-sub{margin:0;color:#e7d8ad;font-size:11px}
-.top-actions{display:flex;align-items:center;gap:8px}
-.top-btn,.lang-select{min-height:38px;padding:5px 12px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;font-weight:700}
-.top-btn:hover{background:rgba(255,255,255,.2)}
-.lang-select option{color:#172b45}
-#menuToggle{display:none}
+.brand-logo{
+  width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;
+  border:2px solid var(--gold);border-radius:50%;background:#fff;overflow:hidden;
+}
+.brand-logo svg,.brand-logo img{width:100%;height:100%;display:block;object-fit:contain}
+.brand-title{margin:0;font-size:14.5px;font-weight:800;line-height:1.35}
+.brand-sub{margin:0;color:#fde68a;font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.top-btn,.lang-select,.branch-select{
+  min-height:36px;padding:4px 10px;color:#fff;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);
+  border-radius:9px;font-weight:700;font-size:12px;
+}
+.branch-select{background:var(--navy);border-color:#fde68a;color:#fde68a;max-width:190px}
+.lang-select option,.branch-select option{color:#0f172a;background:#fff}
+.net-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+#menuToggle{display:none;background:var(--gold);border-color:var(--gold)}
 
-/* الهيكل */
 .workspace{display:flex;min-height:calc(100vh - var(--header))}
-.sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);display:flex;flex-direction:column;padding:16px 12px;background:var(--g900);color:#fff;overflow-y:auto}
-.profile{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,.08);border-radius:12px}
-.avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--gold);color:#2f2818;border-radius:12px;font-weight:800;font-size:17px}
-.p-name{display:block;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.p-role{display:block;color:#cfe3d6;font-size:11px}
-.nav-title{padding:8px 10px 4px;color:#a9c7b6;font-size:11px;font-weight:800}
+.sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);display:flex;flex-direction:column;padding:16px 12px;background:linear-gradient(180deg,var(--g950),var(--g900));color:#fff;overflow-y:auto}
+.profile{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:14px}
+.avatar{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#fff;border-radius:12px;font-weight:900;font-size:18px}
+.p-name{display:block;font-weight:800;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-role{display:block;color:#fde68a;font-size:11px;font-weight:700}
+.nav-title{padding:8px 10px 4px;color:#99c7b5;font-size:11px;font-weight:800}
 .nav-list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
-.nav-link{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;color:rgba(255,255,255,.85);background:transparent;border:0;border-radius:10px;text-align:start;font-weight:700;transition:.15s}
-.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-link.active{background:rgba(255,255,255,.17);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
-[dir=rtl] .nav-link.active{box-shadow:inset -3px 0 0 var(--gold)}
-.nav-icon{width:22px;text-align:center}
-.logout{margin-top:auto;width:100%;padding:10px;color:#ffd6d1;background:rgba(180,35,24,.25);border:1px solid rgba(255,255,255,.15);border-radius:10px;font-weight:800}
-.logout:hover{background:rgba(180,35,24,.45)}
+.nav-link{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;color:rgba(255,255,255,.86);background:transparent;border:0;border-radius:11px;text-align:start;font-weight:700;font-size:13px}
+.nav-link:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav-link.active{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 4px 0 0 var(--gold)}
+[dir=rtl] .nav-link.active{box-shadow:inset -4px 0 0 var(--gold)}
+.nav-icon{width:22px;text-align:center;font-size:15px}
+.logout{margin-top:auto;width:100%;padding:10px;color:#fee2e2;background:rgba(220,38,38,.28);border:1px solid rgba(254,202,202,.25);border-radius:11px;font-weight:800}
 .backdrop{display:none}
+.main{flex:1;min-width:0;padding:22px}
+.container{max-width:1540px;margin:0 auto}
 
-.main{flex:1;min-width:0;padding:24px}
-.container{max-width:1600px;margin:0 auto}
-
-/* العناوين والبطاقات */
-.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.page-head h1{margin:0;color:var(--g950);font-size:22px;font-weight:800}
-.page-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
-.actions{display:flex;flex-wrap:wrap;gap:8px}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+.page-head h1{margin:0;color:var(--g900);font-size:21px;font-weight:900}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
-.card h3{margin:0 0 12px;color:var(--g900);font-size:15px;font-weight:800}
+.card h3{margin:0 0 12px;color:var(--g900);font-size:15.5px;font-weight:800}
 .muted{color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
-.stat{position:relative;overflow:hidden;padding:16px 18px;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px}
+.stat{position:relative;overflow:hidden;padding:15px 16px;background:#fff;border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow)}
 .stat::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--gold)}
+.stat.navy::before{background:var(--navy)} .stat.ok::before{background:var(--ok)} .stat.bad::before{background:var(--danger)}
 .stat small{display:block;color:var(--muted);font-weight:700;font-size:12px}
-.stat strong{display:block;color:var(--g800);font-size:26px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
-.stat em{display:block;color:var(--muted);font-size:11px;font-style:normal}
+.stat strong{display:block;color:var(--g900);font-size:25px;font-weight:900;line-height:1.3}
 
-/* الأزرار والحقول */
-.btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;color:#fff;background:var(--g800);border:1px solid var(--g800);border-radius:10px;font-weight:700;transition:.15s}
-.btn:hover{background:var(--g900)}
-.btn-outline{color:var(--g800);background:#fff}
-.btn-outline:hover{background:var(--g50)}
-.btn-sm{min-height:32px;padding:4px 10px;font-size:12px}
-.field{margin-bottom:14px}
-.field label{display:block;margin-bottom:5px;font-weight:700;font-size:13px}
-.input{width:100%;min-height:42px;padding:9px 12px;background:#fff;border:1px solid #d4dfd7;border-radius:10px;outline:none;transition:.15s}
-.input:focus{border-color:var(--g700);box-shadow:0 0 0 3px rgba(27,112,72,.12)}
+.btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;color:#fff;background:var(--g900);border:1px solid var(--g900);border-radius:10px;font-weight:700;font-size:13px}
+.btn:hover{background:var(--g800)}
+.btn-gold{background:var(--gold);border-color:var(--gold)}
+.btn-danger{background:var(--danger);border-color:var(--danger)}
+.btn-ok{background:var(--ok);border-color:var(--ok)}
+.btn-navy{background:var(--navy);border-color:var(--navy)}
+.btn-outline{color:var(--g900);background:#fff;border:1.5px solid var(--border)}
+.btn-sm{min-height:31px;padding:3px 9px;font-size:12px;border-radius:8px}
+
+.field{margin-bottom:12px}
+.field label{display:block;margin-bottom:4px;font-weight:700;font-size:12.5px;color:#334155}
+.input,select.input,textarea.input{width:100%;min-height:40px;padding:8px 11px;background:#fff;border:1.5px solid var(--border);border-radius:10px;outline:none}
+.input:focus{border-color:var(--g700)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin-bottom:16px;background:#fff;border:1px solid var(--border);border-radius:var(--r)}
-.toolbar .input{flex:1 1 260px}
+.toolbar .input{flex:1 1 240px}
 
-/* الجداول */
-.table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
-table{width:100%;min-width:640px;border-collapse:collapse;font-size:13px}
-thead th{position:sticky;top:0;padding:11px 12px;background:#edf4ef;color:var(--g900);font-weight:800;text-align:start;white-space:nowrap;border-bottom:1px solid var(--border)}
-tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;overflow-wrap:anywhere}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#f7faf8}
-.section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.section-head h3{margin:0}
-.count{display:inline-block;margin-inline-start:6px;padding:1px 9px;background:var(--g100);color:var(--g800);border-radius:20px;font-size:11px;font-weight:800}
-.more{display:block;margin:12px auto 0}
+.table-wrap{width:100%;overflow-x:auto;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff}
+table{width:100%;min-width:660px;border-collapse:collapse;font-size:13px}
+thead th{position:sticky;top:0;padding:11px 12px;background:var(--g900);color:#fff;font-weight:800;text-align:start;white-space:nowrap;border-bottom:2px solid var(--gold)}
+tbody td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:nth-child(even) td{background:#f8fafc}
+.row-acts{display:flex;gap:5px;flex-wrap:wrap}
 
-/* الشارات */
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.st-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;border-inline-start:4px solid var(--g900)}
+.st-card.female{border-inline-start-color:var(--gold)}
+.st-head{display:flex;align-items:center;gap:11px}
+.st-av{width:44px;height:44px;border-radius:12px;flex-shrink:0;background:var(--g900);color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px}
+.st-card.female .st-av{background:var(--gold)}
+.st-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--border)}
+
 .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:30px;font-size:11px;font-weight:800;white-space:nowrap}
-.b-ok{color:var(--ok);background:var(--ok-bg)}
-.b-warn{color:var(--warn);background:var(--warn-bg)}
-.b-bad{color:var(--danger);background:var(--danger-bg)}
-.b-info{color:var(--info);background:var(--info-bg)}
-.role-badge{padding:5px 14px;background:var(--g100);color:var(--g800);border-radius:30px;font-weight:800;font-size:12px}
+.b-ok{color:var(--ok);background:var(--ok-bg)} .b-warn{color:var(--warn);background:var(--warn-bg)} .b-bad{color:var(--danger);background:var(--danger-bg)} .b-info{color:var(--info);background:var(--info-bg)}
+.role-badge{padding:5px 14px;background:var(--navy-bg);color:var(--navy);border-radius:30px;font-weight:800;font-size:12px}
 
-/* الحالات */
-.state{padding:34px 16px;text-align:center;color:var(--muted)}
-.state .ico{display:block;margin-bottom:8px;font-size:30px}
-.spinner{width:32px;height:32px;margin:0 auto 10px;border:3px solid var(--g100);border-top-color:var(--g800);border-radius:50%;animation:spin .8s linear infinite}
+.state{padding:36px 16px;text-align:center;color:var(--muted)}
+.spinner{width:34px;height:34px;margin:0 auto 10px;border:3px solid var(--g100);border-top-color:var(--g900);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.error-card{border-color:#f5d1cc;background:var(--danger-bg);color:var(--danger)}
-.notice{padding:12px 14px;margin-bottom:14px;border-radius:11px;font-size:13px;border:1px solid var(--border)}
-.n-info{color:var(--info);background:var(--info-bg);border-color:#cfe0ff}
-.n-ok{color:var(--ok);background:var(--ok-bg);border-color:#bfe3cf}
-.n-bad{color:var(--danger);background:var(--danger-bg);border-color:#f5d1cc}
-.n-warn{color:var(--warn);background:var(--warn-bg);border-color:#f1dfaa}
+.notice{padding:12px 14px;margin-bottom:14px;border-radius:12px;font-size:13px;border:1.5px solid var(--border);font-weight:600}
+.n-info{color:var(--info);background:var(--info-bg)} .n-ok{color:var(--ok);background:var(--ok-bg)} .n-bad{color:var(--danger);background:var(--danger-bg)} .n-warn{color:var(--warn);background:var(--warn-bg)}
 
-/* لوحة التحكم */
-.welcome{display:flex;align-items:center;gap:16px}
-.welcome .big{width:56px;height:56px;display:grid;place-items:center;background:var(--g100);border-radius:16px;font-size:28px}
-.welcome h2{margin:0;color:var(--g900);font-size:18px}
-.shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.shortcut{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow);text-align:start;font-weight:700;color:var(--g950);transition:.2s}
-.shortcut:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:var(--shadow-lg)}
-.shortcut .ico{display:grid;place-items:center;width:42px;height:42px;background:var(--g100);border-radius:12px;font-size:20px}
+.welcome-banner{background:linear-gradient(125deg,var(--g950),var(--g900) 68%,#0f3d3e);color:#fff;border-radius:18px;padding:22px;margin-bottom:18px;border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.welcome-banner h2{margin:0;font-size:20px;color:#fff}
+.welcome-banner p{margin:4px 0 0;color:#dcebe4;font-size:13px}
+.shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:11px}
+.shortcut{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;border:1.5px solid var(--border);border-radius:14px;text-align:start;font-weight:800}
+.shortcut .ico{display:grid;place-items:center;width:40px;height:40px;background:var(--g100);border-radius:11px;font-size:19px}
 .shortcut .arr{margin-inline-start:auto;color:var(--muted)}
-.section-title{margin:22px 0 12px;color:var(--g900);font-size:16px;font-weight:800}
-.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.mod-grid .card{margin:0;display:flex;flex-direction:column;gap:8px}
-.mod-grid .card p{margin:0;color:var(--muted);flex:1}
 
-/* المكتبة الرقمية */
-.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-.book{display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);transition:.2s}
-.book:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
-.book-cover{height:190px;display:grid;place-items:center;background:var(--g100);color:var(--g800);font-size:40px}
-.book-cover img{width:100%;height:100%;object-fit:contain}
-.book-body{display:flex;flex-direction:column;gap:6px;padding:14px;flex:1}
-.book-body h3{margin:0;font-size:15px;color:var(--g900)}
-.book-meta{font-size:12px;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;z-index:500;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:14px}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;padding:20px;box-shadow:var(--shadow-lg);border-top:4px solid var(--gold)}
+.modal h3{margin:0 0 14px;color:var(--g900);padding-bottom:8px;border-bottom:1px solid var(--border)}
 
-/* الدخول */
-.auth{min-height:calc(100vh - var(--header));display:grid;place-items:center;padding:24px 14px;background:radial-gradient(circle at 15% 15%,rgba(201,166,75,.14),transparent 32%),linear-gradient(135deg,#f5f8f5,#edf3ee)}
-.auth-card{width:100%;max-width:440px;padding:28px;background:#fff;border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:20px;box-shadow:var(--shadow-lg)}
+/* تصميم الإيصال وكشف الدرجات الرسمي */
+.doc-sheet{border:2px solid var(--g900);border-radius:14px;padding:18px;background:#fff}
+.doc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:2px solid var(--gold);padding-bottom:10px;margin-bottom:14px;text-align:center}
+.doc-logo{width:64px;height:64px;margin:0 auto}
+.doc-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--border)}
+.doc-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding-top:12px;border-top:1.5px dashed var(--border);text-align:center;font-size:12px}
+
+.auth{min-height:calc(100vh - var(--header));display:grid;place-items:center;padding:24px 14px;background:radial-gradient(circle at 15% 15%,rgba(217,119,6,.16),transparent 34%),linear-gradient(135deg,#eef4f1,#f8fafc)}
+.auth-card{width:100%;max-width:440px;padding:28px;background:#fff;border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:22px;box-shadow:var(--shadow-lg)}
 .auth-brand{text-align:center;margin-bottom:20px}
-.auth-brand .brand-logo{width:68px;height:68px;margin:0 auto 10px;font-size:22px}
-.auth-brand h2{margin:0;color:var(--g900);font-size:18px}
-.auth-brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
-.auth-submit{width:100%;margin-top:6px}
-.reg-link{display:block;margin-top:14px;text-align:center;color:var(--g800);font-weight:700}
+.auth-brand .brand-logo{width:76px;height:76px;margin:0 auto 10px}
+.auth-brand h2{margin:0;color:var(--g900);font-size:19px;font-weight:900}
 
-/* الإشعارات */
-#toastRoot{position:fixed;inset-inline:14px;bottom:18px;z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.toast{max-width:520px;width:100%;box-shadow:0 8px 25px rgba(0,0,0,.15);pointer-events:auto;margin:0}
+#toastRoot{position:fixed;inset-inline:14px;top:16px;z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{max-width:520px;width:100%;box-shadow:0 10px 28px rgba(0,0,0,.22);pointer-events:auto;margin:0}
 
-/* التجاوب */
+.print-only{display:none}
+.print-banner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:2px solid var(--g900);padding-bottom:8px;margin-bottom:12px;text-align:center}
+.print-logo{width:60px;height:60px;margin:0 auto}
+.print-sigs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:24px;padding-top:12px;border-top:2px solid var(--g900);text-align:center;font-size:12px}
+
 @media (max-width:900px){
   #menuToggle{display:inline-flex}
-  .brand-sub{display:none}
-  .brand-title{font-size:12px}
-  .sidebar{position:fixed;top:var(--header);bottom:0;inset-inline-start:0;z-index:150;width:min(290px,86vw);box-shadow:var(--shadow-lg);transition:transform .2s}
+  .brand-sub,.branch-select{display:none}
+  .sidebar{position:fixed;top:var(--header);bottom:0;inset-inline-start:0;z-index:150;width:min(290px,86vw);transition:transform .2s}
   [dir=rtl] .sidebar{transform:translateX(105%)}
   [dir=ltr] .sidebar{transform:translateX(-105%)}
   .sidebar.open{transform:none}
-  .backdrop.show{display:block;position:fixed;inset:var(--header) 0 0 0;z-index:140;background:rgba(8,28,18,.45)}
-  .main{padding:14px 10px}
-  .page-head h1{font-size:19px}
+  .backdrop.show{display:block;position:fixed;inset:var(--header) 0 0 0;z-index:140;background:rgba(4,47,36,.48)}
+  .form-grid,.doc-meta{grid-template-columns:1fr}
 }
-@media (max-width:480px){
-  .topbar{padding:0 10px}
-  .top-btn,.lang-select{padding:4px 8px;font-size:12px}
-  .stats{grid-template-columns:1fr 1fr;gap:8px}
-  .stat{padding:12px}
-  .stat strong{font-size:21px}
-  .welcome{flex-direction:column;align-items:flex-start}
-}
+
+/* طباعة الوثائق الرسمية (إيصال / كشف درجات) */
+body.printing-doc .topbar,
+body.printing-doc .workspace,
+body.printing-doc .auth,
+body.printing-doc #toastRoot{display:none!important}
+body.printing-doc #modalRoot{position:static;background:none}
+body.printing-doc .modal-bg{position:static;background:none;padding:0}
+body.printing-doc .modal{box-shadow:none;border:none;max-width:100%;max-height:none;padding:0}
+body.printing-doc .no-print-doc{display:none!important}
+
 @media print{
-  .topbar,.sidebar,.actions,.toolbar,.more,.backdrop,#toastRoot{display:none!important}
-  .main{padding:0}
-  body{background:#fff}
-  .card,.stat{box-shadow:none;break-inside:avoid}
-  .table-wrap{overflow:visible}
+  @page{size:A4;margin:10mm}
+  body:not(.printing-doc) .topbar,
+  body:not(.printing-doc) .sidebar,
+  body:not(.printing-doc) .actions,
+  body:not(.printing-doc) .toolbar,
+  body:not(.printing-doc) .more,
+  body:not(.printing-doc) .backdrop,
+  body:not(.printing-doc) #toastRoot,
+  body:not(.printing-doc) .modal-bg,
+  body:not(.printing-doc) .no-print{display:none!important}
+  body:not(.printing-doc) .print-only{display:block!important}
+  body{background:#fff!important}
 }
 </style>
 </head>
@@ -197,13 +209,16 @@ tbody tr:hover{background:#f7faf8}
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="brand-logo">علم</div>
-    <div>
+    <div class="brand-logo" id="topLogo"></div>
+    <div style="min-width:0">
       <h1 class="brand-title" id="brandTitle">المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h1>
-      <p class="brand-sub" id="brandSub">بوابة العلم والتأهيل والتربية</p>
+      <p class="brand-sub"><span id="brandSub">بوابة العلم والتأهيل والتربية</span> • <span>2026 - 2027</span></p>
     </div>
   </div>
   <div class="top-actions">
+    <span class="net-pill" id="netPill">🟢 متصل</span>
+    <select class="branch-select" id="branchSelect" hidden aria-label="الفرع"></select>
+    <button class="top-btn" id="refreshTopBtn" type="button" title="تحديث">🔄</button>
     <button class="top-btn" id="menuToggle" type="button" aria-label="القائمة">☰</button>
     <select class="lang-select" id="langSelect" aria-label="اللغة">
       <option value="ar">العربية</option>
@@ -235,72 +250,54 @@ tbody tr:hover{background:#f7faf8}
 <section class="auth" id="auth">
   <div class="auth-card">
     <div class="auth-brand">
-      <div class="brand-logo">علم</div>
-      <h2 id="authTitle">المجمع المدرسي الفرنسي العربي</h2>
-      <p>للعلوم الإسلامية والعربية في غينيا</p>
+      <div class="brand-logo" id="authLogo"></div>
+      <h2>المجمع المدرسي الفرنسي العربي</h2>
+      <p class="muted" style="font-size:12px;font-weight:700">علم • عمل • تقدم — جمهورية غينيا</p>
     </div>
     <div id="authMsg" class="notice" hidden role="alert"></div>
     <form id="loginForm" autocomplete="on">
-      <div class="field">
-        <label for="email" id="lblEmail">البريد الإلكتروني</label>
-        <input class="input" id="email" type="email" autocomplete="username" required placeholder="name@example.com" dir="ltr">
-      </div>
-      <div class="field">
-        <label for="password" id="lblPass">كلمة المرور</label>
-        <input class="input" id="password" type="password" autocomplete="current-password" required dir="ltr">
-      </div>
-      <button class="btn auth-submit" id="loginBtn" type="submit">تسجيل الدخول</button>
+      <div class="field"><label for="email" id="lblEmail">البريد الإلكتروني</label><input class="input" id="email" type="email" required dir="ltr"></div>
+      <div class="field"><label for="password" id="lblPass">كلمة المرور</label><input class="input" id="password" type="password" required dir="ltr"></div>
+      <button class="btn" id="loginBtn" type="submit" style="width:100%">تسجيل الدخول</button>
     </form>
-    <a class="reg-link" id="regLink" href="https://aboubacarbah.github.io/mujam-system/register.html">📝 إنشاء حساب جديد</a>
-    <p class="muted" style="text-align:center;font-size:12px;margin:12px 0 0" id="authHelp">إذا لم يكن لديك حساب، تواصل مع إدارة المجمع.</p>
   </div>
 </section>
 
+<div id="modalRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 "use strict";
 
-/* =========================================================
-   1) الإعدادات (المفتاح العام فقط — لا تضع service_role هنا)
-   ========================================================= */
+const OFFICIAL_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <circle cx="200" cy="200" r="188" fill="#ffffff" stroke="#1e3a8a" stroke-width="12"/>
+  <circle cx="200" cy="200" r="174" fill="none" stroke="#d97706" stroke-width="5"/>
+  <text x="200" y="96" text-anchor="middle" font-family="Tahoma,serif" font-size="28" font-weight="bold" fill="#1e3a8a">بسم الله الرحمن الرحيم</text>
+  <path d="M 96 144 L 192 170 L 192 242 L 86 210 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="7"/>
+  <path d="M 304 144 L 208 170 L 208 242 L 314 210 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="7"/>
+  <path d="M 140 266 L 200 228 L 260 266" fill="none" stroke="#1e3a8a" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 74 274 Q 200 326 326 274 Q 200 306 74 274 Z" fill="#d97706"/>
+  <text x="200" y="342" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="24" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text>
+</svg>`;
+
 const CONFIG = Object.freeze({
   SUPABASE_URL: "https://vrvxmktvlmvpepelvofa.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2",
-  MAX_ROWS: 5000,      // سقف الصفوف المحمّلة من كل جدول
-  PAGE_SIZE: 100,      // عدد الصفوف الظاهرة قبل «عرض المزيد»
-  DEBUG: false
+  MAX_ROWS: 5000, PAGE_SIZE: 100
 });
 
 const State = {
-  client: null, user: null, profile: null,
-  lang: "ar", page: "dashboard", uniModule: null,
-  navToken: 0, booting: false
+  client: null, user: null, profile: null, branches: [],
+  activeBranch: localStorage.getItem("mj_active_branch") || "",
+  lang: localStorage.getItem("mj_lang") || "ar",
+  page: "dashboard", navToken: 0, booting: false
 };
 
-/* =========================================================
-   2) الترجمة والتسميات
-   ========================================================= */
 const I18N = {
-  ar: { menu:"القائمة الرئيسية", login:"تسجيل الدخول", logout:"↪ تسجيل الخروج", email:"البريد الإلكتروني", password:"كلمة المرور",
-        loading:"جارٍ تحميل البيانات...", empty:"لا توجد سجلات متاحة.", retry:"إعادة المحاولة", refresh:"تحديث", print:"🖨️ طباعة",
-        search:"ابحث...", more:"عرض المزيد", csv:"⬇ CSV", rows:"سجل", back:"← رجوع", welcome:"مرحباً",
-        help:"إذا لم يكن لديك حساب، تواصل مع إدارة المجمع.", register:"📝 إنشاء حساب جديد", modules:"الوحدات المتاحة لحسابك",
-        noaccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", loggedout:"تم تسجيل الخروج.", noaccount:"حسابك غير مفعّل أو لا يملك ملفاً شخصياً. تواصل مع الإدارة.",
-        brand:"المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا", sub:"بوابة العلم والتأهيل والتربية" },
-  fr: { menu:"Menu principal", login:"Connexion", logout:"↪ Déconnexion", email:"E-mail", password:"Mot de passe",
-        loading:"Chargement des données...", empty:"Aucun enregistrement disponible.", retry:"Réessayer", refresh:"Actualiser", print:"🖨️ Imprimer",
-        search:"Rechercher...", more:"Afficher plus", csv:"⬇ CSV", rows:"lignes", back:"← Retour", welcome:"Bienvenue",
-        help:"Pas de compte ? Contactez l’administration.", register:"📝 Créer un compte", modules:"Modules disponibles pour votre compte",
-        noaccess:"Vous n’avez pas accès à cette page.", loggedout:"Déconnexion effectuée.", noaccount:"Votre compte n’est pas activé ou n’a pas de profil. Contactez l’administration.",
-        brand:"Complexe scolaire franco-arabe des sciences islamiques et arabes en Guinée", sub:"Portail du savoir, de la formation et de l’éducation" },
-  en: { menu:"Main menu", login:"Sign in", logout:"↪ Sign out", email:"Email", password:"Password",
-        loading:"Loading data...", empty:"No records available.", retry:"Retry", refresh:"Refresh", print:"🖨️ Print",
-        search:"Search...", more:"Show more", csv:"⬇ CSV", rows:"rows", back:"← Back", welcome:"Welcome",
-        help:"No account? Contact the administration.", register:"📝 Create account", modules:"Modules available to your account",
-        noaccess:"You do not have access to this page.", loggedout:"Signed out.", noaccount:"Your account is inactive or has no profile. Contact the administration.",
-        brand:"Franco-Arabic School Complex for Islamic and Arabic Sciences in Guinea", sub:"Gateway of knowledge, training and education" }
+  ar:{menu:"القائمة الرئيسية",login:"تسجيل الدخول",logout:"↪ تسجيل الخروج",email:"البريد الإلكتروني",password:"كلمة المرور",loading:"جارٍ تحميل البيانات...",empty:"لا توجد سجلات متاحة.",retry:"إعادة المحاولة",refresh:"تحديث",print:"🖨️ طباعة",search:"ابحث...",welcome:"مرحباً",modules:"الوحدات المتاحة لحسابك",noaccess:"ليس لديك صلاحية الوصول.",loggedout:"تم تسجيل الخروج.",noaccount:"حسابك غير مفعّل أو لا يملك ملفاً شخصياً.",brand:"المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا",sub:"بوابة العلم والتأهيل والتربية",online:"متصل",offline:"بدون إنترنت",allBranches:"كل الفروع"},
+  fr:{menu:"Menu principal",login:"Connexion",logout:"↪ Déconnexion",email:"E-mail",password:"Mot de passe",loading:"Chargement...",empty:"Aucun enregistrement.",retry:"Réessayer",refresh:"Actualiser",print:"🖨️ Imprimer",search:"Rechercher...",welcome:"Bienvenue",modules:"Modules disponibles",noaccess:"Accès refusé.",loggedout:"Déconnexion effectuée.",noaccount:"Compte inactif.",brand:"Complexe scolaire franco-arabe des sciences islamiques et arabes en Guinée",sub:"Portail du savoir",online:"En ligne",offline:"Hors ligne",allBranches:"Toutes les branches"},
+  en:{menu:"Main menu",login:"Sign in",logout:"↪ Sign out",email:"Email",password:"Password",loading:"Loading...",empty:"No records.",retry:"Retry",refresh:"Refresh",print:"🖨️ Print",search:"Search...",welcome:"Welcome",modules:"Available modules",noaccess:"Access denied.",loggedout:"Signed out.",noaccount:"Inactive account.",brand:"Franco-Arabic School Complex for Islamic & Arabic Sciences in Guinea",sub:"Gateway of knowledge",online:"Online",offline:"Offline",allBranches:"All Branches"}
 };
 const t = k => (I18N[State.lang] && I18N[State.lang][k]) || I18N.ar[k] || k;
 
@@ -315,82 +312,137 @@ const ROLES = {
   parent:{ar:"ولي الأمر",fr:"Parent",en:"Parent"}
 };
 const roleName = r => (ROLES[r] && (ROLES[r][State.lang] || ROLES[r].ar)) || r || "—";
+const role = () => State.profile && State.profile.role;
+const canWrite = (...roles) => roles.includes(role());
 
-/* حالات موحّدة: [النص, لون الشارة] */
 const STATUS = {
-  active:["نشط","ok"], regular:["منتظم","ok"], enrolled:["مسجل","ok"], approved:["معتمد","ok"], accepted:["مقبول","ok"],
-  published:["منشور","ok"], present:["حاضر","ok"], paid:["مدفوع","ok"], completed:["مكتمل","ok"], graded:["تم التصحيح","ok"], open:["مفتوحة","ok"],
-  graduated:["متخرج","info"], submitted:["مرسل للاعتماد","info"], in_progress:["قيد المحاولة","info"], excused:["بعذر","info"], planned:["مخطط لها","info"], scheduled:["مجدول","info"],
-  pending:["قيد المراجعة","warn"], under_review:["قيد الدراسة","warn"], paused:["متوقف مؤقتاً","warn"], late:["متأخر","warn"], partial:["مدفوع جزئياً","warn"],
-  draft:["مسودة","warn"], returned:["معاد للمراجعة","warn"], branch_approved:["اعتمده مدير الفرع","info"], education_approved:["اعتمده مدير التعليم","info"], general_approved:["اعتمده المدير العام","ok"],
-  suspended:["موقوف","bad"], rejected:["مرفوض","bad"], absent:["غائب","bad"], withdrawn:["منسحب","bad"], cancelled:["ملغى","bad"], canceled:["ملغى","bad"], unpaid:["غير مدفوع","bad"],
-  closed:["مغلقة","warn"], inactive:["غير نشط","bad"], transferred:["منتقل","info"], archived:["مؤرشف","warn"]
+  active:["نشط","ok"], approved:["معتمد","ok"], present:["حاضر","ok"], paid:["مدفوع","ok"],
+  excused:["بعذر","info"], graduated:["متخرج","info"],
+  pending:["قيد المراجعة","warn"], paused:["متوقف","warn"], late:["متأخر","warn"],
+  suspended:["موقوف","bad"], rejected:["مرفوض","bad"], absent:["غائب","bad"], unpaid:["غير مدفوع","bad"]
 };
-const ROLE_AR = { general_manager:"المدير العام", branch_manager:"مدير الفرع", education_manager:"مدير التعليم", finance_manager:"مدير المالية",
-  cashier:"أمين الصندوق", teacher:"معلم", student:"طالب", parent:"ولي أمر", admin:"مدير", super_admin:"مدير النظام" };
-const SECTION_AR = { men:"قسم البنين", boys:"قسم البنين", women:"قسم البنات", girls:"قسم البنات" };
 const FACULTY_AR = { sharia:"كلية الشريعة" };
 
-/* =========================================================
-   3) أدوات مساعدة
-   ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);
-const log = (...a) => { if (CONFIG.DEBUG) console.log("[Mujam]", ...a); };
-
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-
-/* يقبل روابط http/https فقط لمنع javascript: وما شابه */
-function safeUrl(u) {
-  try { const x = new URL(String(u), location.href); return /^https?:$/.test(x.protocol) ? x.href : ""; }
-  catch { return ""; }
-}
-const locale = () => ({ ar:"ar-u-nu-latn", fr:"fr-FR", en:"en-GB" }[State.lang] || "ar-u-nu-latn");
-function fmtDate(v, withTime = false) {
-  if (!v) return "—";
-  const d = new Date(v);
-  if (isNaN(d)) return String(v);
-  return withTime ? d.toLocaleString(locale(), { dateStyle:"short", timeStyle:"short" }) : d.toLocaleDateString(locale());
-}
-function fmtMoney(v) {
-  if (v === null || v === undefined || v === "") return "—";
-  const n = Number(v);
-  return Number.isFinite(n) ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " GNF" : "—";
-}
+const fmtDate = v => { if (!v) return "—"; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString("ar-u-nu-latn"); };
+const fmtMoney = v => { const n = Number(v); return Number.isFinite(n) ? n.toLocaleString("fr-FR") + " GNF" : "—"; };
 const sum = (rows, k) => rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
-const byId = (rows, k = "id") => new Map(rows.map(r => [r[k], r]));
-const nameOf = (map, id, key = "name", fb = "—") => (map.get(id) && map.get(id)[key]) || fb;
+const byId = rows => new Map(rows.map(r => [r.id, r]));
 const show = (el, on) => { el.hidden = !on; };
 
 function toast(msg, type = "info") {
-  const root = $("#toastRoot");
   const el = document.createElement("div");
   el.className = `notice n-${type} toast`;
   el.textContent = msg;
-  root.appendChild(el);
-  setTimeout(() => el.remove(), 4500);
-}
-function authMessage(msg, type = "info") {
-  const b = $("#authMsg");
-  b.hidden = !msg;
-  b.className = `notice n-${type}`;
-  b.textContent = msg || "";
+  el.onclick = () => el.remove();
+  $("#toastRoot").appendChild(el);
+  setTimeout(() => el.remove(), 4200);
 }
 
-/* =========================================================
-   4) الاتصال بقاعدة البيانات
-   ========================================================= */
-function db() {
-  if (!State.client) throw new Error("اتصال قاعدة البيانات غير مهيأ.");
-  return State.client;
+function closeModal() {
+  document.body.classList.remove("printing-doc");
+  $("#modalRoot").innerHTML = "";
 }
+
+function openModal(title, bodyHTML, onSubmit = null, { printable = false } = {}) {
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="modal-bg" id="mBg"><div class="modal">
+    <h3 class="no-print-doc">${esc(title)}</h3>
+    <form id="mForm">${bodyHTML}
+      <div class="no-print-doc" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline" id="mCancel">إغلاق</button>
+        ${printable ? `<button type="button" class="btn btn-navy" id="mPrint">🖨️ طباعة الوثيقة</button>` : ""}
+        ${onSubmit ? `<button type="submit" class="btn btn-ok" id="mSave">حفظ</button>` : ""}
+      </div>
+    </form>
+  </div></div>`;
+  $("#mBg").onclick = e => { if (e.target.id === "mBg" || e.target.id === "mCancel") closeModal(); };
+  if (printable) {
+    $("#mPrint").onclick = () => {
+      document.body.classList.add("printing-doc");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-doc"), 400);
+    };
+  }
+  if (onSubmit) {
+    $("#mForm").onsubmit = async e => {
+      e.preventDefault();
+      const btn = $("#mSave"); btn.disabled = true;
+      try { await onSubmit(new FormData(e.target)); closeModal(); toast("تم الحفظ بنجاح", "ok"); await navigate(State.page); }
+      catch (err) { toast(err.message || "تعذر حفظ البيانات", "bad"); }
+      finally { if (btn) btn.disabled = false; }
+    };
+  }
+}
+
+function showPaymentReceipt(payment) {
+  const receiptNo = "REC-" + String(payment.id || Date.now()).slice(-6).toUpperCase();
+  const branchName = State.branches.find(b => b.id === State.activeBranch)?.name || "المجمع الرئيسي";
+  openModal("إيصال دفع رسمي", `
+    <div class="doc-sheet">
+      <div class="doc-head">
+        <div><b style="color:#064e3b">جمهورية غينيا</b><div class="muted" style="font-size:11px">${esc(branchName)}</div></div>
+        <div class="doc-logo">${OFFICIAL_LOGO_SVG}</div>
+        <div><b style="color:#1e3a8a">إيصال دفع رسمي</b><div class="muted" style="font-size:11px">رقم: ${esc(receiptNo)}</div></div>
+      </div>
+      <div class="doc-meta">
+        <div><b>نوع الدفعة:</b> ${esc(payment.kind || "رسوم دراسية")}</div>
+        <div><b>تاريخ الدفع:</b> ${fmtDate(payment.paid_on)}</div>
+        <div><b>المبلغ المدفوع:</b> <span style="color:#15803d;font-weight:900">${fmtMoney(payment.amount)}</span></div>
+        <div><b>أمين الصندوق:</b> ${esc(State.profile?.full_name || "—")}</div>
+        <div style="grid-column:1/-1"><b>ملاحظات:</b> ${esc(payment.note || "—")}</div>
+      </div>
+      <div class="doc-sigs">
+        <div><b>توقيع المستلم</b><div style="height:34px"></div></div>
+        <div><b>الختم الرسمي</b><div style="height:34px"></div></div>
+        <div><b>المدير المالي</b><div style="height:34px"></div></div>
+      </div>
+    </div>`, null, { printable: true });
+}
+
+function showTranscriptModal(student, grades) {
+  const valid = grades.filter(g => Number.isFinite(Number(g.score)) && Number.isFinite(Number(g.max_score)) && Number(g.max_score) > 0);
+  const totalScore = valid.reduce((a, b) => a + Number(b.score), 0);
+  const totalMax = valid.reduce((a, b) => a + Number(b.max_score), 0);
+  const pct = totalMax ? ((totalScore / totalMax) * 100).toFixed(1) : "—";
+  openModal(`كشف درجات فصلي: ${student.name}`, `
+    <div class="doc-sheet">
+      <div class="doc-head">
+        <div><b style="color:#064e3b">جمهورية غينيا</b><div class="muted" style="font-size:11px">العام الدراسي 2026 - 2027</div></div>
+        <div class="doc-logo">${OFFICIAL_LOGO_SVG}</div>
+        <div><b style="color:#1e3a8a">كشف درجات فصلي</b><div class="muted" style="font-size:11px">رقم الطالب: ${esc(student.matricule || "—")}</div></div>
+      </div>
+      <div class="doc-meta">
+        <div><b>اسم الطالب:</b> ${esc(student.name)}</div>
+        <div><b>ولي الأمر:</b> ${esc(student.guardian_name || "—")}</div>
+        <div><b>المجموع:</b> ${totalScore} / ${totalMax}</div>
+        <div><b>النسبة المئوية:</b> <span style="color:#064e3b;font-weight:900">${pct}%</span></div>
+      </div>
+      <div class="table-wrap"><table style="min-width:0"><thead><tr><th>المادة</th><th>الدرجة</th><th>السنة</th><th>الاعتماد</th></tr></thead><tbody>
+        ${grades.length ? grades.map(g => `<tr><td>${esc(g.subject_name || "—")}</td><td><b>${g.score ?? "—"} / ${g.max_score ?? "—"}</b></td><td>${esc(g.academic_year || "—")}</td><td>${g.approved ? "معتمد" : "قيد المراجعة"}</td></tr>`).join("")
+          : `<tr><td colspan="4" style="text-align:center">لا توجد درجات مسجلة لهذا الطالب.</td></tr>`}
+      </tbody></table></div>
+      <div class="doc-sigs">
+        <div><b>شؤون الطلاب</b><div style="height:34px"></div></div>
+        <div><b>الختم الرسمي</b><div style="height:34px"></div></div>
+        <div><b>المدير العام</b><div style="height:34px"></div></div>
+      </div>
+    </div>`, null, { printable: true });
+}
+
+async function confirmDelete(label, fn) {
+  if (!confirm(`هل أنت متأكد من حذف: ${label}؟`)) return;
+  try { await fn(); toast("تم الحذف بنجاح", "ok"); await navigate(State.page); }
+  catch (err) { toast(err.message || "تعذر الحذف", "bad"); }
+}
+
+function db() { if (!State.client) throw new Error("اتصال قاعدة البيانات غير مهيأ."); return State.client; }
 function initSupabase() {
-  if (!window.supabase || !window.supabase.createClient) throw new Error("تعذر تحميل مكتبة الاتصال بقاعدة البيانات. تحقق من الإنترنت.");
   State.client = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 }
-
-/* تحميل جدول كامل على دفعات (حد Supabase الافتراضي 1000 صف) */
 async function fetchAll(table, select = "*", { order, desc = false, filter, max = CONFIG.MAX_ROWS } = {}) {
   const out = [], size = 1000;
   for (let from = 0; from < max; from += size) {
@@ -404,16 +456,6 @@ async function fetchAll(table, select = "*", { order, desc = false, filter, max 
   }
   return out;
 }
-/* جلب بقائمة معرفات على دفعات لتجنّب طول الرابط */
-async function fetchIn(table, select, column, ids, size = 120) {
-  const out = [], list = [...new Set(ids.filter(v => v !== null && v !== undefined))];
-  for (let i = 0; i < list.length; i += size) {
-    const { data, error } = await db().from(table).select(select).in(column, list.slice(i, i + size));
-    if (error) throw error;
-    out.push(...(data || []));
-  }
-  return out;
-}
 async function countOf(table, filter) {
   let q = db().from(table).select("id", { count: "exact", head: true });
   if (filter) q = filter(q);
@@ -421,639 +463,398 @@ async function countOf(table, filter) {
   if (error) throw error;
   return count ?? 0;
 }
-/* للأقسام الثانوية: لا يُفشل الصفحة كلها إذا تعذر جدول */
-const soft = p => Promise.resolve(p).catch(e => { console.warn("قسم ثانوي تعذر تحميله:", e); return []; });
+const soft = p => Promise.resolve(p).catch(() => []);
+const branchFilter = (q, col = "branch_id") => State.activeBranch ? q.eq(col, State.activeBranch) : q;
+const defaultBranchId = () => State.activeBranch || State.profile.branch_id || (State.branches[0] && State.branches[0].id) || null;
 
-/* =========================================================
-   5) المصادقة
-   ========================================================= */
+const ACTIVE_STATUSES = ["active", "approved"];
 async function loadProfile() {
-  const { data, error } = await db().from("profiles")
-    .select("id,full_name,role,status,branch_id,email,phone")
-    .eq("id", State.user.id).maybeSingle();
+  const { data, error } = await db().from("profiles").select("id,full_name,role,status,branch_id,email,phone").eq("id", State.user.id).maybeSingle();
   if (error) throw error;
   return data;
 }
-const ACTIVE_STATUSES = ["active", "approved"];
-
+async function populateBranches() {
+  const sel = $("#branchSelect");
+  const isWide = ["general_manager", "education_manager", "finance_manager"].includes(role());
+  State.branches = await soft(fetchAll("branches", "id,name", { order: "name" }));
+  if (!isWide) { sel.hidden = true; State.activeBranch = State.profile.branch_id || ""; return; }
+  sel.hidden = !State.branches.length;
+  sel.innerHTML = `<option value="">🏢 ${esc(t("allBranches"))}</option>` +
+    State.branches.map(b => `<option value="${esc(b.id)}" ${b.id === State.activeBranch ? "selected" : ""}>📍 ${esc(b.name)}</option>`).join("");
+}
 async function enterWorkspace() {
-  show($("#auth"), false);
-  show($("#workspace"), true);
-  const p = State.profile;
-  const name = p.full_name || State.user.email || "—";
+  show($("#auth"), false); show($("#workspace"), true);
+  const name = State.profile.full_name || State.user.email || "—";
   $("#profileName").textContent = name;
   $("#profileAvatar").textContent = name.trim().charAt(0) || "م";
-  applyLanguage();
-  const first = canOpen(State.page) ? State.page : "dashboard";
-  await navigate(first);
+  await populateBranches(); applyLanguage();
+  await navigate(canOpen(State.page) ? State.page : "dashboard");
 }
-function showLogin(message, type = "info") {
+function showLogin(msg = "", type = "info") {
   State.user = State.profile = null;
-  show($("#workspace"), false);
-  show($("#auth"), true);
+  show($("#workspace"), false); show($("#auth"), true);
   $("#password").value = "";
-  authMessage(message, type);
+  const b = $("#authMsg"); b.hidden = !msg; b.className = `notice n-${type}`; b.textContent = msg;
 }
 async function handleLogin(e) {
   e.preventDefault();
-  const btn = $("#loginBtn"), old = btn.textContent;
-  btn.disabled = true; btn.textContent = "...";
-  authMessage("");
+  const btn = $("#loginBtn"); btn.disabled = true;
   try {
     const { data, error } = await db().auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
     if (error) throw error;
-    State.user = data.user;
-    State.profile = await loadProfile();
-    if (!State.profile || !ACTIVE_STATUSES.includes(State.profile.status)) {
-      await db().auth.signOut();
-      return showLogin(t("noaccount"), "warn");
-    }
+    State.user = data.user; State.profile = await loadProfile();
+    if (!State.profile || !ACTIVE_STATUSES.includes(State.profile.status)) { await db().auth.signOut(); return showLogin(t("noaccount"), "warn"); }
     await enterWorkspace();
-  } catch (err) {
-    log(err);
-    const bad = /invalid login/i.test(err.message || "");
-    authMessage(bad ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : (err.message || "تعذر تسجيل الدخول."), "bad");
-  } finally {
-    btn.disabled = false; btn.textContent = old === "..." ? t("login") : old;
-  }
+  } catch (err) { showLogin(err.message || "تعذر تسجيل الدخول.", "bad"); }
+  finally { btn.disabled = false; }
 }
-async function handleLogout() {
-  try { await db().auth.signOut(); } catch (e) { toast(e.message || "تعذر تسجيل الخروج.", "bad"); return; }
-  State.page = "dashboard"; State.uniModule = null;
-  showLogin(t("loggedout"), "ok");
-}
+async function handleLogout() { await db().auth.signOut(); showLogin(t("loggedout"), "ok"); }
 async function boot() {
-  if (State.booting) return;
-  State.booting = true;
+  if (State.booting) return; State.booting = true;
   try {
     initSupabase();
-    db().auth.onAuthStateChange(event => {
-      if (event === "SIGNED_OUT" && State.user) setTimeout(() => showLogin(t("loggedout"), "ok"), 0);
-    });
-    const { data, error } = await db().auth.getSession();
-    if (error) throw error;
+    const { data } = await db().auth.getSession();
     if (!data.session) return showLogin();
-    State.user = data.session.user;
-    State.profile = await loadProfile();
-    if (!State.profile || !ACTIVE_STATUSES.includes(State.profile.status)) {
-      await db().auth.signOut();
-      return showLogin(t("noaccount"), "warn");
-    }
+    State.user = data.session.user; State.profile = await loadProfile();
+    if (!State.profile || !ACTIVE_STATUSES.includes(State.profile.status)) { await db().auth.signOut(); return showLogin(t("noaccount"), "warn"); }
     await enterWorkspace();
-  } catch (err) {
-    console.error(err);
-    showLogin(err.message || "تعذر تهيئة المنصة.", "bad");
-  } finally {
-    State.booting = false;
-  }
+  } catch (err) { showLogin(err.message || "تعذر التهيئة.", "bad"); }
+  finally { State.booting = false; }
 }
 
-/* =========================================================
-   6) الصفحات والصلاحيات
-   (الحماية الفعلية للبيانات تتم عبر سياسات RLS في Supabase؛
-    هذه القائمة تتحكم بالواجهة فقط)
-   ========================================================= */
 const ALL = ["general_manager","education_manager","finance_manager","branch_manager","teacher","student","parent","cashier"];
 const MGMT = ["general_manager","education_manager","branch_manager"];
 const NAV = [
-  { id:"dashboard",      icon:"🏠", roles:ALL, l:{ar:"لوحة التحكم",fr:"Tableau de bord",en:"Dashboard"} },
-  { id:"branches",       icon:"🏢", roles:["general_manager"], l:{ar:"إدارة الفروع",fr:"Branches",en:"Branches"} },
-  { id:"students",       icon:"🎓", roles:[...MGMT,"teacher"], l:{ar:"الطلاب",fr:"Étudiants",en:"Students"} },
-  { id:"teachers",       icon:"👨‍🏫", roles:MGMT, l:{ar:"المعلمون",fr:"Enseignants",en:"Teachers"} },
-  { id:"classes",        icon:"🏫", roles:MGMT, l:{ar:"الفصول والشعب",fr:"Classes",en:"Classes"} },
-  { id:"subjects",       icon:"📚", roles:[...MGMT,"teacher"], l:{ar:"المواد الدراسية",fr:"Matières",en:"Subjects"} },
-  { id:"curriculum",     icon:"🧭", roles:[...MGMT,"teacher"], l:{ar:"المنهج الدراسي",fr:"Programme",en:"Curriculum"} },
-  { id:"academic-years", icon:"📅", roles:MGMT, l:{ar:"السنوات والفترات",fr:"Années et périodes",en:"Years & periods"} },
-  { id:"admissions",     icon:"📝", roles:MGMT, l:{ar:"طلبات التسجيل",fr:"Inscriptions",en:"Admissions"} },
-  { id:"timetable",      icon:"🗓️", roles:[...MGMT,"teacher","student","parent"], l:{ar:"الجدول الدراسي",fr:"Emploi du temps",en:"Timetable"} },
-  { id:"attendance",     icon:"✅", roles:[...MGMT,"teacher","parent"], l:{ar:"الحضور والغياب",fr:"Présence",en:"Attendance"} },
-  { id:"grades",         icon:"📊", roles:[...MGMT,"teacher","student","parent"], l:{ar:"الدرجات والنتائج",fr:"Notes et résultats",en:"Grades"} },
-  { id:"exams",          icon:"📝", roles:[...MGMT,"teacher","student"], l:{ar:"الاختبارات",fr:"Examens",en:"Exams"} },
-  { id:"finance",        icon:"💰", roles:["general_manager","finance_manager","branch_manager","cashier"], l:{ar:"الإدارة المالية",fr:"Finances",en:"Finance"} },
-  { id:"university",     icon:"🏛️", roles:["general_manager","education_manager"], l:{ar:"التعليم الجامعي",fr:"Enseignement supérieur",en:"University"} },
-  { id:"digital-library",icon:"📖", roles:[...MGMT,"teacher","student"], l:{ar:"المكتبة الرقمية",fr:"Bibliothèque numérique",en:"Digital library"} },
-  { id:"reports",        icon:"📈", roles:["general_manager","education_manager","finance_manager","branch_manager"], l:{ar:"التقارير",fr:"Rapports",en:"Reports"} },
-  { id:"users",          icon:"👥", roles:MGMT, l:{ar:"المستخدمون والصلاحيات",fr:"Utilisateurs",en:"Users"} },
-  { id:"settings",       icon:"⚙️", roles:["general_manager"], l:{ar:"إعدادات المنصة",fr:"Paramètres",en:"Settings"} }
+  { id:"dashboard", icon:"🏠", roles:ALL, l:{ar:"لوحة التحكم",fr:"Tableau de bord",en:"Dashboard"} },
+  { id:"students", icon:"🎓", roles:[...MGMT,"teacher"], l:{ar:"الطلاب",fr:"Étudiants",en:"Students"} },
+  { id:"classes", icon:"🏫", roles:MGMT, l:{ar:"الفصول والشعب",fr:"Classes",en:"Classes"} },
+  { id:"subjects", icon:"📚", roles:[...MGMT,"teacher"], l:{ar:"المواد الدراسية",fr:"Matières",en:"Subjects"} },
+  { id:"attendance", icon:"✅", roles:[...MGMT,"teacher","parent"], l:{ar:"الحضور والغياب",fr:"Présence",en:"Attendance"} },
+  { id:"grades", icon:"📊", roles:[...MGMT,"teacher","student","parent"], l:{ar:"الدرجات والنتائج",fr:"Notes",en:"Grades"} },
+  { id:"finance", icon:"💰", roles:["general_manager","finance_manager","branch_manager","cashier"], l:{ar:"الإدارة المالية",fr:"Finances",en:"Finance"} },
+  { id:"university", icon:"🏛️", roles:["general_manager","education_manager"], l:{ar:"التعليم الجامعي",fr:"Université",en:"University"} },
+  { id:"users", icon:"👥", roles:MGMT, l:{ar:"المستخدمون والصلاحيات",fr:"Utilisateurs",en:"Users"} }
 ];
 const navLabel = it => it.l[State.lang] || it.l.ar;
-const role = () => State.profile && State.profile.role;
-const canOpen = id => { const it = NAV.find(n => n.id === id); return !!it && it.roles.includes(role()); };
+const canOpen = id => { const n = NAV.find(x => x.id === id); return !!n && n.roles.includes(role()); };
 
 function buildNav() {
-  const items = NAV.filter(n => n.roles.includes(role()));
-  $("#navList").innerHTML = items.map(n => `
+  $("#navList").innerHTML = NAV.filter(n => n.roles.includes(role())).map(n => `
     <li><button type="button" class="nav-link${n.id === State.page ? " active" : ""}" data-page="${esc(n.id)}">
       <span class="nav-icon">${n.icon}</span><span>${esc(navLabel(n))}</span></button></li>`).join("");
 }
-function setActiveNav() {
-  document.querySelectorAll(".nav-link").forEach(b => {
-    const on = b.dataset.page === State.page;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-current", on ? "page" : "false");
-  });
-}
-function closeSidebar() { $("#sidebar").classList.remove("open"); $("#backdrop").classList.remove("show"); }
-
 function applyLanguage() {
-  const rtl = State.lang === "ar";
   document.documentElement.lang = State.lang;
-  document.documentElement.dir = rtl ? "rtl" : "ltr";
+  document.documentElement.dir = State.lang === "ar" ? "rtl" : "ltr";
   $("#langSelect").value = State.lang;
-  $("#brandTitle").textContent = t("brand");
-  $("#brandSub").textContent = t("sub");
-  $("#authTitle").textContent = t("brand").split(" ").slice(0, 4).join(" ");
-  $("#navTitle").textContent = t("menu");
-  $("#logoutBtn").textContent = t("logout");
-  $("#lblEmail").textContent = t("email");
-  $("#lblPass").textContent = t("password");
-  $("#loginBtn").textContent = t("login");
-  $("#regLink").textContent = t("register");
-  $("#authHelp").textContent = t("help");
+  $("#brandTitle").textContent = t("brand"); $("#brandSub").textContent = t("sub");
+  $("#navTitle").textContent = t("menu"); $("#logoutBtn").textContent = t("logout");
+  $("#lblEmail").textContent = t("email"); $("#lblPass").textContent = t("password");
+  $("#netPill").textContent = navigator.onLine ? `🟢 ${t("online")}` : `🔴 ${t("offline")}`;
   if (State.profile) { $("#profileRole").textContent = roleName(role()); buildNav(); }
 }
 
-/* =========================================================
-   7) محرك عرض الصفحات (جداول + إحصاءات + بحث + CSV)
-   مواصفة الصفحة:
-   { title, desc, stats:[{label,value,note}], searchable, notice,
-     sections:[{ title, rows, columns:[{label, get(row), badge?, money?}] }] }
-   ========================================================= */
-function badgeHTML(value) {
-  const s = STATUS[value];
-  return `<span class="badge b-${s ? s[1] : "info"}">${esc(s ? s[0] : (value || "غير محدد"))}</span>`;
+const badgeHTML = v => { const s = STATUS[v]; return `<span class="badge b-${s ? s[1] : "info"}">${esc(s ? s[0] : (v || "—"))}</span>`; };
+function printHeaderHTML(title) {
+  return `<div class="print-only"><div class="print-banner"><div><b>جمهورية غينيا</b></div><div class="print-logo">${OFFICIAL_LOGO_SVG}</div><div><b>${esc(t("brand"))}</b></div></div><h2 style="text-align:center">${esc(title)}</h2></div>`;
 }
-function cellText(col, row) {
-  const v = col.get(row);
-  return v === null || v === undefined || v === "" ? "—" : String(v);
+function printFooterHTML() {
+  return `<div class="print-only"><div class="print-sigs"><div><b>أمين التعليم</b></div><div><b>الختم الرسمي</b></div><div><b>المدير العام</b></div></div></div>`;
 }
-function pageHead(spec, extra = "") {
-  return `<div class="page-head"><div><h1>${esc(spec.title)}</h1>${spec.desc ? `<p>${esc(spec.desc)}</p>` : ""}</div>
-    <div class="actions">${extra}<button class="btn btn-outline btn-sm" data-act="refresh">${t("refresh")}</button>
-    <button class="btn btn-outline btn-sm" data-act="print">${t("print")}</button></div></div>`;
+function headHTML(title, desc, extra = "") {
+  return `<div class="page-head"><div><h1>${esc(title)}</h1>${desc ? `<p>${esc(desc)}</p>` : ""}</div>
+    <div class="actions">${extra}<button class="btn btn-outline btn-sm" data-act="refresh">🔄 ${t("refresh")}</button><button class="btn btn-gold btn-sm" data-act="print">${t("print")}</button></div></div>`;
 }
-function loadingCard() { return `<div class="card state"><div class="spinner"></div><p>${t("loading")}</p></div>`; }
-function errorCard(err, retry = true) {
-  return `<div class="card error-card"><h3>تعذر تحميل البيانات</h3><p>${esc(err && err.message || "حدث خطأ غير معروف.")}</p>
-    <p class="muted">تحقق من الاتصال بالإنترنت وصلاحيات حسابك (سياسات RLS). لم يتم تعديل أي بيانات.</p>
-    ${retry ? `<button class="btn btn-outline btn-sm" data-act="refresh">${t("retry")}</button>` : ""}</div>`;
-}
-function csvOf(columns, rows) {
-  const q = s => `"${String(s).replace(/"/g, '""')}"`;
-  const lines = [columns.map(c => q(c.label)).join(",")];
-  rows.forEach(r => lines.push(columns.map(c => q(cellText(c, r))).join(",")));
-  return "\ufeff" + lines.join("\r\n");
-}
-function downloadCSV(name, content) {
-  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: name + ".csv" });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function mountReport(container, spec, headExtra = "") {
-  const sections = (spec.sections || []).filter(Boolean);
-  container.innerHTML = `
-    ${pageHead(spec, headExtra)}
-    ${spec.notice ? `<div class="notice n-info">${esc(spec.notice)}</div>` : ""}
-    ${spec.stats && spec.stats.length ? `<div class="stats">${spec.stats.map(s => `
-      <div class="stat"><small>${esc(s.label)}</small><strong>${esc(s.value)}</strong>${s.note ? `<em>${esc(s.note)}</em>` : ""}</div>`).join("")}</div>` : ""}
-    ${spec.searchable ? `<div class="toolbar"><input class="input" type="search" id="reportSearch" placeholder="${esc(t("search"))}" autocomplete="off"></div>` : ""}
-    <div id="sections"></div>`;
-
-  const holder = $("#sections", container);
-  const limits = sections.map(() => CONFIG.PAGE_SIZE);
-  const index = sections.map(s => s.rows.map(r => s.columns.map(c => cellText(c, r)).join(" ").toLowerCase()));
-
-  function draw() {
-    const q = spec.searchable ? ($("#reportSearch", container).value || "").trim().toLowerCase() : "";
-    holder.innerHTML = sections.map((s, i) => {
-      const rows = q ? s.rows.filter((_, k) => index[i][k].includes(q)) : s.rows;
-      s._view = rows;
-      const shown = rows.slice(0, limits[i]);
-      const body = !rows.length
-        ? `<div class="state"><span class="ico">📂</span>${t("empty")}</div>`
-        : `<div class="table-wrap"><table><thead><tr>${s.columns.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
-            ${shown.map(r => `<tr>${s.columns.map(c => `<td>${c.badge ? badgeHTML(c.get(r)) : esc(c.money ? fmtMoney(c.get(r)) : cellText(c, r))}</td>`).join("")}</tr>`).join("")}
-          </tbody></table></div>
-          ${rows.length > shown.length ? `<button class="btn btn-outline btn-sm more" data-more="${i}">${t("more")} (${rows.length - shown.length})</button>` : ""}`;
-      return `<div class="card"><div class="section-head"><h3>${esc(s.title)}<span class="count">${rows.length}</span></h3>
-        ${rows.length ? `<button class="btn btn-outline btn-sm" data-csv="${i}">${t("csv")}</button>` : ""}</div>${body}</div>`;
-    }).join("");
-  }
-  /* cellText لا تعالج money/badge، لذا نُحوّل القيمة الخام للبحث فقط */
-  draw();
-
-  container.onclick = ev => {
-    const el = ev.target.closest("[data-more],[data-csv],[data-act]");
-    if (!el) return;
-    if (el.dataset.more !== undefined) { limits[+el.dataset.more] += CONFIG.PAGE_SIZE; draw(); }
-    else if (el.dataset.csv !== undefined) {
-      const s = sections[+el.dataset.csv];
-      downloadCSV(s.title, csvOf(s.columns.map(c => c.money ? { ...c, get: r => fmtMoney(c.get(r)) } : c.badge ? { ...c, get: r => (STATUS[c.get(r)] || [c.get(r)])[0] } : c), s._view || s.rows));
-    }
-    else if (el.dataset.act === "print") window.print();
-    else if (el.dataset.act === "refresh") navigate(State.page, true);
-  };
-  if (spec.searchable) {
-    let timer;
-    $("#reportSearch", container).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
-  }
-}
-
-/* =========================================================
-   8) التنقل
-   ========================================================= */
-async function navigate(id, force = false) {
-  if (!canOpen(id)) { toast(t("noaccess"), "bad"); return; }
-  if (id !== State.page) State.uniModule = null;
-  State.page = id;
-  setActiveNav();
-  closeSidebar();
-  const token = ++State.navToken;
-  const container = $("#page");
-  container.onclick = null;
-  container.innerHTML = loadingCard();
-  try {
-    const renderer = PAGES[id];
-    await renderer(container, token);
-  } catch (err) {
-    if (token !== State.navToken) return;
-    console.error(`[${id}]`, err);
-    container.innerHTML = errorCard(err);
-    container.onclick = ev => { if (ev.target.closest("[data-act=refresh]")) navigate(id, true); };
-  }
-}
-/* تجاهل النتائج المتأخرة إذا انتقل المستخدم لصفحة أخرى */
-const stale = token => token !== State.navToken;
-
-/* =========================================================
-   9) تعريف الصفحات
-   ========================================================= */
-const title = id => navLabel(NAV.find(n => n.id === id));
-const col = (label, get, o = {}) => ({ label, get, ...o });
 
 const PAGES = {
-
-  /* ---------- لوحة التحكم ---------- */
-  dashboard(c) {
-    const p = State.profile;
+  async dashboard(c, tk) {
+    const [st, tc, cl, gr] = await Promise.all([
+      soft(countOf("students", q => branchFilter(q))),
+      soft(countOf("profiles", q => branchFilter(q.eq("role", "teacher")))),
+      soft(countOf("classes", q => branchFilter(q))),
+      soft(countOf("grades", q => q.neq("approved", true)))
+    ]);
+    if (tk !== State.navToken) return;
     const shortcuts = NAV.filter(n => n.id !== "dashboard" && n.roles.includes(role()));
     c.innerHTML = `
-      <div class="page-head"><div><h1>${esc(title("dashboard"))}</h1><p>${t("welcome")} ${esc(p.full_name || "")}</p></div>
-        <span class="role-badge">${esc(roleName(p.role))}</span></div>
-      <div class="card welcome"><div class="big">🏫</div><div>
-        <h2>${esc(t("brand").split(" ").slice(0, 4).join(" "))}</h2>
-        <p class="muted" style="margin:2px 0 0">${esc(t("sub"))}</p>
-        <p class="muted" style="margin:2px 0 0">علم نافع • تأهيل متدرّج • أثر ممتد</p></div></div>
-      <h2 class="section-title">${t("modules")}</h2>
-      <div class="shortcuts">${shortcuts.map(n => `
-        <button type="button" class="shortcut" data-page="${esc(n.id)}"><span class="ico">${n.icon}</span>
-        <span>${esc(navLabel(n))}</span><span class="arr">${State.lang === "ar" ? "←" : "→"}</span></button>`).join("")}</div>`;
+      <div class="welcome-banner"><div><h2>${t("welcome")}، ${esc(State.profile.full_name || "")}</h2><p>${esc(t("brand"))}</p></div><span class="role-badge">${esc(roleName(role()))}</span></div>
+      <div class="stats">
+        <div class="stat"><small>الطلاب</small><strong>${st || 0}</strong></div>
+        <div class="stat navy"><small>المعلمون</small><strong>${tc || 0}</strong></div>
+        <div class="stat ok"><small>الفصول</small><strong>${cl || 0}</strong></div>
+        <div class="stat bad"><small>درجات بانتظار الاعتماد</small><strong>${gr || 0}</strong></div>
+      </div>
+      <div class="shortcuts">${shortcuts.map(n => `<button type="button" class="shortcut" data-page="${esc(n.id)}"><span class="ico">${n.icon}</span><span>${esc(navLabel(n))}</span><span class="arr">←</span></button>`).join("")}</div>`;
     c.onclick = e => { const b = e.target.closest("[data-page]"); if (b) navigate(b.dataset.page); };
   },
 
-  /* ---------- الفروع ---------- */
-  async branches(c, tk) {
-    const rows = await fetchAll("branches", "id,name,code,is_default", { order: "name" });
-    if (stale(tk)) return;
-    mountReport(c, { title: title("branches"), desc: "فروع المجمع المسجلة.", stats: [{ label: "عدد الفروع", value: rows.length }], sections: [{
-      title: "الفروع", rows, columns: [col("اسم الفرع", r => r.name), col("الرمز", r => r.code), col("الافتراضي", r => r.is_default ? "نعم" : "لا"), col("المعرّف", r => r.id)] }] });
-  },
-
-  /* ---------- الطلاب ---------- */
   async students(c, tk) {
-    const rows = await fetchAll("students", "id,name,father_name,guardian_name,phone,neighborhood,matricule,study_status,class_id,branch_id,gender", { order: "name" });
-    if (stale(tk)) return;
-    mountReport(c, { title: title("students"), desc: "سجلات الطلاب المسموح بعرضها لحسابك.", searchable: true,
-      stats: [{ label: "إجمالي الطلاب", value: rows.length }, { label: "النشطون", value: rows.filter(r => r.study_status === "active").length }, { label: "المتوقفون", value: rows.filter(r => r.study_status === "paused").length }],
-      sections: [{ title: "سجل الطلاب", rows, columns: [col("الرقم", r => r.matricule), col("الاسم", r => r.name), col("الأب", r => r.father_name), col("ولي الأمر", r => r.guardian_name), col("الهاتف", r => r.phone), col("الحي", r => r.neighborhood), col("الحالة", r => r.study_status, { badge: true })] }] });
-  },
+    const [rows, allGrades] = await Promise.all([
+      fetchAll("students", "id,name,father_name,guardian_name,phone,neighborhood,matricule,study_status,gender,branch_id", { order: "name", filter: q => branchFilter(q) }),
+      soft(fetchAll("grades", "id,student_id,subject_name,score,max_score,approved,academic_year"))
+    ]);
+    if (tk !== State.navToken) return;
+    const allowEdit = canWrite(...MGMT);
+    let qText = "", mode = "cards";
+    const openForm = (s = null) => openModal(s ? "تعديل بيانات طالب" : "إضافة طالب جديد", `
+      <div class="form-grid">
+        <div class="field"><label>الاسم الكامل</label><input class="input" name="name" required value="${esc(s?.name || "")}"></div>
+        <div class="field"><label>الرقم التسجيلي</label><input class="input" name="matricule" value="${esc(s?.matricule || "")}"></div>
+        <div class="field"><label>ولي الأمر</label><input class="input" name="guardian_name" value="${esc(s?.guardian_name || "")}"></div>
+        <div class="field"><label>الهاتف</label><input class="input" name="phone" value="${esc(s?.phone || "")}"></div>
+        <div class="field"><label>الحي</label><input class="input" name="neighborhood" value="${esc(s?.neighborhood || "")}"></div>
+        <div class="field"><label>الحالة</label><select class="input" name="study_status">
+          <option value="active" ${s?.study_status === "active" ? "selected" : ""}>نشط</option>
+          <option value="paused" ${s?.study_status === "paused" ? "selected" : ""}>متوقف</option>
+          <option value="graduated" ${s?.study_status === "graduated" ? "selected" : ""}>متخرج</option>
+        </select></div>
+      </div>`, async fd => {
+      const payload = {
+        name: fd.get("name").trim(), matricule: fd.get("matricule").trim() || null,
+        guardian_name: fd.get("guardian_name").trim() || null, phone: fd.get("phone").trim() || null,
+        neighborhood: fd.get("neighborhood").trim() || null, study_status: fd.get("study_status"),
+        branch_id: s?.branch_id || defaultBranchId()
+      };
+      const q = s ? db().from("students").update(payload).eq("id", s.id) : db().from("students").insert(payload);
+      const { error } = await q; if (error) throw error;
+    });
 
-  /* ---------- المعلمون ---------- */
-  async teachers(c, tk) {
-    const [teachers, branches, assigns, classes] = await Promise.all([
-      fetchAll("profiles", "id,full_name,phone,email,status,branch_id", { order: "full_name", filter: q => q.eq("role", "teacher") }),
-      soft(fetchAll("branches", "id,name")), soft(fetchAll("teacher_assignments", "teacher_id,class_id,subject")), soft(fetchAll("classes", "id,name"))]);
-    if (stale(tk)) return;
-    const bm = byId(branches), cm = byId(classes), tm = byId(teachers);
-    mountReport(c, { title: title("teachers"), desc: "حسابات المعلمين وتكليفاتهم.", searchable: true, stats: [{ label: "المعلمون", value: teachers.length }, { label: "التكليفات", value: assigns.length }],
-      sections: [
-        { title: "المعلمون", rows: teachers, columns: [col("الاسم", r => r.full_name), col("الهاتف", r => r.phone), col("البريد", r => r.email), col("الفرع", r => nameOf(bm, r.branch_id)), col("الحالة", r => r.status, { badge: true })] },
-        { title: "التكليفات", rows: assigns, columns: [col("المعلم", r => nameOf(tm, r.teacher_id, "full_name")), col("الفصل", r => nameOf(cm, r.class_id)), col("المادة", r => r.subject)] }] });
-  },
-
-  /* ---------- الفصول ---------- */
-  async classes(c, tk) {
-    const [classes, years, recs, branches] = await Promise.all([
-      fetchAll("classes", "id,name,stage,section,branch_id", { order: "name" }), soft(fetchAll("academic_years", "id,name")),
-      soft(fetchAll("class_academic_records", "id,class_id,academic_year_id,status,created_at", { order: "created_at", desc: true })), soft(fetchAll("branches", "id,name"))]);
-    if (stale(tk)) return;
-    const cm = byId(classes), ym = byId(years), bm = byId(branches);
-    mountReport(c, { title: title("classes"), desc: "الفصول والشعب وسجلاتها السنوية.", searchable: true, stats: [{ label: "الفصول", value: classes.length }, { label: "السجلات السنوية", value: recs.length }],
-      sections: [
-        { title: "الفصول والشعب", rows: classes, columns: [col("الفصل", r => r.name), col("المرحلة", r => r.stage), col("القسم", r => SECTION_AR[r.section] || r.section), col("الفرع", r => nameOf(bm, r.branch_id))] },
-        { title: "السجلات الأكاديمية السنوية", rows: recs, columns: [col("الفصل", r => nameOf(cm, r.class_id)), col("السنة", r => nameOf(ym, r.academic_year_id)), col("الحالة", r => r.status, { badge: true }), col("تاريخ الإنشاء", r => fmtDate(r.created_at))] }] });
-  },
-
-  /* ---------- المواد ---------- */
-  async subjects(c, tk) {
-    const [subjects, classes, annual, recs, years] = await Promise.all([
-      fetchAll("subjects", "id,class_id,name,max_score,teacher_name", { order: "name" }), soft(fetchAll("classes", "id,name")),
-      soft(fetchAll("class_academic_subjects", "id,class_academic_record_id,subject_name_snapshot,teacher_name_snapshot")),
-      soft(fetchAll("class_academic_records", "id,class_id,academic_year_id")), soft(fetchAll("academic_years", "id,name"))]);
-    if (stale(tk)) return;
-    const cm = byId(classes), rm = byId(recs), ym = byId(years);
-    mountReport(c, { title: title("subjects"), desc: "المواد الدراسية وارتباطها بالفصول والمعلمين.", searchable: true, stats: [{ label: "المواد", value: subjects.length }, { label: "المواد السنوية", value: annual.length }],
-      sections: [
-        { title: "المواد", rows: subjects, columns: [col("المادة", r => r.name), col("الفصل", r => nameOf(cm, r.class_id)), col("الدرجة القصوى", r => r.max_score), col("المعلم", r => r.teacher_name)] },
-        { title: "المواد في السجلات السنوية", rows: annual, columns: [col("المادة", r => r.subject_name_snapshot), col("الفصل", r => nameOf(cm, (rm.get(r.class_academic_record_id) || {}).class_id)), col("السنة", r => nameOf(ym, (rm.get(r.class_academic_record_id) || {}).academic_year_id)), col("المعلم", r => r.teacher_name_snapshot)] }] });
-  },
-
-  /* ---------- المنهج ---------- */
-  async curriculum(c, tk) {
-    const [rows, classes] = await Promise.all([
-      fetchAll("curriculum", "id,class_id,stage_name,month_name,subject_name,topic,source,sort_no", { order: "sort_no", filter: q => q.or("deleted.is.null,deleted.eq.false") }), soft(fetchAll("classes", "id,name"))]);
-    if (stale(tk)) return;
-    const cm = byId(classes);
-    mountReport(c, { title: title("curriculum"), desc: "المراحل والمواد والموضوعات الدراسية.", searchable: true,
-      stats: [{ label: "الدروس", value: rows.length }, { label: "المواد", value: new Set(rows.map(r => r.subject_name).filter(Boolean)).size }, { label: "المراحل", value: new Set(rows.map(r => r.stage_name).filter(Boolean)).size }],
-      sections: [{ title: "المنهج", rows, columns: [col("المرحلة", r => r.stage_name), col("الفصل", r => nameOf(cm, r.class_id)), col("الشهر", r => r.month_name), col("المادة", r => r.subject_name), col("الموضوع", r => r.topic), col("المصدر", r => r.source), col("الترتيب", r => r.sort_no)] }] });
-  },
-
-  /* ---------- السنوات والفترات ---------- */
-  async "academic-years"(c, tk) {
-    const [years, periods] = await Promise.all([fetchAll("academic_years", "id,name,start_date,end_date,status", { order: "name", desc: true }), soft(fetchAll("academic_periods", "id,academic_year_id,period_number,name_ar,start_date,end_date,status", { order: "period_number" }))]);
-    if (stale(tk)) return;
-    const ym = byId(years);
-    mountReport(c, { title: title("academic-years"), desc: "السنوات الدراسية والفترات المرتبطة بها.", stats: [{ label: "السنوات", value: years.length }, { label: "الفترات", value: periods.length }],
-      sections: [
-        { title: "السنوات الدراسية", rows: years, columns: [col("السنة", r => r.name), col("البداية", r => fmtDate(r.start_date)), col("النهاية", r => fmtDate(r.end_date)), col("الحالة", r => r.status, { badge: true })] },
-        { title: "الفترات الدراسية", rows: periods, columns: [col("السنة", r => nameOf(ym, r.academic_year_id)), col("الفترة", r => r.name_ar || `الفترة ${r.period_number}`), col("البداية", r => fmtDate(r.start_date)), col("النهاية", r => fmtDate(r.end_date)), col("الحالة", r => r.status, { badge: true })] }] });
-  },
-
-  /* ---------- طلبات التسجيل ---------- */
-  async admissions(c, tk) {
-    const [enr, apps, students, years, profiles] = await Promise.all([
-      fetchAll("student_academic_enrollments", "id,student_id,academic_year_id,enrollment_status,enrolled_at,notes", { order: "enrolled_at", desc: true }),
-      soft(fetchAll("teacher_applications", "id,user_id,status,admin_note,created_at", { order: "created_at", desc: true })),
-      soft(fetchAll("students", "id,name,matricule")), soft(fetchAll("academic_years", "id,name")), soft(fetchAll("profiles", "id,full_name,phone"))]);
-    if (stale(tk)) return;
-    const sm = byId(students), ym = byId(years), pm = byId(profiles);
-    mountReport(c, { title: title("admissions"), desc: "التسجيلات السنوية وطلبات التحاق المعلمين.", searchable: true,
-      stats: [{ label: "التسجيلات", value: enr.length }, { label: "طلبات المعلمين", value: apps.length }, { label: "قيد المراجعة", value: apps.filter(a => ["pending", "under_review"].includes(a.status)).length }],
-      sections: [
-        { title: "تسجيلات الطلاب", rows: enr, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم", r => nameOf(sm, r.student_id, "matricule")), col("السنة", r => nameOf(ym, r.academic_year_id)), col("الحالة", r => r.enrollment_status, { badge: true }), col("التاريخ", r => fmtDate(r.enrolled_at)), col("ملاحظات", r => r.notes)] },
-        { title: "طلبات المعلمين", rows: apps, columns: [col("مقدم الطلب", r => nameOf(pm, r.user_id, "full_name")), col("الهاتف", r => nameOf(pm, r.user_id, "phone")), col("الحالة", r => r.status, { badge: true }), col("ملاحظة الإدارة", r => r.admin_note), col("التاريخ", r => fmtDate(r.created_at))] }] });
-  },
-
-  /* ---------- الجدول الدراسي ---------- */
-  async timetable(c, tk) {
-    const [rows, classes] = await Promise.all([fetchAll("schedules", "id,class_id,time_slot,subject_name,teacher_name,class_label,dept", { order: "time_slot" }), soft(fetchAll("classes", "id,name"))]);
-    if (stale(tk)) return;
-    const cm = byId(classes), groups = new Map();
-    rows.forEach(r => { const k = r.class_id || r.class_label || "?"; if (!groups.has(k)) groups.set(k, { name: nameOf(cm, r.class_id, "name", r.class_label || "فصل غير محدد"), rows: [] }); groups.get(k).rows.push(r); });
-    mountReport(c, { title: title("timetable"), desc: "الحصص والمواد والمعلمون لكل فصل.", stats: [{ label: "الحصص", value: rows.length }, { label: "الفصول", value: groups.size }],
-      sections: [...groups.values()].map(g => ({ title: g.name, rows: g.rows, columns: [col("الحصة / الوقت", r => r.time_slot), col("المادة", r => r.subject_name || "استراحة"), col("المعلم", r => r.teacher_name), col("القسم", r => r.dept)] })) });
-  },
-
-  /* ---------- الحضور ---------- */
-  async attendance(c, tk) {
-    const [rows, students, classes] = await Promise.all([fetchAll("attendance", "id,student_id,class_id,day,session_date,status", { order: "session_date", desc: true }), soft(fetchAll("students", "id,name")), soft(fetchAll("classes", "id,name"))]);
-    if (stale(tk)) return;
-    const sm = byId(students), cm = byId(classes), n = s => rows.filter(r => r.status === s).length;
-    mountReport(c, { title: title("attendance"), desc: "سجلات الحضور والغياب والتأخر.", searchable: true,
-      notice: "الأعداد أدناه تخص السجلات المحمّلة فقط وليست نسب حضور.",
-      stats: [{ label: "السجلات", value: rows.length }, { label: "حضور", value: n("present") }, { label: "غياب", value: n("absent") }, { label: "تأخر", value: n("late") }],
-      sections: [{ title: "الحضور والغياب", rows, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الفصل", r => nameOf(cm, r.class_id)), col("التاريخ", r => fmtDate(r.session_date || r.day)), col("الحالة", r => r.status, { badge: true })] }] });
-  },
-
-  /* ---------- الدرجات ---------- */
-  async grades(c, tk) {
-    const [grades, students, classes, periods, batches, items, approvals] = await Promise.all([
-      fetchAll("grades", "id,student_id,class_id,subject,subject_name,term,score,max_score,status,approved,academic_year,academic_period_id"),
-      soft(fetchAll("students", "id,name")), soft(fetchAll("classes", "id,name")), soft(fetchAll("academic_periods", "id,name_ar")),
-      soft(fetchAll("grade_submission_batches", "id,class_id,subject,academic_year,term_label,status,created_at,academic_period_id", { order: "created_at", desc: true })),
-      soft(fetchAll("grade_submission_items", "id,batch_id")),
-      soft(fetchAll("grade_submission_approvals", "id,batch_id,stage,round_no,decision,signer_name_snapshot,comments,decided_at,signature_path", { order: "decided_at", desc: true }))]);
-    if (stale(tk)) return;
-    const sm = byId(students), cm = byId(classes), pm = byId(periods), bm = byId(batches);
-    const counts = new Map(); items.forEach(i => counts.set(i.batch_id, (counts.get(i.batch_id) || 0) + 1));
-    const stage = { branch_manager: "مدير الفرع", education_manager: "مدير التعليم", general_manager: "المدير العام" };
-    mountReport(c, { title: title("grades"), desc: "الدرجات وكشوفها ومراحل اعتمادها.", searchable: true,
-      stats: [{ label: "الدرجات", value: grades.length }, { label: "المعتمدة", value: grades.filter(g => g.approved === true).length }, { label: "غير المعتمدة", value: grades.filter(g => g.approved !== true).length }, { label: "كشوف الدرجات", value: batches.length }],
-      sections: [
-        { title: "درجات الطلاب", rows: grades, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الفصل", r => nameOf(cm, r.class_id)), col("المادة", r => r.subject_name || r.subject), col("الدرجة", r => r.score === null ? "—" : `${r.score} / ${r.max_score ?? "—"}`), col("السنة", r => r.academic_year), col("الفترة", r => nameOf(pm, r.academic_period_id, "name_ar", r.term)), col("الحالة", r => r.approved === true ? "approved" : r.status, { badge: true })] },
-        { title: "كشوف الدرجات", rows: batches, columns: [col("المادة", r => r.subject), col("الفصل", r => nameOf(cm, r.class_id)), col("السنة", r => r.academic_year), col("الفترة", r => nameOf(pm, r.academic_period_id, "name_ar", r.term_label)), col("عدد الدرجات", r => counts.get(r.id) || 0), col("الحالة", r => r.status, { badge: true }), col("التاريخ", r => fmtDate(r.created_at))] },
-        { title: "قرارات الاعتماد", rows: approvals, columns: [col("المادة", r => nameOf(bm, r.batch_id, "subject")), col("الجولة", r => r.round_no), col("المرحلة", r => stage[r.stage] || r.stage), col("المعتمِد", r => r.signer_name_snapshot), col("القرار", r => r.decision, { badge: true }), col("الملاحظات", r => r.comments), col("التوقيع", r => r.signature_path ? "مسجل" : "غير متوفر"), col("التاريخ", r => fmtDate(r.decided_at))] }] });
-  },
-
-  /* ---------- الاختبارات ---------- */
-  async exams(c, tk) {
-    const [exams, questions, attempts, results] = await Promise.all([
-      fetchAll("exams", "id,title,description,exam_type,term,academic_year,max_score,status,created_at", { order: "created_at", desc: true }),
-      soft(fetchAll("exam_questions", "id,exam_id")), soft(fetchAll("exam_attempts", "id,exam_id,student_id,attempt_number,started_at,submitted_at,status", { order: "started_at", desc: true })),
-      soft(fetchAll("exam_results", "id,attempt_id,total_score,max_score,percentage,published_at"))]);
-    if (stale(tk)) return;
-    const em = byId(exams), am = byId(attempts), qn = new Map(), an = new Map();
-    questions.forEach(q => qn.set(q.exam_id, (qn.get(q.exam_id) || 0) + 1)); attempts.forEach(a => an.set(a.exam_id, (an.get(a.exam_id) || 0) + 1));
-    mountReport(c, { title: title("exams"), desc: "الاختبارات والمحاولات والنتائج.", searchable: true,
-      stats: [{ label: "الاختبارات", value: exams.length }, { label: "الأسئلة", value: questions.length }, { label: "المحاولات", value: attempts.length }, { label: "النتائج", value: results.length }],
-      sections: [
-        { title: "الاختبارات", rows: exams, columns: [col("الاختبار", r => r.title), col("النوع", r => r.exam_type), col("السنة", r => r.academic_year), col("الفترة", r => r.term), col("الدرجة", r => r.max_score), col("الأسئلة", r => qn.get(r.id) || 0), col("المحاولات", r => an.get(r.id) || 0), col("الحالة", r => r.status, { badge: true })] },
-        { title: "المحاولات", rows: attempts, columns: [col("الاختبار", r => nameOf(em, r.exam_id, "title")), col("الطالب", r => r.student_id), col("المحاولة", r => r.attempt_number), col("البداية", r => fmtDate(r.started_at, true)), col("التسليم", r => fmtDate(r.submitted_at, true)), col("الحالة", r => r.status, { badge: true })] },
-        { title: "النتائج", rows: results, columns: [col("الاختبار", r => nameOf(em, (am.get(r.attempt_id) || {}).exam_id, "title")), col("الدرجة", r => `${r.total_score ?? "—"} / ${r.max_score ?? "—"}`), col("النسبة", r => r.percentage == null ? "—" : r.percentage + "%"), col("النشر", r => r.published_at ? "منشورة" : "غير منشورة")] }] });
-  },
-
-  /* ---------- المالية ---------- */
-  async finance(c, tk) {
-    const [fees, fin, pay, exp, sal, rec, classes, students] = await Promise.all([
-      fetchAll("fees", "class_id,amount"), fetchAll("finance", "id,kind,student_id,amount,note,created_at", { order: "created_at", desc: true }),
-      fetchAll("payments", "id,student_id,amount,kind,paid_on,note", { order: "paid_on", desc: true }), soft(fetchAll("expenses", "id,category,amount,spent_on,note", { order: "spent_on", desc: true })),
-      soft(fetchAll("salary_payments", "id,teacher_id,month,amount,paid_on", { order: "paid_on", desc: true })),
-      soft(fetchAll("payment_receipts", "id,receipt_no,student_name,matricule,amount_due,amount_paid,amount_remaining,status,created_at", { order: "created_at", desc: true })),
-      soft(fetchAll("classes", "id,name")), soft(fetchAll("students", "id,name"))]);
-    if (stale(tk)) return;
-    const cm = byId(classes), sm = byId(students);
-    mountReport(c, { title: title("finance"), desc: "الرسوم والمدفوعات والمصروفات والرواتب والإيصالات (عرض فقط).", searchable: true,
-      notice: "لا تُجمع المبالغ بين الجداول (finance / payments / الإيصالات) لتفادي التكرار؛ كل مجموع يخص جدوله فقط.",
-      stats: [{ label: "المدفوعات", value: fmtMoney(sum(pay, "amount")), note: `${pay.length} سجل` }, { label: "المصروفات", value: fmtMoney(sum(exp, "amount")), note: `${exp.length} سجل` }, { label: "الرواتب", value: fmtMoney(sum(sal, "amount")), note: `${sal.length} سجل` }, { label: "الإيصالات", value: rec.length }],
-      sections: [
-        { title: "الرسوم حسب الفصل", rows: fees, columns: [col("الفصل", r => nameOf(cm, r.class_id)), col("الرسوم", r => r.amount, { money: true })] },
-        { title: "العمليات المالية", rows: fin, columns: [col("النوع", r => r.kind), col("الطالب", r => nameOf(sm, r.student_id)), col("المبلغ", r => r.amount, { money: true }), col("ملاحظات", r => r.note), col("التاريخ", r => fmtDate(r.created_at))] },
-        { title: "المدفوعات", rows: pay, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("النوع", r => r.kind), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.paid_on)), col("ملاحظات", r => r.note)] },
-        { title: "المصروفات", rows: exp, columns: [col("التصنيف", r => r.category), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.spent_on)), col("التفاصيل", r => r.note)] },
-        { title: "رواتب المعلمين", rows: sal, columns: [col("المعلم", r => r.teacher_id), col("الشهر", r => r.month), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.paid_on))] },
-        { title: "إيصالات الدفع", rows: rec, columns: [col("الرقم", r => r.receipt_no), col("الطالب", r => r.student_name), col("رقم الطالب", r => r.matricule), col("المستحق", r => r.amount_due, { money: true }), col("المدفوع", r => r.amount_paid, { money: true }), col("المتبقي", r => r.amount_remaining, { money: true }), col("الحالة", r => r.status, { badge: true })] }] });
-  },
-
-  /* ---------- المكتبة الرقمية ---------- */
-  async "digital-library"(c, tk) {
-    const [books, versions] = await Promise.all([
-      fetchAll("digital_books", "id,title,author,description,publisher,publication_year,academic_level,major_name,branch_scope,allow_download,is_published,publish_status,cover_url,pdf_url", { order: "created_at", desc: true }), soft(fetchAll("digital_book_versions", "id,book_id"))]);
-    if (stale(tk)) return;
-    const vn = new Map(); versions.forEach(v => vn.set(v.book_id, (vn.get(v.book_id) || 0) + 1));
-    const scope = { all: "جميع الفروع", global: "جميع الفروع", branch: "فرع محدد", selected: "فروع مختارة" };
-    const state = b => b.is_published ? "published" : (b.publish_status || "draft");
-    const spec = { title: title("digital-library"), desc: "الكتب والمراجع العلمية.", stats: [{ label: "الكتب", value: books.length }, { label: "المنشورة", value: books.filter(b => b.is_published).length }, { label: "الإصدارات", value: versions.length }] };
-    c.innerHTML = `${pageHead(spec)}
-      <div class="stats">${spec.stats.map(s => `<div class="stat"><small>${esc(s.label)}</small><strong>${esc(s.value)}</strong></div>`).join("")}</div>
-      <div class="toolbar"><input class="input" type="search" id="bookSearch" placeholder="${esc(t("search"))}" autocomplete="off"></div>
-      <div class="books" id="books"></div>`;
     const draw = () => {
-      const q = ($("#bookSearch", c).value || "").trim().toLowerCase();
-      const list = books.filter(b => [b.title, b.author, b.publisher, b.major_name, b.academic_level].join(" ").toLowerCase().includes(q));
-      $("#books", c).innerHTML = list.length ? list.map(b => {
-        const cover = safeUrl(b.cover_url), pdf = safeUrl(b.pdf_url);
-        return `<article class="book"><div class="book-cover">${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" loading="lazy">` : "📚"}</div>
-          <div class="book-body"><h3>${esc(b.title)}</h3><div class="book-meta">${esc(b.author || "المؤلف غير محدد")}</div>
-          ${b.description ? `<p class="muted" style="margin:0;font-size:12px">${esc(b.description)}</p>` : ""}
-          <div class="book-meta">${esc(b.publisher || "")} ${b.publication_year ? "• " + esc(b.publication_year) : ""}</div>
-          <div class="book-meta">${esc(scope[b.branch_scope] || b.branch_scope || "")} • الإصدارات: ${vn.get(b.id) || 0}</div>
-          <div>${badgeHTML(state(b))}</div>
-          ${pdf ? `<a class="btn btn-sm" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">فتح الكتاب</a>` : `<span class="muted" style="font-size:12px">لا يوجد رابط مباشر.</span>`}
-          <span class="muted" style="font-size:11px">${b.allow_download ? "التنزيل مسموح" : "التنزيل غير مسموح"}</span></div></article>`;
-      }).join("") : `<div class="card state" style="grid-column:1/-1"><span class="ico">📚</span>${t("empty")}</div>`;
+      const list = rows.filter(r => !qText || [r.name, r.matricule, r.phone, r.guardian_name].join(" ").toLowerCase().includes(qText));
+      $("#out", c).innerHTML = !list.length ? `<div class="card state">${t("empty")}</div>`
+        : mode === "cards" ? `<div class="st-grid">${list.map(r => `
+          <div class="st-card ${r.gender === "female" ? "female" : ""}">
+            <div class="st-head"><div class="st-av">${esc((r.name || "؟").charAt(0))}</div><div><b>${esc(r.name)}</b><div class="muted" style="font-size:12px">${esc(r.matricule || "—")} • ${esc(r.phone || "—")}</div></div></div>
+            <div class="st-foot">${badgeHTML(r.study_status || "active")}<div class="row-acts">
+              <button class="btn btn-navy btn-sm" data-tr="${esc(r.id)}">📄 كشف</button>
+              ${allowEdit ? `<button class="btn btn-outline btn-sm" data-edit="${esc(r.id)}">✏️</button><button class="btn btn-danger btn-sm" data-del="${esc(r.id)}">🗑️</button>` : ""}
+            </div></div>
+          </div>`).join("")}</div>`
+        : `<div class="card"><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>ولي الأمر</th><th>الهاتف</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+          ${list.map(r => `<tr><td>${esc(r.matricule || "—")}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.guardian_name || "—")}</td><td>${esc(r.phone || "—")}</td><td>${badgeHTML(r.study_status)}</td>
+          <td><div class="row-acts"><button class="btn btn-navy btn-sm" data-tr="${esc(r.id)}">📄 كشف</button>
+            ${allowEdit ? `<button class="btn btn-outline btn-sm" data-edit="${esc(r.id)}">✏️</button><button class="btn btn-danger btn-sm" data-del="${esc(r.id)}">🗑️</button>` : ""}
+          </div></td></tr>`).join("")}</tbody></table></div></div>`;
     };
+
+    c.innerHTML = `${printHeaderHTML("الطلاب")}${headHTML("الطلاب", "إدارة ملفات الطلاب وكشوف الدرجات", `${allowEdit ? `<button class="btn btn-ok btn-sm" id="addBtn">➕ إضافة طالب</button>` : ""}<button class="btn btn-outline btn-sm" id="toggleView">📋 جدول / بطاقات</button>`)}
+      <div class="toolbar no-print"><input class="input" type="search" id="q" placeholder="${t("search")}"></div><div id="out"></div>${printFooterHTML()}`;
     draw();
-    $("#bookSearch", c).addEventListener("input", draw);
-    c.onclick = e => { const a = e.target.closest("[data-act]"); if (!a) return; a.dataset.act === "print" ? window.print() : navigate("digital-library", true); };
+    $("#q", c).oninput = e => { qText = e.target.value.trim().toLowerCase(); draw(); };
+    c.onclick = e => {
+      if (e.target.closest("#addBtn")) openForm();
+      if (e.target.closest("#toggleView")) { mode = mode === "cards" ? "table" : "cards"; draw(); }
+      const tr = e.target.closest("[data-tr]"); if (tr) { const s = rows.find(x => String(x.id) === tr.dataset.tr); if (s) showTranscriptModal(s, allGrades.filter(g => String(g.student_id) === String(s.id))); }
+      const ed = e.target.closest("[data-edit]"); if (ed) { const s = rows.find(x => String(x.id) === ed.dataset.edit); if (s) openForm(s); }
+      const dl = e.target.closest("[data-del]"); if (dl) { const s = rows.find(x => String(x.id) === dl.dataset.del); if (s) confirmDelete(s.name, async () => { const { error } = await db().from("students").delete().eq("id", s.id); if (error) throw error; }); }
+      if (e.target.closest("[data-act=print]")) window.print();
+      if (e.target.closest("[data-act=refresh]")) navigate("students");
+    };
   },
 
-  /* ---------- التقارير ---------- */
-  async reports(c, tk) {
-    const defs = [["الطلاب", "students"], ["الحسابات", "profiles"], ["المعلمون", "profiles", q => q.eq("role", "teacher")], ["الفصول", "classes"], ["المواد", "subjects"],
-      ["الدرجات", "grades"], ["الدرجات المعتمدة", "grades", q => q.eq("approved", true)], ["سجلات الحضور", "attendance"], ["الكتب الرقمية", "digital_books"], ["الإيصالات", "payment_receipts"]];
-    const res = await Promise.allSettled(defs.map(d => countOf(d[1], d[2])));
-    if (stale(tk)) return;
-    const failed = res.filter(r => r.status === "rejected").length;
-    mountReport(c, { title: title("reports"), desc: "أعداد عامة من قاعدة البيانات (حسب صلاحيات حسابك).",
-      notice: "هذه أعداد سجلات فقط، وليست إيرادات أو نسب حضور." + (failed ? ` تعذر احتساب ${failed} مؤشر بسبب الصلاحيات.` : ""),
-      stats: defs.map((d, i) => ({ label: d[0], value: res[i].status === "fulfilled" ? res[i].value : "—" })), sections: [] });
+  async classes(c, tk) {
+    const rows = await fetchAll("classes", "id,name,stage,section,branch_id", { order: "name", filter: q => branchFilter(q) });
+    if (tk !== State.navToken) return;
+    const allowEdit = canWrite(...MGMT);
+    const openForm = (x = null) => openModal(x ? "تعديل فصل" : "إضافة فصل", `
+      <div class="field"><label>اسم الفصل</label><input class="input" name="name" required value="${esc(x?.name || "")}"></div>
+      <div class="field"><label>المرحلة</label><input class="input" name="stage" value="${esc(x?.stage || "")}"></div>
+      <div class="field"><label>القسم</label><input class="input" name="section" value="${esc(x?.section || "")}"></div>`, async fd => {
+      const p = { name: fd.get("name").trim(), stage: fd.get("stage").trim() || null, section: fd.get("section").trim() || null, branch_id: x?.branch_id || defaultBranchId() };
+      const { error } = await (x ? db().from("classes").update(p).eq("id", x.id) : db().from("classes").insert(p));
+      if (error) throw error;
+    });
+    c.innerHTML = `${headHTML("الفصول والشعب", "إدارة الفصول", allowEdit ? `<button class="btn btn-ok btn-sm" id="addBtn">➕ إضافة فصل</button>` : "")}
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>الفصل</th><th>المرحلة</th><th>القسم</th>${allowEdit ? "<th>إجراءات</th>" : ""}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.stage || "—")}</td><td>${esc(r.section || "—")}</td>
+      ${allowEdit ? `<td><div class="row-acts"><button class="btn btn-outline btn-sm" data-edit="${r.id}">✏️</button><button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button></div></td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
+    c.onclick = e => {
+      if (e.target.closest("#addBtn")) openForm();
+      const ed = e.target.closest("[data-edit]"); if (ed) { const r = rows.find(x => String(x.id) === ed.dataset.edit); if (r) openForm(r); }
+      const dl = e.target.closest("[data-del]"); if (dl) { const r = rows.find(x => String(x.id) === dl.dataset.del); if (r) confirmDelete(r.name, async () => { const { error } = await db().from("classes").delete().eq("id", r.id); if (error) throw error; }); }
+      if (e.target.closest("[data-act=refresh]")) navigate("classes");
+      if (e.target.closest("[data-act=print]")) window.print();
+    };
   },
 
-  /* ---------- المستخدمون ---------- */
-  async users(c, tk) {
-    const [profiles, branches, apps, docs] = await Promise.all([
-      fetchAll("profiles", "id,full_name,email,phone,role,status,branch_id,created_at", { order: "created_at", desc: true }), soft(fetchAll("branches", "id,name")),
-      soft(fetchAll("teacher_applications", "id,user_id,status,admin_note,created_at", { order: "created_at", desc: true })), soft(fetchAll("teacher_documents", "id")) ]);
-    if (stale(tk)) return;
-    const bm = byId(branches), pm = byId(profiles);
-    mountReport(c, { title: title("users"), desc: "الحسابات والأدوار والفروع (عرض فقط — تغيير الأدوار يتم من لوحة Supabase).", searchable: true,
-      stats: [{ label: "المستخدمون", value: profiles.length }, { label: "النشطون", value: profiles.filter(p => p.status === "active").length }, { label: "بانتظار الموافقة", value: profiles.filter(p => p.status === "pending").length }, { label: "المعلمون", value: profiles.filter(p => p.role === "teacher").length }, { label: "مستندات المعلمين", value: docs.length }],
-      sections: [
-        { title: "المستخدمون", rows: profiles, columns: [col("الاسم", r => r.full_name), col("البريد", r => r.email), col("الهاتف", r => r.phone), col("الدور", r => ROLE_AR[r.role] || r.role), col("الفرع", r => nameOf(bm, r.branch_id)), col("الحالة", r => r.status, { badge: true })] },
-        { title: "طلبات المعلمين", rows: apps, columns: [col("مقدم الطلب", r => nameOf(pm, r.user_id, "full_name")), col("الحالة", r => r.status, { badge: true }), col("ملاحظة الإدارة", r => r.admin_note), col("التاريخ", r => fmtDate(r.created_at))] }] });
+  async subjects(c, tk) {
+    const rows = await fetchAll("subjects", "id,name,max_score,teacher_name", { order: "name" });
+    if (tk !== State.navToken) return;
+    const allowEdit = canWrite(...MGMT);
+    const openForm = (x = null) => openModal(x ? "تعديل مادة" : "إضافة مادة", `
+      <div class="field"><label>اسم المادة</label><input class="input" name="name" required value="${esc(x?.name || "")}"></div>
+      <div class="field"><label>الدرجة القصوى</label><input class="input" type="number" name="max_score" value="${esc(x?.max_score ?? 20)}"></div>
+      <div class="field"><label>المعلم</label><input class="input" name="teacher_name" value="${esc(x?.teacher_name || "")}"></div>`, async fd => {
+      const p = { name: fd.get("name").trim(), max_score: Number(fd.get("max_score")) || 20, teacher_name: fd.get("teacher_name").trim() || null };
+      const { error } = await (x ? db().from("subjects").update(p).eq("id", x.id) : db().from("subjects").insert(p));
+      if (error) throw error;
+    });
+    c.innerHTML = `${headHTML("المواد الدراسية", "إدارة المواد", allowEdit ? `<button class="btn btn-ok btn-sm" id="addBtn">➕ إضافة مادة</button>` : "")}
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>المادة</th><th>الدرجة القصوى</th><th>المعلم</th>${allowEdit ? "<th>إجراءات</th>" : ""}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.max_score ?? "—")}</td><td>${esc(r.teacher_name || "—")}</td>
+      ${allowEdit ? `<td><div class="row-acts"><button class="btn btn-outline btn-sm" data-edit="${r.id}">✏️</button><button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button></div></td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
+    c.onclick = e => {
+      if (e.target.closest("#addBtn")) openForm();
+      const ed = e.target.closest("[data-edit]"); if (ed) { const r = rows.find(x => String(x.id) === ed.dataset.edit); if (r) openForm(r); }
+      const dl = e.target.closest("[data-del]"); if (dl) { const r = rows.find(x => String(x.id) === dl.dataset.del); if (r) confirmDelete(r.name, async () => { const { error } = await db().from("subjects").delete().eq("id", r.id); if (error) throw error; }); }
+      if (e.target.closest("[data-act=refresh]")) navigate("subjects");
+      if (e.target.closest("[data-act=print]")) window.print();
+    };
   },
 
-  /* ---------- الإعدادات ---------- */
-  async settings(c, tk) {
-    const [branches, home, receipts, general, audit, mails] = await Promise.all([
-      fetchAll("branches", "id,name,code,is_default", { order: "name" }), soft(fetchAll("home_page_settings", "id,org_name_ar,published,contact_phone,contact_email,updated_at")),
-      soft(fetchAll("receipt_settings", "branch_id,config,updated_at")), soft(fetchAll("settings", "key,value", { order: "key" })),
-      soft(fetchAll("digital_library_audit", "id,actor_name,actor_role,action,book_id,details,created_at", { order: "created_at", desc: true, max: 300 })),
-      soft(fetchAll("email_logs", "id,subject,target_group,recipients_count,schedule_type,sent_at", { order: "sent_at", desc: true, max: 300 }))]);
-    if (stale(tk)) return;
-    const bm = byId(branches), js = v => { try { return typeof v === "string" ? v : JSON.stringify(v); } catch { return "—"; } };
-    mountReport(c, { title: title("settings"), desc: "إعدادات المؤسسة وسجل العمليات (عرض فقط).", stats: [{ label: "الفروع", value: branches.length }, { label: "الإعدادات", value: general.length }, { label: "عمليات المكتبة", value: audit.length }, { label: "رسائل البريد", value: mails.length }],
-      sections: [
-        { title: "الفروع", rows: branches, columns: [col("الفرع", r => r.name), col("الرمز", r => r.code), col("الافتراضي", r => r.is_default ? "نعم" : "لا")] },
-        { title: "الصفحة الرئيسية", rows: home, columns: [col("المؤسسة", r => r.org_name_ar), col("النشر", r => r.published ? "منشورة" : "غير منشورة"), col("الهاتف", r => r.contact_phone), col("البريد", r => r.contact_email), col("آخر تحديث", r => fmtDate(r.updated_at, true))] },
-        { title: "إعدادات الإيصالات", rows: receipts, columns: [col("الفرع", r => nameOf(bm, r.branch_id, "name", r.branch_id)), col("الإعدادات", r => js(r.config)), col("آخر تحديث", r => fmtDate(r.updated_at, true))] },
-        { title: "الإعدادات العامة", rows: general, columns: [col("المفتاح", r => r.key), col("القيمة", r => js(r.value))] },
-        { title: "سجل عمليات المكتبة", rows: audit, columns: [col("المستخدم", r => r.actor_name), col("الدور", r => ROLE_AR[r.actor_role] || r.actor_role), col("العملية", r => r.action), col("التفاصيل", r => js(r.details)), col("التاريخ", r => fmtDate(r.created_at, true))] },
-        { title: "سجل البريد", rows: mails, columns: [col("العنوان", r => r.subject), col("المجموعة", r => r.target_group), col("المستلمون", r => r.recipients_count), col("النوع", r => r.schedule_type), col("التاريخ", r => fmtDate(r.sent_at, true))] }] });
+  async attendance(c, tk) {
+    const [rows, students] = await Promise.all([
+      fetchAll("attendance", "id,student_id,session_date,status", { order: "session_date", desc: true }),
+      soft(fetchAll("students", "id,name", { order: "name" }))
+    ]);
+    if (tk !== State.navToken) return;
+    const sm = byId(students), allowEdit = canWrite(...MGMT, "teacher");
+    const openForm = () => openModal("تسجيل حضور / غياب", `
+      <div class="field"><label>الطالب</label><select class="input" name="student_id" required>${students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+      <div class="field"><label>التاريخ</label><input class="input" type="date" name="session_date" required value="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="field"><label>الحالة</label><select class="input" name="status"><option value="present">حاضر</option><option value="late">متأخر</option><option value="excused">بعذر</option><option value="absent">غائب</option></select></div>`, async fd => {
+      const { error } = await db().from("attendance").insert({ student_id: fd.get("student_id"), session_date: fd.get("session_date"), status: fd.get("status") });
+      if (error) throw error;
+    });
+    c.innerHTML = `${headHTML("الحضور والغياب", "متابعة الحضور", allowEdit ? `<button class="btn btn-ok btn-sm" id="addBtn">➕ تسجيل حضور</button>` : "")}
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>الطالب</th><th>التاريخ</th><th>الحالة</th>${allowEdit ? "<th>حذف</th>" : ""}</tr></thead><tbody>
+      ${rows.slice(0, 200).map(r => `<tr><td>${esc(sm.get(r.student_id)?.name || "—")}</td><td>${fmtDate(r.session_date)}</td><td>${badgeHTML(r.status)}</td>
+      ${allowEdit ? `<td><button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button></td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
+    c.onclick = e => {
+      if (e.target.closest("#addBtn")) openForm();
+      const dl = e.target.closest("[data-del]"); if (dl) confirmDelete("سجل الحضور", async () => { const { error } = await db().from("attendance").delete().eq("id", dl.dataset.del); if (error) throw error; });
+      if (e.target.closest("[data-act=refresh]")) navigate("attendance");
+      if (e.target.closest("[data-act=print]")) window.print();
+    };
   },
 
-  /* ---------- التعليم الجامعي ---------- */
+  async grades(c, tk) {
+    const [rows, students] = await Promise.all([
+      fetchAll("grades", "id,student_id,subject_name,score,max_score,approved,academic_year", { order: "id", desc: true }),
+      soft(fetchAll("students", "id,name,matricule,guardian_name", { order: "name" }))
+    ]);
+    if (tk !== State.navToken) return;
+    const sm = byId(students), canAdd = canWrite(...MGMT, "teacher"), canApprove = canWrite(...MGMT);
+    const openForm = () => openModal("إضافة درجة", `
+      <div class="field"><label>الطالب</label><select class="input" name="student_id" required>${students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+      <div class="field"><label>المادة</label><input class="input" name="subject_name" required></div>
+      <div class="form-grid">
+        <div class="field"><label>الدرجة</label><input class="input" type="number" step="0.25" name="score" required></div>
+        <div class="field"><label>من</label><input class="input" type="number" step="0.25" name="max_score" value="20" required></div>
+      </div>
+      <div class="field"><label>السنة الدراسية</label><input class="input" name="academic_year" value="2026-2027"></div>`, async fd => {
+      const { error } = await db().from("grades").insert({ student_id: fd.get("student_id"), subject_name: fd.get("subject_name").trim(), score: Number(fd.get("score")), max_score: Number(fd.get("max_score")), academic_year: fd.get("academic_year").trim(), approved: false });
+      if (error) throw error;
+    });
+    c.innerHTML = `${headHTML("الدرجات والنتائج", "إدخال واعتماد الدرجات وكشوف الطلاب", canAdd ? `<button class="btn btn-ok btn-sm" id="addBtn">➕ إضافة درجة</button>` : "")}
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>الطالب</th><th>المادة</th><th>الدرجة</th><th>السنة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+      ${rows.slice(0, 200).map(r => `<tr><td>${esc(sm.get(r.student_id)?.name || "—")}</td><td>${esc(r.subject_name || "—")}</td><td><b>${r.score ?? "—"} / ${r.max_score ?? "—"}</b></td><td>${esc(r.academic_year || "—")}</td>
+      <td>${badgeHTML(r.approved ? "approved" : "pending")}</td>
+      <td><div class="row-acts">
+        <button class="btn btn-navy btn-sm" data-tr="${r.student_id}">📄 كشف</button>
+        ${canApprove && !r.approved ? `<button class="btn btn-ok btn-sm" data-app="${r.id}">✓ اعتماد</button>` : ""}
+        ${canApprove ? `<button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button>` : ""}
+      </div></td></tr>`).join("")}</tbody></table></div></div>`;
+    c.onclick = async e => {
+      if (e.target.closest("#addBtn")) openForm();
+      const tr = e.target.closest("[data-tr]"); if (tr) { const s = sm.get(tr.dataset.tr); if (s) showTranscriptModal(s, rows.filter(g => String(g.student_id) === String(s.id))); }
+      const ap = e.target.closest("[data-app]"); if (ap) { const { error } = await db().from("grades").update({ approved: true }).eq("id", ap.dataset.app); if (error) return toast(error.message, "bad"); toast("تم اعتماد الدرجة", "ok"); navigate("grades"); }
+      const dl = e.target.closest("[data-del]"); if (dl) confirmDelete("الدرجة", async () => { const { error } = await db().from("grades").delete().eq("id", dl.dataset.del); if (error) throw error; });
+      if (e.target.closest("[data-act=refresh]")) navigate("grades");
+      if (e.target.closest("[data-act=print]")) window.print();
+    };
+  },
+
+  async finance(c, tk) {
+    const [pay, exp] = await Promise.all([
+      fetchAll("payments", "id,amount,kind,paid_on,note", { order: "paid_on", desc: true }),
+      soft(fetchAll("expenses", "id,category,amount,spent_on,note", { order: "spent_on", desc: true }))
+    ]);
+    if (tk !== State.navToken) return;
+    const allowFin = canWrite("general_manager", "finance_manager", "branch_manager", "cashier");
+    const openPay = () => openModal("تسجيل دفعة مالية", `
+      <div class="field"><label>النوع</label><input class="input" name="kind" required placeholder="رسوم دراسية"></div>
+      <div class="field"><label>المبلغ (GNF)</label><input class="input" type="number" name="amount" required></div>
+      <div class="field"><label>التاريخ</label><input class="input" type="date" name="paid_on" value="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="field"><label>ملاحظة</label><input class="input" name="note"></div>`, async fd => {
+      const { error } = await db().from("payments").insert({ kind: fd.get("kind").trim(), amount: Number(fd.get("amount")), paid_on: fd.get("paid_on"), note: fd.get("note").trim() || null });
+      if (error) throw error;
+    });
+    const openExp = () => openModal("تسجيل مصروف", `
+      <div class="field"><label>التصنيف</label><input class="input" name="category" required></div>
+      <div class="field"><label>المبلغ (GNF)</label><input class="input" type="number" name="amount" required></div>
+      <div class="field"><label>التاريخ</label><input class="input" type="date" name="spent_on" value="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="field"><label>التفاصيل</label><input class="input" name="note"></div>`, async fd => {
+      const { error } = await db().from("expenses").insert({ category: fd.get("category").trim(), amount: Number(fd.get("amount")), spent_on: fd.get("spent_on"), note: fd.get("note").trim() || null });
+      if (error) throw error;
+    });
+    c.innerHTML = `${headHTML("الإدارة المالية", "المدفوعات والمصروفات والإيصالات", allowFin ? `<button class="btn btn-ok btn-sm" id="addPay">➕ دفعة</button><button class="btn btn-danger btn-sm" id="addExp">➖ مصروف</button>` : "")}
+      <div class="stats">
+        <div class="stat ok"><small>إجمالي المدفوعات</small><strong>${fmtMoney(sum(pay, "amount"))}</strong></div>
+        <div class="stat bad"><small>إجمالي المصروفات</small><strong>${fmtMoney(sum(exp, "amount"))}</strong></div>
+        <div class="stat navy"><small>الصافي</small><strong>${fmtMoney(sum(pay, "amount") - sum(exp, "amount"))}</strong></div>
+      </div>
+      <div class="card"><h3>المدفوعات</h3><div class="table-wrap"><table><thead><tr><th>النوع</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظة</th><th>إيصال</th></tr></thead><tbody>${pay.slice(0, 100).map(r => `<tr><td>${esc(r.kind || "—")}</td><td><b>${fmtMoney(r.amount)}</b></td><td>${fmtDate(r.paid_on)}</td><td>${esc(r.note || "—")}</td><td><button class="btn btn-navy btn-sm" data-rec="${r.id}">🧾 إيصال</button></td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card"><h3>المصروفات</h3><div class="table-wrap"><table><thead><tr><th>التصنيف</th><th>المبلغ</th><th>التاريخ</th><th>التفاصيل</th></tr></thead><tbody>${exp.slice(0, 100).map(r => `<tr><td>${esc(r.category || "—")}</td><td><b>${fmtMoney(r.amount)}</b></td><td>${fmtDate(r.spent_on)}</td><td>${esc(r.note || "—")}</td></tr>`).join("")}</tbody></table></div></div>`;
+    c.onclick = e => {
+      if (e.target.closest("#addPay")) openPay();
+      if (e.target.closest("#addExp")) openExp();
+      const rec = e.target.closest("[data-rec]"); if (rec) { const p = pay.find(x => String(x.id) === rec.dataset.rec); if (p) showPaymentReceipt(p); }
+      if (e.target.closest("[data-act=refresh]")) navigate("finance");
+      if (e.target.closest("[data-act=print]")) window.print();
+    };
+  },
+
   async university(c, tk) {
-    const mod = State.uniModule;
-    if (!mod) {
-      const cards = [["students", "🎓", "الطلاب الجامعيون", "بيانات الطلاب الجامعيين."], ["enrollments", "📅", "التسجيل السنوي", "تسجيل الطلاب في السنوات الدراسية."], ["grades", "📊", "النتائج والدرجات", "الدرجات وحالات اعتمادها."],
-        ["finance", "💰", "الشؤون المالية", "العمليات المالية والإيصالات."], ["attendance", "📋", "الحضور والسلوك", "الحضور والغياب والسلوك."], ["reports", "📈", "التقارير", "إحصاءات جامعية شاملة."]];
-      c.innerHTML = `<div class="page-head"><div><h1>${esc(title("university"))}</h1><p>إدارة ومتابعة شؤون الطلاب الجامعيين.</p></div></div>
-        <div class="mod-grid">${cards.map(m => `<div class="card"><h3>${m[1]} ${m[2]}</h3><p>${m[3]}</p><button class="btn btn-sm" data-mod="${m[0]}">فتح</button></div>`).join("")}</div>`;
-      c.onclick = e => { const b = e.target.closest("[data-mod]"); if (b) { State.uniModule = b.dataset.mod; navigate("university"); } };
-      return;
-    }
-    const spec = await UNI[mod]();
-    if (stale(tk)) return;
-    mountReport(c, spec, `<button class="btn btn-outline btn-sm" data-act="back">${t("back")}</button>`);
-    const prev = c.onclick;
-    c.onclick = e => { if (e.target.closest("[data-act=back]")) { State.uniModule = null; navigate("university"); } else prev(e); };
+    const rows = await fetchAll("students", "id,name,matricule,faculty_id,major_name,study_status", { order: "name", filter: q => q.not("faculty_id", "is", null) });
+    if (tk !== State.navToken) return;
+    c.innerHTML = `${headHTML("التعليم الجامعي", "الطلاب الجامعيون")}<div class="card"><div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الرقم</th><th>الكلية</th><th>التخصص</th><th>الحالة</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.matricule || "—")}</td><td>${esc(FACULTY_AR[r.faculty_id] || r.faculty_id)}</td><td>${esc(r.major_name || "—")}</td><td>${badgeHTML(r.study_status)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  },
+
+  async users(c, tk) {
+    const rows = await fetchAll("profiles", "id,full_name,email,role,status", { order: "created_at", desc: true });
+    if (tk !== State.navToken) return;
+    const allowEdit = canWrite("general_manager");
+    c.innerHTML = `${headHTML("المستخدمون والصلاحيات", "إدارة الأدوار وحالة الحسابات")}<div class="card"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th>${allowEdit ? "<th>تعديل</th>" : ""}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td><b>${esc(r.full_name || "—")}</b></td><td>${esc(r.email || "—")}</td><td>${esc(roleName(r.role))}</td><td>${badgeHTML(r.status)}</td>
+      ${allowEdit ? `<td><button class="btn btn-outline btn-sm" data-u="${r.id}">✏️</button></td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
+    c.onclick = e => {
+      const b = e.target.closest("[data-u]"); if (!b) return;
+      const u = rows.find(x => String(x.id) === b.dataset.u); if (!u) return;
+      openModal(`تعديل حساب: ${u.full_name || u.email}`, `
+        <div class="field"><label>الدور</label><select class="input" name="role">${Object.keys(ROLES).map(k => `<option value="${k}" ${u.role === k ? "selected" : ""}>${ROLES[k].ar}</option>`).join("")}</select></div>
+        <div class="field"><label>الحالة</label><select class="input" name="status"><option value="active" ${u.status === "active" ? "selected" : ""}>نشط</option><option value="pending" ${u.status === "pending" ? "selected" : ""}>معلق</option><option value="suspended" ${u.status === "suspended" ? "selected" : ""}>موقوف</option></select></div>`, async fd => {
+        const { error } = await db().from("profiles").update({ role: fd.get("role"), status: fd.get("status") }).eq("id", u.id);
+        if (error) throw error;
+      });
+    };
   }
 };
 
-/* ---------- وحدات التعليم الجامعي ---------- */
-const UNI_FIELDS = "id,name,father_name,phone,matricule,study_status,faculty_id,major_name,enrollment_year";
-const uniStudents = () => fetchAll("students", UNI_FIELDS, { order: "name", filter: q => q.not("faculty_id", "is", null) });
+async function navigate(id) {
+  if (!canOpen(id)) return toast(t("noaccess"), "bad");
+  State.page = id;
+  document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === id));
+  $("#sidebar").classList.remove("open"); $("#backdrop").classList.remove("show");
+  const tk = ++State.navToken, c = $("#page");
+  c.onclick = null; c.innerHTML = `<div class="card state"><div class="spinner"></div><p>${t("loading")}</p></div>`;
+  try { await PAGES[id](c, tk); }
+  catch (err) { if (tk === State.navToken) c.innerHTML = `<div class="card notice n-bad">${esc(err.message || "خطأ")}</div>`; }
+}
 
-const UNI = {
-  async students() {
-    const rows = await uniStudents();
-    return { title: "الطلاب الجامعيون", desc: "الطلاب المسجلون في الكليات الجامعية.", searchable: true,
-      stats: [{ label: "إجمالي الطلاب", value: rows.length }, { label: "الكليات", value: new Set(rows.map(r => r.faculty_id)).size }],
-      sections: [{ title: "الطلاب", rows, columns: [col("الطالب", r => r.name), col("الأب", r => r.father_name), col("الرقم الجامعي", r => r.matricule), col("الكلية", r => FACULTY_AR[r.faculty_id] || r.faculty_id), col("التخصص", r => r.major_name), col("سنة الالتحاق", r => r.enrollment_year), col("الهاتف", r => r.phone), col("الحالة", r => r.study_status, { badge: true })] }] };
-  },
-  async enrollments() {
-    const students = await uniStudents(), sm = byId(students);
-    const [enr, years] = await Promise.all([fetchIn("student_academic_enrollments", "id,student_id,academic_year_id,enrollment_status,enrolled_at", "student_id", students.map(s => s.id)), soft(fetchAll("academic_years", "id,name"))]);
-    const ym = byId(years);
-    return { title: "التسجيل الأكاديمي الجامعي", desc: "تسجيل الطلاب الجامعيين في السنوات الدراسية.", searchable: true, stats: [{ label: "التسجيلات", value: enr.length }, { label: "السنوات", value: new Set(enr.map(e => e.academic_year_id)).size }],
-      sections: [{ title: "التسجيلات", rows: enr, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم الجامعي", r => nameOf(sm, r.student_id, "matricule")), col("التخصص", r => nameOf(sm, r.student_id, "major_name")), col("السنة", r => nameOf(ym, r.academic_year_id)), col("الحالة", r => r.enrollment_status, { badge: true }), col("التاريخ", r => fmtDate(r.enrolled_at))] }] };
-  },
-  async grades() {
-    const students = await uniStudents(), sm = byId(students);
-    const [grades, periods] = await Promise.all([fetchIn("grades", "id,student_id,subject,subject_name,term,score,max_score,status,approved,academic_year,academic_period_id", "student_id", students.map(s => s.id)), soft(fetchAll("academic_periods", "id,name_ar"))]);
-    const pm = byId(periods);
-    return { title: "النتائج الجامعية", desc: "الدرجات وحالات اعتمادها.", searchable: true, stats: [{ label: "الدرجات", value: grades.length }, { label: "المعتمدة", value: grades.filter(g => g.approved === true).length }],
-      sections: [{ title: "الدرجات", rows: grades, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم الجامعي", r => nameOf(sm, r.student_id, "matricule")), col("المادة", r => r.subject_name || r.subject), col("السنة", r => r.academic_year), col("الفترة", r => nameOf(pm, r.academic_period_id, "name_ar", r.term)), col("الدرجة", r => r.score == null ? "—" : `${r.score} / ${r.max_score ?? "—"}`), col("الحالة", r => r.approved === true ? "approved" : r.status, { badge: true })] }] };
-  },
-  async finance() {
-    const students = await uniStudents(), sm = byId(students), ids = students.map(s => s.id);
-    const [fin, pay, rec] = await Promise.all([fetchIn("finance", "id,kind,student_id,amount,note,created_at", "student_id", ids), fetchIn("payments", "id,student_id,amount,kind,paid_on,note", "student_id", ids), soft(fetchIn("payment_receipts", "id,receipt_no,student_name,matricule,academic_year,amount_due,amount_paid,amount_remaining,status,created_at", "student_id", ids.map(String)))]);
-    return { title: "المتابعة المالية الجامعية", desc: "العمليات المالية والمدفوعات والإيصالات.", searchable: true, notice: "لا تُجمع المبالغ بين الجداول لتفادي التكرار.",
-      stats: [{ label: "العمليات", value: fin.length }, { label: "المدفوعات", value: pay.length, note: fmtMoney(sum(pay, "amount")) }, { label: "الإيصالات", value: rec.length }],
-      sections: [
-        { title: "العمليات المالية", rows: fin, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("النوع", r => r.kind), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.created_at)), col("البيان", r => r.note)] },
-        { title: "المدفوعات", rows: pay, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("النوع", r => r.kind), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.paid_on)), col("البيان", r => r.note)] },
-        { title: "الإيصالات", rows: rec, columns: [col("الرقم", r => r.receipt_no), col("الطالب", r => r.student_name), col("السنة", r => r.academic_year), col("المستحق", r => r.amount_due, { money: true }), col("المدفوع", r => r.amount_paid, { money: true }), col("المتبقي", r => r.amount_remaining, { money: true }), col("الحالة", r => r.status, { badge: true })] }] };
-  },
-  async attendance() {
-    const students = await uniStudents(), sm = byId(students), ids = students.map(s => s.id);
-    const [att, cond] = await Promise.all([fetchIn("attendance", "id,student_id,day,session_date,status", "student_id", ids), soft(fetchIn("conduct", "id,student_id,term,conduct,note,updated_at", "student_id", ids))]);
-    return { title: "الحضور والسلوك الجامعي", desc: "انتظام الطلاب وسجلاتهم السلوكية.", searchable: true, stats: [{ label: "الطلاب", value: students.length }, { label: "سجلات الحضور", value: att.length }, { label: "سجلات السلوك", value: cond.length }],
-      sections: [
-        { title: "الحضور والغياب", rows: att, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم الجامعي", r => nameOf(sm, r.student_id, "matricule")), col("التاريخ", r => fmtDate(r.session_date || r.day)), col("الحالة", r => r.status, { badge: true })] },
-        { title: "السلوك", rows: cond, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الفترة", r => r.term), col("السلوك", r => r.conduct), col("الملاحظة", r => r.note), col("التحديث", r => fmtDate(r.updated_at))] }] };
-  },
-  async reports() {
-    const students = await uniStudents(), ids = students.map(s => s.id);
-    const tables = [["التسجيلات السنوية", "student_academic_enrollments"], ["الدرجات", "grades"], ["الدرجات المعتمدة", "grades", r => r.approved === true], ["الحضور", "attendance"], ["الغياب", "attendance", r => r.status === "absent"], ["السلوك", "conduct"], ["العمليات المالية", "finance"], ["المدفوعات", "payments"]];
-    const cache = {};
-    const res = await Promise.allSettled(tables.map(async ([, tb]) => cache[tb] || (cache[tb] = fetchIn(tb, tb === "grades" ? "id,approved" : tb === "attendance" ? "id,status" : "id", "student_id", ids))));
-    return { title: "التقارير الجامعية", desc: "إحصاءات عددية شاملة.", notice: "أعداد سجلات فقط؛ ليست إيرادات ولا نسب غياب. قد تنقص بعض المؤشرات بسبب صلاحيات القراءة.",
-      stats: [{ label: "الطلاب الجامعيون", value: students.length }, ...tables.map(([label, , f], i) => ({ label, value: res[i].status === "fulfilled" ? (f ? res[i].value.filter(f).length : res[i].value.length) : "—" }))], sections: [] };
-  }
-};
-
-/* =========================================================
-   10) ربط الأحداث وبدء التطبيق
-   ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
+  $("#topLogo").innerHTML = OFFICIAL_LOGO_SVG;
+  $("#authLogo").innerHTML = OFFICIAL_LOGO_SVG;
   $("#loginForm").addEventListener("submit", handleLogin);
   $("#logoutBtn").addEventListener("click", handleLogout);
   $("#navList").addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) navigate(b.dataset.page); });
   $("#menuToggle").addEventListener("click", () => { const o = $("#sidebar").classList.toggle("open"); $("#backdrop").classList.toggle("show", o); });
-  $("#backdrop").addEventListener("click", closeSidebar);
-  $("#langSelect").addEventListener("change", e => {
-    State.lang = e.target.value;
-    applyLanguage();
-    if (State.user) navigate(State.page);
-  });
-  window.addEventListener("unhandledrejection", e => { console.error(e.reason); });
-  applyLanguage();
-  boot();
+  $("#backdrop").addEventListener("click", () => { $("#sidebar").classList.remove("open"); $("#backdrop").classList.remove("show"); });
+  $("#refreshTopBtn").addEventListener("click", () => { if (State.user) navigate(State.page); else boot(); });
+  $("#branchSelect").addEventListener("change", e => { State.activeBranch = e.target.value; localStorage.setItem("mj_active_branch", State.activeBranch); if (State.user) navigate(State.page); });
+  $("#langSelect").addEventListener("change", e => { State.lang = e.target.value; localStorage.setItem("mj_lang", State.lang); applyLanguage(); if (State.user) navigate(State.page); });
+  window.addEventListener("online", applyLanguage); window.addEventListener("offline", applyLanguage);
+  applyLanguage(); boot();
 });
 </script>
 </body>
