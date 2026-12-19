@@ -2651,11 +2651,18 @@ async function renderStudentsPage(workspace) {
  * لا نعرض بيانات مستخدمين بأدوار أخرى.
  */
 
+
+/* =========================================================
+   إدارة المعلمين: تحميل البيانات وعرضها
+   قراءة فقط من Supabase
+   ========================================================= */
+
 async function loadTeachersData() {
   requirePageAccess("teachers");
 
   const client = getDatabaseClient();
 
+  // تحميل حسابات المعلمين
   const { data, error } = await client
     .from("profiles")
     .select("id,full_name,phone,role,status,branch_id")
@@ -2664,9 +2671,36 @@ async function loadTeachersData() {
 
   if (error) throw error;
 
-  return data || [];
+  // تحميل أسماء الفروع
+  const { data: branches, error: branchesError } = await client
+    .from("branches")
+    .select("id,name");
+
+  if (branchesError) {
+    console.warn(
+      "تعذر تحميل أسماء الفروع، سيُعرض معرّف الفرع عند الحاجة:",
+      branchesError
+    );
+  }
+
+  // إنشاء خريطة تربط معرّف الفرع باسمه
+  const branchNames = new Map(
+    (branches || []).map(branch => [
+      String(branch.id),
+      branch.name
+    ])
+  );
+
+  // إضافة اسم الفرع إلى بيانات العرض دون تغيير قاعدة البيانات
+  return (data || []).map(teacher => ({
+    ...teacher,
+    branch_name: branchNames.get(
+      String(teacher.branch_id)
+    ) || null
+  }));
 }
 
+/* البحث باسم المعلم أو الهاتف أو الحالة أو الفرع */
 function filterTeachers(teachers, searchText) {
   const query = String(searchText || "")
     .trim()
@@ -2678,14 +2712,27 @@ function filterTeachers(teachers, searchText) {
     const searchable = [
       teacher.full_name,
       teacher.phone,
-      teacher.status
-    ].filter(Boolean).join(" ").toLowerCase();
+      teacher.status,
+      teacher.branch_name,
+      teacher.branch_id
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
 
     return searchable.includes(query);
   });
 }
 
+/* عرض جدول المعلمين */
 function renderTeachersTable(container, teachers) {
+  if (!teachers.length) {
+    container.innerHTML = emptyState(
+      "لا توجد حسابات معلمين مطابقة للبحث."
+    );
+    return;
+  }
+
   container.innerHTML = buildDataTable([
     {
       label: "اسم المعلم",
@@ -2704,11 +2751,17 @@ function renderTeachersTable(container, teachers) {
       `
     },
     {
-      label: "معرّف الفرع",
-      key: "branch_id"
+      label: "الفرع",
+      render: teacher => `
+        ${displayValue(
+          teacher.branch_name || teacher.branch_id,
+          "غير محدد"
+        )}
+      `
     }
   ], teachers);
 }
+
 
 async function renderTeachersPage(workspace) {
   workspace.innerHTML = `
