@@ -1004,6 +1004,196 @@
         break-inside: avoid;
       }
     }
+    /* =========================================
+   تحسين عرض المنصة على الهواتف
+   Mobile Responsive Improvements
+========================================= */
+
+@media (max-width: 760px) {
+
+  /* الشريط العلوي */
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+
+  .brand-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-title {
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .topbar-button {
+    min-height: 36px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .language-select {
+    min-width: 90px;
+    max-width: 120px;
+  }
+
+  /* مساحة العمل */
+  .workspace {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .main-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 12px 10px;
+    overflow-x: clip;
+  }
+
+  .content-container,
+  .page-container,
+  #workspace,
+  #pageContent {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* العناوين */
+  .page-heading,
+  .page-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .page-title {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  /* بطاقات الإحصاءات */
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-card {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  /* أزرار الوحدات في لوحة التحكم */
+  .dashboard-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .shortcut-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 9px 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* الجداول: التمرير داخل الجدول لا الصفحة */
+  .table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    min-width: 650px;
+    width: 100%;
+  }
+
+  /* النماذج */
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-control,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  /* البطاقات */
+  .panel,
+  .card {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* الأزرار */
+  .page-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .page-actions .btn {
+    max-width: 100%;
+  }
+}
+
+/* الهواتف الصغيرة جداً */
+@media (max-width: 380px) {
+
+  .dashboard-shortcuts {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-title {
+    font-size: 10px;
+  }
+
+  .main-content {
+    padding: 10px 7px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
   </style>
 </head>
 
