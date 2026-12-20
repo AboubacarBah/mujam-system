@@ -5844,7 +5844,7 @@ async function clearStudentGrades(sid){
   if(!rows.length)return notifyOp('لا توجد درجات لمسحها','warn');
   const name=((D.st||[]).find(s=>s.id===sid)||{}).name||'';
   if(!confirm(`مسح جميع درجات الطالب (${name}) في هذه الفترة؟ يمكنك إعادة إدخالها بعد ذلك.`))return;
-  const upd=rows.map(r=>Object.assign({},r,{score:null,status:'pending',approved:false,approved_by:null,recorded_by:me.id}));
+  const upd=rows.map(r=>Object.assign({},r,{score:null,status:'pending',approved:false,recorded_by:me.id}));
   rows.forEach((r,i)=>Object.assign(r,upd[i]));
   await saveMany('grades',upd);notifyOp('🗑️ تم مسح درجات الطالب ✓','del');drawExams();
 }
@@ -5853,7 +5853,7 @@ async function unapproveStudentGrades(sid){
   const rows=D.gr.filter(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===sid&&x.score!=null&&isGradeApproved(x));
   if(!rows.length)return;
   if(!confirm('إلغاء اعتماد درجات هذا الطالب؟ ستختفي عن الطالب وولي الأمر حتى تُعتمد من جديد بعد التصحيح.'))return;
-  const upd=rows.map(r=>Object.assign({},r,{status:'pending',approved:false,approved_by:null}));
+  const upd=rows.map(r=>Object.assign({},r,{status:'pending',approved:false}));
   rows.forEach((r,i)=>Object.assign(r,upd[i]));
   await saveMany('grades',upd);notifyOp('↩ أُلغي الاعتماد، صحّح الدرجات ثم اعتمدها من جديد','warn');drawExams();
 }
@@ -5895,7 +5895,6 @@ async function saveGrade(sid,subjName,val,max,subjKey,existingGradeId){
     max_score:max,
     status:autoApprove?'approved':'pending',
     approved:autoApprove,
-    approved_by:autoApprove?me.id:null,
     recorded_by:me.id
   });
   if(!ex)D.gr.push(row);else Object.assign(ex,row);
@@ -5912,7 +5911,6 @@ async function saveGrade(sid,subjName,val,max,subjKey,existingGradeId){
           subject_name:subjName,
           status:autoApprove?'approved':'pending',
           approved:autoApprove,
-          approved_by:autoApprove?me.id:null,
           recorded_by:me.id
         });
         const {error:upErr}=await sb.from('grades').upsert(mergedKeeper);
@@ -7103,10 +7101,10 @@ async function decideBranchRegistration(uid, reqRole, reqBr, action){
       rpcErr=rRpc.error||null;
     }catch(e){rpcErr=e;}
     const profPatch={role:allowedRole,status:'active',branch_id:targetBr,requested_role:allowedRole};
-    const {error:pErr}=await sb.from('profiles').update(profPatch).eq('id',uid);
-    if(rpcErr&&pErr){
-      return notifyOp('⚠️ تعذر اعتماد الطلب: '+(pErr.message||rpcErr.message||rpcErr),'err');
+    if(rpcErr){
+      return notifyOp('⚠️ تعذر اعتماد الطلب: '+(rpcErr.message||rpcErr),'err');
     }
+    try{await sb.from('profiles').update({requested_role:allowedRole}).eq('id',uid);}catch(e){}
     if(allowedRole==='student'&&targetBr){
       const profObj=(D.pf||[]).find(x=>String(x.id)===String(uid))||{};
       const stList=D.st||(LS('t_students')||[]);
@@ -7155,7 +7153,7 @@ async function decideBranchRegistration(uid, reqRole, reqBr, action){
     const note=prompt('سبب الرفض (اختياري):');
     if(note===null)return;
     const profPatch={role:'pending',status:'rejected',branch_id:targetBr};
-    const {error:pErr}=await sb.from('profiles').update(profPatch).eq('id',uid);
+    const {error:pErr}=await sb.rpc('set_user_role',{uid:uid,new_role:null,new_status:'rejected',new_branch:null,new_section:null});
     if(pErr){
       return notifyOp('⚠️ تعذر رفض الطلب: '+(pErr.message||pErr),'err');
     }
@@ -7413,10 +7411,10 @@ function editUser(id){
     }catch(e){rpcErr=e;}
     const profUpdatePayload={role:v.role,status:chosenStatus,branch_id:chosenBranch,requested_role:v.role==='student'?'student':(p.requested_role||null)};
     if(secVal)profUpdatePayload.section=secVal;
-    const {error:profErr}=await sb.from('profiles').update(profUpdatePayload).eq('id',id);
-    if(rpcErr&&profErr){
-      return notifyOp('⚠️ تعذر تحديث الحساب (تحقق من صلاحيات RLS في Supabase): '+(profErr.message||rpcErr.message||rpcErr),'err');
+    if(rpcErr){
+      return notifyOp('⚠️ تعذر تحديث الحساب: '+(rpcErr.message||rpcErr),'err');
     }
+    try{await sb.from('profiles').update({requested_role:profUpdatePayload.requested_role}).eq('id',id);}catch(e){}
     if(D.pf){
       const idx=D.pf.findIndex(x=>x.id===id);
       if(idx>=0)D.pf[idx]=Object.assign({},D.pf[idx],profUpdatePayload);
@@ -7490,7 +7488,7 @@ function editUser(id){
       setLS('t_students',nextSt);
       // مزامنة فرع الحساب مع فرع سجل الطالب المرتبط إذا كان مختلفاً
       if(finalBranch&&chosenBranch!==finalBranch){
-        await sb.from('profiles').update({branch_id:finalBranch}).eq('id',id);
+        try{await sb.rpc('set_user_role',{uid:id,new_role:null,new_status:null,new_branch:finalBranch,new_section:null});}catch(e){}
         if(D.pf){
           const idx2=D.pf.findIndex(x=>x.id===id);
           if(idx2>=0)D.pf[idx2].branch_id=finalBranch;
