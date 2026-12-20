@@ -18,7 +18,7 @@
   --bg:#f3f6f4; --surface:#fff; --border:#e1e9e4; --text:#1d2b23; --muted:#6c7a71;
   --danger:#b42318; --danger-bg:#fff0ee; --warn:#9a6700; --warn-bg:#fff7df;
   --info:#175cd3; --info-bg:#eff6ff; --ok:#187044; --ok-bg:#e9f7ef;
-  --sidebar:276px; --header:68px; --r:14px;
+  --sidebar:272px; --header:68px; --r:14px;
   --shadow:0 4px 18px rgba(20,55,35,.07); --shadow-lg:0 18px 50px rgba(20,55,35,.15);
   --font:"Cairo",Tahoma,Arial,sans-serif;
 }
@@ -35,32 +35,30 @@ a{color:inherit;text-decoration:none}
 /* الشريط العلوي */
 .topbar{position:sticky;top:0;z-index:100;height:var(--header);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;color:#fff;background:linear-gradient(110deg,var(--g950),var(--g800));border-bottom:3px solid var(--gold);box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-logo{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%;background:#fff;color:var(--g800);font-weight:800;overflow:hidden}
-.brand-logo svg{width:38px;height:38px}
-.brand-title{margin:0;font-size:14px;font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-logo{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%;background:#fff;color:var(--g800);font-weight:800}
+.brand-title{margin:0;font-size:14px;font-weight:800;line-height:1.5}
 .brand-sub{margin:0;color:#e7d8ad;font-size:11px}
-.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.top-btn,.lang-select,.branch-select{min-height:38px;padding:5px 10px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:10px;font-weight:700;font-size:12px}
-.top-btn:hover{background:rgba(255,255,255,.22)}
-.lang-select option,.branch-select option{color:#172b45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn,.lang-select{min-height:38px;padding:5px 12px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;font-weight:700}
+.top-btn:hover{background:rgba(255,255,255,.2)}
+.lang-select option{color:#172b45}
 #menuToggle{display:none}
 
 /* الهيكل */
 .workspace{display:flex;min-height:calc(100vh - var(--header))}
 .sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);display:flex;flex-direction:column;padding:16px 12px;background:var(--g900);color:#fff;overflow-y:auto}
-.profile{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,.08);border-radius:12px;border:1px solid rgba(201,166,75,.22)}
+.profile{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,.08);border-radius:12px}
 .avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--gold);color:#2f2818;border-radius:12px;font-weight:800;font-size:17px}
 .p-name{display:block;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-role{display:block;color:#cfe3d6;font-size:11px}
-.p-sig{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.14);color:#fde68a}
 .nav-title{padding:8px 10px 4px;color:#a9c7b6;font-size:11px;font-weight:800}
 .nav-list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
-.nav-link{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;color:rgba(255,255,255,.86);background:transparent;border:0;border-radius:10px;text-align:start;font-weight:700;transition:.15s}
+.nav-link{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;color:rgba(255,255,255,.85);background:transparent;border:0;border-radius:10px;text-align:start;font-weight:700;transition:.15s}
 .nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-link.active{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.nav-link.active{background:rgba(255,255,255,.17);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
 [dir=rtl] .nav-link.active{box-shadow:inset -3px 0 0 var(--gold)}
 .nav-icon{width:22px;text-align:center}
-.logout{margin-top:16px;width:100%;padding:10px;color:#ffd6d1;background:rgba(180,35,24,.25);border:1px solid rgba(255,255,255,.15);border-radius:10px;font-weight:800}
+.logout{margin-top:auto;width:100%;padding:10px;color:#ffd6d1;background:rgba(180,35,24,.25);border:1px solid rgba(255,255,255,.15);border-radius:10px;font-weight:800}
 .logout:hover{background:rgba(180,35,24,.45)}
 .backdrop{display:none}
 
@@ -87,17 +85,13 @@ a{color:inherit;text-decoration:none}
 .btn:hover{background:var(--g900)}
 .btn-outline{color:var(--g800);background:#fff}
 .btn-outline:hover{background:var(--g50)}
-.btn-gold{color:#fff;background:var(--gold-d);border-color:var(--gold-d)}
-.btn-gold:hover{background:#8f6d28}
 .btn-sm{min-height:32px;padding:4px 10px;font-size:12px}
 .field{margin-bottom:14px}
 .field label{display:block;margin-bottom:5px;font-weight:700;font-size:13px}
 .input{width:100%;min-height:42px;padding:9px 12px;background:#fff;border:1px solid #d4dfd7;border-radius:10px;outline:none;transition:.15s}
 .input:focus{border-color:var(--g700);box-shadow:0 0 0 3px rgba(27,112,72,.12)}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin-bottom:16px;background:#fff;border:1px solid var(--border);border-radius:var(--r)}
-.toolbar .input{flex:1 1 260px;margin-bottom:0}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.toolbar .input{flex:1 1 260px}
 
 /* الجداول */
 .table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
@@ -155,16 +149,11 @@ tbody tr:hover{background:#f7faf8}
 .book-body h3{margin:0;font-size:15px;color:var(--g900)}
 .book-meta{font-size:12px;color:var(--muted)}
 
-/* التوقيع الإلكتروني */
-.sig-pad{border:2px dashed #9fb3a6;border-radius:12px;background:#fff;cursor:crosshair;touch-action:none;width:100%;max-width:520px;height:190px;display:block}
-.sig-preview{max-width:340px;max-height:130px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px;display:block;margin:8px 0}
-
 /* الدخول */
 .auth{min-height:calc(100vh - var(--header));display:grid;place-items:center;padding:24px 14px;background:radial-gradient(circle at 15% 15%,rgba(201,166,75,.14),transparent 32%),linear-gradient(135deg,#f5f8f5,#edf3ee)}
 .auth-card{width:100%;max-width:440px;padding:28px;background:#fff;border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:20px;box-shadow:var(--shadow-lg)}
 .auth-brand{text-align:center;margin-bottom:20px}
-.auth-brand .brand-logo{width:72px;height:72px;margin:0 auto 10px}
-.auth-brand .brand-logo svg{width:64px;height:64px}
+.auth-brand .brand-logo{width:68px;height:68px;margin:0 auto 10px;font-size:22px}
 .auth-brand h2{margin:0;color:var(--g900);font-size:18px}
 .auth-brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .auth-submit{width:100%;margin-top:6px}
@@ -172,27 +161,14 @@ tbody tr:hover{background:#f7faf8}
 
 /* الإشعارات */
 #toastRoot{position:fixed;inset-inline:14px;bottom:18px;z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.toast{max-width:540px;width:100%;box-shadow:0 8px 25px rgba(0,0,0,.15);pointer-events:auto;margin:0}
-
-/* أزرار التحكم والنوافذ */
-.row-actions{display:flex;flex-wrap:wrap;gap:6px}
-.btn-danger{color:#fff;background:var(--danger);border-color:var(--danger)}
-.btn-danger:hover{background:#8f1c12}
-.modal{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:14px;background:rgba(8,28,18,.55);overflow-y:auto}
-.modal-card{width:100%;max-width:740px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:var(--shadow-lg)}
-.modal-head,.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
-.modal-head{border-bottom:1px solid var(--border)}
-.modal-head h3{margin:0;color:var(--g900);font-size:16px}
-.modal-foot{justify-content:flex-end;border-top:1px solid var(--border)}
-.modal-body{padding:18px;overflow-y:auto}
-.modal table{min-width:0}
+.toast{max-width:520px;width:100%;box-shadow:0 8px 25px rgba(0,0,0,.15);pointer-events:auto;margin:0}
 
 /* التجاوب */
-@media (max-width:960px){
+@media (max-width:900px){
   #menuToggle{display:inline-flex}
   .brand-sub{display:none}
-  .brand-title{font-size:12px;max-width:220px}
-  .sidebar{position:fixed;top:var(--header);bottom:0;inset-inline-start:0;z-index:150;width:min(295px,86vw);box-shadow:var(--shadow-lg);transition:transform .2s}
+  .brand-title{font-size:12px}
+  .sidebar{position:fixed;top:var(--header);bottom:0;inset-inline-start:0;z-index:150;width:min(290px,86vw);box-shadow:var(--shadow-lg);transition:transform .2s}
   [dir=rtl] .sidebar{transform:translateX(105%)}
   [dir=ltr] .sidebar{transform:translateX(-105%)}
   .sidebar.open{transform:none}
@@ -200,10 +176,9 @@ tbody tr:hover{background:#f7faf8}
   .main{padding:14px 10px}
   .page-head h1{font-size:19px}
 }
-@media (max-width:560px){
+@media (max-width:480px){
   .topbar{padding:0 10px}
-  .branch-select{max-width:120px}
-  .top-btn,.lang-select,.branch-select{padding:4px 8px;font-size:11.5px}
+  .top-btn,.lang-select{padding:4px 8px;font-size:12px}
   .stats{grid-template-columns:1fr 1fr;gap:8px}
   .stat{padding:12px}
   .stat strong{font-size:21px}
@@ -222,15 +197,14 @@ tbody tr:hover{background:#f7faf8}
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="brand-logo" id="hdrLogo"></div>
-    <div style="min-width:0">
+    <div class="brand-logo">علم</div>
+    <div>
       <h1 class="brand-title" id="brandTitle">المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h1>
       <p class="brand-sub" id="brandSub">بوابة العلم والتأهيل والتربية</p>
     </div>
   </div>
   <div class="top-actions">
     <button class="top-btn" id="menuToggle" type="button" aria-label="القائمة">☰</button>
-    <select class="branch-select" id="branchSelect" aria-label="الفرع" hidden></select>
     <select class="lang-select" id="langSelect" aria-label="اللغة">
       <option value="ar">العربية</option>
       <option value="fr">Français</option>
@@ -246,7 +220,6 @@ tbody tr:hover{background:#f7faf8}
       <div style="min-width:0">
         <span class="p-name" id="profileName">—</span>
         <span class="p-role" id="profileRole">—</span>
-        <span class="p-sig" id="profileSig" hidden>✍️ توقيع نشط</span>
       </div>
     </div>
     <nav aria-label="القائمة الرئيسية">
@@ -262,7 +235,7 @@ tbody tr:hover{background:#f7faf8}
 <section class="auth" id="auth">
   <div class="auth-card">
     <div class="auth-brand">
-      <div class="brand-logo" id="authLogo"></div>
+      <div class="brand-logo">علم</div>
       <h2 id="authTitle">المجمع المدرسي الفرنسي العربي</h2>
       <p>للعلوم الإسلامية والعربية في غينيا</p>
     </div>
@@ -295,16 +268,13 @@ tbody tr:hover{background:#f7faf8}
 const CONFIG = Object.freeze({
   SUPABASE_URL: "https://vrvxmktvlmvpepelvofa.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2",
-  MAX_ROWS: 5000,
-  PAGE_SIZE: 100,
-  SIGNATURE_BUCKET: "grade-signatures",
+  MAX_ROWS: 5000,      // سقف الصفوف المحمّلة من كل جدول
+  PAGE_SIZE: 100,      // عدد الصفوف الظاهرة قبل «عرض المزيد»
   DEBUG: false
 });
 
 const State = {
   client: null, user: null, profile: null,
-  branches: [], activeBranchId: "all",
-  signatureUrl: "", signatureDataUrl: "",
   lang: "ar", page: "dashboard", uniModule: null,
   navToken: 0, booting: false
 };
@@ -318,19 +288,19 @@ const I18N = {
         search:"ابحث...", more:"عرض المزيد", csv:"⬇ CSV", rows:"سجل", back:"← رجوع", welcome:"مرحباً",
         help:"إذا لم يكن لديك حساب، تواصل مع إدارة المجمع.", register:"📝 إنشاء حساب جديد", modules:"الوحدات المتاحة لحسابك",
         noaccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", loggedout:"تم تسجيل الخروج.", noaccount:"حسابك غير مفعّل أو لا يملك ملفاً شخصياً. تواصل مع الإدارة.",
-        brand:"المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا", sub:"بوابة العلم والتأهيل والتربية", allBranches:"جميع الفروع" },
+        brand:"المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا", sub:"بوابة العلم والتأهيل والتربية" },
   fr: { menu:"Menu principal", login:"Connexion", logout:"↪ Déconnexion", email:"E-mail", password:"Mot de passe",
         loading:"Chargement des données...", empty:"Aucun enregistrement disponible.", retry:"Réessayer", refresh:"Actualiser", print:"🖨️ Imprimer",
         search:"Rechercher...", more:"Afficher plus", csv:"⬇ CSV", rows:"lignes", back:"← Retour", welcome:"Bienvenue",
         help:"Pas de compte ? Contactez l’administration.", register:"📝 Créer un compte", modules:"Modules disponibles pour votre compte",
         noaccess:"Vous n’avez pas accès à cette page.", loggedout:"Déconnexion effectuée.", noaccount:"Votre compte n’est pas activé ou n’a pas de profil. Contactez l’administration.",
-        brand:"Complexe scolaire franco-arabe des sciences islamiques et arabes en Guinée", sub:"Portail du savoir, de la formation et de l’éducation", allBranches:"Toutes les branches" },
+        brand:"Complexe scolaire franco-arabe des sciences islamiques et arabes en Guinée", sub:"Portail du savoir, de la formation et de l’éducation" },
   en: { menu:"Main menu", login:"Sign in", logout:"↪ Sign out", email:"Email", password:"Password",
         loading:"Loading data...", empty:"No records available.", retry:"Retry", refresh:"Refresh", print:"🖨️ Print",
         search:"Search...", more:"Show more", csv:"⬇ CSV", rows:"rows", back:"← Back", welcome:"Welcome",
         help:"No account? Contact the administration.", register:"📝 Create account", modules:"Modules available to your account",
         noaccess:"You do not have access to this page.", loggedout:"Signed out.", noaccount:"Your account is inactive or has no profile. Contact the administration.",
-        brand:"Franco-Arabic School Complex for Islamic and Arabic Sciences in Guinea", sub:"Gateway of knowledge, training and education", allBranches:"All branches" }
+        brand:"Franco-Arabic School Complex for Islamic and Arabic Sciences in Guinea", sub:"Gateway of knowledge, training and education" }
 };
 const t = k => (I18N[State.lang] && I18N[State.lang][k]) || I18N.ar[k] || k;
 
@@ -346,1169 +316,745 @@ const ROLES = {
 };
 const roleName = r => (ROLES[r] && (ROLES[r][State.lang] || ROLES[r].ar)) || r || "—";
 
+/* حالات موحّدة: [النص, لون الشارة] */
 const STATUS = {
   active:["نشط","ok"], regular:["منتظم","ok"], enrolled:["مسجل","ok"], approved:["معتمد","ok"], accepted:["مقبول","ok"],
   published:["منشور","ok"], present:["حاضر","ok"], paid:["مدفوع","ok"], completed:["مكتمل","ok"], graded:["تم التصحيح","ok"], open:["مفتوحة","ok"],
   graduated:["متخرج","info"], submitted:["مرسل للاعتماد","info"], in_progress:["قيد المحاولة","info"], excused:["بعذر","info"], planned:["مخطط لها","info"], scheduled:["مجدول","info"],
   pending:["قيد المراجعة","warn"], under_review:["قيد الدراسة","warn"], paused:["متوقف مؤقتاً","warn"], late:["متأخر","warn"], partial:["مدفوع جزئياً","warn"],
   draft:["مسودة","warn"], returned:["معاد للمراجعة","warn"], branch_approved:["اعتمده مدير الفرع","info"], education_approved:["اعتمده مدير التعليم","info"], general_approved:["اعتمده المدير العام","ok"],
-  rejected:["مرفوض","bad"], absent:["غائب","bad"], unpaid:["غير مدفوع","bad"], overdue:["متأخر السداد","bad"], suspended:["موقوف","bad"], closed:["مغلق","bad"], withdrawn:["منسحب","bad"]
+  suspended:["موقوف","bad"], rejected:["مرفوض","bad"], absent:["غائب","bad"], withdrawn:["منسحب","bad"], cancelled:["ملغى","bad"], canceled:["ملغى","bad"], unpaid:["غير مدفوع","bad"],
+  closed:["مغلقة","warn"], inactive:["غير نشط","bad"], transferred:["منتقل","info"], archived:["مؤرشف","warn"]
 };
+const ROLE_AR = { general_manager:"المدير العام", branch_manager:"مدير الفرع", education_manager:"مدير التعليم", finance_manager:"مدير المالية",
+  cashier:"أمين الصندوق", teacher:"معلم", student:"طالب", parent:"ولي أمر", admin:"مدير", super_admin:"مدير النظام" };
+const SECTION_AR = { men:"قسم البنين", boys:"قسم البنين", women:"قسم البنات", girls:"قسم البنات" };
+const FACULTY_AR = { sharia:"كلية الشريعة" };
 
-const NAV = [
-  {id:"dashboard",icon:"📊",ar:"لوحة التحكم",fr:"Tableau de bord",en:"Dashboard"},
-  {id:"branches",icon:"🏢",ar:"إدارة الفروع",fr:"Branches",en:"Branches",roles:["general_manager","branch_manager"]},
-  {id:"students",icon:"🎓",ar:"الطلاب",fr:"Étudiants",en:"Students"},
-  {id:"teachers",icon:"👨‍🏫",ar:"المعلمون",fr:"Enseignants",en:"Teachers",roles:["general_manager","branch_manager","education_manager"]},
-  {id:"classes",icon:"🏫",ar:"الفصول والشعب",fr:"Classes",en:"Classes"},
-  {id:"subjects",icon:"📚",ar:"المواد الدراسية",fr:"Matières",en:"Subjects"},
-  {id:"curriculum",icon:"📖",ar:"المنهج الدراسي",fr:"Programme",en:"Curriculum"},
-  {id:"academic-years",icon:"🗓️",ar:"السنوات والفترات",fr:"Années scolaires",en:"Academic years"},
-  {id:"admissions",icon:"📝",ar:"طلبات التسجيل",fr:"Admissions",en:"Admissions",roles:["general_manager","branch_manager","education_manager","finance_manager","cashier"]},
-  {id:"timetable",icon:"🕒",ar:"الجدول الدراسي",fr:"Emploi du temps",en:"Timetable"},
-  {id:"attendance",icon:"✅",ar:"الحضور والغياب",fr:"Présences",en:"Attendance"},
-  {id:"grades",icon:"📝",ar:"الدرجات والنتائج",fr:"Notes",en:"Grades"},
-  {id:"grade-workflow",icon:"🗂️",ar:"اعتماد الدرجات",fr:"Validation des notes",en:"Grade workflow",roles:["general_manager","branch_manager","education_manager","teacher"]},
-  {id:"signature",icon:"✍️",ar:"التوقيع الإلكتروني",fr:"Signature",en:"E-Signature"},
-  {id:"exams",icon:"🧪",ar:"الاختبارات",fr:"Examens",en:"Exams"},
-  {id:"finance",icon:"💰",ar:"الإدارة المالية",fr:"Finance",en:"Finance",roles:["general_manager","branch_manager","finance_manager","cashier","parent","student"]},
-  {id:"university",icon:"🏛️",ar:"التعليم الجامعي",fr:"Université",en:"University"},
-  {id:"digital-library",icon:"📕",ar:"المكتبة الرقمية",fr:"Bibliothèque",en:"Library"},
-  {id:"reports",icon:"📈",ar:"التقارير",fr:"Rapports",en:"Reports",roles:["general_manager","branch_manager","education_manager","finance_manager"]},
-  {id:"users",icon:"👥",ar:"المستخدمون والصلاحيات",fr:"Utilisateurs",en:"Users",roles:["general_manager"]},
-  {id:"settings",icon:"⚙️",ar:"إعدادات المنصة",fr:"Paramètres",en:"Settings",roles:["general_manager","branch_manager"]}
-];
+/* =========================================================
+   3) أدوات مساعدة
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const log = (...a) => { if (CONFIG.DEBUG) console.log("[Mujam]", ...a); };
 
-const UNI_MODULES = [
-  {key:"students",icon:"🎓",ar:"الطلاب",desc:"ملفات الطلاب الجامعيين والتخصصات والأقسام."},
-  {key:"enrollments",icon:"📋",ar:"التسجيل السنوي",desc:"تسجيل المواد والسنوات الجامعية وحالات القيد."},
-  {key:"grades",icon:"📊",ar:"النتائج",desc:"كشوف الدرجات والمعدلات الفصلية والاعتماد."},
-  {key:"finance",icon:"💳",ar:"المالية",desc:"الرسوم الجامعية والدفعات والمتأخرات."},
-  {key:"attendance",icon:"🕒",ar:"الحضور والسلوك",desc:"سجل حضور المحاضرات والمواظبة الجامعية."},
-  {key:"reports",icon:"📑",ar:"التقارير",desc:"تقارير الكليات والتخصصات والإحصاءات."}
-];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
-const SHORTCUTS = [
-  {id:"students",icon:"🎓",ar:"الطلاب"},
-  {id:"attendance",icon:"✅",ar:"الحضور والغياب"},
-  {id:"grades",icon:"📝",ar:"الدرجات والنتائج"},
-  {id:"grade-workflow",icon:"🗂️",ar:"اعتماد الدرجات"},
-  {id:"signature",icon:"✍️",ar:"التوقيع الإلكتروني"},
-  {id:"exams",icon:"🧪",ar:"الاختبارات"},
-  {id:"timetable",icon:"🕒",ar:"الجدول الدراسي"},
-  {id:"finance",icon:"💰",ar:"الإدارة المالية"},
-  {id:"university",icon:"🏛️",ar:"التعليم الجامعي"},
-  {id:"digital-library",icon:"📕",ar:"المكتبة الرقمية"},
-  {id:"reports",icon:"📈",ar:"التقارير"}
-];
-
-const $ = id => document.getElementById(id);
-const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const isHttpUrl = u => /^https?:\/\//i.test(String(u || "").trim());
-const canAccess = item => !item.roles || (State.profile && item.roles.includes(State.profile.role));
-const isStaff = () => ["general_manager","branch_manager","education_manager","finance_manager","cashier","teacher"].includes(State.profile?.role);
-const isManager = () => ["general_manager","branch_manager","education_manager"].includes(State.profile?.role);
-
-function logoSVG(){
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="32" cy="32" r="29" fill="#0e5b36" stroke="#c8a23a" stroke-width="3"/>
-    <path d="M16 40 Q32 22 48 40 L48 46 Q32 34 16 46 Z" fill="#f7f3e8"/>
-    <path d="M32 14 L35 22 L43 22 L37 27 L39 35 L32 30 L25 35 L27 27 L21 22 L29 22 Z" fill="#d4af37"/>
-  </svg>`;
+/* يقبل روابط http/https فقط لمنع javascript: وما شابه */
+function safeUrl(u) {
+  try { const x = new URL(String(u), location.href); return /^https?:$/.test(x.protocol) ? x.href : ""; }
+  catch { return ""; }
 }
-
-function toast(msg, type="info"){
-  const el = document.createElement("div");
-  el.className = `notice toast n-${type}`;
-  el.textContent = msg;
-  $("toastRoot").appendChild(el);
-  setTimeout(() => el.remove(), 4200);
-}
-
-function badge(v){
-  if (v === null || v === undefined || v === "") return "—";
-  const k = String(v).toLowerCase();
-  const [label, cls] = STATUS[k] || [String(v), "info"];
-  return `<span class="badge b-${cls}">${esc(label)}</span>`;
-}
-
-function fmtDate(v){
+const locale = () => ({ ar:"ar-u-nu-latn", fr:"fr-FR", en:"en-GB" }[State.lang] || "ar-u-nu-latn");
+function fmtDate(v, withTime = false) {
   if (!v) return "—";
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString(State.lang === "ar" ? "ar-GN" : State.lang);
+  if (isNaN(d)) return String(v);
+  return withTime ? d.toLocaleString(locale(), { dateStyle:"short", timeStyle:"short" }) : d.toLocaleDateString(locale());
 }
-
-function fmtMoney(v){
+function fmtMoney(v) {
+  if (v === null || v === undefined || v === "") return "—";
   const n = Number(v);
-  return Number.isFinite(n) ? `${n.toLocaleString()} GNF` : "—";
+  return Number.isFinite(n) ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " GNF" : "—";
 }
+const sum = (rows, k) => rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+const byId = (rows, k = "id") => new Map(rows.map(r => [r[k], r]));
+const nameOf = (map, id, key = "name", fb = "—") => (map.get(id) && map.get(id)[key]) || fb;
+const show = (el, on) => { el.hidden = !on; };
 
-function branchName(id){
-  if (!id) return "—";
-  const b = State.branches.find(x => String(x.id) === String(id));
-  return b ? (b.name || b.title || id) : String(id);
+function toast(msg, type = "info") {
+  const root = $("#toastRoot");
+  const el = document.createElement("div");
+  el.className = `notice n-${type} toast`;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
 }
-
-function openModal(title, bodyHtml, footHtml=""){
-  closeModal();
-  const m = document.createElement("div");
-  m.className = "modal";
-  m.id = "activeModal";
-  m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">
-    <div class="modal-head"><h3>${esc(title)}</h3><button class="btn btn-outline btn-sm" type="button" id="modalClose">✕</button></div>
-    <div class="modal-body">${bodyHtml}</div>
-    ${footHtml ? `<div class="modal-foot">${footHtml}</div>` : ""}
-  </div>`;
-  document.body.appendChild(m);
-  $("modalClose").onclick = closeModal;
-  m.onclick = e => { if (e.target === m) closeModal(); };
+function authMessage(msg, type = "info") {
+  const b = $("#authMsg");
+  b.hidden = !msg;
+  b.className = `notice n-${type}`;
+  b.textContent = msg || "";
 }
-function closeModal(){ const m = $("activeModal"); if (m) m.remove(); }
-
-function isMissingColumn(err){
-  const msg = String(err?.message || "").toLowerCase();
-  return err?.code === "42703" || msg.includes("column") || msg.includes("does not exist");
-}
-
-async function safeSelect(table, opts={}){
-  const limit = opts.limit || CONFIG.MAX_ROWS;
-  const orderCol = opts.order || "id";
-  const run = async (col) => {
-    let q = State.client.from(table).select("*").limit(limit);
-    if (opts.branchCol && State.activeBranchId && State.activeBranchId !== "all"){
-      q = q.eq(opts.branchCol, State.activeBranchId);
-    }
-    if (col) q = q.order(col, { ascending: false });
-    return await q;
-  };
-  let res = await run(orderCol);
-  if (res.error && isMissingColumn(res.error)){
-    res = await run(null);
-  }
-  if (res.error) throw res.error;
-  return res.data || [];
-}
-
-async function loadBranches(){
-  try{
-    const rows = await safeSelect("branches", { order: "name", limit: 200 });
-    State.branches = rows;
-  }catch(_){
-    State.branches = [];
-  }
-  const sel = $("branchSelect");
-  if (!sel) return;
-  if (State.profile?.role === "general_manager" && State.branches.length){
-    sel.hidden = false;
-    sel.innerHTML = `<option value="all">${esc(t("allBranches"))}</option>` +
-      State.branches.map(b => `<option value="${esc(b.id)}">${esc(b.name || b.title || b.id)}</option>`).join("");
-    sel.value = State.activeBranchId;
-  } else {
-    sel.hidden = true;
-    State.activeBranchId = State.profile?.branch_id || "all";
-  }
-}
-
-async function loadUserSignature(){
-  State.signatureUrl = "";
-  State.signatureDataUrl = "";
-  const badgeEl = $("profileSig");
-  if (!State.user) { if (badgeEl) badgeEl.hidden = true; return; }
-  try{
-    const { data, error } = await State.client.from("profiles").select("signature_url").eq("id", State.user.id).maybeSingle();
-    if (!error && data?.signature_url){
-      State.signatureUrl = data.signature_url;
-    }
-  }catch(_){}
-  if (!State.signatureUrl){
-    try{
-      const saved = localStorage.getItem("mujam_sig_" + State.user.id);
-      if (saved) State.signatureDataUrl = saved;
-    }catch(_){}
-  }
-  if (badgeEl) badgeEl.hidden = !(State.signatureUrl || State.signatureDataUrl);
-}
-
-function downloadCSV(name, rows){
-  if (!rows.length) return toast(t("empty"), "warn");
-  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
-  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = "\uFEFF" + [cols.map(cell).join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n");
-  const a = Object.assign(document.createElement("a"), {
-    href: URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"})),
-    download: `${name}.csv`
-  });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-function head(title, sub="", extra=""){
-  return `<div class="page-head"><div><h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:""}</div>
-    <div class="actions">${extra}<button class="btn btn-outline btn-sm" type="button" data-act="print">${t("print")}</button>
-    <button class="btn btn-outline btn-sm" type="button" data-act="refresh">↻ ${t("refresh")}</button></div></div>`;
-}
-function stats(items){
-  return `<div class="stats">${items.map(([l,v,h])=>`<div class="stat"><small>${esc(l)}</small><strong>${esc(v)}</strong>${h?`<em>${esc(h)}</em>`:""}</div>`).join("")}</div>`;
-}
-function loadingHtml(){ return `<div class="card state"><div class="spinner"></div>${esc(t("loading"))}</div>`; }
-function errorHtml(err){ return `<div class="card error-card state"><span class="ico">⚠️</span><div>${esc(err?.message || err)}</div><br><button class="btn btn-sm" type="button" data-act="refresh">${t("retry")}</button></div>`; }
-function emptyHtml(msg){ return `<div class="state"><span class="ico">📭</span>${esc(msg || t("empty"))}</div>`; }
-
-function renderTable(cols, rows, opts={}){
-  if (!rows.length) return emptyHtml(opts.empty);
-  const id = "tb_" + Math.random().toString(36).slice(2,8);
-  const page = CONFIG.PAGE_SIZE;
-  const tr = r => `<tr>${cols.map(c=>`<td>${c.render ? c.render(r) : esc(r[c.key] ?? "—")}</td>`).join("")}</tr>`;
-  return `<div class="section-head"><h3>${esc(opts.title||"")}<span class="count">${rows.length} ${t("rows")}</span></h3>
-    ${opts.csv!==false?`<button class="btn btn-outline btn-sm" type="button" data-csv="${esc(opts.csv||"export")}">${t("csv")}</button>`:""}</div>
-    <div class="table-wrap"><table id="${id}"><thead><tr>${cols.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,page).map(tr).join("")}</tbody></table></div>
-    ${rows.length>page?`<button class="btn btn-outline btn-sm more" type="button" data-more="${id}">${t("more")} (${rows.length-page})</button>`:""}`;
-}
-
-function bindTableExtras(root, rows, cols, csvName){
-  root.querySelector("[data-csv]")?.addEventListener("click", ()=>downloadCSV(csvName, rows));
-  const btn = root.querySelector("[data-more]");
-  if (!btn) return;
-  let shown = CONFIG.PAGE_SIZE;
-  const tbody = root.querySelector(`#${btn.dataset.more} tbody`);
-  btn.addEventListener("click", ()=>{
-    const slice = rows.slice(shown, shown + CONFIG.PAGE_SIZE);
-    tbody.insertAdjacentHTML("beforeend", slice.map(r=>`<tr>${cols.map(c=>`<td>${c.render?c.render(r):esc(r[c.key]??"—")}</td>`).join("")}</tr>`).join(""));
-    shown += slice.length;
-    const rem = rows.length - shown;
-    rem > 0 ? (btn.textContent = `${t("more")} (${rem})`) : btn.remove();
-  });
-}
-
-function bindToolbar(root, rows, fields, renderList){
-  const search = root.querySelector("[data-search]");
-  const chips = root.querySelectorAll("[data-status]");
-  let status = "all", q = "";
-  const apply = ()=>{
-    const s = q.trim().toLowerCase();
-    const out = rows.filter(r =>
-      (status === "all" || String(r.status || "").toLowerCase() === status) &&
-      (!s || fields.some(f => String(r[f] ?? "").toLowerCase().includes(s)))
-    );
-    renderList(out);
-  };
-  search?.addEventListener("input", e => { q = e.target.value; apply(); });
-  chips.forEach(c => c.addEventListener("click", ()=>{
-    chips.forEach(x => x.classList.add("btn-outline"));
-    c.classList.remove("btn-outline");
-    status = c.dataset.status;
-    apply();
-  }));
-}
-
-function statusChips(rows){
-  const vals = [...new Set(rows.map(r=>String(r.status||"").toLowerCase()).filter(Boolean))];
-  if (vals.length < 2) return "";
-  return `<div class="chips"><button class="btn btn-sm" type="button" data-status="all">الكل</button>` +
-    vals.map(v=>`<button class="btn btn-outline btn-sm" type="button" data-status="${esc(v)}">${esc((STATUS[v]&&STATUS[v][0])||v)}</button>`).join("") + `</div>`;
-}
-
-const Pages = {};
-
-Pages.dashboard = async (root)=>{
-  root.innerHTML = head(t("welcome") + "، " + (State.profile?.full_name || ""), t("brand"));
-  const [st, te, cl, ex, fi] = await Promise.allSettled([
-    safeSelect("students",{limit:1000,branchCol:"branch_id"}),
-    safeSelect("teachers",{limit:1000,branchCol:"branch_id"}),
-    safeSelect("classes",{limit:1000,branchCol:"branch_id"}),
-    safeSelect("exams",{limit:1000,branchCol:"branch_id"}),
-    safeSelect("invoices",{limit:1000,branchCol:"branch_id"})
-  ]);
-  const val = r => r.status === "fulfilled" ? r.value.length : "—";
-  const unpaid = fi.status === "fulfilled" ? fi.value.filter(x=>["unpaid","overdue","partial"].includes(String(x.status||"").toLowerCase())).length : "—";
-  const avail = NAV.filter(n => n.id !== "dashboard" && canAccess(n));
-  root.insertAdjacentHTML("beforeend", `
-    <div class="card welcome"><div class="big">🕌</div><div style="flex:1"><h2>${esc(t("welcome"))}، ${esc(State.profile?.full_name || State.user.email)}</h2>
-      <p class="muted" style="margin:2px 0 0">${esc(t("sub"))} — ${State.activeBranchId !== "all" ? esc(branchName(State.activeBranchId)) : esc(t("allBranches"))}</p></div>
-      <span class="role-badge">${esc(roleName(State.profile?.role))}</span></div>
-    ${stats([["الطلاب",val(st)],["المعلمون",val(te)],["الفصول والشعب",val(cl)],["الاختبارات",val(ex)],["فواتير مستحقة",unpaid]])}
-    <div class="shortcuts">${SHORTCUTS.filter(s=>avail.some(n=>n.id===s.id)).map(s=>`<button class="shortcut" type="button" data-go="${s.id}"><span class="ico">${s.icon}</span><span>${esc(s.ar)}</span><span class="arr">←</span></button>`).join("")}</div>
-    <h2 class="section-title">${esc(t("modules"))}</h2>
-    <div class="mod-grid">${avail.map(m=>`<div class="card"><strong>${m.icon} ${esc(m[State.lang]||m.ar)}</strong><p class="muted">${esc(roleName(State.profile?.role))}</p><button class="btn btn-outline btn-sm" type="button" data-go="${m.id}">فتح القسم</button></div>`).join("")}</div>`);
-  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>navigate(b.dataset.go));
-};
-
-Pages.branches = async (root)=>{
-  root.innerHTML = head("إدارة الفروع", "فروع المجمع المدرسي الفرنسي العربي",
-    State.profile?.role === "general_manager" ? `<button class="btn btn-sm" type="button" id="addBranchBtn">+ إضافة فرع</button>` : "");
-  const rows = await safeSelect("branches",{order:"name"});
-  const cols = [
-    {key:"name",label:"اسم الفرع"},
-    {key:"code",label:"الرمز"},
-    {key:"city",label:"المدينة"},
-    {key:"phone",label:"الهاتف"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"active")},
-    {label:"إجراء",render:r=>`<button class="btn btn-outline btn-sm" type="button" data-pick-branch="${esc(r.id)}">تحديد</button>`}
-  ];
-  const box = document.createElement("div"); box.className = "card"; root.append(box);
-  box.innerHTML = renderTable(cols, rows, {title:"الفروع",csv:"branches"});
-  bindTableExtras(box, rows, cols, "branches");
-  box.querySelectorAll("[data-pick-branch]").forEach(b=>b.onclick=()=>{
-    State.activeBranchId = b.dataset.pickBranch;
-    if ($("branchSelect")) $("branchSelect").value = State.activeBranchId;
-    toast("تم تحديد الفرع: " + branchName(State.activeBranchId), "ok");
-    navigate("dashboard");
-  });
-  $("addBranchBtn")?.addEventListener("click", ()=>{
-    openModal("إضافة فرع جديد", `
-      <form id="branchForm">
-        <div class="field"><label>اسم الفرع</label><input class="input" name="name" required></div>
-        <div class="field"><label>الرمز</label><input class="input" name="code" dir="ltr"></div>
-        <div class="field"><label>المدينة</label><input class="input" name="city" value="Conakry"></div>
-        <div class="field"><label>الهاتف</label><input class="input" name="phone" dir="ltr"></div>
-        <button class="btn" type="submit">حفظ الفرع</button>
-      </form>`);
-    $("branchForm").onsubmit = async e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const { error } = await State.client.from("branches").insert({
-        name: fd.get("name"), code: fd.get("code") || null, city: fd.get("city") || null, phone: fd.get("phone") || null, status: "active"
-      });
-      if (error) return toast(error.message, "bad");
-      closeModal(); toast("تم إضافة الفرع", "ok"); navigate("branches");
-    };
-  });
-};
-
-function crudTablePage(opts){
-  return async (root)=>{
-    const canAdd = opts.canAdd ? opts.canAdd() : isStaff();
-    root.innerHTML = head(opts.title, opts.sub||"",
-      canAdd ? `<button class="btn btn-sm" type="button" id="addRowBtn">+ إضافة سجل</button>` : "");
-    const rows = await safeSelect(opts.table, {order:opts.order||"id", branchCol:opts.branchCol});
-    const host = document.createElement("div"); root.append(host);
-    const draw = (list)=>{
-      host.innerHTML = `<div class="toolbar"><input class="input" data-search placeholder="${t("search")}"></div>${statusChips(rows)}<div class="card" id="tblBox"></div>`;
-      const box = host.querySelector("#tblBox");
-      box.innerHTML = renderTable(opts.cols, list, {title:opts.title,csv:opts.table});
-      bindTableExtras(box, list, opts.cols, opts.table);
-      bindToolbar(host, rows, opts.searchFields||opts.cols.map(c=>c.key).filter(Boolean), draw);
-    };
-    draw(rows);
-    $("addRowBtn")?.addEventListener("click", ()=>{
-      const fieldsHtml = opts.formFields.map(f=>`
-        <div class="field"><label>${esc(f.label)}</label>
-          <input class="input" name="${esc(f.name)}" type="${f.type||"text"}" ${f.required?"required":""} ${f.dir?`dir="${f.dir}"`:""} placeholder="${esc(f.ph||"")}">
-        </div>`).join("");
-      openModal("إضافة " + opts.title, `<form id="crudForm">${fieldsHtml}<button class="btn" type="submit">حفظ</button></form>`);
-      $("crudForm").onsubmit = async e => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const payload = {};
-        for (const f of opts.formFields){
-          const v = fd.get(f.name);
-          if (v !== null && v !== "") payload[f.name] = f.type === "number" ? Number(v) : v;
-        }
-        if (opts.branchCol && State.activeBranchId !== "all" && !payload[opts.branchCol]){
-          payload[opts.branchCol] = State.activeBranchId;
-        }
-        const { error } = await State.client.from(opts.table).insert(payload);
-        if (error) return toast(error.message, "bad");
-        closeModal(); toast("تم الحفظ بنجاح", "ok"); navigate(opts.pageId);
-      };
-    });
-  };
-}
-
-Pages.students = crudTablePage({
-  pageId:"students", table:"students", title:"الطلاب", sub:"سجل الطلاب وبيانات القيد", branchCol:"branch_id",
-  searchFields:["full_name","student_code","phone"],
-  cols:[
-    {key:"student_code",label:"الرقم"},
-    {key:"full_name",label:"الاسم الكامل"},
-    {key:"branch_id",label:"الفرع",render:r=>esc(branchName(r.branch_id))},
-    {key:"phone",label:"الهاتف"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"active")}
-  ],
-  formFields:[
-    {name:"full_name",label:"الاسم الكامل",required:true},
-    {name:"student_code",label:"الرقم الدراسي",dir:"ltr"},
-    {name:"phone",label:"الهاتف",dir:"ltr"}
-  ]
-});
-
-Pages.teachers = crudTablePage({
-  pageId:"teachers", table:"teachers", title:"المعلمون", sub:"الهيئة التعليمية والأساتذة", branchCol:"branch_id",
-  searchFields:["full_name","specialization","phone"],
-  cols:[
-    {key:"full_name",label:"الاسم"},
-    {key:"specialization",label:"التخصص"},
-    {key:"branch_id",label:"الفرع",render:r=>esc(branchName(r.branch_id))},
-    {key:"phone",label:"الهاتف"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"active")}
-  ],
-  formFields:[
-    {name:"full_name",label:"الاسم الكامل",required:true},
-    {name:"specialization",label:"التخصص"},
-    {name:"phone",label:"الهاتف",dir:"ltr"}
-  ]
-});
-
-Pages.classes = crudTablePage({
-  pageId:"classes", table:"classes", title:"الفصول والشعب", sub:"توزيع الفصول الدراسية", branchCol:"branch_id",
-  searchFields:["name","level","room"],
-  cols:[
-    {key:"name",label:"الفصل"},
-    {key:"level",label:"المرحلة"},
-    {key:"branch_id",label:"الفرع",render:r=>esc(branchName(r.branch_id))},
-    {key:"capacity",label:"السعة"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"active")}
-  ],
-  formFields:[
-    {name:"name",label:"اسم الفصل",required:true},
-    {name:"level",label:"المرحلة"},
-    {name:"capacity",label:"السعة",type:"number"}
-  ]
-});
-
-Pages.subjects = crudTablePage({
-  pageId:"subjects", table:"subjects", title:"المواد الدراسية", sub:"المواد الشرعية والعربية والفرنسية",
-  searchFields:["name","code"],
-  cols:[
-    {key:"code",label:"الرمز"},
-    {key:"name",label:"المادة"},
-    {key:"credits",label:"المعامل / الساعات"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"active")}
-  ],
-  formFields:[
-    {name:"name",label:"اسم المادة",required:true},
-    {name:"code",label:"الرمز",dir:"ltr"},
-    {name:"credits",label:"المعامل",type:"number"}
-  ]
-});
-
-Pages.curriculum = crudTablePage({
-  pageId:"curriculum", table:"curriculum", title:"المنهج الدراسي", sub:"خطط المقررات والوحدات التعليمية",
-  searchFields:["title","description"],
-  cols:[
-    {key:"title",label:"العنوان"},
-    {key:"level",label:"المرحلة"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"published")}
-  ],
-  formFields:[
-    {name:"title",label:"عنوان الوحدة",required:true},
-    {name:"level",label:"المرحلة"}
-  ]
-});
-
-Pages["academic-years"] = crudTablePage({
-  pageId:"academic-years", table:"academic_years", title:"السنوات والفترات", sub:"السنوات الدراسية والفصول",
-  searchFields:["name"],
-  cols:[
-    {key:"name",label:"السنة الدراسية"},
-    {key:"start_date",label:"البداية",render:r=>fmtDate(r.start_date)},
-    {key:"end_date",label:"النهاية",render:r=>fmtDate(r.end_date)},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"active")}
-  ],
-  formFields:[
-    {name:"name",label:"اسم السنة",required:true,ph:"2026-2027"},
-    {name:"start_date",label:"تاريخ البداية",type:"date"},
-    {name:"end_date",label:"تاريخ النهاية",type:"date"}
-  ]
-});
-
-Pages.admissions = crudTablePage({
-  pageId:"admissions", table:"admissions", title:"طلبات التسجيل", sub:"متابعة طلبات الالتحاق الجديدة", branchCol:"branch_id",
-  searchFields:["full_name","guardian_name","phone"],
-  cols:[
-    {key:"full_name",label:"اسم الطالب"},
-    {key:"guardian_name",label:"ولي الأمر"},
-    {key:"phone",label:"الهاتف"},
-    {key:"created_at",label:"التاريخ",render:r=>fmtDate(r.created_at)},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"pending")}
-  ],
-  formFields:[
-    {name:"full_name",label:"اسم الطالب",required:true},
-    {name:"guardian_name",label:"ولي الأمر"},
-    {name:"phone",label:"الهاتف",dir:"ltr"}
-  ]
-});
-
-Pages.timetable = crudTablePage({
-  pageId:"timetable", table:"timetable", title:"الجدول الدراسي", sub:"الحصص والمواعيد الأسبوعية", branchCol:"branch_id",
-  searchFields:["day_of_week","period","room"],
-  cols:[
-    {key:"day_of_week",label:"اليوم"},
-    {key:"period",label:"الحصة"},
-    {key:"room",label:"القاعة"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"scheduled")}
-  ],
-  formFields:[
-    {name:"day_of_week",label:"اليوم",required:true},
-    {name:"period",label:"الحصة / الوقت"},
-    {name:"room",label:"القاعة"}
-  ]
-});
-
-Pages.attendance = crudTablePage({
-  pageId:"attendance", table:"attendance", title:"الحضور والغياب", sub:"رصد حضور الطلاب والمواظبة", branchCol:"branch_id",
-  searchFields:["notes","status"],
-  cols:[
-    {key:"date",label:"التاريخ",render:r=>fmtDate(r.date||r.created_at)},
-    {key:"student_id",label:"الطالب"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"present")},
-    {key:"notes",label:"ملاحظات"}
-  ],
-  formFields:[
-    {name:"date",label:"التاريخ",type:"date"},
-    {name:"status",label:"الحالة",ph:"present / absent / late"},
-    {name:"notes",label:"ملاحظات"}
-  ]
-});
-
-Pages.grades = crudTablePage({
-  pageId:"grades", table:"grades", title:"الدرجات والنتائج", sub:"رصد الدرجات والتقييمات", branchCol:"branch_id",
-  searchFields:["notes","workflow_status","status"],
-  cols:[
-    {key:"student_id",label:"الطالب"},
-    {key:"score",label:"الدرجة"},
-    {key:"workflow_status",label:"مرحلة الاعتماد",render:r=>badge(r.workflow_status||r.status||"draft")},
-    {key:"notes",label:"ملاحظات"}
-  ],
-  formFields:[
-    {name:"score",label:"الدرجة",type:"number",required:true},
-    {name:"notes",label:"ملاحظات"}
-  ]
-});
-
-Pages["grade-workflow"] = async (root)=>{
-  root.innerHTML = head("اعتماد الدرجات", "دورة الاعتماد المتدرجة مع التوقيع الإلكتروني");
-  const rows = await safeSelect("grades", {order:"id", branchCol:"branch_id"});
-  const hasSig = Boolean(State.signatureUrl || State.signatureDataUrl);
-  const sigNotice = hasSig
-    ? `<div class="notice n-ok">✍️ التوقيع الإلكتروني مفعّل وسيُرفق عند الاعتماد.</div>`
-    : `<div class="notice n-warn">⚠️ لم تقم بحفظ توقيع إلكتروني بعد. <button class="btn btn-outline btn-sm" type="button" id="goSig">إعداد التوقيع</button></div>`;
-  const box = document.createElement("div"); box.className = "card"; root.append(box);
-  const cols = [
-    {key:"id",label:"#"},
-    {key:"student_id",label:"الطالب"},
-    {key:"score",label:"الدرجة"},
-    {label:"الحالة",render:r=>badge(r.workflow_status||r.status||"draft")},
-    {label:"اعتماد",render:r=>{
-      const st = String(r.workflow_status||r.status||"draft").toLowerCase();
-      const btns = [];
-      if (State.profile?.role === "teacher" && ["draft","returned"].includes(st)){
-        btns.push(`<button class="btn btn-sm" data-wf="${r.id}" data-to="submitted">إرسال</button>`);
-      }
-      if (State.profile?.role === "branch_manager" && st === "submitted"){
-        btns.push(`<button class="btn btn-sm" data-wf="${r.id}" data-to="branch_approved">اعتماد الفرع</button>`);
-      }
-      if (State.profile?.role === "education_manager" && st === "branch_approved"){
-        btns.push(`<button class="btn btn-sm" data-wf="${r.id}" data-to="education_approved">اعتماد التعليم</button>`);
-      }
-      if (State.profile?.role === "general_manager" && ["submitted","branch_approved","education_approved"].includes(st)){
-        btns.push(`<button class="btn btn-gold btn-sm" data-wf="${r.id}" data-to="general_approved">اعتماد نهائي</button>`);
-      }
-      if (isManager() && !["general_approved","rejected"].includes(st)){
-        btns.push(`<button class="btn btn-outline btn-sm" data-wf="${r.id}" data-to="returned">إعادة</button>`);
-        btns.push(`<button class="btn btn-danger btn-sm" data-wf="${r.id}" data-to="rejected">رفض</button>`);
-      }
-      return `<div class="row-actions">${btns.join("") || "—"}</div>`;
-    }}
-  ];
-  box.innerHTML = sigNotice + renderTable(cols, rows, {title:"سجلات الاعتماد",csv:"grade-workflow"});
-  bindTableExtras(box, rows, cols, "grade-workflow");
-  $("goSig")?.addEventListener("click", ()=>navigate("signature"));
-  box.querySelectorAll("[data-wf]").forEach(btn=>btn.onclick = async ()=>{
-    const id = btn.dataset.wf, to = btn.dataset.to;
-    const payload = { workflow_status: to, status: to };
-    if (State.signatureUrl) payload.signature_url = State.signatureUrl;
-    const { error } = await State.client.from("grades").update(payload).eq("id", id);
-    if (error && isMissingColumn(error)){
-      const fb = await State.client.from("grades").update({ status: to }).eq("id", id);
-      if (fb.error) return toast(fb.error.message, "bad");
-    } else if (error){
-      return toast(error.message, "bad");
-    }
-    toast("تم تحديث حالة الاعتماد", "ok");
-    navigate("grade-workflow");
-  });
-};
-
-Pages.signature = async (root)=>{
-  root.innerHTML = head("التوقيع الإلكتروني", "رسم أو رفع توقيعك المعتمد للوثائق وكشوف الدرجات");
-  const currentSrc = State.signatureUrl || State.signatureDataUrl || "";
-  root.insertAdjacentHTML("beforeend", `
-    <div class="grid-2">
-      <div class="card">
-        <h3>ارسم توقيعك</h3>
-        <canvas class="sig-pad" id="sigCanvas" width="520" height="190"></canvas>
-        <div class="row-actions" style="margin-top:10px">
-          <button class="btn btn-outline btn-sm" type="button" id="sigClear">مسح</button>
-          <button class="btn btn-sm" type="button" id="sigSave">حفظ التوقيع</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>أو ارفع صورة توقيع</h3>
-        <input class="input" type="file" id="sigFile" accept="image/png,image/jpeg,image/webp">
-        <h3 style="margin-top:16px">المعاينة الحالية</h3>
-        ${currentSrc ? `<img class="sig-preview" id="sigImg" src="${esc(currentSrc)}" alt="التوقيع">` : `<p class="muted" id="sigEmpty">لا يوجد توقيع محفوظ.</p>`}
-      </div>
-    </div>`);
-  const canvas = $("sigCanvas"), ctx = canvas.getContext("2d");
-  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#0b4931";
-  let drawing = false, last = null;
-  const pt = e => {
-    const r = canvas.getBoundingClientRect();
-    const src = e.touches?.[0] || e;
-    return { x: (src.clientX - r.left) * (canvas.width / r.width), y: (src.clientY - r.top) * (canvas.height / r.height) };
-  };
-  const down = e => { e.preventDefault(); drawing = true; last = pt(e); };
-  const move = e => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last = p; };
-  const up = ()=>{ drawing = false; };
-  canvas.addEventListener("pointerdown", down); canvas.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
-  canvas.addEventListener("touchstart", down, {passive:false}); canvas.addEventListener("touchmove", move, {passive:false}); window.addEventListener("touchend", up);
-  $("sigClear").onclick = ()=>ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  const saveBlob = async (blob, dataUrl)=>{
-    try{ localStorage.setItem("mujam_sig_" + State.user.id, dataUrl); }catch(_){}
-    State.signatureDataUrl = dataUrl;
-    let uploadedUrl = "";
-    try{
-      const path = `${State.user.id}/signature.png`;
-      const upRes = await State.client.storage.from(CONFIG.SIGNATURE_BUCKET).upload(path, blob, {upsert:true, contentType:"image/png"});
-      if (!upRes.error){
-        const pub = State.client.storage.from(CONFIG.SIGNATURE_BUCKET).getPublicUrl(path);
-        uploadedUrl = pub?.data?.publicUrl || "";
-      }
-    }catch(_){}
-    if (uploadedUrl){
-      State.signatureUrl = uploadedUrl;
-      await State.client.from("profiles").update({signature_url:uploadedUrl}).eq("id", State.user.id);
-    }
-    $("profileSig").hidden = false;
-    toast("تم حفظ التوقيع الإلكتروني", "ok");
-    navigate("signature");
-  };
-
-  $("sigSave").onclick = ()=>canvas.toBlob(b => b && saveBlob(b, canvas.toDataURL("image/png")), "image/png");
-  $("sigFile").onchange = e => {
-    const f = e.target.files?.[0]; if (!f) return;
-    const reader = new FileReader();
-    reader.onload = ()=>fetch(reader.result).then(r=>r.blob()).then(b=>saveBlob(b, reader.result));
-    reader.readAsDataURL(f);
-  };
-};
-
-Pages.exams = crudTablePage({
-  pageId:"exams", table:"exams", title:"الاختبارات", sub:"جدول الاختبارات والتقييمات", branchCol:"branch_id",
-  searchFields:["title","subject"],
-  cols:[
-    {key:"title",label:"الاختبار"},
-    {key:"exam_date",label:"التاريخ",render:r=>fmtDate(r.exam_date||r.date)},
-    {key:"max_score",label:"الدرجة القصوى"},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"scheduled")}
-  ],
-  formFields:[
-    {name:"title",label:"عنوان الاختبار",required:true},
-    {name:"exam_date",label:"التاريخ",type:"date"},
-    {name:"max_score",label:"الدرجة القصوى",type:"number"}
-  ]
-});
-
-Pages.finance = async (root)=>{
-  root.innerHTML = head("الإدارة المالية", "الفواتير والرسوم والمدفوعات");
-  const rows = await safeSelect("invoices", {order:"id", branchCol:"branch_id"});
-  const total = rows.reduce((s,r)=>s + (Number(r.amount)||0), 0);
-  const paid = rows.filter(r=>String(r.status||"").toLowerCase()==="paid").reduce((s,r)=>s + (Number(r.amount)||0), 0);
-  const box = document.createElement("div"); root.append(box);
-  const cols = [
-    {key:"invoice_number",label:"رقم الفاتورة"},
-    {key:"student_id",label:"الطالب"},
-    {key:"amount",label:"المبلغ",render:r=>fmtMoney(r.amount)},
-    {key:"due_date",label:"الاستحقاق",render:r=>fmtDate(r.due_date)},
-    {key:"status",label:"الحالة",render:r=>badge(r.status||"unpaid")}
-  ];
-  box.innerHTML = stats([["إجمالي الفواتير",rows.length],["الإجمالي المالي",fmtMoney(total)],["المحصل",fmtMoney(paid)]]) +
-    `<div class="card" id="finTbl"></div>`;
-  const tbl = box.querySelector("#finTbl");
-  tbl.innerHTML = renderTable(cols, rows, {title:"الفواتير",csv:"invoices"});
-  bindTableExtras(tbl, rows, cols, "invoices");
-};
-
-Pages.university = async (root)=>{
-  const active = State.uniModule || "students";
-  root.innerHTML = head("التعليم الجامعي", "الكلية والوحدات الجامعية الست") +
-    `<div class="chips" id="uniChips">${UNI_MODULES.map(m=>`<button class="btn ${m.key===active?"":"btn-outline"} btn-sm" data-uni="${m.key}">${m.icon} ${esc(m.ar)}</button>`).join("")}</div>
-     <div class="mod-grid" style="margin-bottom:14px">${UNI_MODULES.map(m=>`<div class="card"><strong>${m.icon} ${esc(m.ar)}</strong><p class="muted">${esc(m.desc)}</p></div>`).join("")}</div>
-     <div class="card" id="uniBody">${loadingHtml()}</div>`;
-  root.querySelectorAll("[data-uni]").forEach(b=>b.onclick=()=>{ State.uniModule = b.dataset.uni; navigate("university"); });
-  const map = {
-    students:"university_students", enrollments:"university_enrollments", grades:"university_grades",
-    finance:"university_invoices", attendance:"university_attendance", reports:"university_students"
-  };
-  const rows = await safeSelect(map[active] || "university_students", {limit:500});
-  const cols = rows.length ? Object.keys(rows[0]).slice(0,6).map(k=>({key:k,label:k})) : [{key:"id",label:"#"}];
-  const body = $("uniBody");
-  body.innerHTML = renderTable(cols, rows, {title:"وحدة " + active, csv:"university_" + active});
-  bindTableExtras(body, rows, cols, "university_" + active);
-};
-
-Pages["digital-library"] = async (root)=>{
-  root.innerHTML = head("المكتبة الرقمية", "الكتب والمراجع الإلكترونية");
-  const rows = await safeSelect("books", {order:"id"});
-  if (!rows.length){ root.insertAdjacentHTML("beforeend", `<div class="card">${emptyHtml("لا توجد كتب متاحة حالياً.")}</div>`); return; }
-  root.insertAdjacentHTML("beforeend", `<div class="books">${rows.map(b=>`
-    <div class="book">
-      <div class="book-cover">${isHttpUrl(b.cover_url)?`<img src="${esc(b.cover_url)}" alt="${esc(b.title||"")}">`:"📕"}</div>
-      <div class="book-body">
-        <h3>${esc(b.title || "كتاب")}</h3>
-        <div class="book-meta">${esc(b.author || "")}</div>
-        ${isHttpUrl(b.file_url)?`<a class="btn btn-outline btn-sm" href="${esc(b.file_url)}" target="_blank" rel="noopener">فتح الكتاب</a>`:""}
-      </div>
-    </div>`).join("")}</div>`);
-};
-
-Pages.reports = async (root)=>{
-  root.innerHTML = head("التقارير", "ملخصات إحصائية وقابلة للتصدير والطباعة");
-  const [st, te, cl, inv] = await Promise.allSettled([
-    safeSelect("students",{branchCol:"branch_id"}),
-    safeSelect("teachers",{branchCol:"branch_id"}),
-    safeSelect("classes",{branchCol:"branch_id"}),
-    safeSelect("invoices",{branchCol:"branch_id"})
-  ]);
-  const c = r => r.status === "fulfilled" ? r.value.length : 0;
-  root.insertAdjacentHTML("beforeend", stats([["الطلاب",c(st)],["المعلمون",c(te)],["الفصول",c(cl)],["الفواتير",c(inv)]]) +
-    `<div class="card"><h3>تصدير البيانات</h3><div class="row-actions">
-      <button class="btn btn-outline btn-sm" id="expSt">تصدير الطلاب CSV</button>
-      <button class="btn btn-outline btn-sm" id="expTe">تصدير المعلمين CSV</button>
-      <button class="btn btn-outline btn-sm" id="expInv">تصدير الفواتير CSV</button>
-    </div></div>`);
-  $("expSt").onclick = ()=>downloadCSV("students", st.value||[]);
-  $("expTe").onclick = ()=>downloadCSV("teachers", te.value||[]);
-  $("expInv").onclick = ()=>downloadCSV("invoices", inv.value||[]);
-};
-
-Pages.users = async (root)=>{
-  root.innerHTML = head("المستخدمون والصلاحيات", "إدارة حسابات وأدوار المستخدمين");
-  const rows = await safeSelect("profiles", {order:"full_name"});
-  const box = document.createElement("div"); box.className = "card"; root.append(box);
-  const cols = [
-    {key:"full_name",label:"الاسم"},
-    {key:"email",label:"البريد"},
-    {key:"role",label:"الدور",render:r=>esc(roleName(r.role))},
-    {key:"branch_id",label:"الفرع",render:r=>esc(branchName(r.branch_id))},
-    {label:"تغيير الدور",render:r=>`<select class="input" style="min-height:34px;padding:4px 8px" data-role-user="${esc(r.id)}">${Object.keys(ROLES).map(k=>`<option value="${k}" ${r.role===k?"selected":""}>${esc(roleName(k))}</option>`).join("")}</select>`}
-  ];
-  box.innerHTML = renderTable(cols, rows, {title:"المستخدمون",csv:"profiles"});
-  bindTableExtras(box, rows, cols, "profiles");
-  box.querySelectorAll("[data-role-user]").forEach(sel=>sel.onchange = async ()=>{
-    const { error } = await State.client.from("profiles").update({role:sel.value}).eq("id", sel.dataset.roleUser);
-    if (error) return toast(error.message, "bad");
-    toast("تم تحديث الدور", "ok");
-  });
-};
-
-Pages.settings = async (root)=>{
-  root.innerHTML = head("إعدادات المنصة", "معلومات الحساب والفرع النشط");
-  root.insertAdjacentHTML("beforeend", `<div class="card">
-    <p><strong>الاسم:</strong> ${esc(State.profile?.full_name || "—")}</p>
-    <p><strong>البريد:</strong> ${esc(State.user?.email || "—")}</p>
-    <p><strong>الدور:</strong> ${esc(roleName(State.profile?.role))}</p>
-    <p><strong>الفرع النشط:</strong> ${esc(State.activeBranchId === "all" ? t("allBranches") : branchName(State.activeBranchId))}</p>
-    <p><strong>التوقيع الإلكتروني:</strong> ${State.signatureUrl || State.signatureDataUrl ? "مفعّل" : "غير مضبوط"}</p>
-  </div>`);
-};
-
-function renderNav(){
-  $("navTitle").textContent = t("menu");
-  $("logoutBtn").textContent = t("logout");
-  $("navList").innerHTML = NAV.filter(canAccess).map(item=>`
-    <li><button class="nav-link ${item.id===State.page?"active":""}" type="button" data-nav="${item.id}">
-      <span class="nav-icon">${item.icon}</span><span>${esc(item[State.lang]||item.ar)}</span>
-    </button></li>`).join("");
-  $("navList").querySelectorAll("[data-nav]").forEach(btn=>btn.onclick=()=>{
-    navigate(btn.dataset.nav);
-    $("sidebar").classList.remove("open");
-    $("backdrop").classList.remove("show");
-  });
-}
-
-function applyLang(){
-  const lang = State.lang;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  $("brandTitle").textContent = t("brand");
-  $("brandSub").textContent = t("sub");
-  $("lblEmail").textContent = t("email");
-  $("lblPass").textContent = t("password");
-  $("loginBtn").textContent = t("login");
-  $("regLink").textContent = t("register");
-  $("authHelp").textContent = t("help");
-  if (State.profile){
-    $("profileName").textContent = State.profile.full_name || State.user.email;
-    $("profileRole").textContent = roleName(State.profile.role);
-    $("profileAvatar").textContent = (State.profile.full_name || "م").trim().charAt(0).toUpperCase();
-    renderNav();
-    loadBranches();
-  }
-}
-
-async function navigate(pageId){
-  const item = NAV.find(n => n.id === pageId) || NAV[0];
-  if (!canAccess(item)){
-    State.page = "dashboard";
-    toast(t("noaccess"), "warn");
-    return navigate("dashboard");
-  }
-  State.page = item.id;
-  const token = ++State.navToken;
-  renderNav();
-  const root = $("page");
-  root.innerHTML = loadingHtml();
-  try{
-    await (Pages[item.id] || Pages.dashboard)(root);
-    if (token !== State.navToken) return;
-    root.querySelectorAll('[data-act="refresh"]').forEach(b=>b.onclick=()=>navigate(item.id));
-    root.querySelectorAll('[data-act="print"]').forEach(b=>b.onclick=()=>window.print());
-  }catch(err){
-    if (token !== State.navToken) return;
-    root.innerHTML = errorHtml(err);
-    root.querySelector('[data-act="refresh"]').onclick = ()=>navigate(item.id);
-  }
-}
-
-async function showWorkspace(user){
-  State.user = user;
-  const { data: prof, error } = await State.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (error || !prof){
-    $("authMsg").textContent = t("noaccount");
-    $("authMsg").className = "notice n-bad";
-    $("authMsg").hidden = false;
-    $("auth").hidden = false;
-    $("workspace").hidden = true;
-    return;
-  }
-  State.profile = prof;
-  State.activeBranchId = prof.role === "general_manager" ? "all" : (prof.branch_id || "all");
-  await Promise.all([loadBranches(), loadUserSignature()]);
-  applyLang();
-  $("auth").hidden = true;
-  $("workspace").hidden = false;
-  await navigate(State.page || "dashboard");
-}
-
-function showAuth(){
-  State.user = null; State.profile = null;
-  $("workspace").hidden = true;
-  $("auth").hidden = false;
-}
-
-async function init(){
-  $("hdrLogo").innerHTML = logoSVG();
-  $("authLogo").innerHTML = logoSVG();
-  State.client = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-
-  $("langSelect").onchange = e => { State.lang = e.target.value; applyLang(); navigate(State.page); };
-  $("branchSelect").onchange = e => { State.activeBranchId = e.target.value; navigate(State.page); };
-  $("menuToggle").onclick = ()=>{ $("sidebar").classList.toggle("open"); $("backdrop").classList.toggle("show"); };
-  $("backdrop").onclick = ()=>{ $("sidebar").classList.remove("open"); $("backdrop").classList.remove("show"); };
-  $("logoutBtn").onclick = async ()=>{ await State.client.auth.signOut(); showAuth(); toast(t("loggedout"), "info"); };
-
-  $("loginForm").onsubmit = async e =>{
-    e.preventDefault();
-    $("authMsg").hidden = true;
-    $("loginBtn").disabled = true;
-    const { data, error } = await State.client.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-    $("loginBtn").disabled = false;
-    if (error){
-      $("authMsg").textContent = error.message;
-      $("authMsg").className = "notice n-bad";
-      $("authMsg").hidden = false;
-      return;
-    }
-    if (data?.user) await showWorkspace(data.user);
-  };
-
-  const { data: { session } } = await State.client.auth.getSession();
-  if (session?.user) await showWorkspace(session.user); else showAuth();
-
-  State.client.auth.onAuthStateChange(async (event, sess)=>{
-    if (event === "SIGNED_OUT") showAuth();
-    else if (sess?.user && !State.user) await showWorkspace(sess.user);
-  });
-}
-
-init();
 
 /* =========================================================
-   إضافات من المقطع المرفق (RPC + اعتماد الدرجات + تقارير/مالية)
+   4) الاتصال بقاعدة البيانات
    ========================================================= */
-const MGMT_ROLES = ["general_manager","branch_manager","education_manager"];
-const ROLE_AR = Object.fromEntries(Object.entries(ROLES).map(([k,v])=>[k,v.ar]));
-const db = () => State.client;
-const role = () => State.profile?.role;
+function db() {
+  if (!State.client) throw new Error("اتصال قاعدة البيانات غير مهيأ.");
+  return State.client;
+}
+function initSupabase() {
+  if (!window.supabase || !window.supabase.createClient) throw new Error("تعذر تحميل مكتبة الاتصال بقاعدة البيانات. تحقق من الإنترنت.");
+  State.client = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+}
 
-async function rpc(name, args){
-  const { data, error } = await db().rpc(name, args);
-  if (error) throw new Error(error.message);
+/* تحميل جدول كامل على دفعات (حد Supabase الافتراضي 1000 صف) */
+async function fetchAll(table, select = "*", { order, desc = false, filter, max = CONFIG.MAX_ROWS } = {}) {
+  const out = [], size = 1000;
+  for (let from = 0; from < max; from += size) {
+    let q = db().from(table).select(select).range(from, from + size - 1);
+    if (filter) q = filter(q);
+    if (order) q = q.order(order, { ascending: !desc });
+    const { data, error } = await q;
+    if (error) throw error;
+    out.push(...(data || []));
+    if (!data || data.length < size) break;
+  }
+  return out;
+}
+/* جلب بقائمة معرفات على دفعات لتجنّب طول الرابط */
+async function fetchIn(table, select, column, ids, size = 120) {
+  const out = [], list = [...new Set(ids.filter(v => v !== null && v !== undefined))];
+  for (let i = 0; i < list.length; i += size) {
+    const { data, error } = await db().from(table).select(select).in(column, list.slice(i, i + size));
+    if (error) throw error;
+    out.push(...(data || []));
+  }
+  return out;
+}
+async function countOf(table, filter) {
+  let q = db().from(table).select("id", { count: "exact", head: true });
+  if (filter) q = filter(q);
+  const { count, error } = await q;
+  if (error) throw error;
+  return count ?? 0;
+}
+/* للأقسام الثانوية: لا يُفشل الصفحة كلها إذا تعذر جدول */
+const soft = p => Promise.resolve(p).catch(e => { console.warn("قسم ثانوي تعذر تحميله:", e); return []; });
+
+/* =========================================================
+   5) المصادقة
+   ========================================================= */
+async function loadProfile() {
+  const { data, error } = await db().from("profiles")
+    .select("id,full_name,role,status,branch_id,email,phone")
+    .eq("id", State.user.id).maybeSingle();
+  if (error) throw error;
   return data;
 }
+const ACTIVE_STATUSES = ["active", "approved"];
 
-const origGradeWorkflow = Pages["grade-workflow"];
-Pages["grade-workflow"] = async (root)=>{
-  await origGradeWorkflow(root);
-  const canRpc = MGMT_ROLES.includes(role()) || role() === "teacher";
-  if (!canRpc) return;
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<h3>دفعات اعتماد الدرجات (RPC)</h3>
-    <p class="muted">إرسال ومراجعة واعتماد الدفعات عبر دوال قاعدة البيانات عند توفرها.</p>
-    <div id="wfBatches">${loadingHtml()}</div>`;
-  root.appendChild(card);
-  try{
-    const batches = await safeSelect("grade_submission_batches", {order:"id", limit:200});
-    const cols = [
-      {key:"id",label:"#"},
-      {key:"subject",label:"المادة"},
-      {key:"term_label",label:"الفترة"},
-      {key:"status",label:"الحالة",render:r=>badge(r.status||"draft")},
-      {label:"إجراءات",render:r=>{
-        const st = String(r.status||"").toLowerCase();
-        const b = [];
-        if (role()==="teacher" && ["draft","returned"].includes(st))
-          b.push(`<button class="btn btn-sm" data-batch-act="submit" data-bid="${esc(r.id)}">إرسال</button>`);
-        if (MGMT_ROLES.includes(role()) && ["submitted","branch_approved","education_approved"].includes(st)){
-          b.push(`<button class="btn btn-gold btn-sm" data-batch-act="approve" data-bid="${esc(r.id)}">اعتماد</button>`);
-          b.push(`<button class="btn btn-outline btn-sm" data-batch-act="return" data-bid="${esc(r.id)}">إعادة</button>`);
-        }
-        return `<div class="row-actions">${b.join("")||"—"}</div>`;
-      }}
-    ];
-    const box = $("wfBatches");
-    box.innerHTML = renderTable(cols, batches, {title:"الدفعات",csv:"grade_batches"});
-    bindTableExtras(box, batches, cols, "grade_batches");
-    box.querySelectorAll("[data-batch-act]").forEach(btn=>btn.onclick = async ()=>{
-      const act = btn.dataset.batchAct, bid = btn.dataset.bid;
-      try{
-        if (act==="submit") await rpc("submit_grade_batch", {batch_id:bid});
-        else if (act==="approve") await rpc("approve_grade_batch", {batch_id:bid});
-        else if (act==="return") await rpc("return_grade_batch", {batch_id:bid});
-        toast("تم تنفيذ الإجراء بنجاح", "ok");
-        navigate("grade-workflow");
-      }catch(err){
-        toast(err.message || "تعذر تنفيذ الإجراء", "bad");
-      }
-    });
-  }catch(_){
-    $("wfBatches").innerHTML = emptyHtml("لا يوجد جدول grade_submission_batches أو لا توجد صلاحية.");
+async function enterWorkspace() {
+  show($("#auth"), false);
+  show($("#workspace"), true);
+  const p = State.profile;
+  const name = p.full_name || State.user.email || "—";
+  $("#profileName").textContent = name;
+  $("#profileAvatar").textContent = name.trim().charAt(0) || "م";
+  applyLanguage();
+  const first = canOpen(State.page) ? State.page : "dashboard";
+  await navigate(first);
+}
+function showLogin(message, type = "info") {
+  State.user = State.profile = null;
+  show($("#workspace"), false);
+  show($("#auth"), true);
+  $("#password").value = "";
+  authMessage(message, type);
+}
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = $("#loginBtn"), old = btn.textContent;
+  btn.disabled = true; btn.textContent = "...";
+  authMessage("");
+  try {
+    const { data, error } = await db().auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+    if (error) throw error;
+    State.user = data.user;
+    State.profile = await loadProfile();
+    if (!State.profile || !ACTIVE_STATUSES.includes(State.profile.status)) {
+      await db().auth.signOut();
+      return showLogin(t("noaccount"), "warn");
+    }
+    await enterWorkspace();
+  } catch (err) {
+    log(err);
+    const bad = /invalid login/i.test(err.message || "");
+    authMessage(bad ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : (err.message || "تعذر تسجيل الدخول."), "bad");
+  } finally {
+    btn.disabled = false; btn.textContent = old === "..." ? t("login") : old;
   }
-};
-
+}
+async function handleLogout() {
+  try { await db().auth.signOut(); } catch (e) { toast(e.message || "تعذر تسجيل الخروج.", "bad"); return; }
+  State.page = "dashboard"; State.uniModule = null;
+  showLogin(t("loggedout"), "ok");
+}
+async function boot() {
+  if (State.booting) return;
+  State.booting = true;
+  try {
+    initSupabase();
+    db().auth.onAuthStateChange(event => {
+      if (event === "SIGNED_OUT" && State.user) setTimeout(() => showLogin(t("loggedout"), "ok"), 0);
+    });
+    const { data, error } = await db().auth.getSession();
+    if (error) throw error;
+    if (!data.session) return showLogin();
+    State.user = data.session.user;
+    State.profile = await loadProfile();
+    if (!State.profile || !ACTIVE_STATUSES.includes(State.profile.status)) {
+      await db().auth.signOut();
+      return showLogin(t("noaccount"), "warn");
+    }
+    await enterWorkspace();
+  } catch (err) {
+    console.error(err);
+    showLogin(err.message || "تعذر تهيئة المنصة.", "bad");
+  } finally {
+    State.booting = false;
+  }
+}
 
 /* =========================================================
-   إضافات الجزء الأخير (دفعات الاعتماد + التعليم الجامعي)
+   6) الصفحات والصلاحيات
+   (الحماية الفعلية للبيانات تتم عبر سياسات RLS في Supabase؛
+    هذه القائمة تتحكم بالواجهة فقط)
    ========================================================= */
-const FACULTY_AR = {
-  islamic_law: "كلية الشريعة والقانون",
-  arabic_studies: "كلية اللغة العربية والدراسات الإسلامية",
-  education: "كلية التربية",
-  sciences: "كلية العلوم"
-};
+const ALL = ["general_manager","education_manager","finance_manager","branch_manager","teacher","student","parent","cashier"];
+const MGMT = ["general_manager","education_manager","branch_manager"];
+const NAV = [
+  { id:"dashboard",      icon:"🏠", roles:ALL, l:{ar:"لوحة التحكم",fr:"Tableau de bord",en:"Dashboard"} },
+  { id:"branches",       icon:"🏢", roles:["general_manager"], l:{ar:"إدارة الفروع",fr:"Branches",en:"Branches"} },
+  { id:"students",       icon:"🎓", roles:[...MGMT,"teacher"], l:{ar:"الطلاب",fr:"Étudiants",en:"Students"} },
+  { id:"teachers",       icon:"👨‍🏫", roles:MGMT, l:{ar:"المعلمون",fr:"Enseignants",en:"Teachers"} },
+  { id:"classes",        icon:"🏫", roles:MGMT, l:{ar:"الفصول والشعب",fr:"Classes",en:"Classes"} },
+  { id:"subjects",       icon:"📚", roles:[...MGMT,"teacher"], l:{ar:"المواد الدراسية",fr:"Matières",en:"Subjects"} },
+  { id:"curriculum",     icon:"🧭", roles:[...MGMT,"teacher"], l:{ar:"المنهج الدراسي",fr:"Programme",en:"Curriculum"} },
+  { id:"academic-years", icon:"📅", roles:MGMT, l:{ar:"السنوات والفترات",fr:"Années et périodes",en:"Years & periods"} },
+  { id:"admissions",     icon:"📝", roles:MGMT, l:{ar:"طلبات التسجيل",fr:"Inscriptions",en:"Admissions"} },
+  { id:"timetable",      icon:"🗓️", roles:[...MGMT,"teacher","student","parent"], l:{ar:"الجدول الدراسي",fr:"Emploi du temps",en:"Timetable"} },
+  { id:"attendance",     icon:"✅", roles:[...MGMT,"teacher","parent"], l:{ar:"الحضور والغياب",fr:"Présence",en:"Attendance"} },
+  { id:"grades",         icon:"📊", roles:[...MGMT,"teacher","student","parent"], l:{ar:"الدرجات والنتائج",fr:"Notes et résultats",en:"Grades"} },
+  { id:"exams",          icon:"📝", roles:[...MGMT,"teacher","student"], l:{ar:"الاختبارات",fr:"Examens",en:"Exams"} },
+  { id:"finance",        icon:"💰", roles:["general_manager","finance_manager","branch_manager","cashier"], l:{ar:"الإدارة المالية",fr:"Finances",en:"Finance"} },
+  { id:"university",     icon:"🏛️", roles:["general_manager","education_manager"], l:{ar:"التعليم الجامعي",fr:"Enseignement supérieur",en:"University"} },
+  { id:"digital-library",icon:"📖", roles:[...MGMT,"teacher","student"], l:{ar:"المكتبة الرقمية",fr:"Bibliothèque numérique",en:"Digital library"} },
+  { id:"reports",        icon:"📈", roles:["general_manager","education_manager","finance_manager","branch_manager"], l:{ar:"التقارير",fr:"Rapports",en:"Reports"} },
+  { id:"users",          icon:"👥", roles:MGMT, l:{ar:"المستخدمون والصلاحيات",fr:"Utilisateurs",en:"Users"} },
+  { id:"settings",       icon:"⚙️", roles:["general_manager"], l:{ar:"إعدادات المنصة",fr:"Paramètres",en:"Settings"} }
+];
+const navLabel = it => it.l[State.lang] || it.l.ar;
+const role = () => State.profile && State.profile.role;
+const canOpen = id => { const it = NAV.find(n => n.id === id); return !!it && it.roles.includes(role()); };
 
-async function openGradeBatchModal(batch, editable){
-  const enrRes = await db().from("student_academic_enrollments")
-    .select("id,student_id")
-    .eq("class_academic_record_id", batch.class_academic_record_id)
-    .eq("enrollment_status", "enrolled");
-  const studentIds = [...new Set((enrRes.data || []).map(x => x.student_id).filter(Boolean))];
-  const studentsRes = studentIds.length
-    ? await db().from("students").select("id,name,matricule").in("id", studentIds)
-    : { data: [] };
-  const itemsRes = await db().from("grade_submission_items")
-    .select("id,grade_id,student_id")
-    .eq("batch_id", batch.id);
-  const gradeIds = [...new Set((itemsRes.data || []).map(x => x.grade_id).filter(Boolean))];
-  const gradesRes = gradeIds.length
-    ? await db().from("grades").select("id,student_id,score,max_score").in("id", gradeIds)
-    : { data: [] };
-
-  const students = (studentsRes.data || []).sort((a,b) => String(a.name||"").localeCompare(String(b.name||""), "ar"));
-  const gm = new Map((gradesRes.data || []).map(g => [g.student_id, g]));
-  const rowsHtml = students.length ? students.map(s => {
-    const g = gm.get(s.id);
-    const val = g?.score ?? "";
-    const cell = editable && ["draft","returned"].includes(String(batch.status||"").toLowerCase())
-      ? `<input type="number" class="input" min="0" step="any" style="max-width:120px" data-sid="${esc(s.id)}" data-gid="${esc(g?.id||"")}" data-old="${esc(val)}" value="${esc(val)}">`
-      : esc(g ? `${g.score} / ${g.max_score ?? "—"}` : "—");
-    return `<tr><td>${esc(s.name)}</td><td>${esc(s.matricule||"—")}</td><td>${cell}</td></tr>`;
-  }).join("") : `<tr><td colspan="3">${esc(t("empty"))}</td></tr>`;
-
-  openModal(
-    `${batch.subject || "دفعة"} — ${batch.term_label || ""}`,
-    `<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الرقم</th><th>الدرجة</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`,
-    editable ? `<button class="btn btn-sm" type="button" id="saveBatchScores">حفظ الدرجات</button>` : ""
-  );
-
-  $("saveBatchScores")?.addEventListener("click", async ()=>{
-    const modalEl = $("activeModal");
-    let n = 0;
-    for (const inp of modalEl.querySelectorAll("input[data-sid]")){
-      const v = inp.value.trim();
-      if (v === "" || v === inp.dataset.old) continue;
-      const name = (students.find(s => String(s.id) === String(inp.dataset.sid)) || {}).name || "";
-      try{
-        if (inp.dataset.gid) await rpc("revise_returned_grade", { p_batch_id: batch.id, p_grade_id: inp.dataset.gid, p_score: Number(v) });
-        else await rpc("create_grade_for_submission", { p_batch_id: batch.id, p_student_id: inp.dataset.sid, p_score: Number(v) });
-        n++;
-      }catch(err){
-        return toast(`تم حفظ ${n} درجة، وتعذر حفظ درجة «${name}»: ${err.message}`, "bad");
-      }
-    }
-    closeModal();
-    toast(n ? `تم حفظ ${n} درجة.` : "لا توجد تغييرات.", "ok");
-    navigate("grade-workflow");
+function buildNav() {
+  const items = NAV.filter(n => n.roles.includes(role()));
+  $("#navList").innerHTML = items.map(n => `
+    <li><button type="button" class="nav-link${n.id === State.page ? " active" : ""}" data-page="${esc(n.id)}">
+      <span class="nav-icon">${n.icon}</span><span>${esc(navLabel(n))}</span></button></li>`).join("");
+}
+function setActiveNav() {
+  document.querySelectorAll(".nav-link").forEach(b => {
+    const on = b.dataset.page === State.page;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-current", on ? "page" : "false");
   });
 }
+function closeSidebar() { $("#sidebar").classList.remove("open"); $("#backdrop").classList.remove("show"); }
 
-async function openNewBatchModal(){
-  const [assignRes, classesRes, yearsRes] = await Promise.all([
-    db().from("teacher_assignments").select("teacher_id,class_id,subject").eq("teacher_id", State.user.id),
-    db().from("classes").select("id,name"),
-    db().from("academic_years").select("id,name").eq("status", "active")
-  ]);
-  const assign = assignRes.data || [], years = yearsRes.data || [];
-  const cm = new Map((classesRes.data || []).map(c => [c.id, c.name]));
-  if (!assign.length) return toast("لا توجد تكليفات مسندة إليك.", "warn");
-  if (!years.length) return toast("لا توجد سنة دراسية نشطة.", "warn");
-  const periodsRes = await db().from("academic_periods").select("id,period_number,name_ar")
-    .eq("academic_year_id", years[0].id).eq("status", "open").order("period_number");
-  const periods = periodsRes.data || [];
-  if (!periods.length) return toast("لا توجد فترة مفتوحة لاستقبال الدرجات.", "warn");
-
-  openModal("دفعة درجات جديدة", `
-    <div class="notice n-info">السنة الدراسية: <strong>${esc(years[0].name)}</strong></div>
-    <div class="field"><label>الفصل والمادة</label><select class="input" id="m_assign">${assign.map((a,i)=>`<option value="${i}">${esc((cm.get(a.class_id)||a.class_id)+" — "+a.subject)}</option>`).join("")}</select></div>
-    <div class="field"><label>الفترة</label><select class="input" id="m_period">${periods.map((p,i)=>`<option value="${i}">${esc(p.name_ar)}</option>`).join("")}</select></div>`,
-    `<button class="btn btn-sm" type="button" id="createBatchBtn">إنشاء</button>`);
-
-  $("createBatchBtn").onclick = async ()=>{
-    const a = assign[+($("m_assign").value || 0)];
-    const p = periods[+($("m_period").value || 0)];
-    try{
-      await rpc("create_grade_submission_batch", {
-        p_class_id: a.class_id, p_subject: a.subject, p_academic_year: years[0].name,
-        p_term_number: p.period_number, p_term_label: p.name_ar, p_teacher_id: State.user.id
-      });
-      closeModal();
-      toast("تم إنشاء الدفعة. اضغط «إدخال» لإضافة الدرجات.", "ok");
-      navigate("grade-workflow");
-    }catch(err){ toast(err.message, "bad"); }
-  };
+function applyLanguage() {
+  const rtl = State.lang === "ar";
+  document.documentElement.lang = State.lang;
+  document.documentElement.dir = rtl ? "rtl" : "ltr";
+  $("#langSelect").value = State.lang;
+  $("#brandTitle").textContent = t("brand");
+  $("#brandSub").textContent = t("sub");
+  $("#authTitle").textContent = t("brand").split(" ").slice(0, 4).join(" ");
+  $("#navTitle").textContent = t("menu");
+  $("#logoutBtn").textContent = t("logout");
+  $("#lblEmail").textContent = t("email");
+  $("#lblPass").textContent = t("password");
+  $("#loginBtn").textContent = t("login");
+  $("#regLink").textContent = t("register");
+  $("#authHelp").textContent = t("help");
+  if (State.profile) { $("#profileRole").textContent = roleName(role()); buildNav(); }
 }
 
-function openBatchDecisionModal(batch, decision){
-  const cfg = {
-    approved: ["اعتماد الدفعة", "اعتماد", ""],
-    returned: ["إرجاع الدفعة للمعلم", "إرجاع", ""],
-    rejected: ["رفض الدفعة", "رفض", "btn-danger"]
-  }[decision];
-  openModal(`${cfg[0]}: ${batch.subject || ""}`, `
-    <div class="notice n-info">يجب أن يكون توقيعك الإلكتروني مسجلاً قبل الاعتماد.</div>
-    <div class="field"><label>ملاحظات</label><textarea class="input" id="m_comment" rows="3"></textarea></div>`,
-    `<button class="btn btn-sm ${cfg[2]}" type="button" id="confirmDecisionBtn">${cfg[1]}</button>`);
-  $("confirmDecisionBtn").onclick = async ()=>{
-    try{
-      const res = await rpc("decide_grade_submission_batch", {
-        p_batch_id: batch.id, p_decision: decision, p_comments: ($("m_comment").value || "").trim() || null
-      });
-      closeModal();
-      toast(`تم تسجيل القرار (${res}).`, "ok");
-      navigate("grade-workflow");
-    }catch(err){ toast(err.message, "bad"); }
-  };
+/* =========================================================
+   7) محرك عرض الصفحات (جداول + إحصاءات + بحث + CSV)
+   مواصفة الصفحة:
+   { title, desc, stats:[{label,value,note}], searchable, notice,
+     sections:[{ title, rows, columns:[{label, get(row), badge?, money?}] }] }
+   ========================================================= */
+function badgeHTML(value) {
+  const s = STATUS[value];
+  return `<span class="badge b-${s ? s[1] : "info"}">${esc(s ? s[0] : (value || "غير محدد"))}</span>`;
+}
+function cellText(col, row) {
+  const v = col.get(row);
+  return v === null || v === undefined || v === "" ? "—" : String(v);
+}
+function pageHead(spec, extra = "") {
+  return `<div class="page-head"><div><h1>${esc(spec.title)}</h1>${spec.desc ? `<p>${esc(spec.desc)}</p>` : ""}</div>
+    <div class="actions">${extra}<button class="btn btn-outline btn-sm" data-act="refresh">${t("refresh")}</button>
+    <button class="btn btn-outline btn-sm" data-act="print">${t("print")}</button></div></div>`;
+}
+function loadingCard() { return `<div class="card state"><div class="spinner"></div><p>${t("loading")}</p></div>`; }
+function errorCard(err, retry = true) {
+  return `<div class="card error-card"><h3>تعذر تحميل البيانات</h3><p>${esc(err && err.message || "حدث خطأ غير معروف.")}</p>
+    <p class="muted">تحقق من الاتصال بالإنترنت وصلاحيات حسابك (سياسات RLS). لم يتم تعديل أي بيانات.</p>
+    ${retry ? `<button class="btn btn-outline btn-sm" data-act="refresh">${t("retry")}</button>` : ""}</div>`;
+}
+function csvOf(columns, rows) {
+  const q = s => `"${String(s).replace(/"/g, '""')}"`;
+  const lines = [columns.map(c => q(c.label)).join(",")];
+  rows.forEach(r => lines.push(columns.map(c => q(cellText(c, r))).join(",")));
+  return "\ufeff" + lines.join("\r\n");
+}
+function downloadCSV(name, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name + ".csv" });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const prevGradeWorkflow = Pages["grade-workflow"];
-Pages["grade-workflow"] = async (root)=>{
-  await prevGradeWorkflow(root);
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<div class="section-head"><h3>إدارة دفعات الدرجات المتقدمة</h3>
-    ${role()==="teacher"?`<button class="btn btn-sm" type="button" id="newBatchAdv">+ دفعة جديدة</button>`:""}</div>
-    <div id="advBatchesBox">${loadingHtml()}</div>`;
-  root.appendChild(card);
-  $("newBatchAdv")?.addEventListener("click", ()=>openNewBatchModal().catch(e=>toast(e.message,"bad")));
+function mountReport(container, spec, headExtra = "") {
+  const sections = (spec.sections || []).filter(Boolean);
+  container.innerHTML = `
+    ${pageHead(spec, headExtra)}
+    ${spec.notice ? `<div class="notice n-info">${esc(spec.notice)}</div>` : ""}
+    ${spec.stats && spec.stats.length ? `<div class="stats">${spec.stats.map(s => `
+      <div class="stat"><small>${esc(s.label)}</small><strong>${esc(s.value)}</strong>${s.note ? `<em>${esc(s.note)}</em>` : ""}</div>`).join("")}</div>` : ""}
+    ${spec.searchable ? `<div class="toolbar"><input class="input" type="search" id="reportSearch" placeholder="${esc(t("search"))}" autocomplete="off"></div>` : ""}
+    <div id="sections"></div>`;
 
-  try{
-    const batches = await safeSelect("grade_submission_batches", {order:"created_at", limit:300});
-    const stageRoleOf = b => b.status==="submitted" ? "branch_manager" : b.status==="branch_approved" ? "education_manager" : (b.status==="education_approved" && Number(b.term_number)===2) ? "general_manager" : null;
-    const cols = [
-      {key:"subject",label:"المادة"},
-      {key:"academic_year",label:"السنة"},
-      {key:"term_label",label:"الفترة"},
-      {key:"status",label:"الحالة",render:r=>badge(r.status||"draft")},
-      {label:"إجراءات",render:r=>{
-        const btns = [`<button class="btn btn-outline btn-sm" data-adv="view" data-id="${esc(r.id)}">الدرجات</button>`];
-        if (role()==="teacher" && r.teacher_id===State.user.id){
-          if (r.status==="draft") btns.push(`<button class="btn btn-sm" data-adv="edit" data-id="${esc(r.id)}">إدخال</button>`,`<button class="btn btn-sm" data-adv="submit" data-id="${esc(r.id)}">تقديم</button>`);
-          if (r.status==="returned") btns.push(`<button class="btn btn-sm" data-adv="edit" data-id="${esc(r.id)}">تصحيح</button>`,`<button class="btn btn-sm" data-adv="resubmit" data-id="${esc(r.id)}">إعادة تقديم</button>`);
-        }
-        if (stageRoleOf(r)===role()){
-          btns.push(`<button class="btn btn-sm" data-adv="approved" data-id="${esc(r.id)}">اعتماد</button>`,
-            `<button class="btn btn-outline btn-sm" data-adv="returned" data-id="${esc(r.id)}">إرجاع</button>`,
-            `<button class="btn btn-danger btn-sm" data-adv="rejected" data-id="${esc(r.id)}">رفض</button>`);
-        }
-        return `<div class="row-actions">${btns.join("")}</div>`;
-      }}
-    ];
-    const box = $("advBatchesBox");
-    box.innerHTML = renderTable(cols, batches, {title:"الدفعات",csv:"grade_submission_batches"});
-    bindTableExtras(box, batches, cols, "grade_submission_batches");
-    const byIdMap = new Map(batches.map(b => [String(b.id), b]));
-    box.querySelectorAll("[data-adv]").forEach(btn=>btn.onclick = async ()=>{
-      const b = byIdMap.get(String(btn.dataset.id));
-      const act = btn.dataset.adv;
-      try{
-        if (act==="view") return await openGradeBatchModal(b, false);
-        if (act==="edit") return await openGradeBatchModal(b, true);
-        if (act==="submit" && confirm("تقديم الدفعة للاعتماد؟")) { await rpc("submit_grade_submission_batch", {p_batch_id:b.id}); toast("تم التقديم","ok"); return navigate("grade-workflow"); }
-        if (act==="resubmit" && confirm("إعادة تقديم الدفعة؟")) { await rpc("resubmit_grade_submission_batch", {p_batch_id:b.id}); toast("تمت إعادة التقديم","ok"); return navigate("grade-workflow"); }
-        if (["approved","returned","rejected"].includes(act)) return openBatchDecisionModal(b, act);
-      }catch(err){ toast(err.message,"bad"); }
-    });
-  }catch(_){
-    $("advBatchesBox").innerHTML = emptyHtml("تعذر تحميل دفعات الدرجات المتقدمة.");
+  const holder = $("#sections", container);
+  const limits = sections.map(() => CONFIG.PAGE_SIZE);
+  const index = sections.map(s => s.rows.map(r => s.columns.map(c => cellText(c, r)).join(" ").toLowerCase()));
+
+  function draw() {
+    const q = spec.searchable ? ($("#reportSearch", container).value || "").trim().toLowerCase() : "";
+    holder.innerHTML = sections.map((s, i) => {
+      const rows = q ? s.rows.filter((_, k) => index[i][k].includes(q)) : s.rows;
+      s._view = rows;
+      const shown = rows.slice(0, limits[i]);
+      const body = !rows.length
+        ? `<div class="state"><span class="ico">📂</span>${t("empty")}</div>`
+        : `<div class="table-wrap"><table><thead><tr>${s.columns.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
+            ${shown.map(r => `<tr>${s.columns.map(c => `<td>${c.badge ? badgeHTML(c.get(r)) : esc(c.money ? fmtMoney(c.get(r)) : cellText(c, r))}</td>`).join("")}</tr>`).join("")}
+          </tbody></table></div>
+          ${rows.length > shown.length ? `<button class="btn btn-outline btn-sm more" data-more="${i}">${t("more")} (${rows.length - shown.length})</button>` : ""}`;
+      return `<div class="card"><div class="section-head"><h3>${esc(s.title)}<span class="count">${rows.length}</span></h3>
+        ${rows.length ? `<button class="btn btn-outline btn-sm" data-csv="${i}">${t("csv")}</button>` : ""}</div>${body}</div>`;
+    }).join("");
+  }
+  /* cellText لا تعالج money/badge، لذا نُحوّل القيمة الخام للبحث فقط */
+  draw();
+
+  container.onclick = ev => {
+    const el = ev.target.closest("[data-more],[data-csv],[data-act]");
+    if (!el) return;
+    if (el.dataset.more !== undefined) { limits[+el.dataset.more] += CONFIG.PAGE_SIZE; draw(); }
+    else if (el.dataset.csv !== undefined) {
+      const s = sections[+el.dataset.csv];
+      downloadCSV(s.title, csvOf(s.columns.map(c => c.money ? { ...c, get: r => fmtMoney(c.get(r)) } : c.badge ? { ...c, get: r => (STATUS[c.get(r)] || [c.get(r)])[0] } : c), s._view || s.rows));
+    }
+    else if (el.dataset.act === "print") window.print();
+    else if (el.dataset.act === "refresh") navigate(State.page, true);
+  };
+  if (spec.searchable) {
+    let timer;
+    $("#reportSearch", container).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
+  }
+}
+
+/* =========================================================
+   8) التنقل
+   ========================================================= */
+async function navigate(id, force = false) {
+  if (!canOpen(id)) { toast(t("noaccess"), "bad"); return; }
+  if (id !== State.page) State.uniModule = null;
+  State.page = id;
+  setActiveNav();
+  closeSidebar();
+  const token = ++State.navToken;
+  const container = $("#page");
+  container.onclick = null;
+  container.innerHTML = loadingCard();
+  try {
+    const renderer = PAGES[id];
+    await renderer(container, token);
+  } catch (err) {
+    if (token !== State.navToken) return;
+    console.error(`[${id}]`, err);
+    container.innerHTML = errorCard(err);
+    container.onclick = ev => { if (ev.target.closest("[data-act=refresh]")) navigate(id, true); };
+  }
+}
+/* تجاهل النتائج المتأخرة إذا انتقل المستخدم لصفحة أخرى */
+const stale = token => token !== State.navToken;
+
+/* =========================================================
+   9) تعريف الصفحات
+   ========================================================= */
+const title = id => navLabel(NAV.find(n => n.id === id));
+const col = (label, get, o = {}) => ({ label, get, ...o });
+
+const PAGES = {
+
+  /* ---------- لوحة التحكم ---------- */
+  dashboard(c) {
+    const p = State.profile;
+    const shortcuts = NAV.filter(n => n.id !== "dashboard" && n.roles.includes(role()));
+    c.innerHTML = `
+      <div class="page-head"><div><h1>${esc(title("dashboard"))}</h1><p>${t("welcome")} ${esc(p.full_name || "")}</p></div>
+        <span class="role-badge">${esc(roleName(p.role))}</span></div>
+      <div class="card welcome"><div class="big">🏫</div><div>
+        <h2>${esc(t("brand").split(" ").slice(0, 4).join(" "))}</h2>
+        <p class="muted" style="margin:2px 0 0">${esc(t("sub"))}</p>
+        <p class="muted" style="margin:2px 0 0">علم نافع • تأهيل متدرّج • أثر ممتد</p></div></div>
+      <h2 class="section-title">${t("modules")}</h2>
+      <div class="shortcuts">${shortcuts.map(n => `
+        <button type="button" class="shortcut" data-page="${esc(n.id)}"><span class="ico">${n.icon}</span>
+        <span>${esc(navLabel(n))}</span><span class="arr">${State.lang === "ar" ? "←" : "→"}</span></button>`).join("")}</div>`;
+    c.onclick = e => { const b = e.target.closest("[data-page]"); if (b) navigate(b.dataset.page); };
+  },
+
+  /* ---------- الفروع ---------- */
+  async branches(c, tk) {
+    const rows = await fetchAll("branches", "id,name,code,is_default", { order: "name" });
+    if (stale(tk)) return;
+    mountReport(c, { title: title("branches"), desc: "فروع المجمع المسجلة.", stats: [{ label: "عدد الفروع", value: rows.length }], sections: [{
+      title: "الفروع", rows, columns: [col("اسم الفرع", r => r.name), col("الرمز", r => r.code), col("الافتراضي", r => r.is_default ? "نعم" : "لا"), col("المعرّف", r => r.id)] }] });
+  },
+
+  /* ---------- الطلاب ---------- */
+  async students(c, tk) {
+    const rows = await fetchAll("students", "id,name,father_name,guardian_name,phone,neighborhood,matricule,study_status,class_id,branch_id,gender", { order: "name" });
+    if (stale(tk)) return;
+    mountReport(c, { title: title("students"), desc: "سجلات الطلاب المسموح بعرضها لحسابك.", searchable: true,
+      stats: [{ label: "إجمالي الطلاب", value: rows.length }, { label: "النشطون", value: rows.filter(r => r.study_status === "active").length }, { label: "المتوقفون", value: rows.filter(r => r.study_status === "paused").length }],
+      sections: [{ title: "سجل الطلاب", rows, columns: [col("الرقم", r => r.matricule), col("الاسم", r => r.name), col("الأب", r => r.father_name), col("ولي الأمر", r => r.guardian_name), col("الهاتف", r => r.phone), col("الحي", r => r.neighborhood), col("الحالة", r => r.study_status, { badge: true })] }] });
+  },
+
+  /* ---------- المعلمون ---------- */
+  async teachers(c, tk) {
+    const [teachers, branches, assigns, classes] = await Promise.all([
+      fetchAll("profiles", "id,full_name,phone,email,status,branch_id", { order: "full_name", filter: q => q.eq("role", "teacher") }),
+      soft(fetchAll("branches", "id,name")), soft(fetchAll("teacher_assignments", "teacher_id,class_id,subject")), soft(fetchAll("classes", "id,name"))]);
+    if (stale(tk)) return;
+    const bm = byId(branches), cm = byId(classes), tm = byId(teachers);
+    mountReport(c, { title: title("teachers"), desc: "حسابات المعلمين وتكليفاتهم.", searchable: true, stats: [{ label: "المعلمون", value: teachers.length }, { label: "التكليفات", value: assigns.length }],
+      sections: [
+        { title: "المعلمون", rows: teachers, columns: [col("الاسم", r => r.full_name), col("الهاتف", r => r.phone), col("البريد", r => r.email), col("الفرع", r => nameOf(bm, r.branch_id)), col("الحالة", r => r.status, { badge: true })] },
+        { title: "التكليفات", rows: assigns, columns: [col("المعلم", r => nameOf(tm, r.teacher_id, "full_name")), col("الفصل", r => nameOf(cm, r.class_id)), col("المادة", r => r.subject)] }] });
+  },
+
+  /* ---------- الفصول ---------- */
+  async classes(c, tk) {
+    const [classes, years, recs, branches] = await Promise.all([
+      fetchAll("classes", "id,name,stage,section,branch_id", { order: "name" }), soft(fetchAll("academic_years", "id,name")),
+      soft(fetchAll("class_academic_records", "id,class_id,academic_year_id,status,created_at", { order: "created_at", desc: true })), soft(fetchAll("branches", "id,name"))]);
+    if (stale(tk)) return;
+    const cm = byId(classes), ym = byId(years), bm = byId(branches);
+    mountReport(c, { title: title("classes"), desc: "الفصول والشعب وسجلاتها السنوية.", searchable: true, stats: [{ label: "الفصول", value: classes.length }, { label: "السجلات السنوية", value: recs.length }],
+      sections: [
+        { title: "الفصول والشعب", rows: classes, columns: [col("الفصل", r => r.name), col("المرحلة", r => r.stage), col("القسم", r => SECTION_AR[r.section] || r.section), col("الفرع", r => nameOf(bm, r.branch_id))] },
+        { title: "السجلات الأكاديمية السنوية", rows: recs, columns: [col("الفصل", r => nameOf(cm, r.class_id)), col("السنة", r => nameOf(ym, r.academic_year_id)), col("الحالة", r => r.status, { badge: true }), col("تاريخ الإنشاء", r => fmtDate(r.created_at))] }] });
+  },
+
+  /* ---------- المواد ---------- */
+  async subjects(c, tk) {
+    const [subjects, classes, annual, recs, years] = await Promise.all([
+      fetchAll("subjects", "id,class_id,name,max_score,teacher_name", { order: "name" }), soft(fetchAll("classes", "id,name")),
+      soft(fetchAll("class_academic_subjects", "id,class_academic_record_id,subject_name_snapshot,teacher_name_snapshot")),
+      soft(fetchAll("class_academic_records", "id,class_id,academic_year_id")), soft(fetchAll("academic_years", "id,name"))]);
+    if (stale(tk)) return;
+    const cm = byId(classes), rm = byId(recs), ym = byId(years);
+    mountReport(c, { title: title("subjects"), desc: "المواد الدراسية وارتباطها بالفصول والمعلمين.", searchable: true, stats: [{ label: "المواد", value: subjects.length }, { label: "المواد السنوية", value: annual.length }],
+      sections: [
+        { title: "المواد", rows: subjects, columns: [col("المادة", r => r.name), col("الفصل", r => nameOf(cm, r.class_id)), col("الدرجة القصوى", r => r.max_score), col("المعلم", r => r.teacher_name)] },
+        { title: "المواد في السجلات السنوية", rows: annual, columns: [col("المادة", r => r.subject_name_snapshot), col("الفصل", r => nameOf(cm, (rm.get(r.class_academic_record_id) || {}).class_id)), col("السنة", r => nameOf(ym, (rm.get(r.class_academic_record_id) || {}).academic_year_id)), col("المعلم", r => r.teacher_name_snapshot)] }] });
+  },
+
+  /* ---------- المنهج ---------- */
+  async curriculum(c, tk) {
+    const [rows, classes] = await Promise.all([
+      fetchAll("curriculum", "id,class_id,stage_name,month_name,subject_name,topic,source,sort_no", { order: "sort_no", filter: q => q.or("deleted.is.null,deleted.eq.false") }), soft(fetchAll("classes", "id,name"))]);
+    if (stale(tk)) return;
+    const cm = byId(classes);
+    mountReport(c, { title: title("curriculum"), desc: "المراحل والمواد والموضوعات الدراسية.", searchable: true,
+      stats: [{ label: "الدروس", value: rows.length }, { label: "المواد", value: new Set(rows.map(r => r.subject_name).filter(Boolean)).size }, { label: "المراحل", value: new Set(rows.map(r => r.stage_name).filter(Boolean)).size }],
+      sections: [{ title: "المنهج", rows, columns: [col("المرحلة", r => r.stage_name), col("الفصل", r => nameOf(cm, r.class_id)), col("الشهر", r => r.month_name), col("المادة", r => r.subject_name), col("الموضوع", r => r.topic), col("المصدر", r => r.source), col("الترتيب", r => r.sort_no)] }] });
+  },
+
+  /* ---------- السنوات والفترات ---------- */
+  async "academic-years"(c, tk) {
+    const [years, periods] = await Promise.all([fetchAll("academic_years", "id,name,start_date,end_date,status", { order: "name", desc: true }), soft(fetchAll("academic_periods", "id,academic_year_id,period_number,name_ar,start_date,end_date,status", { order: "period_number" }))]);
+    if (stale(tk)) return;
+    const ym = byId(years);
+    mountReport(c, { title: title("academic-years"), desc: "السنوات الدراسية والفترات المرتبطة بها.", stats: [{ label: "السنوات", value: years.length }, { label: "الفترات", value: periods.length }],
+      sections: [
+        { title: "السنوات الدراسية", rows: years, columns: [col("السنة", r => r.name), col("البداية", r => fmtDate(r.start_date)), col("النهاية", r => fmtDate(r.end_date)), col("الحالة", r => r.status, { badge: true })] },
+        { title: "الفترات الدراسية", rows: periods, columns: [col("السنة", r => nameOf(ym, r.academic_year_id)), col("الفترة", r => r.name_ar || `الفترة ${r.period_number}`), col("البداية", r => fmtDate(r.start_date)), col("النهاية", r => fmtDate(r.end_date)), col("الحالة", r => r.status, { badge: true })] }] });
+  },
+
+  /* ---------- طلبات التسجيل ---------- */
+  async admissions(c, tk) {
+    const [enr, apps, students, years, profiles] = await Promise.all([
+      fetchAll("student_academic_enrollments", "id,student_id,academic_year_id,enrollment_status,enrolled_at,notes", { order: "enrolled_at", desc: true }),
+      soft(fetchAll("teacher_applications", "id,user_id,status,admin_note,created_at", { order: "created_at", desc: true })),
+      soft(fetchAll("students", "id,name,matricule")), soft(fetchAll("academic_years", "id,name")), soft(fetchAll("profiles", "id,full_name,phone"))]);
+    if (stale(tk)) return;
+    const sm = byId(students), ym = byId(years), pm = byId(profiles);
+    mountReport(c, { title: title("admissions"), desc: "التسجيلات السنوية وطلبات التحاق المعلمين.", searchable: true,
+      stats: [{ label: "التسجيلات", value: enr.length }, { label: "طلبات المعلمين", value: apps.length }, { label: "قيد المراجعة", value: apps.filter(a => ["pending", "under_review"].includes(a.status)).length }],
+      sections: [
+        { title: "تسجيلات الطلاب", rows: enr, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم", r => nameOf(sm, r.student_id, "matricule")), col("السنة", r => nameOf(ym, r.academic_year_id)), col("الحالة", r => r.enrollment_status, { badge: true }), col("التاريخ", r => fmtDate(r.enrolled_at)), col("ملاحظات", r => r.notes)] },
+        { title: "طلبات المعلمين", rows: apps, columns: [col("مقدم الطلب", r => nameOf(pm, r.user_id, "full_name")), col("الهاتف", r => nameOf(pm, r.user_id, "phone")), col("الحالة", r => r.status, { badge: true }), col("ملاحظة الإدارة", r => r.admin_note), col("التاريخ", r => fmtDate(r.created_at))] }] });
+  },
+
+  /* ---------- الجدول الدراسي ---------- */
+  async timetable(c, tk) {
+    const [rows, classes] = await Promise.all([fetchAll("schedules", "id,class_id,time_slot,subject_name,teacher_name,class_label,dept", { order: "time_slot" }), soft(fetchAll("classes", "id,name"))]);
+    if (stale(tk)) return;
+    const cm = byId(classes), groups = new Map();
+    rows.forEach(r => { const k = r.class_id || r.class_label || "?"; if (!groups.has(k)) groups.set(k, { name: nameOf(cm, r.class_id, "name", r.class_label || "فصل غير محدد"), rows: [] }); groups.get(k).rows.push(r); });
+    mountReport(c, { title: title("timetable"), desc: "الحصص والمواد والمعلمون لكل فصل.", stats: [{ label: "الحصص", value: rows.length }, { label: "الفصول", value: groups.size }],
+      sections: [...groups.values()].map(g => ({ title: g.name, rows: g.rows, columns: [col("الحصة / الوقت", r => r.time_slot), col("المادة", r => r.subject_name || "استراحة"), col("المعلم", r => r.teacher_name), col("القسم", r => r.dept)] })) });
+  },
+
+  /* ---------- الحضور ---------- */
+  async attendance(c, tk) {
+    const [rows, students, classes] = await Promise.all([fetchAll("attendance", "id,student_id,class_id,day,session_date,status", { order: "session_date", desc: true }), soft(fetchAll("students", "id,name")), soft(fetchAll("classes", "id,name"))]);
+    if (stale(tk)) return;
+    const sm = byId(students), cm = byId(classes), n = s => rows.filter(r => r.status === s).length;
+    mountReport(c, { title: title("attendance"), desc: "سجلات الحضور والغياب والتأخر.", searchable: true,
+      notice: "الأعداد أدناه تخص السجلات المحمّلة فقط وليست نسب حضور.",
+      stats: [{ label: "السجلات", value: rows.length }, { label: "حضور", value: n("present") }, { label: "غياب", value: n("absent") }, { label: "تأخر", value: n("late") }],
+      sections: [{ title: "الحضور والغياب", rows, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الفصل", r => nameOf(cm, r.class_id)), col("التاريخ", r => fmtDate(r.session_date || r.day)), col("الحالة", r => r.status, { badge: true })] }] });
+  },
+
+  /* ---------- الدرجات ---------- */
+  async grades(c, tk) {
+    const [grades, students, classes, periods, batches, items, approvals] = await Promise.all([
+      fetchAll("grades", "id,student_id,class_id,subject,subject_name,term,score,max_score,status,approved,academic_year,academic_period_id"),
+      soft(fetchAll("students", "id,name")), soft(fetchAll("classes", "id,name")), soft(fetchAll("academic_periods", "id,name_ar")),
+      soft(fetchAll("grade_submission_batches", "id,class_id,subject,academic_year,term_label,status,created_at,academic_period_id", { order: "created_at", desc: true })),
+      soft(fetchAll("grade_submission_items", "id,batch_id")),
+      soft(fetchAll("grade_submission_approvals", "id,batch_id,stage,round_no,decision,signer_name_snapshot,comments,decided_at,signature_path", { order: "decided_at", desc: true }))]);
+    if (stale(tk)) return;
+    const sm = byId(students), cm = byId(classes), pm = byId(periods), bm = byId(batches);
+    const counts = new Map(); items.forEach(i => counts.set(i.batch_id, (counts.get(i.batch_id) || 0) + 1));
+    const stage = { branch_manager: "مدير الفرع", education_manager: "مدير التعليم", general_manager: "المدير العام" };
+    mountReport(c, { title: title("grades"), desc: "الدرجات وكشوفها ومراحل اعتمادها.", searchable: true,
+      stats: [{ label: "الدرجات", value: grades.length }, { label: "المعتمدة", value: grades.filter(g => g.approved === true).length }, { label: "غير المعتمدة", value: grades.filter(g => g.approved !== true).length }, { label: "كشوف الدرجات", value: batches.length }],
+      sections: [
+        { title: "درجات الطلاب", rows: grades, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الفصل", r => nameOf(cm, r.class_id)), col("المادة", r => r.subject_name || r.subject), col("الدرجة", r => r.score === null ? "—" : `${r.score} / ${r.max_score ?? "—"}`), col("السنة", r => r.academic_year), col("الفترة", r => nameOf(pm, r.academic_period_id, "name_ar", r.term)), col("الحالة", r => r.approved === true ? "approved" : r.status, { badge: true })] },
+        { title: "كشوف الدرجات", rows: batches, columns: [col("المادة", r => r.subject), col("الفصل", r => nameOf(cm, r.class_id)), col("السنة", r => r.academic_year), col("الفترة", r => nameOf(pm, r.academic_period_id, "name_ar", r.term_label)), col("عدد الدرجات", r => counts.get(r.id) || 0), col("الحالة", r => r.status, { badge: true }), col("التاريخ", r => fmtDate(r.created_at))] },
+        { title: "قرارات الاعتماد", rows: approvals, columns: [col("المادة", r => nameOf(bm, r.batch_id, "subject")), col("الجولة", r => r.round_no), col("المرحلة", r => stage[r.stage] || r.stage), col("المعتمِد", r => r.signer_name_snapshot), col("القرار", r => r.decision, { badge: true }), col("الملاحظات", r => r.comments), col("التوقيع", r => r.signature_path ? "مسجل" : "غير متوفر"), col("التاريخ", r => fmtDate(r.decided_at))] }] });
+  },
+
+  /* ---------- الاختبارات ---------- */
+  async exams(c, tk) {
+    const [exams, questions, attempts, results] = await Promise.all([
+      fetchAll("exams", "id,title,description,exam_type,term,academic_year,max_score,status,created_at", { order: "created_at", desc: true }),
+      soft(fetchAll("exam_questions", "id,exam_id")), soft(fetchAll("exam_attempts", "id,exam_id,student_id,attempt_number,started_at,submitted_at,status", { order: "started_at", desc: true })),
+      soft(fetchAll("exam_results", "id,attempt_id,total_score,max_score,percentage,published_at"))]);
+    if (stale(tk)) return;
+    const em = byId(exams), am = byId(attempts), qn = new Map(), an = new Map();
+    questions.forEach(q => qn.set(q.exam_id, (qn.get(q.exam_id) || 0) + 1)); attempts.forEach(a => an.set(a.exam_id, (an.get(a.exam_id) || 0) + 1));
+    mountReport(c, { title: title("exams"), desc: "الاختبارات والمحاولات والنتائج.", searchable: true,
+      stats: [{ label: "الاختبارات", value: exams.length }, { label: "الأسئلة", value: questions.length }, { label: "المحاولات", value: attempts.length }, { label: "النتائج", value: results.length }],
+      sections: [
+        { title: "الاختبارات", rows: exams, columns: [col("الاختبار", r => r.title), col("النوع", r => r.exam_type), col("السنة", r => r.academic_year), col("الفترة", r => r.term), col("الدرجة", r => r.max_score), col("الأسئلة", r => qn.get(r.id) || 0), col("المحاولات", r => an.get(r.id) || 0), col("الحالة", r => r.status, { badge: true })] },
+        { title: "المحاولات", rows: attempts, columns: [col("الاختبار", r => nameOf(em, r.exam_id, "title")), col("الطالب", r => r.student_id), col("المحاولة", r => r.attempt_number), col("البداية", r => fmtDate(r.started_at, true)), col("التسليم", r => fmtDate(r.submitted_at, true)), col("الحالة", r => r.status, { badge: true })] },
+        { title: "النتائج", rows: results, columns: [col("الاختبار", r => nameOf(em, (am.get(r.attempt_id) || {}).exam_id, "title")), col("الدرجة", r => `${r.total_score ?? "—"} / ${r.max_score ?? "—"}`), col("النسبة", r => r.percentage == null ? "—" : r.percentage + "%"), col("النشر", r => r.published_at ? "منشورة" : "غير منشورة")] }] });
+  },
+
+  /* ---------- المالية ---------- */
+  async finance(c, tk) {
+    const [fees, fin, pay, exp, sal, rec, classes, students] = await Promise.all([
+      fetchAll("fees", "class_id,amount"), fetchAll("finance", "id,kind,student_id,amount,note,created_at", { order: "created_at", desc: true }),
+      fetchAll("payments", "id,student_id,amount,kind,paid_on,note", { order: "paid_on", desc: true }), soft(fetchAll("expenses", "id,category,amount,spent_on,note", { order: "spent_on", desc: true })),
+      soft(fetchAll("salary_payments", "id,teacher_id,month,amount,paid_on", { order: "paid_on", desc: true })),
+      soft(fetchAll("payment_receipts", "id,receipt_no,student_name,matricule,amount_due,amount_paid,amount_remaining,status,created_at", { order: "created_at", desc: true })),
+      soft(fetchAll("classes", "id,name")), soft(fetchAll("students", "id,name"))]);
+    if (stale(tk)) return;
+    const cm = byId(classes), sm = byId(students);
+    mountReport(c, { title: title("finance"), desc: "الرسوم والمدفوعات والمصروفات والرواتب والإيصالات (عرض فقط).", searchable: true,
+      notice: "لا تُجمع المبالغ بين الجداول (finance / payments / الإيصالات) لتفادي التكرار؛ كل مجموع يخص جدوله فقط.",
+      stats: [{ label: "المدفوعات", value: fmtMoney(sum(pay, "amount")), note: `${pay.length} سجل` }, { label: "المصروفات", value: fmtMoney(sum(exp, "amount")), note: `${exp.length} سجل` }, { label: "الرواتب", value: fmtMoney(sum(sal, "amount")), note: `${sal.length} سجل` }, { label: "الإيصالات", value: rec.length }],
+      sections: [
+        { title: "الرسوم حسب الفصل", rows: fees, columns: [col("الفصل", r => nameOf(cm, r.class_id)), col("الرسوم", r => r.amount, { money: true })] },
+        { title: "العمليات المالية", rows: fin, columns: [col("النوع", r => r.kind), col("الطالب", r => nameOf(sm, r.student_id)), col("المبلغ", r => r.amount, { money: true }), col("ملاحظات", r => r.note), col("التاريخ", r => fmtDate(r.created_at))] },
+        { title: "المدفوعات", rows: pay, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("النوع", r => r.kind), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.paid_on)), col("ملاحظات", r => r.note)] },
+        { title: "المصروفات", rows: exp, columns: [col("التصنيف", r => r.category), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.spent_on)), col("التفاصيل", r => r.note)] },
+        { title: "رواتب المعلمين", rows: sal, columns: [col("المعلم", r => r.teacher_id), col("الشهر", r => r.month), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.paid_on))] },
+        { title: "إيصالات الدفع", rows: rec, columns: [col("الرقم", r => r.receipt_no), col("الطالب", r => r.student_name), col("رقم الطالب", r => r.matricule), col("المستحق", r => r.amount_due, { money: true }), col("المدفوع", r => r.amount_paid, { money: true }), col("المتبقي", r => r.amount_remaining, { money: true }), col("الحالة", r => r.status, { badge: true })] }] });
+  },
+
+  /* ---------- المكتبة الرقمية ---------- */
+  async "digital-library"(c, tk) {
+    const [books, versions] = await Promise.all([
+      fetchAll("digital_books", "id,title,author,description,publisher,publication_year,academic_level,major_name,branch_scope,allow_download,is_published,publish_status,cover_url,pdf_url", { order: "created_at", desc: true }), soft(fetchAll("digital_book_versions", "id,book_id"))]);
+    if (stale(tk)) return;
+    const vn = new Map(); versions.forEach(v => vn.set(v.book_id, (vn.get(v.book_id) || 0) + 1));
+    const scope = { all: "جميع الفروع", global: "جميع الفروع", branch: "فرع محدد", selected: "فروع مختارة" };
+    const state = b => b.is_published ? "published" : (b.publish_status || "draft");
+    const spec = { title: title("digital-library"), desc: "الكتب والمراجع العلمية.", stats: [{ label: "الكتب", value: books.length }, { label: "المنشورة", value: books.filter(b => b.is_published).length }, { label: "الإصدارات", value: versions.length }] };
+    c.innerHTML = `${pageHead(spec)}
+      <div class="stats">${spec.stats.map(s => `<div class="stat"><small>${esc(s.label)}</small><strong>${esc(s.value)}</strong></div>`).join("")}</div>
+      <div class="toolbar"><input class="input" type="search" id="bookSearch" placeholder="${esc(t("search"))}" autocomplete="off"></div>
+      <div class="books" id="books"></div>`;
+    const draw = () => {
+      const q = ($("#bookSearch", c).value || "").trim().toLowerCase();
+      const list = books.filter(b => [b.title, b.author, b.publisher, b.major_name, b.academic_level].join(" ").toLowerCase().includes(q));
+      $("#books", c).innerHTML = list.length ? list.map(b => {
+        const cover = safeUrl(b.cover_url), pdf = safeUrl(b.pdf_url);
+        return `<article class="book"><div class="book-cover">${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" loading="lazy">` : "📚"}</div>
+          <div class="book-body"><h3>${esc(b.title)}</h3><div class="book-meta">${esc(b.author || "المؤلف غير محدد")}</div>
+          ${b.description ? `<p class="muted" style="margin:0;font-size:12px">${esc(b.description)}</p>` : ""}
+          <div class="book-meta">${esc(b.publisher || "")} ${b.publication_year ? "• " + esc(b.publication_year) : ""}</div>
+          <div class="book-meta">${esc(scope[b.branch_scope] || b.branch_scope || "")} • الإصدارات: ${vn.get(b.id) || 0}</div>
+          <div>${badgeHTML(state(b))}</div>
+          ${pdf ? `<a class="btn btn-sm" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">فتح الكتاب</a>` : `<span class="muted" style="font-size:12px">لا يوجد رابط مباشر.</span>`}
+          <span class="muted" style="font-size:11px">${b.allow_download ? "التنزيل مسموح" : "التنزيل غير مسموح"}</span></div></article>`;
+      }).join("") : `<div class="card state" style="grid-column:1/-1"><span class="ico">📚</span>${t("empty")}</div>`;
+    };
+    draw();
+    $("#bookSearch", c).addEventListener("input", draw);
+    c.onclick = e => { const a = e.target.closest("[data-act]"); if (!a) return; a.dataset.act === "print" ? window.print() : navigate("digital-library", true); };
+  },
+
+  /* ---------- التقارير ---------- */
+  async reports(c, tk) {
+    const defs = [["الطلاب", "students"], ["الحسابات", "profiles"], ["المعلمون", "profiles", q => q.eq("role", "teacher")], ["الفصول", "classes"], ["المواد", "subjects"],
+      ["الدرجات", "grades"], ["الدرجات المعتمدة", "grades", q => q.eq("approved", true)], ["سجلات الحضور", "attendance"], ["الكتب الرقمية", "digital_books"], ["الإيصالات", "payment_receipts"]];
+    const res = await Promise.allSettled(defs.map(d => countOf(d[1], d[2])));
+    if (stale(tk)) return;
+    const failed = res.filter(r => r.status === "rejected").length;
+    mountReport(c, { title: title("reports"), desc: "أعداد عامة من قاعدة البيانات (حسب صلاحيات حسابك).",
+      notice: "هذه أعداد سجلات فقط، وليست إيرادات أو نسب حضور." + (failed ? ` تعذر احتساب ${failed} مؤشر بسبب الصلاحيات.` : ""),
+      stats: defs.map((d, i) => ({ label: d[0], value: res[i].status === "fulfilled" ? res[i].value : "—" })), sections: [] });
+  },
+
+  /* ---------- المستخدمون ---------- */
+  async users(c, tk) {
+    const [profiles, branches, apps, docs] = await Promise.all([
+      fetchAll("profiles", "id,full_name,email,phone,role,status,branch_id,created_at", { order: "created_at", desc: true }), soft(fetchAll("branches", "id,name")),
+      soft(fetchAll("teacher_applications", "id,user_id,status,admin_note,created_at", { order: "created_at", desc: true })), soft(fetchAll("teacher_documents", "id")) ]);
+    if (stale(tk)) return;
+    const bm = byId(branches), pm = byId(profiles);
+    mountReport(c, { title: title("users"), desc: "الحسابات والأدوار والفروع (عرض فقط — تغيير الأدوار يتم من لوحة Supabase).", searchable: true,
+      stats: [{ label: "المستخدمون", value: profiles.length }, { label: "النشطون", value: profiles.filter(p => p.status === "active").length }, { label: "بانتظار الموافقة", value: profiles.filter(p => p.status === "pending").length }, { label: "المعلمون", value: profiles.filter(p => p.role === "teacher").length }, { label: "مستندات المعلمين", value: docs.length }],
+      sections: [
+        { title: "المستخدمون", rows: profiles, columns: [col("الاسم", r => r.full_name), col("البريد", r => r.email), col("الهاتف", r => r.phone), col("الدور", r => ROLE_AR[r.role] || r.role), col("الفرع", r => nameOf(bm, r.branch_id)), col("الحالة", r => r.status, { badge: true })] },
+        { title: "طلبات المعلمين", rows: apps, columns: [col("مقدم الطلب", r => nameOf(pm, r.user_id, "full_name")), col("الحالة", r => r.status, { badge: true }), col("ملاحظة الإدارة", r => r.admin_note), col("التاريخ", r => fmtDate(r.created_at))] }] });
+  },
+
+  /* ---------- الإعدادات ---------- */
+  async settings(c, tk) {
+    const [branches, home, receipts, general, audit, mails] = await Promise.all([
+      fetchAll("branches", "id,name,code,is_default", { order: "name" }), soft(fetchAll("home_page_settings", "id,org_name_ar,published,contact_phone,contact_email,updated_at")),
+      soft(fetchAll("receipt_settings", "branch_id,config,updated_at")), soft(fetchAll("settings", "key,value", { order: "key" })),
+      soft(fetchAll("digital_library_audit", "id,actor_name,actor_role,action,book_id,details,created_at", { order: "created_at", desc: true, max: 300 })),
+      soft(fetchAll("email_logs", "id,subject,target_group,recipients_count,schedule_type,sent_at", { order: "sent_at", desc: true, max: 300 }))]);
+    if (stale(tk)) return;
+    const bm = byId(branches), js = v => { try { return typeof v === "string" ? v : JSON.stringify(v); } catch { return "—"; } };
+    mountReport(c, { title: title("settings"), desc: "إعدادات المؤسسة وسجل العمليات (عرض فقط).", stats: [{ label: "الفروع", value: branches.length }, { label: "الإعدادات", value: general.length }, { label: "عمليات المكتبة", value: audit.length }, { label: "رسائل البريد", value: mails.length }],
+      sections: [
+        { title: "الفروع", rows: branches, columns: [col("الفرع", r => r.name), col("الرمز", r => r.code), col("الافتراضي", r => r.is_default ? "نعم" : "لا")] },
+        { title: "الصفحة الرئيسية", rows: home, columns: [col("المؤسسة", r => r.org_name_ar), col("النشر", r => r.published ? "منشورة" : "غير منشورة"), col("الهاتف", r => r.contact_phone), col("البريد", r => r.contact_email), col("آخر تحديث", r => fmtDate(r.updated_at, true))] },
+        { title: "إعدادات الإيصالات", rows: receipts, columns: [col("الفرع", r => nameOf(bm, r.branch_id, "name", r.branch_id)), col("الإعدادات", r => js(r.config)), col("آخر تحديث", r => fmtDate(r.updated_at, true))] },
+        { title: "الإعدادات العامة", rows: general, columns: [col("المفتاح", r => r.key), col("القيمة", r => js(r.value))] },
+        { title: "سجل عمليات المكتبة", rows: audit, columns: [col("المستخدم", r => r.actor_name), col("الدور", r => ROLE_AR[r.actor_role] || r.actor_role), col("العملية", r => r.action), col("التفاصيل", r => js(r.details)), col("التاريخ", r => fmtDate(r.created_at, true))] },
+        { title: "سجل البريد", rows: mails, columns: [col("العنوان", r => r.subject), col("المجموعة", r => r.target_group), col("المستلمون", r => r.recipients_count), col("النوع", r => r.schedule_type), col("التاريخ", r => fmtDate(r.sent_at, true))] }] });
+  },
+
+  /* ---------- التعليم الجامعي ---------- */
+  async university(c, tk) {
+    const mod = State.uniModule;
+    if (!mod) {
+      const cards = [["students", "🎓", "الطلاب الجامعيون", "بيانات الطلاب الجامعيين."], ["enrollments", "📅", "التسجيل السنوي", "تسجيل الطلاب في السنوات الدراسية."], ["grades", "📊", "النتائج والدرجات", "الدرجات وحالات اعتمادها."],
+        ["finance", "💰", "الشؤون المالية", "العمليات المالية والإيصالات."], ["attendance", "📋", "الحضور والسلوك", "الحضور والغياب والسلوك."], ["reports", "📈", "التقارير", "إحصاءات جامعية شاملة."]];
+      c.innerHTML = `<div class="page-head"><div><h1>${esc(title("university"))}</h1><p>إدارة ومتابعة شؤون الطلاب الجامعيين.</p></div></div>
+        <div class="mod-grid">${cards.map(m => `<div class="card"><h3>${m[1]} ${m[2]}</h3><p>${m[3]}</p><button class="btn btn-sm" data-mod="${m[0]}">فتح</button></div>`).join("")}</div>`;
+      c.onclick = e => { const b = e.target.closest("[data-mod]"); if (b) { State.uniModule = b.dataset.mod; navigate("university"); } };
+      return;
+    }
+    const spec = await UNI[mod]();
+    if (stale(tk)) return;
+    mountReport(c, spec, `<button class="btn btn-outline btn-sm" data-act="back">${t("back")}</button>`);
+    const prev = c.onclick;
+    c.onclick = e => { if (e.target.closest("[data-act=back]")) { State.uniModule = null; navigate("university"); } else prev(e); };
   }
 };
 
-const prevUni = Pages.university;
-Pages.university = async (root)=>{
-  await prevUni(root);
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<h3>الطلاب الجامعيون حسب الكلية (faculty_id)</h3><div id="uniFacultyBox">${loadingHtml()}</div>`;
-  root.appendChild(card);
-  try{
-    const { data, error } = await db().from("students")
-      .select("id,name,father_name,phone,matricule,study_status,faculty_id,major_name,enrollment_year")
-      .not("faculty_id", "is", null).order("name").limit(500);
-    if (error) throw error;
-    const rows = data || [];
-    const cols = [
-      {key:"name",label:"الطالب"},
-      {key:"matricule",label:"الرقم الجامعي"},
-      {key:"faculty_id",label:"الكلية",render:r=>esc(FACULTY_AR[r.faculty_id]||r.faculty_id)},
-      {key:"major_name",label:"التخصص"},
-      {key:"enrollment_year",label:"سنة الالتحاق"},
-      {key:"study_status",label:"الحالة",render:r=>badge(r.study_status||"active")}
-    ];
-    const box = $("uniFacultyBox");
-    box.innerHTML = renderTable(cols, rows, {title:"الطلاب الجامعيون",csv:"university_students_faculty"});
-    bindTableExtras(box, rows, cols, "university_students_faculty");
-  }catch(_){
-    $("uniFacultyBox").innerHTML = emptyHtml("لا توجد بيانات جامعية مرتبطة بـ faculty_id.");
+/* ---------- وحدات التعليم الجامعي ---------- */
+const UNI_FIELDS = "id,name,father_name,phone,matricule,study_status,faculty_id,major_name,enrollment_year";
+const uniStudents = () => fetchAll("students", UNI_FIELDS, { order: "name", filter: q => q.not("faculty_id", "is", null) });
+
+const UNI = {
+  async students() {
+    const rows = await uniStudents();
+    return { title: "الطلاب الجامعيون", desc: "الطلاب المسجلون في الكليات الجامعية.", searchable: true,
+      stats: [{ label: "إجمالي الطلاب", value: rows.length }, { label: "الكليات", value: new Set(rows.map(r => r.faculty_id)).size }],
+      sections: [{ title: "الطلاب", rows, columns: [col("الطالب", r => r.name), col("الأب", r => r.father_name), col("الرقم الجامعي", r => r.matricule), col("الكلية", r => FACULTY_AR[r.faculty_id] || r.faculty_id), col("التخصص", r => r.major_name), col("سنة الالتحاق", r => r.enrollment_year), col("الهاتف", r => r.phone), col("الحالة", r => r.study_status, { badge: true })] }] };
+  },
+  async enrollments() {
+    const students = await uniStudents(), sm = byId(students);
+    const [enr, years] = await Promise.all([fetchIn("student_academic_enrollments", "id,student_id,academic_year_id,enrollment_status,enrolled_at", "student_id", students.map(s => s.id)), soft(fetchAll("academic_years", "id,name"))]);
+    const ym = byId(years);
+    return { title: "التسجيل الأكاديمي الجامعي", desc: "تسجيل الطلاب الجامعيين في السنوات الدراسية.", searchable: true, stats: [{ label: "التسجيلات", value: enr.length }, { label: "السنوات", value: new Set(enr.map(e => e.academic_year_id)).size }],
+      sections: [{ title: "التسجيلات", rows: enr, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم الجامعي", r => nameOf(sm, r.student_id, "matricule")), col("التخصص", r => nameOf(sm, r.student_id, "major_name")), col("السنة", r => nameOf(ym, r.academic_year_id)), col("الحالة", r => r.enrollment_status, { badge: true }), col("التاريخ", r => fmtDate(r.enrolled_at))] }] };
+  },
+  async grades() {
+    const students = await uniStudents(), sm = byId(students);
+    const [grades, periods] = await Promise.all([fetchIn("grades", "id,student_id,subject,subject_name,term,score,max_score,status,approved,academic_year,academic_period_id", "student_id", students.map(s => s.id)), soft(fetchAll("academic_periods", "id,name_ar"))]);
+    const pm = byId(periods);
+    return { title: "النتائج الجامعية", desc: "الدرجات وحالات اعتمادها.", searchable: true, stats: [{ label: "الدرجات", value: grades.length }, { label: "المعتمدة", value: grades.filter(g => g.approved === true).length }],
+      sections: [{ title: "الدرجات", rows: grades, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم الجامعي", r => nameOf(sm, r.student_id, "matricule")), col("المادة", r => r.subject_name || r.subject), col("السنة", r => r.academic_year), col("الفترة", r => nameOf(pm, r.academic_period_id, "name_ar", r.term)), col("الدرجة", r => r.score == null ? "—" : `${r.score} / ${r.max_score ?? "—"}`), col("الحالة", r => r.approved === true ? "approved" : r.status, { badge: true })] }] };
+  },
+  async finance() {
+    const students = await uniStudents(), sm = byId(students), ids = students.map(s => s.id);
+    const [fin, pay, rec] = await Promise.all([fetchIn("finance", "id,kind,student_id,amount,note,created_at", "student_id", ids), fetchIn("payments", "id,student_id,amount,kind,paid_on,note", "student_id", ids), soft(fetchIn("payment_receipts", "id,receipt_no,student_name,matricule,academic_year,amount_due,amount_paid,amount_remaining,status,created_at", "student_id", ids.map(String)))]);
+    return { title: "المتابعة المالية الجامعية", desc: "العمليات المالية والمدفوعات والإيصالات.", searchable: true, notice: "لا تُجمع المبالغ بين الجداول لتفادي التكرار.",
+      stats: [{ label: "العمليات", value: fin.length }, { label: "المدفوعات", value: pay.length, note: fmtMoney(sum(pay, "amount")) }, { label: "الإيصالات", value: rec.length }],
+      sections: [
+        { title: "العمليات المالية", rows: fin, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("النوع", r => r.kind), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.created_at)), col("البيان", r => r.note)] },
+        { title: "المدفوعات", rows: pay, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("النوع", r => r.kind), col("المبلغ", r => r.amount, { money: true }), col("التاريخ", r => fmtDate(r.paid_on)), col("البيان", r => r.note)] },
+        { title: "الإيصالات", rows: rec, columns: [col("الرقم", r => r.receipt_no), col("الطالب", r => r.student_name), col("السنة", r => r.academic_year), col("المستحق", r => r.amount_due, { money: true }), col("المدفوع", r => r.amount_paid, { money: true }), col("المتبقي", r => r.amount_remaining, { money: true }), col("الحالة", r => r.status, { badge: true })] }] };
+  },
+  async attendance() {
+    const students = await uniStudents(), sm = byId(students), ids = students.map(s => s.id);
+    const [att, cond] = await Promise.all([fetchIn("attendance", "id,student_id,day,session_date,status", "student_id", ids), soft(fetchIn("conduct", "id,student_id,term,conduct,note,updated_at", "student_id", ids))]);
+    return { title: "الحضور والسلوك الجامعي", desc: "انتظام الطلاب وسجلاتهم السلوكية.", searchable: true, stats: [{ label: "الطلاب", value: students.length }, { label: "سجلات الحضور", value: att.length }, { label: "سجلات السلوك", value: cond.length }],
+      sections: [
+        { title: "الحضور والغياب", rows: att, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الرقم الجامعي", r => nameOf(sm, r.student_id, "matricule")), col("التاريخ", r => fmtDate(r.session_date || r.day)), col("الحالة", r => r.status, { badge: true })] },
+        { title: "السلوك", rows: cond, columns: [col("الطالب", r => nameOf(sm, r.student_id)), col("الفترة", r => r.term), col("السلوك", r => r.conduct), col("الملاحظة", r => r.note), col("التحديث", r => fmtDate(r.updated_at))] }] };
+  },
+  async reports() {
+    const students = await uniStudents(), ids = students.map(s => s.id);
+    const tables = [["التسجيلات السنوية", "student_academic_enrollments"], ["الدرجات", "grades"], ["الدرجات المعتمدة", "grades", r => r.approved === true], ["الحضور", "attendance"], ["الغياب", "attendance", r => r.status === "absent"], ["السلوك", "conduct"], ["العمليات المالية", "finance"], ["المدفوعات", "payments"]];
+    const cache = {};
+    const res = await Promise.allSettled(tables.map(async ([, tb]) => cache[tb] || (cache[tb] = fetchIn(tb, tb === "grades" ? "id,approved" : tb === "attendance" ? "id,status" : "id", "student_id", ids))));
+    return { title: "التقارير الجامعية", desc: "إحصاءات عددية شاملة.", notice: "أعداد سجلات فقط؛ ليست إيرادات ولا نسب غياب. قد تنقص بعض المؤشرات بسبب صلاحيات القراءة.",
+      stats: [{ label: "الطلاب الجامعيون", value: students.length }, ...tables.map(([label, , f], i) => ({ label, value: res[i].status === "fulfilled" ? (f ? res[i].value.filter(f).length : res[i].value.length) : "—" }))], sections: [] };
   }
 };
 
+/* =========================================================
+   10) ربط الأحداث وبدء التطبيق
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#loginForm").addEventListener("submit", handleLogin);
+  $("#logoutBtn").addEventListener("click", handleLogout);
+  $("#navList").addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) navigate(b.dataset.page); });
+  $("#menuToggle").addEventListener("click", () => { const o = $("#sidebar").classList.toggle("open"); $("#backdrop").classList.toggle("show", o); });
+  $("#backdrop").addEventListener("click", closeSidebar);
+  $("#langSelect").addEventListener("change", e => {
+    State.lang = e.target.value;
+    applyLanguage();
+    if (State.user) navigate(State.page);
+  });
+  window.addEventListener("unhandledrejection", e => { console.error(e.reason); });
+  applyLanguage();
+  boot();
+});
 </script>
 </body>
 </html>
