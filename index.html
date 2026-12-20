@@ -2731,6 +2731,11 @@ const FINANCE_ONLY_SCREENS=['finance','email_alerts','me'];
 const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','users','branches'];
 
 const PENDING_ALLOWED_SCREENS=['join','me'];
+/* صلاحيات الشاشات الحساسة: مشتقة من NAV_GROUPS حتى لا تختلف القائمة عن الحماية.
+   هذا خط دفاع في الواجهة فقط؛ الحماية الفعلية في سياسات RLS (security_hardening.sql) */
+const SENSITIVE_SCREENS=['finance','email_alerts','users','branches','homepage_admin','apps','prof_att'];
+const SCREEN_ROLES=(function(){const m={};Object.keys(NAV_GROUPS).forEach(r=>NAV_GROUPS[r].forEach(g=>g.items.forEach(([k])=>{(m[k]=m[k]||[]).push(r)})));return m})();
+const canOpenScreen=(role,s)=>!SENSITIVE_SCREENS.includes(s)||(SCREEN_ROLES[s]||[]).includes(role);
 function resolveAttendanceBranchId(preferredBranchId, classId, studentOrTeacherId){
   const activeBid=String(getActiveBranchId()||'').trim();
   if(activeBid)return activeBid;
@@ -2755,6 +2760,7 @@ async function go(s, skipHistory){
   if((me.role==='pending'||me.status==='pending')&&!PENDING_ALLOWED_SCREENS.includes(s)){
     return notifyOp('⚠️ حسابك بانتظار اعتماد الإدارة ولا يمكنك فتح الصفحات الداخلية قبل التفعيل','err');
   }
+  if(!canOpenScreen(me.role,s))return notifyOp(T('no_perm'),'err');
   if(s==='homepage_admin'&&me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
   if(me.role==='finance_manager'&&!FINANCE_ONLY_SCREENS.includes(s)){
     return notifyOp('⚠️ صلاحيات مدير المالية مقتصرة على الشؤون المالية والإيصالات في جميع الفروع والمراحل','err');
@@ -5838,7 +5844,7 @@ async function clearStudentGrades(sid){
   if(!rows.length)return notifyOp('لا توجد درجات لمسحها','warn');
   const name=((D.st||[]).find(s=>s.id===sid)||{}).name||'';
   if(!confirm(`مسح جميع درجات الطالب (${name}) في هذه الفترة؟ يمكنك إعادة إدخالها بعد ذلك.`))return;
-  const upd=rows.map(r=>Object.assign({},r,{score:null,status:'pending',approved:false,recorded_by:me.id}));
+  const upd=rows.map(r=>Object.assign({},r,{score:null,status:'pending',approved:false,approved_by:null,recorded_by:me.id}));
   rows.forEach((r,i)=>Object.assign(r,upd[i]));
   await saveMany('grades',upd);notifyOp('🗑️ تم مسح درجات الطالب ✓','del');drawExams();
 }
@@ -5847,7 +5853,7 @@ async function unapproveStudentGrades(sid){
   const rows=D.gr.filter(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===sid&&x.score!=null&&isGradeApproved(x));
   if(!rows.length)return;
   if(!confirm('إلغاء اعتماد درجات هذا الطالب؟ ستختفي عن الطالب وولي الأمر حتى تُعتمد من جديد بعد التصحيح.'))return;
-  const upd=rows.map(r=>Object.assign({},r,{status:'pending',approved:false}));
+  const upd=rows.map(r=>Object.assign({},r,{status:'pending',approved:false,approved_by:null}));
   rows.forEach((r,i)=>Object.assign(r,upd[i]));
   await saveMany('grades',upd);notifyOp('↩ أُلغي الاعتماد، صحّح الدرجات ثم اعتمدها من جديد','warn');drawExams();
 }
@@ -5889,6 +5895,7 @@ async function saveGrade(sid,subjName,val,max,subjKey,existingGradeId){
     max_score:max,
     status:autoApprove?'approved':'pending',
     approved:autoApprove,
+    approved_by:autoApprove?me.id:null,
     recorded_by:me.id
   });
   if(!ex)D.gr.push(row);else Object.assign(ex,row);
@@ -5905,6 +5912,7 @@ async function saveGrade(sid,subjName,val,max,subjKey,existingGradeId){
           subject_name:subjName,
           status:autoApprove?'approved':'pending',
           approved:autoApprove,
+          approved_by:autoApprove?me.id:null,
           recorded_by:me.id
         });
         const {error:upErr}=await sb.from('grades').upsert(mergedKeeper);
