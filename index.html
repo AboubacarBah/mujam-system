@@ -163,6 +163,19 @@ tbody tr:hover{background:#f7faf8}
 #toastRoot{position:fixed;inset-inline:14px;bottom:18px;z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .toast{max-width:520px;width:100%;box-shadow:0 8px 25px rgba(0,0,0,.15);pointer-events:auto;margin:0}
 
+/* أزرار التحكم والنوافذ */
+.row-actions{display:flex;flex-wrap:wrap;gap:6px}
+.btn-danger{color:#fff;background:var(--danger);border-color:var(--danger)}
+.btn-danger:hover{background:#8f1c12}
+.modal{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:14px;background:rgba(8,28,18,.55);overflow-y:auto}
+.modal-card{width:100%;max-width:640px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:var(--shadow-lg)}
+.modal-head,.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
+.modal-head{border-bottom:1px solid var(--border)}
+.modal-head h3{margin:0;color:var(--g900);font-size:16px}
+.modal-foot{justify-content:flex-end;border-top:1px solid var(--border)}
+.modal-body{padding:18px;overflow-y:auto}
+.modal table{min-width:0}
+
 /* التجاوب */
 @media (max-width:900px){
   #menuToggle{display:inline-flex}
@@ -622,6 +635,7 @@ function mountReport(container, spec, headExtra = "") {
     <div id="sections"></div>`;
 
   const holder = $("#sections", container);
+  sections.forEach(s => { s._idx = new Map(s.rows.map((r, k) => [r, k])); });
   const limits = sections.map(() => CONFIG.PAGE_SIZE);
   const index = sections.map(s => s.rows.map(r => s.columns.map(c => cellText(c, r)).join(" ").toLowerCase()));
 
@@ -634,7 +648,7 @@ function mountReport(container, spec, headExtra = "") {
       const body = !rows.length
         ? `<div class="state"><span class="ico">📂</span>${t("empty")}</div>`
         : `<div class="table-wrap"><table><thead><tr>${s.columns.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
-            ${shown.map(r => `<tr>${s.columns.map(c => `<td>${c.badge ? badgeHTML(c.get(r)) : esc(c.money ? fmtMoney(c.get(r)) : cellText(c, r))}</td>`).join("")}</tr>`).join("")}
+            ${shown.map(r => `<tr>${s.columns.map(c => `<td>${c.actions ? actionsHTML(c, r, i, s) : c.badge ? badgeHTML(c.get(r)) : esc(c.money ? fmtMoney(c.get(r)) : cellText(c, r))}</td>`).join("")}</tr>`).join("")}
           </tbody></table></div>
           ${rows.length > shown.length ? `<button class="btn btn-outline btn-sm more" data-more="${i}">${t("more")} (${rows.length - shown.length})</button>` : ""}`;
       return `<div class="card"><div class="section-head"><h3>${esc(s.title)}<span class="count">${rows.length}</span></h3>
@@ -645,15 +659,17 @@ function mountReport(container, spec, headExtra = "") {
   draw();
 
   container.onclick = ev => {
-    const el = ev.target.closest("[data-more],[data-csv],[data-act]");
+    const el = ev.target.closest("[data-more],[data-csv],[data-act],[data-ract]");
     if (!el) return;
-    if (el.dataset.more !== undefined) { limits[+el.dataset.more] += CONFIG.PAGE_SIZE; draw(); }
+    if (el.dataset.ract !== undefined) { if (spec.onAction) spec.onAction(el.dataset.ract, sections[+el.dataset.sec].rows[+el.dataset.ri], +el.dataset.sec); }
+    else if (el.dataset.more !== undefined) { limits[+el.dataset.more] += CONFIG.PAGE_SIZE; draw(); }
     else if (el.dataset.csv !== undefined) {
       const s = sections[+el.dataset.csv];
       downloadCSV(s.title, csvOf(s.columns.map(c => c.money ? { ...c, get: r => fmtMoney(c.get(r)) } : c.badge ? { ...c, get: r => (STATUS[c.get(r)] || [c.get(r)])[0] } : c), s._view || s.rows));
     }
     else if (el.dataset.act === "print") window.print();
     else if (el.dataset.act === "refresh") navigate(State.page, true);
+    else if (spec.onHeadAction) spec.onHeadAction(el.dataset.act);
   };
   if (spec.searchable) {
     let timer;
@@ -939,11 +955,11 @@ const PAGES = {
       soft(fetchAll("teacher_applications", "id,user_id,status,admin_note,created_at", { order: "created_at", desc: true })), soft(fetchAll("teacher_documents", "id")) ]);
     if (stale(tk)) return;
     const bm = byId(branches), pm = byId(profiles);
-    mountReport(c, { title: title("users"), desc: "الحسابات والأدوار والفروع (عرض فقط — تغيير الأدوار يتم من لوحة Supabase).", searchable: true,
+    mountReport(c, { title: title("users"), desc: "إدارة الحسابات والأدوار والفروع، واعتماد طلبات المعلمين.", searchable: true, onAction: (k, r) => userAction(k, r, branches),
       stats: [{ label: "المستخدمون", value: profiles.length }, { label: "النشطون", value: profiles.filter(p => p.status === "active").length }, { label: "بانتظار الموافقة", value: profiles.filter(p => p.status === "pending").length }, { label: "المعلمون", value: profiles.filter(p => p.role === "teacher").length }, { label: "مستندات المعلمين", value: docs.length }],
       sections: [
-        { title: "المستخدمون", rows: profiles, columns: [col("الاسم", r => r.full_name), col("البريد", r => r.email), col("الهاتف", r => r.phone), col("الدور", r => ROLE_AR[r.role] || r.role), col("الفرع", r => nameOf(bm, r.branch_id)), col("الحالة", r => r.status, { badge: true })] },
-        { title: "طلبات المعلمين", rows: apps, columns: [col("مقدم الطلب", r => nameOf(pm, r.user_id, "full_name")), col("الحالة", r => r.status, { badge: true }), col("ملاحظة الإدارة", r => r.admin_note), col("التاريخ", r => fmtDate(r.created_at))] }] });
+        { title: "المستخدمون", rows: profiles, columns: [col("إجراءات", () => "", { actions: r => (r.id !== State.user.id || role() === "general_manager") ? [{ key: "edit", label: "تعديل" }] : [] }), col("الاسم", r => r.full_name), col("البريد", r => r.email), col("الهاتف", r => r.phone), col("الدور", r => ROLE_AR[r.role] || r.role), col("الفرع", r => nameOf(bm, r.branch_id)), col("الحالة", r => r.status, { badge: true })] },
+        { title: "طلبات المعلمين", rows: apps, columns: [col("مقدم الطلب", r => nameOf(pm, r.user_id, "full_name")), col("إجراءات", () => "", { actions: r => r.status !== "approved" ? [{ key: "approve", label: "اعتماد كمعلم", cls: "btn" }] : [] }), col("الحالة", r => r.status, { badge: true }), col("ملاحظة الإدارة", r => r.admin_note), col("التاريخ", r => fmtDate(r.created_at))] }] });
   },
 
   /* ---------- الإعدادات ---------- */
@@ -982,6 +998,176 @@ const PAGES = {
     const prev = c.onclick;
     c.onclick = e => { if (e.target.closest("[data-act=back]")) { State.uniModule = null; navigate("university"); } else prev(e); };
   }
+};
+
+/* =========================================================
+   أزرار التحكم: كل العمليات تمر عبر دوال RPC في قاعدة البيانات
+   (التحقق من الصلاحيات يتم هناك، والواجهة لا تكتب في الجداول مباشرة)
+   ========================================================= */
+function actionsHTML(c, r, si, s) {
+  return `<div class="row-actions">${c.actions(r).map(a =>
+    `<button type="button" class="btn ${a.cls || "btn-outline"} btn-sm" data-ract="${esc(a.key)}" data-sec="${si}" data-ri="${s._idx.get(r)}">${esc(a.label)}</button>`).join("")}</div>`;
+}
+async function rpc(name, args) {
+  const { data, error } = await db().rpc(name, args);
+  if (error) throw new Error(error.message);
+  return data;
+}
+function modal(titleText, bodyHTML, { okLabel = "حفظ", okCls = "", onOk } = {}) {
+  const ov = document.createElement("div");
+  ov.className = "modal";
+  ov.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true"><div class="modal-head"><h3>${esc(titleText)}</h3>
+    <button type="button" class="btn btn-outline btn-sm" data-x aria-label="إغلاق">✕</button></div>
+    <div class="modal-body">${bodyHTML}</div>
+    <div class="modal-foot"><button type="button" class="btn btn-outline btn-sm" data-x>إلغاء</button>${onOk ? `<button type="button" class="btn btn-sm ${okCls}" data-ok>${esc(okLabel)}</button>` : ""}</div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.addEventListener("click", async e => {
+    if (e.target === ov || e.target.closest("[data-x]")) return close();
+    const ok = e.target.closest("[data-ok]");
+    if (!ok) return;
+    ok.disabled = true;
+    try { if ((await onOk(ov)) !== false) close(); else ok.disabled = false; }
+    catch (err) { toast(err.message || "تعذر التنفيذ", "bad"); ok.disabled = false; }
+  });
+  return ov;
+}
+const optionsHTML = (items, sel) => items.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(l)}</option>`).join("");
+const done = msg => { toast(msg, "ok"); navigate(State.page, true); };
+
+/* ---------- إدارة المستخدمين ---------- */
+const ROLE_OPTS = ["general_manager", "education_manager", "branch_manager", "finance_manager", "cashier", "teacher", "student", "parent", "pending"];
+const STATUS_OPTS = [["active", "نشط"], ["pending", "بانتظار الموافقة"], ["suspended", "موقوف"], ["rejected", "مرفوض"], ["inactive", "غير نشط"]];
+function userAction(key, row, branches) {
+  const bOpts = branches.map(b => [b.id, b.name]);
+  if (key === "edit") {
+    const roles = role() === "general_manager" ? ROLE_OPTS : ["teacher", "student", "parent"];
+    modal(`تعديل: ${row.full_name || row.email || ""}`, `
+      <div class="field"><label>الدور</label><select class="input" id="m_role">${optionsHTML(roles.map(r => [r, r === "pending" ? "قيد التعيين" : ROLE_AR[r]]), row.role)}</select></div>
+      <div class="field"><label>الحالة</label><select class="input" id="m_status">${optionsHTML(STATUS_OPTS, row.status)}</select></div>
+      <div class="field"><label>الفرع</label><select class="input" id="m_branch"><option value="">— دون تغيير —</option>${optionsHTML(bOpts, row.branch_id)}</select></div>`, {
+      onOk: async ov => {
+        await rpc("set_user_role", { uid: row.id, new_role: $("#m_role", ov).value, new_status: $("#m_status", ov).value, new_branch: $("#m_branch", ov).value || null, new_section: null });
+        done("تم تحديث المستخدم.");
+      } });
+  } else if (key === "approve") {
+    modal("اعتماد معلم", `<p class="muted">سيصبح الحساب معلماً نشطاً في الفرع المختار.</p>
+      <div class="field"><label>الفرع</label><select class="input" id="m_branch"><option value="">— اختر الفرع —</option>${optionsHTML(bOpts)}</select></div>`, {
+      okLabel: "اعتماد",
+      onOk: async ov => {
+        const br = $("#m_branch", ov).value;
+        if (!br) { toast("اختر الفرع أولاً.", "warn"); return false; }
+        await rpc("approve_teacher", { app_id: row.id, branch: br });
+        done("تم اعتماد المعلم.");
+      } });
+  }
+}
+
+/* ---------- دورة اعتماد الدرجات ---------- */
+NAV.splice(NAV.findIndex(n => n.id === "grades") + 1, 0, { id: "grade-workflow", icon: "✍️", roles: [...MGMT, "teacher"], l: { ar: "اعتماد الدرجات", fr: "Validation des notes", en: "Grade approval" } });
+
+const stageRoleOf = b => b.status === "submitted" ? "branch_manager" : b.status === "branch_approved" ? "education_manager" : (b.status === "education_approved" && b.term_number === 2) ? "general_manager" : null;
+
+async function gradesModal(b, editable) {
+  const enr = await fetchAll("student_academic_enrollments", "id,student_id", { filter: q => q.eq("class_academic_record_id", b.class_academic_record_id).eq("enrollment_status", "enrolled") });
+  const [students, items] = await Promise.all([fetchIn("students", "id,name,matricule", "id", enr.map(e => e.student_id)), fetchAll("grade_submission_items", "id,grade_id,student_id", { filter: q => q.eq("batch_id", b.id) })]);
+  const grades = await fetchIn("grades", "id,student_id,score,max_score", "id", items.map(i => i.grade_id));
+  const gm = new Map(grades.map(g => [g.student_id, g]));
+  students.sort((x, y) => String(x.name).localeCompare(String(y.name), "ar"));
+  const input = (sid, gid, val) => `<input type="number" class="input" min="0" step="any" style="max-width:120px" data-sid="${esc(sid)}" data-gid="${esc(gid || "")}" data-old="${esc(val ?? "")}" value="${esc(val ?? "")}">`;
+  const rows = students.map(s => {
+    const g = gm.get(s.id);
+    let cell;
+    if (g && editable && b.status === "returned") cell = input(s.id, g.id, g.score);
+    else if (g) cell = esc(`${g.score} / ${g.max_score}`);
+    else if (editable && b.status === "draft") cell = input(s.id, "", "");
+    else cell = "—";
+    return `<tr><td>${esc(s.name)}</td><td>${esc(s.matricule || "—")}</td><td>${cell}</td></tr>`;
+  }).join("");
+  modal(`${b.subject} — ${b.term_label}`, students.length ? `<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الرقم</th><th>الدرجة</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="state">لا يوجد طلاب مسجلون في هذا الفصل.</div>`,
+    editable ? { okLabel: "حفظ الدرجات", onOk: async ov => {
+      let n = 0;
+      for (const inp of ov.querySelectorAll("input[data-sid]")) {
+        const v = inp.value.trim();
+        if (v === "" || v === inp.dataset.old) continue;
+        const name = (students.find(s => s.id === inp.dataset.sid) || {}).name || "";
+        try {
+          if (inp.dataset.gid) await rpc("revise_returned_grade", { p_batch_id: b.id, p_grade_id: inp.dataset.gid, p_score: Number(v) });
+          else await rpc("create_grade_for_submission", { p_batch_id: b.id, p_student_id: inp.dataset.sid, p_score: Number(v) });
+          n++;
+        } catch (err) { throw new Error(`تم حفظ ${n} درجة، وتعذر حفظ درجة «${name}»: ${err.message}`); }
+      }
+      done(n ? `تم حفظ ${n} درجة.` : "لا توجد تغييرات.");
+    } } : {});
+}
+
+async function newBatchModal() {
+  const [assign, classes, years] = await Promise.all([
+    fetchAll("teacher_assignments", "teacher_id,class_id,subject", { filter: q => q.eq("teacher_id", State.user.id) }),
+    fetchAll("classes", "id,name"), fetchAll("academic_years", "id,name", { filter: q => q.eq("status", "active") })]);
+  if (!assign.length) return toast("لا توجد تكليفات مسندة إليك.", "warn");
+  if (!years.length) return toast("لا توجد سنة دراسية نشطة.", "warn");
+  const periods = await fetchAll("academic_periods", "id,period_number,name_ar", { order: "period_number", filter: q => q.eq("academic_year_id", years[0].id).eq("status", "open") });
+  if (!periods.length) return toast("لا توجد فترة مفتوحة لاستقبال الدرجات.", "warn");
+  const cm = byId(classes);
+  modal("دفعة درجات جديدة", `
+    <div class="notice n-info">السنة الدراسية: <strong>${esc(years[0].name)}</strong></div>
+    <div class="field"><label>الفصل والمادة</label><select class="input" id="m_assign">${optionsHTML(assign.map((a, i) => [i, `${nameOf(cm, a.class_id)} — ${a.subject}`]))}</select></div>
+    <div class="field"><label>الفترة</label><select class="input" id="m_period">${optionsHTML(periods.map((p, i) => [i, p.name_ar]))}</select></div>`, {
+    okLabel: "إنشاء",
+    onOk: async ov => {
+      const a = assign[+$("#m_assign", ov).value], p = periods[+$("#m_period", ov).value];
+      await rpc("create_grade_submission_batch", { p_class_id: a.class_id, p_subject: a.subject, p_academic_year: years[0].name, p_term_number: p.period_number, p_term_label: p.name_ar, p_teacher_id: State.user.id });
+      done("تم إنشاء الدفعة. اضغط «إدخال» لإضافة الدرجات.");
+    } });
+}
+
+function decisionModal(b, decision) {
+  const t = { approved: ["اعتماد الدفعة", "اعتماد", ""], returned: ["إرجاع الدفعة للمعلم", "إرجاع", ""], rejected: ["رفض الدفعة", "رفض", "btn-danger"] }[decision];
+  modal(`${t[0]}: ${b.subject}`, `<div class="notice n-info">يجب أن يكون توقيعك الإلكتروني مسجلاً قبل الاعتماد.</div>
+    <div class="field"><label>ملاحظات (اختياري${decision === "approved" ? "" : "، يُنصح بكتابة السبب"})</label><textarea class="input" id="m_comment" rows="3"></textarea></div>`, {
+    okLabel: t[1], okCls: t[2],
+    onOk: async ov => {
+      const res = await rpc("decide_grade_submission_batch", { p_batch_id: b.id, p_decision: decision, p_comments: $("#m_comment", ov).value.trim() || null });
+      done(`تم تسجيل القرار (${res}).`);
+    } });
+}
+
+PAGES["grade-workflow"] = async function (c, tk) {
+  const [batches, classes, teachers, items] = await Promise.all([
+    fetchAll("grade_submission_batches", "id,branch_id,class_id,subject,academic_year,term_number,term_label,teacher_id,status,class_academic_record_id,created_at", { order: "created_at", desc: true }),
+    soft(fetchAll("classes", "id,name")), soft(fetchAll("profiles", "id,full_name", { filter: q => q.eq("role", "teacher") })), soft(fetchAll("grade_submission_items", "id,batch_id"))]);
+  if (stale(tk)) return;
+  const cm = byId(classes), tm = byId(teachers), me = State.user.id, myRole = role(), counts = new Map();
+  items.forEach(i => counts.set(i.batch_id, (counts.get(i.batch_id) || 0) + 1));
+  const n = s => batches.filter(b => b.status === s).length;
+  const isTeacher = myRole === "teacher";
+  mountReport(c, {
+    title: title("grade-workflow"), desc: isTeacher ? "أنشئ دفعة، أدخل الدرجات، ثم قدّمها للاعتماد." : "راجع الدفعات المقدّمة واتخذ قرار الاعتماد.", searchable: true,
+    stats: [{ label: "الدفعات", value: batches.length }, { label: "مسودات", value: n("draft") }, { label: "بانتظار الاعتماد", value: n("submitted") + n("branch_approved") + n("education_approved") }, { label: "معادة للتصحيح", value: n("returned") }],
+    onHeadAction: act => { if (act === "new-batch") newBatchModal().catch(e => toast(e.message, "bad")); },
+    onAction: async (k, b) => {
+      try {
+        if (k === "view") return await gradesModal(b, false);
+        if (k === "scores") return await gradesModal(b, true);
+        if (k === "submit" && confirm("تقديم الدفعة للاعتماد؟ لن تستطيع تعديلها بعد التقديم.")) { await rpc("submit_grade_submission_batch", { p_batch_id: b.id }); return done("تم تقديم الدفعة للاعتماد."); }
+        if (k === "resubmit" && confirm("إعادة تقديم الدفعة بعد التصحيح؟")) { await rpc("resubmit_grade_submission_batch", { p_batch_id: b.id }); return done("تمت إعادة التقديم."); }
+        if (["approved", "returned", "rejected"].includes(k)) return decisionModal(b, k);
+      } catch (e) { toast(e.message || "تعذر التنفيذ", "bad"); }
+    },
+    sections: [{ title: "دفعات الدرجات", rows: batches, columns: [
+      col("إجراءات", () => "", { actions: b => {
+        const a = [{ key: "view", label: "الدرجات" }];
+        if (isTeacher && b.teacher_id === me) {
+          if (b.status === "draft") a.push({ key: "scores", label: "إدخال" }, { key: "submit", label: "تقديم", cls: "btn" });
+          if (b.status === "returned") a.push({ key: "scores", label: "تصحيح" }, { key: "resubmit", label: "إعادة تقديم", cls: "btn" });
+        }
+        if (stageRoleOf(b) === myRole) a.push({ key: "approved", label: "اعتماد", cls: "btn" }, { key: "returned", label: "إرجاع" }, { key: "rejected", label: "رفض", cls: "btn-danger" });
+        return a;
+      } }),
+      col("المادة", b => b.subject), col("الفصل", b => nameOf(cm, b.class_id)), col("المعلم", b => nameOf(tm, b.teacher_id, "full_name")),
+      col("السنة", b => b.academic_year), col("الفترة", b => b.term_label), col("عدد الدرجات", b => counts.get(b.id) || 0), col("الحالة", b => b.status, { badge: true }), col("التاريخ", b => fmtDate(b.created_at))] }] },
+    isTeacher ? `<button class="btn btn-sm" data-act="new-batch">＋ دفعة جديدة</button>` : "");
 };
 
 /* ---------- وحدات التعليم الجامعي ---------- */
