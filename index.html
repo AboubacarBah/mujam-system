@@ -1971,6 +1971,20 @@ async function flush(){
     let error;
     if(o.del){({error}=await sb.from(o.t).delete().eq('id',o.del))}
     else{({error}=await sb.from(o.t).upsert(o.rows||o.row))}
+    /* عمود غير موجود في جدول القاعدة: نحذفه ونعيد المحاولة مع تنبيه ظاهر، بدل رفض الحفظ كاملاً */
+    if(error&&!o.del&&(o.row||o.rows)&&o.t!=='grades'&&o.t!=='students'){
+      let guard=0;
+      while(error&&guard++<14){
+        const mm=String(error.message||'').match(/Could not find the '([^']+)' column/i);
+        if(!mm)break;
+        const bad=mm[1];
+        const strip=r=>{const c=Object.assign({},r);delete c[bad];return c};
+        if(o.row)o.row=strip(o.row);
+        if(o.rows)o.rows=o.rows.map(strip);
+        warnMissingCol(o.t,bad);
+        ({error}=await sb.from(o.t).upsert(o.rows||o.row));
+      }
+    }
     if(error&&o.row&&o.t==='students'&&error.message&&error.message.includes('column')){
       const core={id:o.row.id,name:o.row.name,father_name:o.row.father_name,mother_name:o.row.mother_name,guardian_name:o.row.guardian_name,phone:o.row.phone,neighborhood:o.row.neighborhood,resident_type:o.row.resident_type,arabic_level:o.row.arabic_level,class_id:o.row.class_id,branch_id:o.row.branch_id,photo_path:o.row.photo_path};
       const res2=await sb.from('students').upsert(core);
@@ -6983,9 +6997,105 @@ function canManageBranchSubject(x){
   if(x&&x.class_id)return brClsIds.has(String(x.class_id));
   return me.role==='branch_manager';
 }
+
+/* تنبيه مرة واحدة لكل عمود غير موجود في القاعدة */
+const __warnedCols={};
+function warnMissingCol(t,c){
+  const k=t+'.'+c;if(__warnedCols[k])return;__warnedCols[k]=1;
+  console.warn('عمود غير موجود في القاعدة',k);
+  notifyOp('ℹ️ حُفظت البيانات دون العمود غير الموجود في القاعدة: '+k+' (أضفه من subjects_columns.sql إن أردت حفظه)','warn');
+}
+/* ===== استيراد مواد الفصل من الجدول الرسمي المضمَّن (MASTER_SCHED) ===== */
+let IMPORT_SUBJ=[],IMPORT_CTX={};
+const SUBJ_NORM={'القرآن':'القرآن الكريم','الإملاء':'قواعد الإملاء','التربية':'التربية الوطنية','نحو صرف':'النحو|الصرف'};
+/* فصل الخانات المجمَّعة: «النحو والصرف» ← النحو، الصرف  و «القرآن الكريم / التوحيد» ← القرآن الكريم، التوحيد */
+function schedSubjectParts(txt){
+  const out=[];
+  String(txt||'').split('/').forEach(seg=>{
+    seg.trim().split(/\s+و(?=\S)/).forEach(p=>{
+      p=p.trim();if(!p)return;
+      (SUBJ_NORM[p]||p).split('|').forEach(x=>{x=x.trim();if(x)out.push(x)});
+    });
+  });
+  return out;
+}
+function stageSchedColumns(cls,dept){
+  const data=MASTER_SCHED[dept]||MASTER_SCHED.men;
+  const stg=String(cls.stage||''),nm=String(cls.name||'');
+  const plain=c=>String(c).replace(/<br>/g,' ').replace(/\s+/g,' ').trim();
+  let idx=[];
+  data.cols.forEach((c,i)=>{
+    const t=plain(c);
+    if(stg==='الشعبة الأولى'&&t.startsWith('الشعبة الأولى'))idx.push(i);
+    else if(stg==='الشعبة الثانية'&&t.startsWith('الشعبة الثانية'))idx.push(i);
+    else if(stg==='الشعبة الثالثة'&&t.startsWith('الشعبة الثالثة'))idx.push(i);
+    else if(stg==='أول الإعدادي'&&t==='الأول الإعدادي')idx.push(i);
+    else if(stg==='ثاني الإعدادي'&&t==='الثاني الإعدادي')idx.push(i);
+    else if(stg==='ثالث الإعدادي'&&t==='ثالث إعدادي')idx.push(i);
+  });
+  if(idx.length>1){
+    const wantB=/فصل\s*ب/.test(nm)&&!/فصل\s*أ/.test(nm);
+    const wantA=/فصل\s*أ/.test(nm)&&!/فصل\s*ب/.test(nm);
+    const pick=idx.filter(i=>wantB?/فصل ب/.test(plain(data.cols[i])):wantA?/فصل أ/.test(plain(data.cols[i])):true);
+    if(pick.length)idx=pick;
+  }
+  return {data,idx};
+}
+const normTName=x=>String(x||'').replace(/^\s*أ\s*[\.\/]\s*/,'').replace(/^\s*أ\s+/,'').replace(/\s+/g,' ').trim();
+function matchTeacher(tname,teachers){
+  const n=normTName(tname);if(!n)return '';
+  const eq=teachers.filter(p=>normTName(p.full_name)===n);
+  if(eq.length===1)return eq[0].id;
+  const inc=teachers.filter(p=>{const f=normTName(p.full_name);return f&&(f.includes(n)||n.includes(f))});
+  return inc.length===1?inc[0].id:'';
+}
+async function importStageSubjects(){
+  if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
+  const cls=(D.cl||[]).find(c=>String(c.id)===String(selClass));
+  if(!cls)return notifyOp(T('add_class_first'),'err');
+  const dept=cls.section==='women'?'women':'men';
+  const {data,idx}=stageSchedColumns(cls,dept);
+  if(!idx.length)return notifyOp('لا يوجد جدول رسمي مضمَّن لهذه المرحلة ('+(cls.stage||'—')+')؛ أضف موادها يدوياً','warn');
+  const seen=new Map();
+  idx.forEach(i=>data.rows.forEach(r=>{
+    if(r.isBreak||!r.cells[i])return;
+    const tn=r.cells[i][1]||'';
+    schedSubjectParts(r.cells[i][0]).forEach(nm=>{if(!seen.has(nm))seen.set(nm,tn)});
+  }));
+  const existing=new Set((D.sub||[]).filter(x=>String(x.class_id)===String(cls.id)).map(x=>String(x.name).trim()));
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
+  IMPORT_SUBJ=[...seen.entries()].filter(([nm])=>!existing.has(nm)).map(([nm,tn])=>({name:nm,tn,tid:matchTeacher(tn,teachers)}));
+  IMPORT_CTX={cls};
+  if(!IMPORT_SUBJ.length)return notifyOp('كل مواد هذه المرحلة مضافة مسبقاً لهذا الفصل','ok');
+  const opts=['<option value="">— بدون —</option>'].concat(teachers.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`)).join('');
+  const rows=IMPORT_SUBJ.map((it,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap">
+    <label style="display:flex;gap:6px;align-items:center;flex:1;min-width:150px"><input type="checkbox" id="imp_c${i}" checked> <b>${esc(it.name)}</b></label>
+    <select id="imp_t${i}" style="flex:1;min-width:150px">${opts.replace('value="'+esc(it.tid)+'"','value="'+esc(it.tid)+'" selected')}</select>
+    ${it.tn?`<span class="sub" style="width:100%">في الجدول: ${esc(it.tn)}</span>`:''}</div>`).join('');
+  showModal('📥 مواد '+esc(cls.name||'')+' من الجدول الرسمي',
+    `<p class="sub">كل مادة مفصولة بدرجتها (من 20). ألغِ تحديد ما لا يناسب، وعيّن المعلم أو اتركه لتعيّنه لاحقاً.</p>${rows}
+     <button style="width:100%;justify-content:center;margin-top:8px" onclick="doImportSubjects()">✅ إضافة المواد المحددة</button>`);
+}
+async function doImportSubjects(){
+  const cls=IMPORT_CTX.cls;if(!cls)return;
+  const picked=[];
+  IMPORT_SUBJ.forEach((it,i)=>{const c=$('#imp_c'+i);if(c&&c.checked)picked.push({it,tid:($('#imp_t'+i)||{}).value||''})});
+  if(!picked.length)return notifyOp('لم تحدد أي مادة','warn');
+  closeF();
+  let ok=0,fail=0,firstErr='';
+  for(const {it,tid} of picked){
+    const t=(D.pf||[]).find(p=>p.id===tid);
+    const row={id:crypto.randomUUID(),branch_id:cls.branch_id||getActiveBranchId()||null,name:it.name,stage_type:'general',academic_level:cls.stage||null,credit_hours:2,max_score:20,class_id:cls.id,teacher_id:tid||null,teacher_name:t?t.full_name:null};
+    D.sub.push(row);
+    try{await save('subjects',row);ok++}catch(e){fail++;firstErr=firstErr||((e&&e.message)||String(e));D.sub=D.sub.filter(x=>x.id!==row.id)}
+  }
+  notifyOp(`✅ أُضيفت ${ok} مادة`+(fail?` — تعذّر ${fail}: ${firstErr}`:''),fail?'err':'ok');
+  drawSubjects();
+}
+
 async function vSubjects(){
   const [cl,sub,pf]=await Promise.all([pull('classes'),pull('subjects'),pull('profiles')]);D.cl=cl;D.sub=sub;D.pf=pf;
-  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${WT.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
+  return `<div class="card"><div class="card-h"><h2>📖 ${T('subjects')}</h2><div class="toolbar np">${WT.includes(me.role)?`<button onclick="editSubject()">+ ${T('add')}</button>`:''}${W.includes(me.role)?`<button class="o" onclick="importStageSubjects()">📥 مواد المرحلة</button>`:''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="np">${classPicker('drawSubjects()')}</div><div id="subArea"></div></div>`;
 }
 function drawSubjects(){
