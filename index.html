@@ -1294,13 +1294,13 @@ const NAV_GROUPS={
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['grade_approvals','✔️'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['notify_center','📣'],['apps','📋'],['notifications','🔔'],['me','⚙️']]}
+    {g:'g_fin',items:[['notify_center','📣'],['users','🔑'],['apps','📋'],['notifications','🔔'],['me','⚙️']]}
   ],
   branch_manager:[
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['grade_approvals','✔️'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['notify_center','📣'],['apps','📋'],['finance','💰'],['email_alerts','📧'],['notifications','🔔'],['me','⚙️']]}
+    {g:'g_fin',items:[['notify_center','📣'],['users','🔑'],['apps','📋'],['finance','💰'],['email_alerts','📧'],['notifications','🔔'],['me','⚙️']]}
   ],
   finance_manager:[
     {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['notifications','🔔'],['me','⚙️']]}
@@ -2730,7 +2730,7 @@ async function checkSchema(){
   if(oldSw)oldSw.remove();
   return;
 }
-const BRANCH_RESTRICTED_SCREENS=['branches','users','homepage_admin'];
+const BRANCH_RESTRICTED_SCREENS=['branches','homepage_admin'];
 let navHistory=[];
 function pushNavHistory(s){
   if(!s)return;
@@ -2765,7 +2765,7 @@ function handleGlobalRefresh(){
 }
 
 const FINANCE_ONLY_SCREENS=['finance','email_alerts','me','notifications'];
-const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','users','branches'];
+const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','branches'];
 
 const PENDING_ALLOWED_SCREENS=['join','me'];
 /* صلاحيات الشاشات الحساسة: مشتقة من NAV_GROUPS حتى لا تختلف القائمة عن الحماية.
@@ -7616,16 +7616,17 @@ async function resubmit(){await sb.from('teacher_applications').update({status:'
 async function refreshMe(){if(needNet())boot()}
 
 /* ---------- الصلاحيات والحسابات ---------- */
-async function vUsers(){
+async function vUsersBase(){
   const [pf,br,st,apRaw]=await Promise.all([pull('profiles'),pull('branches'),pull('students'),pull('teacher_applications')]);D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'غير محدد الفرع';
-  const bid=getActiveBranchId();
+  const bid=getActiveBranchId()||(me.role==='branch_manager'?me.branch_id:null);
   const isGM=(me.role==='general_manager');
+  const seesAll=isGM||me.role==='education_manager';
   const resolvePfBr=p=>{
     const rawBr=resolveRegistrationBranchIdForProfile(p, apRaw, st);
     return getRegistrationRequestEffectiveBranch(rawBr, bid);
   };
-  const scopedPf=(isGM && !bid)
+  const scopedPf=(seesAll && !bid)
     ? pf
     : pf.filter(p=>bid && String(resolvePfBr(p)||'')===String(bid));
   const titleSuffix=bid?` — ${esc(bn(bid))}`:(isGM?' — كل الفروع':'');
@@ -7639,7 +7640,7 @@ async function vUsers(){
   const stBadgeCls=s=>s==='active'?'':'w';
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}${titleSuffix} <span class="badge n">${scopedPf.length}</span></h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
   <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge ${stBadgeCls(p.status)}">${STAT[p.status||'pending']}</span><div class="sub">${roleDisplay(p)} • 📱 ${esc(p.phone||'-')} • ${p.email?esc(p.email)+' • ':''}📍 ${esc(bn(p.branch_id))}</div></div>
-  <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="y sm" title="تفعيل وربط الحساب" onclick="editUser('${p.id}')">✏️ تفعيل / ربط</button>${(isGM&&String(p.id)!==String(me.id))?`<button class="d sm" title="${T('del')}" onclick="deleteUser('${p.id}')">🗑️</button>`:''}</div></div>`).join('')}</div>
+  <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canManageProfile(p)?`<button class="y sm" title="تفعيل وربط الحساب" onclick="editUser('${p.id}')">✏️ تفعيل / ربط</button>`:''}${(isGM&&String(p.id)!==String(me.id))?`<button class="d sm" title="${T('del')}" onclick="deleteUser('${p.id}')">🗑️</button>`:''}</div></div>`).join('')}</div>
   <div class="pt">${printHead(T('users')+titleSuffix)}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],scopedPf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone||'-'),esc(bn(p.branch_id)),STAT[p.status||'pending']]))}</div></div>`;
 }
 async function deleteUser(id){
@@ -7654,18 +7655,44 @@ async function deleteUser(id){
     go('users');
   }
 }
+/* من يستطيع كل دور تعديله: يطابق شروط الدالة set_user_role في القاعدة */
+function canManageProfile(p){
+  if(me.role==='general_manager')return true;
+  if(String(p.id)===String(me.id))return false;
+  const r=p.role||'pending';
+  if(!['pending','teacher','student','parent'].includes(r))return false;
+  if(me.role==='education_manager')return true;
+  if(me.role==='branch_manager')return !!me.branch_id&&String(p.branch_id||'')===String(me.branch_id);
+  return false;
+}
+function rolesMatrixHtml(){
+  const ORDER=['general_manager','education_manager','branch_manager','finance_manager','cashier','teacher','student','parent'];
+  const rows=ORDER.filter(r=>NAV_GROUPS[r]).map(r=>{
+    const items=[];
+    NAV_GROUPS[r].forEach(g=>g.items.forEach(([k])=>{if(!['me','notifications'].includes(k))items.push(T(k))}));
+    return ['<b>'+esc(roleLabel(r))+'</b>',items.map(x=>'<span class="badge n">'+esc(x)+'</span>').join(' ')];
+  });
+  return `<div class="card"><div class="card-h"><h2>🛡️ صلاحيات الأدوار</h2></div>
+    <p class="sub">الشاشات المتاحة لكل دور. المدير العام يمنح أي دور؛ أما مدير التعليم ومدير الفرع فيفعّلان المعلمين والطلاب وأولياء الأمور فقط (ومدير الفرع ضمن فرعه). تعديل الدور والحالة والفرع يتم عبر دالة محمية في القاعدة.</p>
+    ${tbl(['الدور','الشاشات المتاحة'],rows)}</div>`;
+}
+async function vUsers(){return (await vUsersBase())+rolesMatrixHtml()}
 function editUser(id){
   const p=(D.pf||[]).find(x=>x.id===id);
   if(!p)return;
+  if(!canManageProfile(p))return notifyOp(T('no_perm'),'err');
   const statusOpts=[['active',tStat('active')],['pending',tStat('pending')],['rejected',tStat('rejected')],['suspended',tStat('suspended')]];
   const isStudentAcc=(p.role==='student'||p.requested_role==='student');
   const defaultRole=(!p.role||p.role==='pending')?(p.requested_role||'student'):p.role;
+  const isGMu=me.role==='general_manager';
+  const roleKeys=isGMu?Object.keys(ROLES_I18N.ar):['teacher','student','parent'];
+  const brOpts=me.role==='branch_manager'?[[me.branch_id,((D.br||[]).find(b=>String(b.id)===String(me.branch_id))||{}).name||'فرعي']]:[['','—'],...(D.br||[]).map(b=>[b.id,b.name])];
   const fields=[
-    {k:'role',l:'Rôle / الصفة (تحديد الدور والصلاحية)',o:Object.keys(ROLES_I18N.ar).map(k=>[k,roleLabel(k)]),v:defaultRole},
+    {k:'role',l:'Rôle / الصفة (تحديد الدور والصلاحية)',o:roleKeys.map(k=>[k,roleLabel(k)]),v:roleKeys.includes(defaultRole)?defaultRole:'student'},
     {k:'status',l:'Statut / حالة الحساب',o:statusOpts,v:(p.status==='pending'?'active':(p.status||'active'))},
-    {k:'branch',l:'Centre / الفرع',o:[['','—'],...(D.br||[]).map(b=>[b.id,b.name])],v:p.branch_id||getActiveBranchId()||''},
-    {k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''}
+    {k:'branch',l:'Centre / الفرع',o:brOpts,v:p.branch_id||getActiveBranchId()||me.branch_id||''}
   ];
+  if(isGMu)fields.push({k:'section',l:'القسم (لمدير التعليم) / Section',o:[['','— بدون تغيير —'],['men','قسم الرجال'],['women','قسم النساء'],['all','كل أقسام الفرع']],v:''});
   if(isStudentAcc){
     const allSt=D.st||(LS('t_students')||[]);
     const availStudents=allSt.filter(s=>!s.user_id||s.user_id===id||String((s.email||'').trim().toLowerCase())===String((p.email||'').trim().toLowerCase())||(p.phone&&String(s.phone||'').trim()===String(p.phone||'').trim()));
