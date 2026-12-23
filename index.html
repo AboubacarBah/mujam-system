@@ -731,7 +731,7 @@ const I18N={
     year_sub:'العام الدراسي: 2026 - 2027م',
     g_main:'الرئيسية والمتابعة',g_edu:'الاختبارات والنتائج والتعليم',g_users:'دليل المستخدمين',g_fin:'المالية والإدارة',
     dashboard:'لوحة القيادة',homepage_admin:'إدارة الصفحة الرئيسية للمجمع',
-    attendance:'حضور الدارسين',prof_att:'حضور المعلمين',exams:'رصد الدرجات',grade_approvals:'اعتماد الدرجات',
+    attendance:'حضور الدارسين',prof_att:'حضور المعلمين',exams:'رصد الدرجات',grade_approvals:'اعتماد الدرجات',notifications:'الإشعارات',notify_center:'الرسائل والتنبيهات',
     bulletins:'كشوف النتائج والشهادات',honor:'لوحة الشرف والسلوك',curriculum:'المنهج الدراسي',
     schedule:'الجدول الدراسي',subjects:'المواد الدراسية',uni_enrollments:'تسجيل المقررات الجامعية',branches:'فروع المجمع',mystudy:'ملفي الدراسي / أبنائي',
     classes:'الفصول الدراسية',students_m:'الطلاب (ذكور)',students_f:'الطالبات (إناث)',paused_students:'الطلاب المتوقفون عن الدراسة',graduated_students:'الخريجون (متخرجون)',academic_record:'السجل الدراسي الشامل',promote_st:'ترقية إلى مستوى أعلى',pause_study:'إيقاف الدراسة مؤقتاً',resume_study:'إعادة إلى الدراسة',graduate_st:'تخريج الطالب',st_status_active:'نشط',st_status_paused:'متوقف عن الدراسة مؤقتاً',st_status_graduated:'متخرج',print_all_stages:'طباعة السجل الشامل لجميع المراحل',print_stage_only:'طباعة كشف المرحلة المحددة',pause_reason:'سبب الإيقاف المؤقت',pause_date:'تاريخ الإيقاف',resume_date:'تاريخ الإعادة',no_history_yet:'لا يوجد سجل مراحل سابقة بعد — جميع الدرجات الحالية محفوظة ومربوطة بمرحلتها.',
@@ -821,7 +821,7 @@ const I18N={
     year_sub:'Année scolaire : 2026 - 2027',
     g_main:'Accueil & Suivi',g_edu:'Notes, Bulletins & Cours',g_users:'Effectifs & Personnel',g_fin:'Finance & Administration',
     dashboard:'Tableau de Bord',homepage_admin:'Gestion de la Page d’Accueil',
-    attendance:'Présence - Élèves',prof_att:'Présence - Profs',exams:'Saisie des Notes',grade_approvals:'Validation des notes',
+    attendance:'Présence - Élèves',prof_att:'Présence - Profs',exams:'Saisie des Notes',grade_approvals:'Validation des notes',notifications:'Notifications',notify_center:'Messages et alertes',
     bulletins:'Bulletins / Relevé de Notes',honor:'Tableau d’Honneur & Conduite',curriculum:'Programme / Curriculum',
     schedule:'Emploi du temps',subjects:'Matières',uni_enrollments:'Inscriptions Universitaires',branches:'Centres / Branches',mystudy:'Mon dossier scolaire',
     classes:'Classes & Niveaux',students_m:'Étudiants (Hommes)',students_f:'Étudiantes (Femmes)',paused_students:'Étudiants suspendus temporairement',graduated_students:'Diplômés',academic_record:'Dossier académique complet',promote_st:'Promouvoir au niveau supérieur',pause_study:'Suspendre temporairement',resume_study:'Réintégrer aux études',graduate_st:'Marquer comme diplômé',st_status_active:'Actif',st_status_paused:'Suspendu temporairement',st_status_graduated:'Diplômé',print_all_stages:'Imprimer tout le parcours',print_stage_only:'Imprimer ce niveau',pause_reason:'Motif de suspension',pause_date:'Date de suspension',resume_date:'Date de réintégration',no_history_yet:'Aucun historique antérieur enregistré.',
@@ -911,7 +911,7 @@ const I18N={
     year_sub:'Academic Year: 2026 - 2027',
     g_main:'Dashboard & Attendance',g_edu:'Grades, Bulletins & Courses',g_users:'Directory',g_fin:'Finance & Admin',
     dashboard:'Dashboard',homepage_admin:'Homepage Management',
-    attendance:'Student Attendance',prof_att:'Teacher Attendance',exams:'Grade Entry',grade_approvals:'Grade Approvals',
+    attendance:'Student Attendance',prof_att:'Teacher Attendance',exams:'Grade Entry',grade_approvals:'Grade Approvals',notifications:'Notifications',notify_center:'Messages & Alerts',
     bulletins:'Report Cards / Bulletins',honor:'Honor Roll & Conduct',curriculum:'Curriculum',
     schedule:'Schedule',subjects:'Subjects',uni_enrollments:'University Enrollments',branches:'Branches',mystudy:'My school file',
     classes:'Classes',students_m:'Male Students',students_f:'Female Students',paused_students:'Temporarily Paused Students',graduated_students:'Graduated Students',academic_record:'Full Academic Transcript',promote_st:'Promote to Next Level',pause_study:'Pause Study Temporarily',resume_study:'Resume Study',graduate_st:'Mark as Graduated',st_status_active:'Active',st_status_paused:'Temporarily Paused',st_status_graduated:'Graduated',print_all_stages:'Print Full Transcript',print_stage_only:'Print Selected Level',pause_reason:'Pause Reason',pause_date:'Pause Date',resume_date:'Resume Date',no_history_yet:'No prior stage history recorded yet.',
@@ -1288,43 +1288,43 @@ const NAV_GROUPS={
     {g:'g_main',items:[['dashboard','📊'],['homepage_admin','🌐'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['digital_library','📚'],['exams','📝'],['grade_approvals','✔️'],['uni_enrollments','🎓'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['apps','📋'],['users','🔑'],['branches','🏢'],['me','⚙️']]}
+    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['notify_center','📣'],['apps','📋'],['users','🔑'],['branches','🏢'],['notifications','🔔'],['me','⚙️']]}
   ],
   education_manager:[
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['grade_approvals','✔️'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['apps','📋'],['me','⚙️']]}
+    {g:'g_fin',items:[['notify_center','📣'],['apps','📋'],['notifications','🔔'],['me','⚙️']]}
   ],
   branch_manager:[
     {g:'g_main',items:[['dashboard','📊'],['live_class','📡'],['chat','💬'],['attendance','✅'],['prof_att','👨‍🏫']]},
     {g:'g_edu',items:[['exams','📝'],['grade_approvals','✔️'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['classes','🏫'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩'],['paused_students','⏸️'],['parents','👪'],['teachers','🧑‍🏫']]},
-    {g:'g_fin',items:[['apps','📋'],['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
+    {g:'g_fin',items:[['notify_center','📣'],['apps','📋'],['finance','💰'],['email_alerts','📧'],['notifications','🔔'],['me','⚙️']]}
   ],
   finance_manager:[
-    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['me','⚙️']]}
+    {g:'g_fin',items:[['finance','💰'],['email_alerts','📧'],['notifications','🔔'],['me','⚙️']]}
   ],
   cashier:[
     {g:'g_main',items:[['dashboard','📊']]},
-    {g:'g_fin',items:[['finance','💰'],['me','⚙️']]},
+    {g:'g_fin',items:[['finance','💰'],['notifications','🔔'],['me','⚙️']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩']]}
   ],
   teacher:[
     {g:'g_main',items:[['live_class','📡'],['chat','💬'],['attendance','✅']]},
     {g:'g_edu',items:[['digital_library','📚'],['exams','📝'],['grade_approvals','✔️'],['bulletins','📜'],['honor','🏆'],['curriculum','📚'],['schedule','🗓️'],['subjects','📖']]},
     {g:'g_users',items:[['students_m','👨'],['students_f','👩']]},
-    {g:'g_fin',items:[['me','⚙️']]}
+    {g:'g_fin',items:[['notifications','🔔'],['me','⚙️']]}
   ],
   student:[
     {g:'g_main',items:[['mystudy','🎓'],['digital_library','📚'],['live_class','📡'],['chat','💬']]},
     {g:'g_edu',items:[['bulletins','📜'],['curriculum','📚'],['schedule','🗓️'],['honor','🏆']]},
-    {g:'g_fin',items:[['me','⚙️']]}
+    {g:'g_fin',items:[['notifications','🔔'],['me','⚙️']]}
   ],
   parent:[
     {g:'g_main',items:[['mystudy','🎓'],['live_class','📡'],['chat','💬']]},
     {g:'g_edu',items:[['bulletins','📜'],['schedule','🗓️'],['curriculum','📚']]},
-    {g:'g_fin',items:[['me','⚙️']]}
+    {g:'g_fin',items:[['notifications','🔔'],['me','⚙️']]}
   ],
   pending:[
     {g:'g_fin',items:[['join','📄'],['me','⚙️']]}
@@ -2391,6 +2391,10 @@ function loginView(mode){
     <label>${T('phone')} *</label><input id="rp" type="tel">
     <label>${T('col_branch')} / Centre *</label><select id="rbr"><option value="">${LANG==='fr'?'— Choisir le centre —':LANG==='en'?'— Select branch —':'— اختر الفرع —'}</option>${brOptsHtml}</select>
     <label>Rôle / الصفة</label><select id="rr"><option value="student">${roleLabel('student')}</option><option value="teacher">${roleLabel('teacher')}</option><option value="parent">${roleLabel('parent')}</option></select>
+    <label>الجنس / Sexe</label><select id="rg"><option value="">— اختر —</option><option value="male">ذكر / M</option><option value="female">أنثى / F</option></select>
+    <label>اسم الأب / Père</label><input id="rf">
+    <label>اسم ولي الأمر / Tuteur</label><input id="rgd">
+    <label>العنوان / Quartier</label><input id="rnb">
     <label>${T('email')} *</label><input id="em" type="email">
     <label>${T('pass')} (6+) *</label><input id="pw" type="password">
     <button style="width:100%;justify-content:center" onclick="doReg()">${T('register')}</button>
@@ -2429,6 +2433,9 @@ async function doReg(){
   if(!needNet())return;
   const n=$('#rn').value.trim(),ph=$('#rp').value.trim(),em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
   const reqRole=$('#rr').value;
+  const extra={gender:$('#rg')?$('#rg').value:'',father_name:$('#rf')?$('#rf').value.trim():'',guardian_name:$('#rgd')?$('#rgd').value.trim():'',neighborhood:$('#rnb')?$('#rnb').value.trim():''};
+  Object.keys(extra).forEach(k=>{if(!extra[k])delete extra[k]});
+  if(reqRole==='student'&&!extra.gender)return notifyOp('⚠️ يرجى اختيار جنس الطالب','err');
   const chosenBr=$('#rbr')?$('#rbr').value.trim():'';
   const availableBr=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
   if(!n||!ph||!em||pw.length<6)return notifyOp('⚠️ يرجى تعبئة جميع الحقول المطلوبة وكلمة المرور (6 أحرف فأكثر)','err');
@@ -2439,7 +2446,7 @@ async function doReg(){
     const {data:profMatch}=await sb.from('profiles').select('id,email').eq('email',em).maybeSingle();
     if(profMatch){return notifyOp('⚠️ هذا البريد الإلكتروني مسجل مسبقاً في النظام — لا يُسمح بتكرار الإيميل','err');}
   }catch(e){}
-  const meta={full_name:n,phone:ph,requested_role:reqRole};
+  const meta=Object.assign({full_name:n,phone:ph,requested_role:reqRole},extra);
   if(chosenBr)meta.branch_id=chosenBr;
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:meta}});
   if(error){
@@ -2477,7 +2484,7 @@ async function doReg(){
   const uid=(data&&data.user&&data.user.id)||null;
   if(uid){
     try{
-      const profPayload={id:uid,full_name:n,phone:ph,email:em,requested_role:reqRole,role:'pending',status:'pending'};
+      const profPayload=Object.assign({id:uid,full_name:n,phone:ph,email:em,requested_role:reqRole,role:'pending',status:'pending'},extra);
       if(chosenBr)profPayload.branch_id=chosenBr;
       const {error:pUpErr}=await sb.from('profiles').upsert(profPayload);
       if(pUpErr){
@@ -2503,28 +2510,7 @@ async function doReg(){
       }catch(e){}
     }
   }
-  if(reqRole==='student'&&chosenBr){
-    const stId=uid||crypto.randomUUID();
-    const stRow={
-      id:stId,
-      user_id:uid||null,
-      branch_id:chosenBr,
-      name:n,
-      phone:ph,
-      email:em,
-      gender:'female',
-      resident_type:'new',
-      arabic_level:'beginner',
-      study_status:'active'
-    };
-    const stLocal=LS('t_students')||[];
-    const idx=stLocal.findIndex(x=>x.id===stId||(uid&&x.user_id===uid));
-    if(idx<0)stLocal.push(stRow);else stLocal[idx]=Object.assign(stLocal[idx],stRow);
-    setLS('t_students',stLocal);
-    if(navigator.onLine){
-      try{await sb.from('students').upsert(stRow);}catch(e){}
-    }
-  }
+  /* سجل الطالب يُنشأ عند اعتماد الحساب (مشغّل sync_profile_to_student) ولا يُنشأ هنا لتفادي التكرار */
   if(data.session){
     notifyOp('✅ تم إنشاء الحساب بنجاح ✓','ok');
     boot();
@@ -2546,7 +2532,13 @@ async function doUpdatePass(){
   if(pw.length<6)return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
   if(pw!==$('#npw2').value)return toast('تأكيد كلمة المرور غير مطابق');
   const {error}=await sb.auth.updateUser({password:pw});
-  if(error)return toast('تعذر تغيير كلمة المرور: '+error.message);
+  if(error){
+    const em=String(error.message||'');
+    if(/different from the old/i.test(em))return toast('⚠️ كلمة المرور الجديدة يجب أن تختلف عن كلمة المرور الحالية');
+    if(/at least|weak|characters/i.test(em))return toast('⚠️ كلمة المرور ضعيفة؛ استعمل 6 أحرف على الأقل وأضف أرقاماً أو رموزاً');
+    if(/expired|invalid|session/i.test(em))return toast('⚠️ انتهت صلاحية رابط الاستعادة؛ اطلب رابطاً جديداً من «نسيت كلمة المرور؟»');
+    return toast('تعذر تغيير كلمة المرور: '+em);
+  }
   window.__recovery=false;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   toast('✅ تم تغيير كلمة المرور بنجاح');
@@ -2772,13 +2764,13 @@ function handleGlobalRefresh(){
   }
 }
 
-const FINANCE_ONLY_SCREENS=['finance','email_alerts','me'];
+const FINANCE_ONLY_SCREENS=['finance','email_alerts','me','notifications'];
 const EDUCATION_BLOCKED_SCREENS=['finance','homepage_admin','users','branches'];
 
 const PENDING_ALLOWED_SCREENS=['join','me'];
 /* صلاحيات الشاشات الحساسة: مشتقة من NAV_GROUPS حتى لا تختلف القائمة عن الحماية.
    هذا خط دفاع في الواجهة فقط؛ الحماية الفعلية في سياسات RLS (security_hardening.sql) */
-const SENSITIVE_SCREENS=['finance','email_alerts','users','branches','homepage_admin','apps','prof_att'];
+const SENSITIVE_SCREENS=['finance','email_alerts','users','branches','homepage_admin','apps','prof_att','notify_center'];
 const SCREEN_ROLES=(function(){const m={};Object.keys(NAV_GROUPS).forEach(r=>NAV_GROUPS[r].forEach(g=>g.items.forEach(([k])=>{(m[k]=m[k]||[]).push(r)})));return m})();
 const canOpenScreen=(role,s)=>!SENSITIVE_SCREENS.includes(s)||(SCREEN_ROLES[s]||[]).includes(role);
 function resolveAttendanceBranchId(preferredBranchId, classId, studentOrTeacherId){
@@ -2806,6 +2798,7 @@ async function go(s, skipHistory){
     return notifyOp('⚠️ حسابك بانتظار اعتماد الإدارة ولا يمكنك فتح الصفحات الداخلية قبل التفعيل','err');
   }
   if(!canOpenScreen(me.role,s))return notifyOp(T('no_perm'),'err');
+  if(!window.__notifChecked&&me&&me.status==='active'){window.__notifChecked=1;setTimeout(checkUnreadNotifications,1200)}
   if(s==='homepage_admin'&&me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
   if(me.role==='finance_manager'&&!FINANCE_ONLY_SCREENS.includes(s)){
     return notifyOp('⚠️ صلاحيات مدير المالية مقتصرة على الشؤون المالية والإيصالات في جميع الفروع والمراحل','err');
@@ -4287,6 +4280,8 @@ function editStudent(id,defaultGender){
       const dm=(D.st||[]).find(x=>x.id!==s.id&&String(x.matricule||'').trim().toLowerCase()===matClean.toLowerCase());
       if(dm)return notifyOp(`⚠️ الرقم التسجيلي (${matClean}) مسجل مسبقاً للطالب: ${dm.name||'-'} — لا يُسمح بتكراره`,'err');
     }
+    const dupNm=(D.st||[]).find(x=>String(x.id)!==String(s.id||'')&&normKey(x.name)&&normKey(x.name)===normKey(v.name)&&normKey(x.father_name)===normKey(v.father_name));
+    if(dupNm&&!confirm('⚠️ يوجد طالب مسجَّل بنفس الاسم'+(v.father_name?' واسم الأب':'')+': '+(dupNm.name||'')+'\nهل هو شخص مختلف فعلاً؟ «موافق» للمتابعة، «إلغاء» لمنع التكرار.'))return;
     const validAge=AGE_GROUPS.includes(v.age_group)?v.age_group:AGE_GROUPS[2];
     const validLvl=['beginner','studied'].includes(v.arabic_level)?v.arabic_level:'beginner';
     const isUni=isUniversityLevel(v.current_level);
@@ -5890,7 +5885,7 @@ async function removeExamSubjectHeader(subjName, subjId, isRealDbSub){
   drawExams();
 }
 
-function addSubj(){form(`+ ${T('add')}`,[{k:'name',l:'Matière / المادة *',req:1},{k:'max',l:'Max',t:'number',v:'20'}],async v=>{const row={id:crypto.randomUUID(),class_id:selClass,name:v.name,max_score:Number(v.max)||20};D.sub.push(row);await save('subjects',row);notifyOp('✅ تمت إضافة المادة بنجاح ✓','ok');drawExams()})}
+function addSubj(){form(`+ ${T('add')}`,[{k:'name',l:'Matière / المادة *',req:1},{k:'max',l:'Max',t:'number',v:'20'}],async v=>{const row={id:crypto.randomUUID(),class_id:selClass,name:v.name,max_score:Number(v.max)||20};const dupS2=dupSubjectOf(row);if(dupS2)return notifyOp('⚠️ المادة «'+dupS2.name+'» مسجَّلة مسبقاً لهذا الفصل','err');D.sub.push(row);await save('subjects',row);notifyOp('✅ تمت إضافة المادة بنجاح ✓','ok');drawExams()})}
 /* =====================================================================
    دورة رصد الدرجات واعتمادها — متوافقة مع دوال قاعدة البيانات:
    create_grade_submission_batch / create_grade_for_submission / add_grade_submission_item
@@ -6171,7 +6166,7 @@ function editClass(id){
     {k:'stage',l:'المرحلة / المستوى الدراسي',o:ALL_ACADEMIC_LEVELS.map(x=>[x,x]),v:c.stage||'الشعبة الأولى'},
     {k:'section',l:'Section',o:[['men','H / رجال'],['women','F / نسوة']],v:c.section||'men'},
     {k:'branch_id',l:'Centre',o:D.br.map(b=>[b.id,b.name]),v:c.branch_id||getActiveBranchId()||me.branch_id}
-  ],async v=>{await save('classes',Object.assign({},c,{id:c.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ بيانات الفصل الدراسي بنجاح ✓','ok');go('classes')});
+  ],async v=>{const dupC=dupClassOf(c,v);if(dupC)return notifyOp('⚠️ الفصل «'+dupC.name+'» مسجَّل مسبقاً في هذا الفرع — لا يُسمح بتكرار اسم الفصل','err');await save('classes',Object.assign({},c,{id:c.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ بيانات الفصل الدراسي بنجاح ✓','ok');go('classes')});
 }
 async function delClass(id){if(await delRec('classes',id))go('classes')}
 
@@ -6971,7 +6966,7 @@ async function vBranches(){
 function editBranch(id){
   const b=id?D.br.find(x=>x.id===id):{};
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[{k:'name',l:'اسم الفرع *',v:b.name,req:1}],
-    async v=>{await save('branches',Object.assign({},b,{id:b.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ الفرع ✓','ok');go('branches')});
+    async v=>{const dupB=(D.br||[]).find(x=>String(x.id)!==String(b.id||'')&&normKey(x.name)===normKey(v.name));if(dupB)return notifyOp('⚠️ الفرع «'+dupB.name+'» مسجَّل مسبقاً — لا يُسمح بتكرار اسم الفرع','err');await save('branches',Object.assign({},b,{id:b.id||crypto.randomUUID()},v));notifyOp('✅ تم حفظ الفرع ✓','ok');go('branches')});
 }
 async function delBranch(id){if(await delRec('branches',id))go('branches')}
 
@@ -7003,7 +6998,7 @@ const __warnedCols={};
 function warnMissingCol(t,c){
   const k=t+'.'+c;if(__warnedCols[k])return;__warnedCols[k]=1;
   console.warn('عمود غير موجود في القاعدة',k);
-  notifyOp('ℹ️ حُفظت البيانات دون العمود غير الموجود في القاعدة: '+k+' (أضفه من subjects_columns.sql إن أردت حفظه)','warn');
+  notifyOp('ℹ️ حُفظت البيانات دون الحقل «'+k+'» لأنه غير موجود في جدول القاعدة'+(t==='subjects'?' (أضفه من subjects_columns.sql)':' — اطلب من المسؤول إضافته'),'warn');
 }
 /* ===== استيراد مواد الفصل من الجدول الرسمي المضمَّن (MASTER_SCHED) ===== */
 let IMPORT_SUBJ=[],IMPORT_CTX={};
@@ -7062,9 +7057,9 @@ async function importStageSubjects(){
     const tn=r.cells[i][1]||'';
     schedSubjectParts(r.cells[i][0]).forEach(nm=>{if(!seen.has(nm))seen.set(nm,tn)});
   }));
-  const existing=new Set((D.sub||[]).filter(x=>String(x.class_id)===String(cls.id)).map(x=>String(x.name).trim()));
+  const existing=new Set((D.sub||[]).filter(x=>String(x.class_id)===String(cls.id)).map(x=>normKey(x.name)));
   const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
-  IMPORT_SUBJ=[...seen.entries()].filter(([nm])=>!existing.has(nm)).map(([nm,tn])=>({name:nm,tn,tid:matchTeacher(tn,teachers)}));
+  IMPORT_SUBJ=[...seen.entries()].filter(([nm])=>!existing.has(normKey(nm))).map(([nm,tn])=>({name:nm,tn,tid:matchTeacher(tn,teachers)}));
   IMPORT_CTX={cls};
   if(!IMPORT_SUBJ.length)return notifyOp('كل مواد هذه المرحلة مضافة مسبقاً لهذا الفصل','ok');
   const opts=['<option value="">— بدون —</option>'].concat(teachers.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`)).join('');
@@ -7170,6 +7165,7 @@ function editSubject(id){
       sunday_slot:v.sunday_slot||null,
       lecture_hall:v.lecture_hall||null
     });
+    const dupS=dupSubjectOf(row);if(dupS)return notifyOp('⚠️ المادة «'+dupS.name+'» مسجَّلة مسبقاً لهذا الفصل — لا يُسمح بتكرارها','err');
     const i=D.sub.findIndex(y=>y.id===row.id);i<0?D.sub.push(row):D.sub[i]=row;
     await save('subjects',row);
     if(isUni&&row.teacher_id){
@@ -7308,6 +7304,7 @@ async function vApps(){
         <span class="badge i">${esc(reqTypeLabel(reqRole))}</span>
         <span class="badge gray">📍 ${esc(bn(reqBr))}</span>
         <div class="sub">📱 ${esc(p.phone||'-')}${p.email?' • ✉️ '+esc(p.email):''}</div>
+        ${(p.gender||p.father_name||p.guardian_name||p.neighborhood)?`<div class="sub">${p.gender?(p.gender==='female'?'👩 أنثى':'👨 ذكر'):''}${p.father_name?' • الأب: '+esc(p.father_name):''}${p.guardian_name?' • ولي الأمر: '+esc(p.guardian_name):''}${p.neighborhood?' • 📍 '+esc(p.neighborhood):''}</div>`:''}
       </div>
       ${canActOnThis?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="sm" onclick="decideBranchRegistration('${esc(p.id)}','${esc(reqRole)}','${esc(reqBr)}','approve')">✅ قبول وتفعيل</button>
@@ -7381,20 +7378,28 @@ async function decideBranchRegistration(uid, reqRole, reqBr, action){
     if(allowedRole==='student'&&targetBr){
       const profObj=(D.pf||[]).find(x=>String(x.id)===String(uid))||{};
       const stList=D.st||(LS('t_students')||[]);
-      const existingSt=stList.find(s=>String(s.user_id||'')===String(uid)||String(s.id)===String(uid));
-      const stRow=Object.assign({
-        id:uid,
-        user_id:uid,
-        branch_id:targetBr,
+      /* المشغّل sync_profile_to_student ينشئ سجل الطالب عند التفعيل؛ نكمّل ذلك السجل ولا ننشئ ثانياً */
+      let srv=null;
+      try{const rs=await sb.from('students').select('*').eq('user_id',uid).limit(1);srv=(rs.data||[])[0]||null}catch(e){}
+      const existingSt=srv||stList.find(s=>String(s.user_id||'')===String(uid));
+      let gnd=profObj.gender||(existingSt&&existingSt.gender);
+      if(!gnd)gnd=confirm('جنس الطالب «'+(profObj.full_name||'')+'»؟\nموافق = ذكر ، إلغاء = أنثى')?'male':'female';
+      const baseId=existingSt?existingSt.id:uid;
+      const defaults={
         name:profObj.full_name||'طالب جديد',
         phone:profObj.phone||null,
-        email:profObj.email||null,
-        gender:'female',
-        resident_type:'new',
+        father_name:profObj.father_name||null,
+        guardian_name:profObj.guardian_name||null,
+        neighborhood:profObj.neighborhood||null,
+        gender:gnd,
+        resident_type:profObj.resident_type||'new',
         arabic_level:'beginner',
         study_status:'active'
-      },existingSt||{},{user_id:uid,branch_id:targetBr});
-      try{await sb.from('students').upsert(stRow);}catch(e){}
+      };
+      const keep={};
+      Object.entries(existingSt||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=='')keep[k]=v});
+      const stRow=Object.assign({},defaults,keep,{id:baseId,user_id:uid,branch_id:targetBr});
+      try{const stErr=await upsertLoose('students',stRow);if(stErr)notifyOp('⚠️ فُعّل الحساب لكن تعذّر إنشاء سجل الطالب: '+(stErr.message||stErr),'err');}catch(e){}
       const idxS=stList.findIndex(s=>String(s.id)===String(stRow.id));
       if(idxS<0)stList.push(stRow);else stList[idxS]=stRow;
       setLS('t_students',stList);
@@ -7802,10 +7807,257 @@ function editUser(id){
 }
 
 /* ---------- حسابي ---------- */
+
+
+/* ===== منع التكرار ===== */
+function normKey(x){
+  return String(x||'')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[٠-٩]/g,d=>AR_DIGITS[d])
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+function dupClassOf(c,v){
+  const br=String(v.branch_id||c.branch_id||getActiveBranchId()||'');
+  const k=normKey(v.name);if(!k)return null;
+  return (D.cl||[]).find(x=>String(x.id)!==String(c.id||'')&&String(x.branch_id||'')===br&&normKey(x.name)===k)||null;
+}
+function dupSubjectOf(row){
+  const k=normKey(row.name);if(!k)return null;
+  return (D.sub||[]).find(y=>String(y.id)!==String(row.id)&&String(y.class_id||'')===String(row.class_id||'')&&normKey(y.name)===k)||null;
+}
+/* حفظ مباشر يحذف الأعمدة غير الموجودة ويعيد المحاولة ويُرجع الخطأ الحقيقي إن بقي */
+async function upsertLoose(t,row){
+  const r=Object.assign({},row);let err=null;
+  for(let g=0;g<14;g++){
+    const {error}=await sb.from(t).upsert(r);err=error;
+    if(!error)break;
+    const mm=String(error.message||'').match(/Could not find the '([^']+)' column/i);
+    if(!mm)break;
+    delete r[mm[1]];warnMissingCol(t,mm[1]);
+  }
+  return err;
+}
+
+
+/* ===== الإشعارات والرسائل الجماعية والتنبيهات التلقائية (الغياب والرسوم) ===== */
+const NOTIF_ICON={broadcast:'📣',fee_reminder:'💰',absence_warning:'⚠️',absence_suspension:'⛔',general:'🔔'};
+function fmtNotifDate(d){try{return new Date(d).toLocaleString(LANG==='ar'?'ar':LANG==='fr'?'fr-FR':'en-GB',{dateStyle:'medium',timeStyle:'short'})}catch(e){return String(d||'')}}
+async function checkUnreadNotifications(){
+  try{
+    if(!sb||!navigator.onLine||!me||me.status!=='active')return;
+    const r=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',me.id).is('read_at',null);
+    const n=r.count||0;
+    if(n>0)notifyOp('🔔 لديك '+n+' إشعار جديد — افتح «'+T('notifications')+'» من القائمة','warn');
+  }catch(e){}
+}
+function suspendedKidsBanner(kids){
+  const bad=(kids||[]).filter(k=>String(k.study_status||'').toLowerCase()==='paused'&&k.suspension_reason==='absence');
+  if(!bad.length)return '';
+  return `<div class="card" style="border:2px solid #dc2626"><h2 style="color:#dc2626">⛔ إيقاف بسبب الغياب</h2>${bad.map(k=>`<p><b>${esc(k.name||'')}</b>: تجاوز نسبة الغياب المسموحة${k.absence_pct_at_suspension?' ('+esc(String(Math.round(k.absence_pct_at_suspension)))+'%)':''}. يرجى مراجعة الإدارة؛ ولا يرفع الإيقاف إلا المدير.</p>`).join('')}</div>`;
+}
+async function vNotifications(){
+  let rows=[];
+  try{const r=await sb.from('notifications').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(100);rows=r.data||[]}catch(e){}
+  let banner='';
+  if(['student','parent'].includes(me.role)){
+    try{
+      const st=await pull('students');let kids=[];
+      if(me.role==='student')kids=(st||[]).filter(x=>String(x.user_id)===String(me.id));
+      else{const ps=await pull('parent_students');const ids=new Set((ps||[]).filter(q=>String(q.parent_id)===String(me.id)).map(q=>String(q.student_id)));kids=(st||[]).filter(x=>ids.has(String(x.id)))}
+      banner=suspendedKidsBanner(kids);
+    }catch(e){}
+  }
+  const unread=rows.filter(x=>!x.read_at).map(x=>x.id);
+  if(unread.length)setTimeout(()=>{try{sb.rpc('mark_my_notifications_read',{p_ids:unread})}catch(e){}},1500);
+  const items=rows.map(n=>`<div style="border:1px solid ${n.read_at?'rgba(128,128,128,.3)':'#d4a017'};${n.read_at?'':'background:rgba(212,160,23,.12);'}border-radius:12px;padding:10px 12px;margin:8px 0">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${NOTIF_ICON[n.kind]||'🔔'} ${esc(n.title||'')}</b><span class="sub">${esc(fmtNotifDate(n.created_at))}</span></div>
+    <div style="margin-top:4px;white-space:pre-wrap">${esc(n.body||'')}</div></div>`).join('');
+  return banner+`<div class="card"><div class="card-h"><h2>🔔 ${T('notifications')}</h2></div>${items||'<p class="sub" style="text-align:center;padding:14px">لا توجد إشعارات</p>'}</div>`;
+}
+async function vNotifyCenter(){
+  D.br=await pull('branches');
+  let logs=[],cfgS={};
+  try{const r=await sb.from('broadcast_log').select('*').order('created_at',{ascending:false}).limit(15);logs=r.data||[]}catch(e){}
+  try{const r=await sb.from('settings').select('key,value');(r.data||[]).forEach(x=>{cfgS[x.key]=x.value})}catch(e){}
+  const g=(k,d)=>{const v=cfgS[k];return(v===undefined||v===null||v==='')?d:String(v).replace(/^"|"$/g,'')};
+  window.__notifCfg=g;
+  const brSel=me.role==='branch_manager'?'':`<label>الفرع</label><select id="bc_br"><option value="">كل الفروع</option>${(D.br||[]).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select>`;
+  const TL={students:'الطلاب',teachers:'المعلمون',parents:'أولياء الأمور',all:'الجميع'};
+  const logRows=logs.map(l=>[esc(fmtNotifDate(l.created_at)),esc(TL[l.target]||l.target||''),esc(l.title||''),String(l.recipients||0)+(l.email_queued?' ✉️':'')]);
+  const isGM=me.role==='general_manager';
+  return `<div class="card"><div class="card-h"><h2>📣 رسالة جماعية</h2></div>
+    <label>إلى</label><select id="bc_t"><option value="students">جميع الطلاب</option><option value="teachers">جميع المعلمين</option><option value="parents">جميع أولياء الأمور</option><option value="all">الجميع (طلاب ومعلمون وأولياء أمور)</option></select>
+    ${brSel}
+    <label>العنوان *</label><input id="bc_title" maxlength="150">
+    <label>نص الرسالة *</label><textarea id="bc_body" rows="5" maxlength="4000"></textarea>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bc_mail" style="width:auto"> إرسال نسخة إلى بريدهم الإلكتروني أيضاً</label>
+    <div class="toolbar"><button onclick="sendBroadcastUi()">📤 إرسال</button><button class="o" onclick="flushEmailQueue()">📧 إرسال البريد المعلّق</button></div></div>
+  <div class="card"><div class="card-h"><h2>⚙️ التنبيهات التلقائية</h2></div>
+    <ul style="line-height:2;padding-inline-start:18px">
+      <li>💰 تذكير الرسوم الشهرية: من يوم <b>${esc(g('fee_reminder_day','25'))}</b> من كل شهر، ${g('fee_unpaid_only','true')==='true'?'لمن لم تُسجَّل له دفعة هذا الشهر':'لكل الطلاب'}.</li>
+      <li>⚠️ تنبيه الغياب عند <b>${esc(g('absence_warn_pct','20'))}%</b> من الحصص المسجلة.</li>
+      <li>⛔ إيقاف الطالب تلقائياً عند <b>${esc(g('absence_suspend_pct','30'))}%</b> (بعد ${esc(g('absence_min_sessions','8'))} حصص على الأقل)، ولا يرفعه إلا المدير.</li>
+      <li>📅 احتساب الغياب منذ: <b>${esc(g('absence_count_from','')||'بداية العام (1 سبتمبر)')}</b>.</li>
+      <li>✉️ نسخة بريد تلقائية لكل تنبيه: <b>${g('auto_email','false')==='true'?'مفعّلة':'متوقفة'}</b>.</li>
+    </ul>
+    <div class="toolbar">${isGM?'<button onclick="editNotifyRules()">✏️ تعديل القواعد</button>':''}<button class="o" onclick="runChecksNow(false)">▶️ تشغيل فحص الغياب الآن</button><button class="o" onclick="runChecksNow(true)">💰 إرسال تذكير الرسوم الآن</button></div>
+    <p class="sub">الفحص يعمل تلقائياً كل يوم إن فُعِّلت المهام المجدولة في القاعدة.</p></div>
+  <div class="card"><div class="card-h"><h2>🗂️ آخر الرسائل الجماعية</h2></div>${logRows.length?tbl(['التاريخ','إلى','العنوان','المستلمون'],logRows):'<p class="sub" style="text-align:center;padding:12px">لا توجد رسائل بعد</p>'}</div>`;
+}
+async function sendBroadcastUi(){
+  if(!needNet())return;
+  const t=$('#bc_t').value,title=$('#bc_title').value.trim(),body=$('#bc_body').value.trim();
+  const br=$('#bc_br')?$('#bc_br').value:'';const mail=$('#bc_mail').checked;
+  if(!title||!body)return notifyOp('⚠️ اكتب العنوان ونص الرسالة','err');
+  const label={students:'جميع الطلاب',teachers:'جميع المعلمين',parents:'جميع أولياء الأمور',all:'الجميع'}[t];
+  if(!confirm('إرسال هذه الرسالة إلى «'+label+'»'+(mail?' (ونسخة إلى بريدهم)':'')+'؟ لا يمكن التراجع.'))return;
+  const {data,error}=await sb.rpc('send_broadcast',{p_target:t,p_title:title,p_body:body,p_branch:br||null,p_email:mail});
+  if(error)return notifyOp('⚠️ '+(error.message||error),'err');
+  let extra='';
+  if(mail){const r=await flushEmailQueue(true);extra=r?` — البريد: أُرسل ${r.sent}، متبقٍ ${r.remaining}`:' — البريد في الانتظار (لم تُفعَّل دالة الإرسال بعد)'}
+  notifyOp('✅ أُرسلت الرسالة إلى '+data+' مستخدم'+extra,'ok');go('notify_center');
+}
+async function flushEmailQueue(silent){
+  let last=null;
+  try{
+    for(let i=0;i<40;i++){
+      const {data,error}=await sb.functions.invoke('send-email-queue',{body:{}});
+      if(error)throw error;
+      last=data;
+      if(!data||data.remaining<=0||(data.sent===0&&data.failed===0))break;
+    }
+    if(!silent)notifyOp(`📧 أُرسل ${last.sent} • فشل ${last.failed} • متبقٍ ${last.remaining}`,last.failed?'warn':'ok');
+    return last;
+  }catch(e){
+    if(!silent)notifyOp('⚠️ تعذّر تشغيل دالة البريد: '+((e&&e.message)||e)+' — راجع إعداد send-email-queue','err');
+    return null;
+  }
+}
+async function runChecksNow(force){
+  if(!needNet())return;
+  if(!confirm(force?'تشغيل فحص الغياب وإرسال تذكير الرسوم الآن؟':'تشغيل فحص الغياب الآن (تنبيه/إيقاف)؟'))return;
+  const {data,error}=await sb.rpc('run_daily_checks',{p_force_fees:!!force});
+  if(error)return notifyOp('⚠️ '+(error.message||error),'err');
+  notifyOp(`✅ تنبيهات غياب: ${data.warned} • إيقاف: ${data.suspended} • تذكير رسوم: ${data.fee_reminders}`,'ok');
+}
+function editNotifyRules(){
+  if(me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
+  const g=window.__notifCfg||((k,d)=>d);
+  form('✏️ قواعد التنبيه التلقائي',[
+    {k:'fee_reminder_day',l:'يوم تذكير الرسوم من الشهر (1-28)',t:'number',v:g('fee_reminder_day','25')},
+    {k:'fee_unpaid_only',l:'تذكير الرسوم',v:g('fee_unpaid_only','true'),o:[['true','لمن لم تُسجَّل له دفعة هذا الشهر'],['false','لكل الطلاب']]},
+    {k:'absence_warn_pct',l:'نسبة تنبيه الغياب %',t:'number',v:g('absence_warn_pct','20')},
+    {k:'absence_suspend_pct',l:'نسبة الإيقاف التلقائي %',t:'number',v:g('absence_suspend_pct','30')},
+    {k:'absence_min_sessions',l:'أقل عدد حصص مسجلة قبل الحكم',t:'number',v:g('absence_min_sessions','8')},
+    {k:'absence_count_from',l:'احتساب الغياب منذ تاريخ (YYYY-MM-DD) — فارغ = بداية العام',v:g('absence_count_from','')},
+    {k:'auto_email',l:'نسخة بريد لكل تنبيه تلقائي',v:g('auto_email','false'),o:[['false','متوقفة'],['true','مفعّلة']]}
+  ],async v=>{
+    if(!needNet())return;
+    const num=(x,a,b,d)=>{const n=Number(x);return(isFinite(n)&&n>=a&&n<=b)?String(Math.round(n)):d};
+    const df=String(v.absence_count_from||'').trim();
+    if(df&&!/^\d{4}-\d{2}-\d{2}$/.test(df))return notifyOp('⚠️ صيغة التاريخ YYYY-MM-DD','err');
+    const rows=[
+      {key:'fee_reminder_day',value:num(v.fee_reminder_day,1,28,'25')},
+      {key:'fee_unpaid_only',value:v.fee_unpaid_only==='false'?'false':'true'},
+      {key:'absence_warn_pct',value:num(v.absence_warn_pct,1,100,'20')},
+      {key:'absence_suspend_pct',value:num(v.absence_suspend_pct,1,100,'30')},
+      {key:'absence_min_sessions',value:num(v.absence_min_sessions,1,200,'8')},
+      {key:'absence_count_from',value:df},
+      {key:'auto_email',value:v.auto_email==='true'?'true':'false'}
+    ];
+    if(Number(rows[2].value)>=Number(rows[3].value))return notifyOp('⚠️ نسبة التنبيه يجب أن تكون أقل من نسبة الإيقاف','err');
+    const {error}=await sb.from('settings').upsert(rows,{onConflict:'key'});
+    if(error)return notifyOp('⚠️ '+(error.message||error),'err');
+    notifyOp('✅ حُفظت القواعد','ok');go('notify_center');
+  });
+}
+
+/* ===== بياناتي: تعديل الملف الشخصي وبيانات التواصل وكلمة المرور ===== */
+const AR_DIGITS={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+async function myDataCardHtml(){
+  const isSt=me.role==='student',isPar=me.role==='parent';
+  let kids=[];
+  if(isSt||isPar){
+    try{
+      const st=await pull('students');
+      if(isSt)kids=(st||[]).filter(x=>String(x.user_id)===String(me.id));
+      else{
+        const ps=await pull('parent_students');
+        const ids=new Set((ps||[]).filter(r=>String(r.parent_id)===String(me.id)).map(r=>String(r.student_id)));
+        kids=(st||[]).filter(x=>ids.has(String(x.id)));
+      }
+    }catch(e){}
+  }
+  window.__myKids=kids;
+  const kidsHtml=kids.map(k=>`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin-top:8px"><b>${esc(k.name||'')}</b>
+    <div class="sub">📱 ${esc(k.phone||'—')} • 📍 ${esc(k.neighborhood||'—')} • 👤 ${esc(k.guardian_name||'—')}</div>
+    <button class="o sm" style="margin-top:6px" onclick="editMyStudentContact('${esc(k.id)}')">✏️ تعديل بيانات التواصل</button></div>`).join('');
+  return suspendedKidsBanner(kids)+`<div class="card"><h2>👤 بياناتي</h2>
+    <p><b>${esc(me.full_name||'')}</b><br><span class="sub">📱 ${esc(me.phone||'—')}${me.email?' • ✉️ '+esc(me.email):''}</span></p>
+    <div class="toolbar"><button onclick="editMyProfile()">✏️ تعديل بياناتي</button><button class="o" onclick="changeMyPassword()">🔑 تغيير كلمة المرور</button></div>
+    ${isSt?'<p class="sub">لتعديل اسمك الرسمي أو بياناتك الدراسية تواصل مع إدارة الفرع.</p>':''}${kidsHtml}</div>`;
+}
+function editMyProfile(){
+  const fields=[];
+  if(me.role!=='student')fields.push({k:'full_name',l:'الاسم الكامل *',v:me.full_name||'',req:1});
+  fields.push({k:'phone',l:'رقم الهاتف *',v:me.phone||'',req:1});
+  form('✏️ تعديل بياناتي',fields,async v=>{
+    if(!needNet())return;
+    const patch={};
+    if(v.full_name!==undefined){
+      const n=String(v.full_name).replace(/\s+/g,' ').trim();
+      if(n.length<3)return notifyOp('⚠️ الاسم قصير جداً','err');
+      patch.full_name=n;
+    }
+    const ph=String(v.phone||'').replace(/[٠-٩]/g,d=>AR_DIGITS[d]).replace(/[\s\-()]/g,'');
+    if(!/^\+?\d{6,15}$/.test(ph))return notifyOp('⚠️ رقم الهاتف غير صالح (أرقام فقط، من 6 إلى 15 رقماً)','err');
+    patch.phone=ph;
+    const {error}=await sb.from('profiles').update(patch).eq('id',me.id);
+    if(error)return notifyOp('⚠️ تعذر الحفظ: '+(error.message||error),'err');
+    Object.assign(me,patch);setLS('me',me);
+    if(me.role==='student'){try{const st=await pull('students');const k=(st||[]).find(x=>String(x.user_id)===String(me.id));if(k)await sb.rpc('update_my_student_contact',{p_student:k.id,p_phone:ph,p_neighborhood:null,p_guardian:null})}catch(e){}}
+    try{const i=(D.pf||[]).findIndex(x=>x.id===me.id);if(i>=0)Object.assign(D.pf[i],patch)}catch(e){}
+    notifyOp('✅ تم تحديث بياناتك','ok');go('me');
+  });
+}
+function changeMyPassword(){
+  form('🔑 تغيير كلمة المرور',[
+    {k:'p1',l:'كلمة المرور الجديدة (6 أحرف على الأقل) *',t:'password',v:'',req:1},
+    {k:'p2',l:'تأكيد كلمة المرور *',t:'password',v:'',req:1}
+  ],async v=>{
+    if(!needNet())return;
+    if(v.p1.length<6)return notifyOp('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل','err');
+    if(v.p1!==v.p2)return notifyOp('⚠️ تأكيد كلمة المرور غير مطابق','err');
+    const {error}=await sb.auth.updateUser({password:v.p1});
+    if(error){
+      const em=String(error.message||'');
+      if(/different from the old/i.test(em))return notifyOp('⚠️ كلمة المرور الجديدة يجب أن تختلف عن الحالية','err');
+      if(/reauth|recent|nonce/i.test(em))return notifyOp('⚠️ لأسباب أمنية سجّل الخروج ثم ادخل من جديد قبل تغيير كلمة المرور','err');
+      return notifyOp('⚠️ تعذر التغيير: '+em,'err');
+    }
+    notifyOp('✅ تم تغيير كلمة المرور','ok');
+  });
+}
+function editMyStudentContact(id){
+  const k=(window.__myKids||[]).find(x=>String(x.id)===String(id));if(!k)return;
+  form('✏️ بيانات التواصل — '+esc(k.name||''),[
+    {k:'phone',l:'هاتف التواصل',v:k.phone||''},
+    {k:'neighborhood',l:'العنوان / الحي',v:k.neighborhood||''},
+    {k:'guardian_name',l:'اسم ولي الأمر',v:k.guardian_name||''}
+  ],async v=>{
+    if(!needNet())return;
+    const {error}=await sb.rpc('update_my_student_contact',{p_student:id,p_phone:v.phone||null,p_neighborhood:v.neighborhood||null,p_guardian:v.guardian_name||null});
+    if(error)return notifyOp('⚠️ '+(error.message||error),'err');
+    try{await pull('students')}catch(e){}
+    notifyOp('✅ تم تحديث بيانات التواصل','ok');go('me');
+  });
+}
+
 async function vMe(){
   const rej=LS('rej')||[];
   const activeBr=getActiveBranch();
-  return `<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)}${activeBr?' • '+esc(activeBr.name):''} • 📱 ${esc(me.phone)}</span></p>
+  return (await myDataCardHtml())+`<div class="card"><h2>⚙️ ${T('me')}</h2><p><b>${esc(me.full_name)}</b><br><span class="sub">${roleLabel(me.role)}${activeBr?' • '+esc(activeBr.name):''} • 📱 ${esc(me.phone)}</span></p>
   <div class="toolbar"><button class="o" onclick="flush().then(()=>go('me'))">🔄 Sync</button>${W.includes(me.role)?`<button class="s" onclick="copyRegLink()">🔗 ${T('copy_reg')}</button>`:''}${me.role==='general_manager'?`<button class="i" onclick="go('homepage_admin')">🌐 ${T('homepage_admin')}</button>`:''}<button class="y" onclick="loginView('recovery')">🔒 Password</button><button class="d" onclick="logout()">Logout</button></div>
   ${rej.length?`${rej.map(r=>`<div class="sub">• ${esc(r.t)}: ${esc(r.msg)}</div>`).join('')}<button class="o sm" onclick="setLS('rej',[]);go('me')">Clear</button>`:''}</div>
   ${W.includes(me.role)?`<div class="card"><h2>📅 ${LANG==='fr'?'Année scolaire active':LANG==='en'?'Active Academic Year':'العام الدراسي المعتمد'}</h2><p style="margin:6px 0 10px;font-weight:800;color:var(--navy)">${esc(getAcademicYear())}</p><button class="y" onclick="editAcademicYear()">✏️ ${LANG==='fr'?'Modifier l’année scolaire':LANG==='en'?'Edit Academic Year':'تعديل العام الدراسي'}</button></div>`:''}
@@ -9303,6 +9555,7 @@ async function vPausedStudents(){
             <div class="st-meta">📘 ${esc(getStudentCurrentStageLevel(s))} • 🏫 ${esc(cn(s.class_id))}</div>
             ${s.paused_at?`<div class="st-meta">📅 تاريخ الإيقاف: <b>${esc(s.paused_at)}</b></div>`:''}
             ${s.pause_reason?`<div class="st-meta">📝 السبب: ${esc(s.pause_reason)}</div>`:''}
+            ${s.suspension_reason==='absence'?`<div class="st-meta" style="color:#dc2626;font-weight:700">⛔ إيقاف تلقائي بسبب الغياب${s.absence_pct_at_suspension?' ('+esc(String(Math.round(s.absence_pct_at_suspension)))+'%)':''} — لا يرفعه إلا المدير</div>`:''}
           </div>
         </div>
         <div class="st-tags">
@@ -12466,7 +12719,7 @@ function renderUniversityAcademicSummaryCard(stObj){
   </div>`;
 }
 
-const V={grade_approvals:vGradeApprovals,digital_library:vDigitalLibrary,uni_enrollments:vUniEnrollments,uni_dashboard:vUniDashboard,uni_subjects:vUniSubjects,uni_curriculum:vUniCurriculum,uni_students:vUniStudents,uni_sunday_schedule:vUniSundaySchedule,uni_lectures:vUniLectures,uni_assignments:vUniAssignments,uni_research:vUniResearch,uni_exams:vUniExams,uni_grades:vUniGrades,uni_attendance:vUniAttendance,uni_guidance:vUniGuidance,uni_progress:vUniProgress,uni_chat:vUniChat,uni_activity_log:vUniActivityLog,dashboard:vDashboard,paused_students:vPausedStudents,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
+const V={grade_approvals:vGradeApprovals,notifications:vNotifications,notify_center:vNotifyCenter,digital_library:vDigitalLibrary,uni_enrollments:vUniEnrollments,uni_dashboard:vUniDashboard,uni_subjects:vUniSubjects,uni_curriculum:vUniCurriculum,uni_students:vUniStudents,uni_sunday_schedule:vUniSundaySchedule,uni_lectures:vUniLectures,uni_assignments:vUniAssignments,uni_research:vUniResearch,uni_exams:vUniExams,uni_grades:vUniGrades,uni_attendance:vUniAttendance,uni_guidance:vUniGuidance,uni_progress:vUniProgress,uni_chat:vUniChat,uni_activity_log:vUniActivityLog,dashboard:vDashboard,paused_students:vPausedStudents,homepage_admin:vHomepageAdmin,live_class:vLiveClass,chat:vChat,email_alerts:vEmailAlerts,students_m:vStudentsM,students_f:vStudentsF,parents:vParents,teachers:vTeachers,attendance:vAttendance,prof_att:vProfAtt,exams:vExams,bulletins:vBulletins,honor:vHonor,curriculum:vCurriculum,schedule:vSchedule,classes:vClasses,mystudy:vMyStudy,subjects:vSubjects,branches:vBranches,finance:vFinance,apps:vApps,users:vUsers,join:vJoin,me:vMe};
 
 setTimeout(function(){
   if(document.getElementById('bootFallbackCard') && typeof openComplexHome === 'function'){
