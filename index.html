@@ -2061,6 +2061,7 @@ let FC=null,FF=[];
 function form(title,fields,cb){
   FF=fields;FC=cb;
   $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${fields.map((f,i)=>`<label>${f.l}</label>`+(f.o?`<select id="f${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(f.v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t==='textarea'?`<textarea id="f${i}" rows="3">${esc(f.v)}</textarea>`:`<input id="f${i}" type="${f.t||'text'}" ${f.t==='file'?'accept="image/*,video/*,.pdf"':`value="${esc(f.v)}"`}>`)).join('')}<div style="display:flex;gap:8px;margin-top:6px"><button style="flex:1;justify-content:center" onclick="subF()">✓</button><button class="o" style="flex:1;justify-content:center" onclick="closeF()">✕</button></div></div></div>`;
+  if(window.__afterForm){const h=window.__afterForm;window.__afterForm=null;try{h()}catch(e){}}
 }
 function showModal(title,html){
   $('#fm').innerHTML=`<div class="mb" onclick="if(event.target===this)closeF()"><div class="md"><h3>${title}</h3>${html}<button class="o" style="width:100%;justify-content:center;margin-top:10px" onclick="closeF()">✕</button></div></div>`;
@@ -3900,7 +3901,7 @@ function studentsTableViewHtml(L,gender){
   const canW=W.includes(me.role),canFee=WF.includes(me.role);
   return `<div class="pl">${tbl(['#','Matricule',T('name'),T('col_class'),T('phone'),T('col_status'),'<span class="np">⚙️</span>'],
     L.map((s,i)=>[i+1,esc(s.matricule||'-'),`<b>${esc(s.name)}</b>`,esc(cn(s.class_id)),esc(s.phone||'-'),getStudentStatusBadge(s),
-      `<span class="np" style="display:inline-flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewStudent('${s.id}')">👁️</button>${canFee?`<button class="y sm" onclick="openStudentFeeModal('${s.id}')">💵 رسوم</button>`:''}<button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚</button>${canW?`<button class="o sm" onclick="editStudent('${s.id}','${gender}')">✏️</button>`:''}</span>`]))}</div>`;
+      `<span class="np" style="display:inline-flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewStudent('${s.id}')">👁️</button>${canFee?`<button class="y sm" onclick="openStudentFeeModal('${s.id}')">💵 رسوم</button><button class="o sm" onclick="openFeeStatement('${s.id}')">📑</button>`:''}<button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚</button>${canW?`<button class="o sm" onclick="editStudent('${s.id}','${gender}')">✏️</button>`:''}</span>`]))}</div>`;
 }
 function applyStudentsView(L,gender){
   if(viewMode('students')!=='table')return;
@@ -3917,14 +3918,17 @@ async function loadFeeData(){
   try{D.fees=await pull('fees')}catch(e){D.fees=D.fees||[]}
   try{D.st=await pull('students');D.cl=await pull('classes')}catch(e){}
 }
-function classFee(cid){const a=(D.fees||[]).filter(f=>String(f.class_id)===String(cid)).map(f=>Number(f.amount)||0);return a.length?Math.max(...a):0}
+function classFee(cid){
+  const pl=feePlanOf(cid);if(pl&&Number(pl.monthly_fee)>0)return Number(pl.monthly_fee);
+  const a=(D.fees||[]).filter(f=>String(f.class_id)===String(cid)).map(f=>Number(f.amount)||0);return a.length?Math.max(...a):0;
+}
 function studentMonthPaid(sid,month){return (D.fin||[]).find(f=>f.kind==='payment'&&String(f.student_id)===String(sid)&&f.fee_month===month)||null}
 function lastStudentFee(sid){
   const a=(D.fin||[]).filter(f=>f.kind==='payment'&&String(f.student_id)===String(sid)&&f.fee_month).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
   return a.length?(Number(a[0].amount)||0):0;
 }
 function makeFeeRow(s,month,amount){
-  return {id:crypto.randomUUID(),branch_id:s.branch_id?String(s.branch_id):(getActiveBranchId()||null),kind:'payment',student_id:s.id,amount:amount,note:'رسوم شهر '+monthLabel(month),fee_month:month,recorded_by:me.id,created_at:new Date().toISOString()};
+  return {id:crypto.randomUUID(),branch_id:s.branch_id?String(s.branch_id):(getActiveBranchId()||null),kind:'payment',student_id:s.id,amount:amount,note:'رسوم شهر '+monthLabel(month),fee_month:month,fee_kind:'monthly',fee_year:yearOfMonth(month),recorded_by:me.id,created_at:new Date().toISOString()};
 }
 
 /* ---------- رسوم طالب واحد ---------- */
@@ -4149,8 +4153,207 @@ async function bulkSalariesCommit(){
 /* أزرار سريعة في صفحة المالية (لمدير المالية الذي لا يفتح صفحتي الطلاب والمدرسين) */
 async function vFinance(){
   const h=await vFinanceBase();
-  const btns=(WF.includes(me.role)?'<button class="y" onclick="openBulkFeesModal(\'all\')">💵 رسوم شهرية جماعية</button>':'')+(WS.includes(me.role)?'<button class="o" onclick="openBulkSalariesModal()">💰 رواتب المدرسين</button>':'');
+  const btns=(WF.includes(me.role)?'<button class="y" onclick="openBulkFeesModal(\'all\')">💵 رسوم شهرية جماعية</button>':'')+(WS.includes(me.role)?'<button class="o" onclick="openBulkSalariesModal()">💰 رواتب المدرسين</button>':'')+(WP.includes(me.role)?'<button class="o" onclick="openFeePlansModal()">📑 خطة الرسوم</button>':'');
   return btns?h.replace('<div id="finArea"></div>','<div class="toolbar np" style="margin:6px 0">'+btns+'</div><div id="finArea"></div>'):h;
+}
+
+
+/* =====================================================================
+   خطة الرسوم السنوية: التسجيل (جديد) / إعادة التسجيل (قديم) / الشهري × عدد الأشهر
+   مرتبطة بالفصل والسنة الدراسية. تُخزَّن في fee_plans وتُسجَّل الدفعات في finance.
+   ===================================================================== */
+const WP=['general_manager','finance_manager','branch_manager']; /* تحديد خطة الرسوم */
+const yearKey=y=>String(y||'').replace(/\s+/g,'').replace('/','-');
+function curYearKey(){return yearKey(getAcademicYear())}
+function yearOfMonth(m){const p=String(m).split('-'),y=+p[0],mo=+p[1];return mo>=10?(y+'-'+(y+1)):((y-1)+'-'+y)}
+function feePlanOf(classId,yk){yk=yk||curYearKey();return (D.fp||[]).find(p=>String(p.class_id)===String(classId)&&yearKey(p.academic_year)===yk)||null}
+function planMonths(plan,yk){
+  const start=Number(plan&&plan.start_month)||10,n=Number(plan&&plan.months_count)||9;
+  const y1=Number(String(yk).split('-')[0])||new Date().getFullYear();
+  const out=[];
+  for(let i=0;i<n;i++){const idx=start-1+i,m=(idx%12)+1,y=idx>=12?y1+1:y1;out.push(y+'-'+String(m).padStart(2,'0'))}
+  return out;
+}
+/* الرسوم المستحقة للطالب بحسب فصله وحالته (جديد/قديم) والسنة */
+function feeDues(student,yk){
+  yk=yk||curYearKey();
+  const plan=feePlanOf(student.class_id,yk);
+  const isOld=student.resident_type==='old';
+  const regKind=isOld?'reregistration':'registration';
+  if(!plan){
+    const f=classFee(student.class_id);if(!f)return null;
+    const ms=planMonths({},yk);
+    return {plan:null,yk,regKind,regAmount:0,monthly:f,months:ms.map(k=>({key:k,due:f})),total:f*ms.length};
+  }
+  const monthly=Number(plan.monthly_fee)||0,reg=Number(isOld?plan.reregistration_fee:plan.registration_fee)||0;
+  const ms=planMonths(plan,yk);
+  return {plan,yk,regKind,regAmount:reg,monthly,months:ms.map(k=>({key:k,due:monthly})),total:reg+monthly*ms.length};
+}
+const fmtN=n=>Number(n||0).toLocaleString('en-US');
+
+/* ---------- معاينة الرسوم داخل نموذج تسجيل/تعديل الطالب ---------- */
+function feePreviewHtml(classId,status){
+  const yk=curYearKey();
+  if(!classId)return 'اختر الفصل لتظهر الرسوم المستحقة.';
+  const plan=feePlanOf(classId,yk);
+  if(!plan&&!classFee(classId))return '⚠️ لم تُحدَّد خطة رسوم لهذا الفصل لعام '+esc(yk)+'. حدّدها من صفحة المالية ← «📑 خطة الرسوم».';
+  const d=feeDues({class_id:classId,resident_type:status==='old'?'old':'new'},yk);
+  const regLbl=d.regKind==='reregistration'?'إعادة التسجيل':'التسجيل';
+  return `<b>💰 الرسوم المستحقة (${status==='old'?'طالب قديم':'طالب جديد'}) — ${esc(yk)}</b><br>
+    ${regLbl}: <b>${fmtN(d.regAmount)}</b> + الشهري: <b>${fmtN(d.monthly)}</b> × ${d.months.length} شهر = <b>${fmtN(d.total)} GNF</b>
+    <details style="margin-top:4px"><summary>تفاصيل كل شهر</summary>${d.months.map(m=>'<div>'+esc(monthLabel(m.key))+': '+fmtN(m.due)+'</div>').join('')}</details>`;
+}
+function attachFeePreview(){
+  (async()=>{
+    try{D.fp=await pull('fee_plans')}catch(e){}
+    try{D.fees=await pull('fees')}catch(e){}
+    const labs=[...document.querySelectorAll('.md label')];
+    const find=t=>{const l=labs.find(x=>x.textContent.includes(t));return l&&l.nextElementSibling};
+    const selC=find('Classe /'),selS=find('Statut /');
+    if(!selC||!selS)return;
+    const box=document.createElement('div');
+    box.id='fee_prev';box.className='sub';
+    box.style.cssText='margin:6px 0 10px;padding:8px 10px;border:1px dashed #d4a017;border-radius:10px;line-height:1.8';
+    selC.insertAdjacentElement('afterend',box);
+    const upd=()=>{box.innerHTML=feePreviewHtml(selC.value,selS.value)};
+    selC.addEventListener('change',upd);selS.addEventListener('change',upd);upd();
+  })();
+}
+
+/* ---------- كشف رسوم الطالب (تفصيل كل شهر) ---------- */
+async function openFeeStatement(sid){
+  await loadFeeData();
+  try{D.fp=await pull('fee_plans')}catch(e){}
+  const s=(D.st||[]).find(x=>String(x.id)===String(sid));if(!s)return;
+  const yk=curYearKey(),d=feeDues(s,yk);
+  const canRec=WF.includes(me.role);
+  const cn=((D.cl||[]).find(c=>String(c.id)===String(s.class_id))||{}).name||'-';
+  if(!d)return showModal('📑 كشف الرسوم — '+esc(s.name),`<p class="sub">لا توجد خطة رسوم لفصل «${esc(cn)}» لعام ${esc(yk)}.${WP.includes(me.role)?' حدّدها من صفحة المالية ← «📑 خطة الرسوم».':' راجع الإدارة.'}</p>`);
+  const pays=(D.fin||[]).filter(f=>f.kind==='payment'&&String(f.student_id)===String(s.id));
+  let due=0,paid=0;
+  const badge=(p,dv)=>p>=dv&&dv>0?'<span class="badge">مدفوع ✓</span>':(p>0?'<span class="badge w">جزئي</span>':'<span class="badge gray">غير مدفوع</span>');
+  const rows=[];
+  if(d.regAmount>0){
+    const rp=pays.find(f=>(f.fee_kind==='registration'||f.fee_kind==='reregistration')&&yearKey(f.fee_year)===yk);
+    const pd=rp?Number(rp.amount)||0:0;due+=d.regAmount;paid+=pd;
+    rows.push([d.regKind==='reregistration'?'رسوم إعادة التسجيل':'رسوم التسجيل',fmtN(d.regAmount),fmtN(pd),badge(pd,d.regAmount),
+      (canRec&&!rp)?`<button class="y sm" onclick="quickFee('${s.id}','${d.regKind}','')">💵</button>`:'']);
+  }
+  d.months.forEach(m=>{
+    const mp=pays.find(f=>f.fee_month===m.key);
+    const pd=mp?Number(mp.amount)||0:0;due+=m.due;paid+=pd;
+    rows.push([esc(monthLabel(m.key)),fmtN(m.due),fmtN(pd),badge(pd,m.due),
+      (canRec&&!mp)?`<button class="y sm" onclick="quickFee('${s.id}','monthly','${m.key}')">💵</button>`:'']);
+  });
+  showModal('📑 كشف الرسوم — '+esc(s.name),`
+    <div class="sub" style="line-height:1.9">الفصل: <b>${esc(cn)}</b> • السنة: <b>${esc(yk)}</b> • الحالة: <b>${s.resident_type==='old'?'قديم':'جديد'}</b>${d.plan?'':' <span class="badge w">قيمة تقديرية من جدول الفصل</span>'}</div>
+    <div class="tw" style="max-height:52vh;overflow:auto">${tbl(['البند','المستحق','المدفوع','الحالة',''],rows)}</div>
+    <div style="margin-top:8px;font-weight:700;line-height:1.9">المستحق: ${fmtN(due)} • المدفوع: ${fmtN(paid)} • <span style="color:${due-paid>0?'#dc2626':'#16a34a'}">المتبقي: ${fmtN(Math.max(0,due-paid))} GNF</span></div>`);
+}
+async function quickFee(sid,kind,monthKey){
+  if(!WF.includes(me.role))return notifyOp(T('no_perm'),'err');
+  if(!needNet())return;
+  D.fin=await pull('finance');
+  const s=(D.st||[]).find(x=>String(x.id)===String(sid));if(!s)return;
+  const yk=curYearKey(),d=feeDues(s,yk);if(!d)return;
+  let row,label,amount;
+  if(kind==='monthly'){
+    amount=d.monthly;label='رسوم شهر '+monthLabel(monthKey);
+    if(studentMonthPaid(s.id,monthKey))return notifyOp('⚠️ رسوم '+monthLabel(monthKey)+' مسجَّلة مسبقاً','err');
+    row=makeFeeRow(s,monthKey,amount);
+  }else{
+    amount=d.regAmount;label=kind==='reregistration'?'رسوم إعادة التسجيل '+yk:'رسوم التسجيل '+yk;
+    if((D.fin||[]).find(f=>f.kind==='payment'&&String(f.student_id)===String(s.id)&&f.fee_kind===kind&&yearKey(f.fee_year)===yk))return notifyOp('⚠️ '+label+' مسجَّلة مسبقاً','err');
+    row={id:crypto.randomUUID(),branch_id:s.branch_id?String(s.branch_id):(getActiveBranchId()||null),kind:'payment',student_id:s.id,amount:amount,note:label,fee_kind:kind,fee_year:yk,recorded_by:me.id,created_at:new Date().toISOString()};
+  }
+  if(!(amount>0))return notifyOp('⚠️ لا مبلغ محدد في خطة الرسوم','err');
+  if(!confirm('تسجيل «'+label+'» للطالب '+s.name+' بمبلغ '+fmtN(amount)+' GNF؟'))return;
+  D.fin.push(row);
+  try{await save('finance',row)}catch(e){D.fin=D.fin.filter(x=>x.id!==row.id);return notifyOp('⚠️ '+((e&&e.message)||e),'err')}
+  notifyOp('✅ سُجّلت '+label,'ok');
+  openFeeStatement(sid);
+}
+
+/* ---------- تحديد خطة الرسوم للفصول ---------- */
+async function openFeePlansModal(){
+  if(!WP.includes(me.role))return notifyOp(T('no_perm'),'err');
+  try{D.fp=await pull('fee_plans')}catch(e){}
+  try{D.cl=await pull('classes')}catch(e){}
+  const cls=getScopedClasses()||[];
+  const stages=[...new Set(cls.map(c=>c.stage).filter(Boolean))];
+  window.__fp={yk:curYearKey(),vals:{}};
+  showModal('📑 خطة الرسوم السنوية',`
+    <p class="sub">حدّد لكل فصل: رسوم التسجيل (الطالب الجديد)، وإعادة التسجيل (الطالب القديم)، والرسوم الشهرية وعدد الأشهر. يُحسب الإجمالي تلقائياً.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="min-width:120px"><label>السنة (2026-2027)</label><input id="fp_y" value="${esc(curYearKey())}" onchange="feePlansYear()"></div>
+      <div style="min-width:130px"><label>تعميم على المرحلة</label><select id="fp_st"><option value="">كل المراحل</option>${stages.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
+      <div style="min-width:100px"><label>القسم</label><select id="fp_sec"><option value="">الكل</option><option value="men">رجال</option><option value="women">نساء</option></select></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:6px">
+      <div style="flex:1;min-width:90px"><label>تسجيل</label><input id="fp_ba" type="number"></div>
+      <div style="flex:1;min-width:90px"><label>إعادة</label><input id="fp_br" type="number"></div>
+      <div style="flex:1;min-width:90px"><label>شهري</label><input id="fp_bm" type="number"></div>
+      <div style="flex:1;min-width:70px"><label>أشهر</label><input id="fp_bn" type="number" value="9"></div>
+      <button class="o sm" onclick="feePlansBulk()">تعميم</button>
+    </div>
+    <div id="fp_t" style="margin-top:8px"></div>
+    <button style="width:100%;justify-content:center;margin-top:8px" onclick="feePlansSave()">💾 حفظ الخطة</button>`);
+  feePlansInit();feePlansRender();
+}
+function feePlansYear(){
+  const y=yearKey($('#fp_y').value);
+  if(!/^\d{4}-\d{4}$/.test(y))return notifyOp('⚠️ صيغة السنة 2026-2027','err');
+  window.__fp.yk=y;feePlansInit();feePlansRender();
+}
+function feePlansInit(){
+  const F=window.__fp;F.vals={};
+  (getScopedClasses()||[]).forEach(c=>{
+    const p=feePlanOf(c.id,F.yk);
+    F.vals[c.id]={id:p?p.id:null,start:p?p.start_month:10,reg:p?p.registration_fee:'',rereg:p?p.reregistration_fee:'',mon:p?p.monthly_fee:'',n:p?p.months_count:9};
+  });
+}
+function fpTotals(v){const n=Number(v.n)||9,m=Number(v.mon)||0;return {nw:(Number(v.reg)||0)+m*n,od:(Number(v.rereg)||0)+m*n}}
+function feePlansRender(){
+  const F=window.__fp,box=$('#fp_t');if(!box)return;
+  const cls=(getScopedClasses()||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  const inp=(c,k,w)=>`<input type="number" style="width:${w}px;margin:0" value="${esc(String(F.vals[c.id][k]===null?'':F.vals[c.id][k]))}" oninput="fpSet('${c.id}','${k}',this.value)">`;
+  const rows=cls.map(c=>{const t=fpTotals(F.vals[c.id]);return `<tr><td>${esc(c.name)}<div class="sub">${esc(c.stage||'')} • ${c.section==='women'?'نساء':'رجال'}</div></td>
+    <td>${inp(c,'reg',90)}</td><td>${inp(c,'rereg',90)}</td><td>${inp(c,'mon',90)}</td><td>${inp(c,'n',50)}</td>
+    <td id="fpn_${c.id}"><b>${fmtN(t.nw)}</b></td><td id="fpo_${c.id}"><b>${fmtN(t.od)}</b></td></tr>`}).join('');
+  box.innerHTML=cls.length?`<div class="tw" style="max-height:50vh;overflow:auto"><table><thead><tr><th>الفصل</th><th>تسجيل</th><th>إعادة التسجيل</th><th>شهري</th><th>أشهر</th><th>إجمالي (جديد)</th><th>إجمالي (قديم)</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sub">لا توجد فصول</p>';
+}
+function fpSet(cid,k,val){
+  const v=window.__fp.vals[cid];v[k]=val;
+  const t=fpTotals(v),a=document.getElementById('fpn_'+cid),b=document.getElementById('fpo_'+cid);
+  if(a)a.innerHTML='<b>'+fmtN(t.nw)+'</b>';if(b)b.innerHTML='<b>'+fmtN(t.od)+'</b>';
+}
+function feePlansBulk(){
+  const st=$('#fp_st').value,sec=$('#fp_sec').value,F=window.__fp;
+  const ba=$('#fp_ba').value,br=$('#fp_br').value,bm=$('#fp_bm').value,bn=$('#fp_bn').value;
+  let n=0;
+  (getScopedClasses()||[]).forEach(c=>{
+    if(st&&c.stage!==st)return;if(sec&&c.section!==sec)return;
+    const v=F.vals[c.id];
+    if(ba!=='')v.reg=ba;if(br!=='')v.rereg=br;if(bm!=='')v.mon=bm;if(bn!=='')v.n=bn;n++;
+  });
+  feePlansRender();notifyOp('طُبّق التعميم على '+n+' فصل. راجع القيم ثم احفظ.','ok');
+}
+async function feePlansSave(){
+  if(!needNet())return;
+  const F=window.__fp,yk=F.yk;
+  if(!/^\d{4}-\d{4}$/.test(yk))return notifyOp('⚠️ صيغة السنة 2026-2027','err');
+  const rows=[];
+  (getScopedClasses()||[]).forEach(c=>{
+    const v=F.vals[c.id];
+    const reg=Number(v.reg)||0,rer=Number(v.rereg)||0,mon=Number(v.mon)||0,n=Math.round(Number(v.n))||9;
+    if(!reg&&!rer&&!mon&&!v.id)return;
+    if(n<1||n>12)return;
+    rows.push({id:v.id||crypto.randomUUID(),academic_year:yk,class_id:c.id,branch_id:c.branch_id?String(c.branch_id):null,registration_fee:reg,reregistration_fee:rer,monthly_fee:mon,months_count:n,start_month:Number(v.start)||10,created_by:me.id});
+  });
+  if(!rows.length)return notifyOp('لا توجد قيم للحفظ','warn');
+  try{await saveMany('fee_plans',rows)}catch(e){return notifyOp('⚠️ '+((e&&e.message)||e),'err')}
+  try{D.fp=await pull('fee_plans')}catch(e){}
+  closeF();notifyOp('✅ حُفظت خطة الرسوم لعام '+yk+' ('+rows.length+' فصل)','ok');
 }
 
 async function vStudentsM(){
@@ -4449,7 +4652,7 @@ function drawStudentDir(gender){
         <div style="display:flex;gap:4px;flex-wrap:wrap">
           <button class="i sm" onclick="viewStudent('${s.id}')">👁️ ${T('view')}</button>
           <button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚 السجل الدراسي</button>
-          ${WF.includes(me.role)?`<button class="y sm" title="تسجيل الرسوم الشهرية" onclick="openStudentFeeModal('${s.id}')">💵 رسوم</button>`:''}
+          ${WF.includes(me.role)?`<button class="y sm" title="تسجيل الرسوم الشهرية" onclick="openStudentFeeModal('${s.id}')">💵 رسوم</button><button class="o sm" title="كشف الرسوم" onclick="openFeeStatement('${s.id}')">📑 كشف</button>`:''}
         </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
           ${canIssueStudentCard(me.role)?`<button class="y sm" title="إصدار بطاقة الطالب (Générer la carte d'étudiant)" onclick="openIssueStudentCardModal('${s.id}',false)">🪪 إصدار البطاقة</button>`:''}
@@ -4527,6 +4730,7 @@ function editStudent(id,defaultGender){
   const normLvlVal=v=>v==='سبق له دراسة العربية'?'studied':(v==='مبتدئ (لم يدرس العربية)'?'beginner':(v||'beginner'));
   const s=rawS?Object.assign({},rawS,{arabic_level:normLvlVal(rawS.arabic_level)}):{gender:defaultGender||'male',age_group:'21 - 30 سنة',resident_type:'new',arabic_level:'beginner'};
   const clsOptions=getScopedClasses();
+  window.__afterForm=attachFeePreview;
   form(id?`✏️ ${T('edit')}`:`➕ ${T('add')}`,[
     {k:'matricule',l:'Matricule / الرقم التسجيلي (اتركه فارغاً للترقيم التلقائي الفريد)',v:s.matricule||''},
     {k:'global_id',l:'Global ID',v:s.global_id},
@@ -8322,7 +8526,7 @@ async function myDataCardHtml(){
   window.__myKids=kids;
   const kidsHtml=kids.map(k=>`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin-top:8px"><b>${esc(k.name||'')}</b>
     <div class="sub">📱 ${esc(k.phone||'—')} • 📍 ${esc(k.neighborhood||'—')} • 👤 ${esc(k.guardian_name||'—')}</div>
-    <button class="o sm" style="margin-top:6px" onclick="editMyStudentContact('${esc(k.id)}')">✏️ تعديل بيانات التواصل</button></div>`).join('');
+    <button class="s sm" style="margin-top:6px" onclick="openFeeStatement('${esc(k.id)}')">📑 كشف الرسوم</button> <button class="o sm" style="margin-top:6px" onclick="editMyStudentContact('${esc(k.id)}')">✏️ تعديل بيانات التواصل</button></div>`).join('');
   return suspendedKidsBanner(kids)+`<div class="card"><h2>👤 بياناتي</h2>
     <p><b>${esc(me.full_name||'')}</b><br><span class="sub">📱 ${esc(me.phone||'—')}${me.email?' • ✉️ '+esc(me.email):''}</span></p>
     <div class="toolbar"><button onclick="editMyProfile()">✏️ تعديل بياناتي</button><button class="o" onclick="changeMyPassword()">🔑 تغيير كلمة المرور</button></div>
