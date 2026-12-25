@@ -3873,11 +3873,291 @@ function getBranchReceiptSettings(bid){
 }
 
 /* ---------- صفحات الطلاب والطالبات ---------- */
+
+/* =====================================================================
+   عرض القوائم (بطاقات / قائمة) + الرسوم الشهرية للطلاب + رواتب المدرسين
+   تُسجَّل الرسوم والرواتب في جدول finance (kind='payment' + fee_month ، و kind='expense' + category='salary')
+   ومنع التكرار في الواجهة والقاعدة (monthly_fees_salaries.sql).
+   ===================================================================== */
+const WS=['general_manager','finance_manager']; /* صرف الرواتب */
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const viewMode=k=>LS('view_'+k)||'cards';
+function viewToggleHtml(group,arg){
+  const m=viewMode(group);
+  return `<span id="vt_${group}" class="np" style="display:inline-flex;gap:4px">
+    <button class="${m==='cards'?'':'o'} sm" title="عرض بطاقات" onclick="setListView('${group}','cards','${arg||''}')">▦ بطاقات</button>
+    <button class="${m==='table'?'':'o'} sm" title="عرض قائمة (جدول)" onclick="setListView('${group}','table','${arg||''}')">☰ قائمة</button></span>`;
+}
+function setListView(group,mode,arg){
+  setLS('view_'+group,mode);
+  const el=document.getElementById('vt_'+group);
+  if(el)el.outerHTML=viewToggleHtml(group,arg);
+  if(group==='students')drawStudentDir(arg);
+  else if(group==='teachers')drawTeachers();
+}
+function studentsTableViewHtml(L,gender){
+  const cn=id=>(D.cl.find(c=>c.id===id)||{}).name||'-';
+  const canW=W.includes(me.role),canFee=WF.includes(me.role);
+  return `<div class="pl">${tbl(['#','Matricule',T('name'),T('col_class'),T('phone'),T('col_status'),'<span class="np">⚙️</span>'],
+    L.map((s,i)=>[i+1,esc(s.matricule||'-'),`<b>${esc(s.name)}</b>`,esc(cn(s.class_id)),esc(s.phone||'-'),getStudentStatusBadge(s),
+      `<span class="np" style="display:inline-flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewStudent('${s.id}')">👁️</button>${canFee?`<button class="y sm" onclick="openStudentFeeModal('${s.id}')">💵 رسوم</button>`:''}<button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚</button>${canW?`<button class="o sm" onclick="editStudent('${s.id}','${gender}')">✏️</button>`:''}</span>`]))}</div>`;
+}
+function applyStudentsView(L,gender){
+  if(viewMode('students')!=='table')return;
+  const g=document.querySelector('#sl .st-grid');
+  if(g){g.style.display='none';g.insertAdjacentHTML('beforebegin',studentsTableViewHtml(L,gender))}
+}
+
+/* ---------- أدوات الشهور والمالية ---------- */
+function curMonthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function validMonthKey(m){return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m||''))}
+function monthLabel(m){const p=String(m).split('-');return (MONTHS_AR[(+p[1])-1]||p[1])+' '+p[0]}
+async function loadFeeData(){
+  try{D.fin=await pull('finance')}catch(e){D.fin=D.fin||[]}
+  try{D.fees=await pull('fees')}catch(e){D.fees=D.fees||[]}
+  try{D.st=await pull('students');D.cl=await pull('classes')}catch(e){}
+}
+function classFee(cid){const a=(D.fees||[]).filter(f=>String(f.class_id)===String(cid)).map(f=>Number(f.amount)||0);return a.length?Math.max(...a):0}
+function studentMonthPaid(sid,month){return (D.fin||[]).find(f=>f.kind==='payment'&&String(f.student_id)===String(sid)&&f.fee_month===month)||null}
+function lastStudentFee(sid){
+  const a=(D.fin||[]).filter(f=>f.kind==='payment'&&String(f.student_id)===String(sid)&&f.fee_month).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
+  return a.length?(Number(a[0].amount)||0):0;
+}
+function makeFeeRow(s,month,amount){
+  return {id:crypto.randomUUID(),branch_id:s.branch_id?String(s.branch_id):(getActiveBranchId()||null),kind:'payment',student_id:s.id,amount:amount,note:'رسوم شهر '+monthLabel(month),fee_month:month,recorded_by:me.id,created_at:new Date().toISOString()};
+}
+
+/* ---------- رسوم طالب واحد ---------- */
+async function openStudentFeeModal(id){
+  if(!WF.includes(me.role))return notifyOp(T('no_perm'),'err');
+  await loadFeeData();
+  const s=(D.st||[]).find(x=>String(x.id)===String(id));if(!s)return;
+  const amt=classFee(s.class_id)||lastStudentFee(s.id)||'';
+  form('💵 رسوم شهرية — '+esc(s.name),[
+    {k:'month',l:'الشهر (YYYY-MM) *',t:'month',v:curMonthKey(),req:1},
+    {k:'amount',l:'المبلغ (GNF) *',t:'number',v:amt,req:1},
+    {k:'rcp',l:'إصدار إيصال',v:'yes',o:[['yes','نعم، أصدر إيصالاً الآن'],['no','لا (يُصدر لاحقاً من صفحة المالية)']]}
+  ],async v=>{
+    if(!needNet())return;
+    const month=String(v.month||'').trim(),amount=Number(v.amount);
+    if(!validMonthKey(month))return notifyOp('⚠️ صيغة الشهر YYYY-MM','err');
+    if(!(amount>0))return notifyOp('⚠️ أدخل مبلغاً صحيحاً','err');
+    D.fin=await pull('finance');
+    const dup=studentMonthPaid(s.id,month);
+    if(dup)return notifyOp('⚠️ رسوم '+monthLabel(month)+' مسجَّلة مسبقاً لهذا الطالب ('+Number(dup.amount).toLocaleString()+')','err');
+    const row=makeFeeRow(s,month,amount);
+    D.fin.push(row);
+    try{await save('finance',row)}catch(e){D.fin=D.fin.filter(x=>x.id!==row.id);throw e}
+    if(v.rcp==='yes'){
+      const label=monthLabel(month);
+      const r=await createReceiptFromPayment(row,{amount_due:amount,amount_paid:amount,fee_lines:[{key:'tuition',ar:'رسوم شهر '+label,fr:'Frais de scolarité — '+label,amount:amount,note:''}]});
+      if(r){notifyOp('✅ سُجّلت رسوم '+label+' وأُصدر الإيصال '+r.receipt_no,'ok');openReceiptViewerModal(r.id,'a4');return}
+    }
+    notifyOp('✅ سُجّلت رسوم '+monthLabel(month)+' للطالب '+s.name,'ok');
+  });
+}
+
+/* ---------- رسوم جماعية ---------- */
+function bfList(){
+  const st=window.__bf.gender==='all'?getScopedStudents():filterStudentsByGender(window.__bf.gender);
+  const fc=($('#bf_c')||{}).value||'';
+  return st.filter(s=>isStudentActive(s)&&(!fc||String(s.class_id)===fc)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+}
+async function openBulkFeesModal(gender){
+  if(!WF.includes(me.role))return notifyOp(T('no_perm'),'err');
+  await loadFeeData();
+  const cls=getScopedClasses()||[];
+  window.__bf={gender:gender||'all',amounts:{},checked:{}};
+  showModal('💵 رسوم شهرية جماعية',`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:1;min-width:130px"><label>الشهر (YYYY-MM) *</label><input id="bf_m" type="month" value="${curMonthKey()}" onchange="bulkFeesRender()"></div>
+      <div style="flex:1;min-width:130px"><label>الفصل</label><select id="bf_c" onchange="bulkFeesRender()"><option value="">كل الفصول</option>${cls.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div style="flex:1;min-width:130px"><label>مبلغ موحّد</label><input id="bf_all" type="number" placeholder="اختياري"></div>
+      <button class="o sm" onclick="bulkFeesApplyAll()">تعميم</button>
+    </div>
+    <div id="bf_t" style="margin-top:8px"></div>
+    <div id="bf_sum" class="sub" style="margin:8px 0;font-weight:700"></div>
+    <button style="width:100%;justify-content:center" onclick="bulkFeesCommit()">✅ اعتماد وتسجيل المحدد</button>`);
+  bulkFeesRender();
+}
+function bulkFeesRender(){
+  const month=($('#bf_m')||{}).value||'';
+  const box=$('#bf_t');if(!box)return;
+  if(!validMonthKey(month)){box.innerHTML='<p class="sub">اختر شهراً صحيحاً</p>';$('#bf_sum').textContent='';return}
+  const cn=id=>(D.cl.find(c=>String(c.id)===String(id))||{}).name||'-';
+  const list=bfList(),B=window.__bf;
+  const rows=list.map(s=>{
+    const paid=studentMonthPaid(s.id,month);
+    if(B.amounts[s.id]===undefined)B.amounts[s.id]=classFee(s.class_id)||lastStudentFee(s.id)||'';
+    if(B.checked[s.id]===undefined)B.checked[s.id]=!paid;
+    return `<tr><td><input type="checkbox" ${paid?'disabled':''} ${(B.checked[s.id]&&!paid)?'checked':''} onchange="bfToggle('${s.id}',this.checked)"></td>
+      <td>${esc(s.name)}</td><td>${esc(cn(s.class_id))}</td>
+      <td>${paid?`<span class="badge">مسجَّل ✓ ${Number(paid.amount).toLocaleString()}</span>`:`<input type="number" style="width:105px;margin:0" value="${esc(String(B.amounts[s.id]))}" oninput="bfAmt('${s.id}',this.value)">`}</td></tr>`;
+  }).join('');
+  box.innerHTML=list.length?`<div class="tw" style="max-height:48vh;overflow:auto"><table><thead><tr><th><input type="checkbox" onchange="bfAll(this.checked)" title="تحديد/إلغاء الكل"></th><th>الطالب</th><th>الفصل</th><th>المبلغ</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sub">لا يوجد طلاب نشطون ضمن هذا الاختيار</p>';
+  bulkFeesSummary();
+}
+function bfToggle(id,v){window.__bf.checked[id]=!!v;bulkFeesSummary()}
+function bfAmt(id,v){window.__bf.amounts[id]=v;bulkFeesSummary()}
+function bfAll(v){
+  const month=$('#bf_m').value;
+  bfList().forEach(s=>{if(!studentMonthPaid(s.id,month))window.__bf.checked[s.id]=!!v});
+  bulkFeesRender();
+}
+function bulkFeesApplyAll(){
+  const a=$('#bf_all').value,month=$('#bf_m').value;
+  if(!(Number(a)>0))return notifyOp('⚠️ أدخل المبلغ الموحّد','err');
+  bfList().forEach(s=>{if(!studentMonthPaid(s.id,month))window.__bf.amounts[s.id]=a});
+  bulkFeesRender();
+}
+function bulkFeesPicks(){
+  const month=$('#bf_m').value,B=window.__bf;
+  return bfList().filter(s=>B.checked[s.id]&&!studentMonthPaid(s.id,month)).map(s=>({s,amount:Number(B.amounts[s.id])||0}));
+}
+function bulkFeesSummary(){
+  const p=bulkFeesPicks(),tot=p.reduce((a,x)=>a+x.amount,0),bad=p.filter(x=>!(x.amount>0)).length;
+  const el=$('#bf_sum');if(el)el.textContent='المحدد: '+p.length+' طالب • الإجمالي: '+tot.toLocaleString()+' GNF'+(bad?' — ⚠️ '+bad+' بلا مبلغ':'');
+}
+async function bulkFeesCommit(){
+  if(!needNet())return;
+  const month=$('#bf_m').value;
+  if(!validMonthKey(month))return notifyOp('⚠️ اختر شهراً صحيحاً','err');
+  D.fin=await pull('finance');
+  const picks=bulkFeesPicks();
+  if(!picks.length)return notifyOp('لم تحدد أي طالب','warn');
+  if(picks.some(x=>!(x.amount>0)))return notifyOp('⚠️ أدخل مبلغاً لكل طالب محدد','err');
+  const tot=picks.reduce((a,x)=>a+x.amount,0);
+  if(!confirm('تسجيل رسوم '+monthLabel(month)+' لـ '+picks.length+' طالب بإجمالي '+tot.toLocaleString()+' GNF؟'))return;
+  const rows=picks.map(x=>makeFeeRow(x.s,month,x.amount));
+  try{await saveMany('finance',rows)}catch(e){return notifyOp('⚠️ '+((e&&e.message)||e),'err')}
+  D.fin=(D.fin||[]).concat(rows);
+  closeF();
+  notifyOp('✅ سُجّلت رسوم '+monthLabel(month)+' لـ '+rows.length+' طالب ('+tot.toLocaleString()+' GNF). تُصدر الإيصالات من صفحة المالية.','ok');
+  if(typeof drawFinance==='function'&&document.getElementById('finArea')){try{drawFinance()}catch(e){}}
+}
+
+/* ---------- رواتب المدرسين ---------- */
+function teacherMonthPaid(uid,month){return (D.fin||[]).find(f=>f.kind==='expense'&&f.category==='salary'&&String(f.teacher_id)===String(uid)&&f.pay_month===month)||null}
+function lastTeacherSalary(uid){
+  const a=(D.fin||[]).filter(f=>f.kind==='expense'&&f.category==='salary'&&String(f.teacher_id)===String(uid)).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
+  return a.length?(Number(a[0].amount)||0):0;
+}
+function makeSalaryRow(p,month,amount){
+  return {id:crypto.randomUUID(),branch_id:p.branch_id?String(p.branch_id):(getActiveBranchId()||null),kind:'expense',category:'salary',teacher_id:p.id,pay_month:month,amount:amount,note:'راتب '+(p.full_name||'')+' — '+monthLabel(month),recorded_by:me.id,created_at:new Date().toISOString()};
+}
+async function loadSalaryData(){
+  try{D.fin=await pull('finance')}catch(e){D.fin=D.fin||[]}
+  try{D.pf=await pull('profiles')}catch(e){}
+  try{D.br=await pull('branches')}catch(e){}
+}
+function salaryTeachers(){return getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active').sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'','ar'))}
+async function openTeacherSalaryModal(uid){
+  if(!WS.includes(me.role))return notifyOp(T('no_perm'),'err');
+  await loadSalaryData();
+  const p=(D.pf||[]).find(x=>String(x.id)===String(uid));if(!p)return;
+  form('💰 راتب — '+esc(p.full_name),[
+    {k:'month',l:'الشهر (YYYY-MM) *',t:'month',v:curMonthKey(),req:1},
+    {k:'amount',l:'المبلغ (GNF) *',t:'number',v:lastTeacherSalary(p.id)||'',req:1}
+  ],async v=>{
+    if(!needNet())return;
+    const month=String(v.month||'').trim(),amount=Number(v.amount);
+    if(!validMonthKey(month))return notifyOp('⚠️ صيغة الشهر YYYY-MM','err');
+    if(!(amount>0))return notifyOp('⚠️ أدخل مبلغاً صحيحاً','err');
+    D.fin=await pull('finance');
+    const dup=teacherMonthPaid(p.id,month);
+    if(dup)return notifyOp('⚠️ راتب '+monthLabel(month)+' مسجَّل مسبقاً لهذا المدرس ('+Number(dup.amount).toLocaleString()+')','err');
+    if(!confirm('صرف راتب '+monthLabel(month)+' للمدرس «'+p.full_name+'» بمبلغ '+amount.toLocaleString()+' GNF؟'))return;
+    const row=makeSalaryRow(p,month,amount);
+    D.fin.push(row);
+    try{await save('finance',row)}catch(e){D.fin=D.fin.filter(x=>x.id!==row.id);throw e}
+    notifyOp('✅ سُجّل راتب '+monthLabel(month)+' للمدرس '+p.full_name,'ok');
+  });
+}
+async function openBulkSalariesModal(){
+  if(!WS.includes(me.role))return notifyOp(T('no_perm'),'err');
+  await loadSalaryData();
+  const brs=(D.br||[]);
+  window.__bs={amounts:{},checked:{}};
+  showModal('💰 رواتب المدرسين الجماعية',`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:1;min-width:130px"><label>الشهر (YYYY-MM) *</label><input id="bs_m" type="month" value="${curMonthKey()}" onchange="bulkSalariesRender()"></div>
+      <div style="flex:1;min-width:130px"><label>الفرع</label><select id="bs_b" onchange="bulkSalariesRender()"><option value="">كل الفروع</option>${brs.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></div>
+      <div style="flex:1;min-width:130px"><label>مبلغ موحّد</label><input id="bs_all" type="number" placeholder="اختياري"></div>
+      <button class="o sm" onclick="bulkSalariesApplyAll()">تعميم</button>
+    </div>
+    <div id="bs_t" style="margin-top:8px"></div>
+    <div id="bs_sum" class="sub" style="margin:8px 0;font-weight:700"></div>
+    <button style="width:100%;justify-content:center" onclick="bulkSalariesCommit()">✅ مراجعة واعتماد الصرف</button>`);
+  bulkSalariesRender();
+}
+function bsList(){
+  const bf=($('#bs_b')||{}).value||'';
+  return salaryTeachers().filter(p=>!bf||String(p.branch_id)===bf);
+}
+function bulkSalariesRender(){
+  const month=($('#bs_m')||{}).value||'';
+  const box=$('#bs_t');if(!box)return;
+  if(!validMonthKey(month)){box.innerHTML='<p class="sub">اختر شهراً صحيحاً</p>';$('#bs_sum').textContent='';return}
+  const bn=id=>((D.br||[]).find(b=>String(b.id)===String(id))||{}).name||'-';
+  const list=bsList(),B=window.__bs;
+  const rows=list.map(p=>{
+    const paid=teacherMonthPaid(p.id,month);
+    if(B.amounts[p.id]===undefined)B.amounts[p.id]=lastTeacherSalary(p.id)||'';
+    if(B.checked[p.id]===undefined)B.checked[p.id]=!paid;
+    return `<tr><td><input type="checkbox" ${paid?'disabled':''} ${(B.checked[p.id]&&!paid)?'checked':''} onchange="bsToggle('${p.id}',this.checked)"></td>
+      <td>${esc(p.full_name)}</td><td>${esc(bn(p.branch_id))}</td>
+      <td>${paid?`<span class="badge">صُرف ✓ ${Number(paid.amount).toLocaleString()}</span>`:`<input type="number" style="width:115px;margin:0" value="${esc(String(B.amounts[p.id]))}" oninput="bsAmt('${p.id}',this.value)">`}</td></tr>`;
+  }).join('');
+  box.innerHTML=list.length?`<div class="tw" style="max-height:48vh;overflow:auto"><table><thead><tr><th><input type="checkbox" onchange="bsAll(this.checked)" title="تحديد/إلغاء الكل"></th><th>المدرس</th><th>الفرع</th><th>المبلغ</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="sub">لا يوجد مدرسون نشطون ضمن هذا الاختيار</p>';
+  bulkSalariesSummary();
+}
+function bsToggle(id,v){window.__bs.checked[id]=!!v;bulkSalariesSummary()}
+function bsAmt(id,v){window.__bs.amounts[id]=v;bulkSalariesSummary()}
+function bsAll(v){const month=$('#bs_m').value;bsList().forEach(p=>{if(!teacherMonthPaid(p.id,month))window.__bs.checked[p.id]=!!v});bulkSalariesRender()}
+function bulkSalariesApplyAll(){
+  const a=$('#bs_all').value,month=$('#bs_m').value;
+  if(!(Number(a)>0))return notifyOp('⚠️ أدخل المبلغ الموحّد','err');
+  bsList().forEach(p=>{if(!teacherMonthPaid(p.id,month))window.__bs.amounts[p.id]=a});
+  bulkSalariesRender();
+}
+function bulkSalariesPicks(){
+  const month=$('#bs_m').value,B=window.__bs;
+  return bsList().filter(p=>B.checked[p.id]&&!teacherMonthPaid(p.id,month)).map(p=>({p,amount:Number(B.amounts[p.id])||0}));
+}
+function bulkSalariesSummary(){
+  const x=bulkSalariesPicks(),tot=x.reduce((a,y)=>a+y.amount,0),bad=x.filter(y=>!(y.amount>0)).length;
+  const el=$('#bs_sum');if(el)el.textContent='المحدد: '+x.length+' مدرس • الإجمالي: '+tot.toLocaleString()+' GNF'+(bad?' — ⚠️ '+bad+' بلا مبلغ':'');
+}
+async function bulkSalariesCommit(){
+  if(!needNet())return;
+  const month=$('#bs_m').value;
+  if(!validMonthKey(month))return notifyOp('⚠️ اختر شهراً صحيحاً','err');
+  D.fin=await pull('finance');
+  const picks=bulkSalariesPicks();
+  if(!picks.length)return notifyOp('لم تحدد أي مدرس','warn');
+  if(picks.some(x=>!(x.amount>0)))return notifyOp('⚠️ أدخل مبلغاً لكل مدرس محدد','err');
+  const tot=picks.reduce((a,x)=>a+x.amount,0);
+  const names=picks.slice(0,6).map(x=>'• '+x.p.full_name+': '+x.amount.toLocaleString()).join('\n')+(picks.length>6?'\n… و'+(picks.length-6)+' آخرون':'');
+  if(!confirm('مراجعة أخيرة — صرف رواتب '+monthLabel(month)+':\n'+names+'\n\nالعدد: '+picks.length+' • الإجمالي: '+tot.toLocaleString()+' GNF\nاعتماد الصرف؟'))return;
+  const rows=picks.map(x=>makeSalaryRow(x.p,month,x.amount));
+  try{await saveMany('finance',rows)}catch(e){return notifyOp('⚠️ '+((e&&e.message)||e),'err')}
+  D.fin=(D.fin||[]).concat(rows);
+  closeF();
+  notifyOp('✅ صُرفت رواتب '+monthLabel(month)+' لـ '+rows.length+' مدرس ('+tot.toLocaleString()+' GNF)','ok');
+  if(typeof drawFinance==='function'&&document.getElementById('finArea')){try{drawFinance()}catch(e){}}
+}
+/* أزرار سريعة في صفحة المالية (لمدير المالية الذي لا يفتح صفحتي الطلاب والمدرسين) */
+async function vFinance(){
+  const h=await vFinanceBase();
+  const btns=(WF.includes(me.role)?'<button class="y" onclick="openBulkFeesModal(\'all\')">💵 رسوم شهرية جماعية</button>':'')+(WS.includes(me.role)?'<button class="o" onclick="openBulkSalariesModal()">💰 رواتب المدرسين</button>':'');
+  return btns?h.replace('<div id="finArea"></div>','<div class="toolbar np" style="margin:6px 0">'+btns+'</div><div id="finArea"></div>'):h;
+}
+
 async function vStudentsM(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
   const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👨 ${T('students_m')} <span class="badge n" id="cnt">0</span></h2>
-  <div class="toolbar np">${W.includes(me.role)?`<button onclick="editStudent(null,'male')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('male')">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${W.includes(me.role)?`<button onclick="editStudent(null,'male')">+ ${T('add')}</button>`:''}${viewToggleHtml('students','male')}${WF.includes(me.role)?`<button class="y" onclick="openBulkFeesModal('male')">💵 رسوم جماعية</button>`:''}<button class="o" onclick="exportStudentsCSV('male')">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('male')">
   <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('male')"><option value="">${T('all_classes')}</option>${clsList.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
@@ -3886,7 +4166,7 @@ async function vStudentsF(){
   const [st,cl,br]=await Promise.all([pull('students'),pull('classes'),pull('branches')]);D.st=st;D.cl=cl;D.br=br;
   const clsList=getScopedClasses();
   return `<div class="card"><div class="card-h"><h2>👩 ${T('students_f')} <span class="badge w" id="cnt">0</span></h2>
-  <div class="toolbar np">${W.includes(me.role)?`<button class="y" onclick="editStudent(null,'female')">+ ${T('add')}</button>`:''}<button class="o" onclick="exportStudentsCSV('female')">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
+  <div class="toolbar np">${W.includes(me.role)?`<button class="y" onclick="editStudent(null,'female')">+ ${T('add')}</button>`:''}${viewToggleHtml('students','female')}${WF.includes(me.role)?`<button class="y" onclick="openBulkFeesModal('female')">💵 رسوم جماعية</button>`:''}<button class="o" onclick="exportStudentsCSV('female')">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
   <div class="toolbar np"><input id="q" style="margin:0;flex:1" placeholder="${T('search')}" oninput="drawStudentDir('female')">
   <select id="fcls" style="margin:0;width:auto" onchange="drawStudentDir('female')"><option value="">${T('all_classes')}</option>${clsList.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
   <div id="sl"></div></div>`;
@@ -4169,6 +4449,7 @@ function drawStudentDir(gender){
         <div style="display:flex;gap:4px;flex-wrap:wrap">
           <button class="i sm" onclick="viewStudent('${s.id}')">👁️ ${T('view')}</button>
           <button class="s sm" onclick="openStudentTranscriptModal('${s.id}')">📚 السجل الدراسي</button>
+          ${WF.includes(me.role)?`<button class="y sm" title="تسجيل الرسوم الشهرية" onclick="openStudentFeeModal('${s.id}')">💵 رسوم</button>`:''}
         </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
           ${canIssueStudentCard(me.role)?`<button class="y sm" title="إصدار بطاقة الطالب (Générer la carte d'étudiant)" onclick="openIssueStudentCardModal('${s.id}',false)">🪪 إصدار البطاقة</button>`:''}
@@ -4184,6 +4465,7 @@ function drawStudentDir(gender){
     </div>`).join('')}</div>
   <div class="pt">${printHead(gender==='female'?T('students_f'):T('students_m'))}${tbl(['#','Matricule',T('name'),T('col_age'),T('col_father'),T('col_mother'),T('phone'),T('col_address'),T('col_status'),T('col_class')],L.map((s,i)=>[i+1,esc(s.matricule||'-'),esc(s.name),esc(tAge(s.age_group)||'-'),esc(s.father_name),esc(s.mother_name),esc(s.phone),esc(s.neighborhood),stLabel(s.resident_type),esc(cn(s.class_id))]))}</div>`
   :`<div style="text-align:center;padding:28px 12px;color:var(--m)"><b>0</b></div>`);
+  applyStudentsView(L,gender);
   signPhotos();
 }
 function viewStudent(id){
@@ -5518,7 +5800,7 @@ function drawReceiptsManagementSection(){
 }
 
 /* ---------- المالية والرسوم والإيصالات ---------- */
-async function vFinance(){
+async function vFinanceBase(){
   await loadReceiptsAndSettings();
   return `<div class="card"><div class="card-h"><h2>💰 ${T('finance')}</h2>
   <div class="toolbar np">${WF.includes(me.role)?'<button onclick="addFin(\'payment\')">+ Paiement / قبض</button><button class="y" onclick="addFin(\'expense\')">+ Dépense / صرف</button><button type="button" class="i" onclick="openCreateCustomReceiptModal(\'\')">🧾 إنشاء إيصال</button><button type="button" class="o" onclick="openReceiptSettingsModal()">⚙️ إعدادات الإيصالات</button>':''}<button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div>
@@ -5663,7 +5945,7 @@ async function unlinkChild(pid,sid){
 async function vTeachers(){
   const [pf,br,dc,cl,st,sc,sub]=await Promise.all([pull('profiles'),pull('branches'),pull('teacher_documents'),pull('classes'),pull('students'),pull('schedules'),pull('subjects')]);
   D.pf=pf;D.br=br;D.dc=dc;D.cl=cl;D.st=st;D.sc=sc;D.sub=sub;
-  return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="badge n" id="tcnt">0</span></h2><div class="toolbar np"><button class="o" onclick="exportTeachersCSV()">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div><input class="np" id="tq" placeholder="${T('search')}" oninput="drawTeachers()"><div id="tl"></div></div>`;
+  return `<div class="card"><div class="card-h"><h2>🧑‍🏫 ${T('teachers')} <span class="badge n" id="tcnt">0</span></h2><div class="toolbar np">${viewToggleHtml('teachers','')}${WS.includes(me.role)?`<button class="y" onclick="openBulkSalariesModal()">💰 رواتب جماعية</button>`:''}<button class="o" onclick="exportTeachersCSV()">📥 ${T('export')}</button><button class="o" onclick="safePrint()">🖨️ ${T('print')}</button></div></div><input class="np" id="tq" placeholder="${T('search')}" oninput="drawTeachers()"><div id="tl"></div></div>`;
 }
 function drawTeachers(){
   const q=($('#tq').value||'').trim();
@@ -5671,12 +5953,26 @@ function drawTeachers(){
   const list=getScopedTeachers().filter(p=>(p.role==='teacher'||p.requested_role==='teacher')&&[p.full_name,p.phone].join(' ').includes(q));
   $('#tcnt').textContent=list.length;
   const canW=me.role==='general_manager'||me.role==='education_manager'||me.role==='branch_manager';
-  $('#tl').innerHTML=(list.length?`<div class="pl">${list.map(p=>{
-    const docs=D.dc.filter(d=>d.user_id===p.id);
-    return `<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge">${STAT[p.status]}</span><div class="sub">📱 ${esc(p.phone)||'-'} • ${esc(bn(p.branch_id))} • Docs: ${docs.length}</div></div>
-      <div style="display:flex;gap:4px"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="s sm" onclick="viewTeacherDocs('${p.id}')">📎 (${docs.length})</button>${canW?`<button class="o sm" onclick="editUser('${p.id}')">✏️</button>`:''}</div></div>`;
-  }).join('')}</div><div class="pt">${printHead(T('teachers'))}${tbl(['#',T('name'),T('phone'),T('col_branch'),T('col_status')],list.map((p,i)=>[i+1,esc(p.full_name),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div>`
-  :'<p class="sub">0</p>');
+  const canPay=WS.includes(me.role);
+  const mode=viewMode('teachers');
+  const nDocs=p=>D.dc.filter(d=>d.user_id===p.id).length;
+  const acts=p=>`<button class="i sm" onclick="viewProfile('${p.id}')">👁️</button><button class="s sm" onclick="viewTeacherDocs('${p.id}')">📎 (${nDocs(p)})</button>${canPay&&p.status==='active'?`<button class="y sm" onclick="openTeacherSalaryModal('${p.id}')">💰 راتب</button>`:''}${canW?`<button class="o sm" onclick="editUser('${p.id}')">✏️</button>`:''}`;
+  let body;
+  if(!list.length)body='<p class="sub">0</p>';
+  else if(mode==='table')body=`<div class="pl">${tbl(['#',T('name'),T('phone'),T('col_branch'),T('col_status'),'Docs','<span class="np">⚙️</span>'],list.map((p,i)=>[i+1,`<b>${esc(p.full_name)||'—'}</b>`,esc(p.phone||'-'),esc(bn(p.branch_id)),`<span class="badge">${STAT[p.status]}</span>`,nDocs(p),`<span class="np" style="display:inline-flex;gap:4px;flex-wrap:wrap">${acts(p)}</span>`]))}</div>`;
+  else body=`<div class="pl st-grid">${list.map(p=>`
+    <div class="st-card">
+      <div class="st-head">
+        <div class="av">${esc((p.full_name||'?')[0])}</div>
+        <div class="st-info">
+          <div class="st-name"><span>${esc(p.full_name)||'—'}</span><span class="badge">${STAT[p.status]}</span></div>
+          <div class="st-meta">📱 ${esc(p.phone||'-')}</div>
+          <div class="st-meta">🏢 ${esc(bn(p.branch_id))} • 📎 ${nDocs(p)}</div>
+        </div>
+      </div>
+      <div class="st-foot"><div style="display:flex;gap:4px;flex-wrap:wrap">${acts(p)}</div></div>
+    </div>`).join('')}</div>`;
+  $('#tl').innerHTML=body+(list.length?`<div class="pt">${printHead(T('teachers'))}${tbl(['#',T('name'),T('phone'),T('col_branch'),T('col_status')],list.map((p,i)=>[i+1,esc(p.full_name),esc(p.phone),esc(bn(p.branch_id)),STAT[p.status]]))}</div>`:'');
 }
 function viewProfile(id){
   const p=D.pf.find(x=>x.id===id);if(!p)return;
@@ -7957,7 +8253,14 @@ async function flushEmailQueue(silent){
     if(!silent)notifyOp(`📧 أُرسل ${last.sent} • فشل ${last.failed} • متبقٍ ${last.remaining}`,last.failed?'warn':'ok');
     return last;
   }catch(e){
-    if(!silent)notifyOp('⚠️ تعذّر تشغيل دالة البريد: '+((e&&e.message)||e)+' — راجع إعداد send-email-queue','err');
+    if(!silent){
+      let msg=(e&&e.message)||String(e);
+      try{
+        if(e&&e.name==='FunctionsHttpError'&&e.context&&e.context.json){const j=await e.context.json();msg=j.error||msg}
+        else if(e&&e.name==='FunctionsFetchError')msg='دالة send-email-queue غير منشورة في Supabase بعد (أو لا يمكن الوصول إليها)';
+      }catch(_){}
+      notifyOp('⚠️ تعذّر إرسال البريد: '+msg+' — الرسائل محفوظة في الطابور ولن تضيع','err');
+    }
     return null;
   }
 }
