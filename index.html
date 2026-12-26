@@ -13285,12 +13285,12 @@ async function oxNew(){
 }
 async function oxSave(){
   const title=$('#ox_t').value.trim(),qs=[];
-  const blocks=$('#ox_q').value.trim().split(/\n\s*\n/);
+  const blocks=$('#ox_q').value.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[٭＊✱∗]/g,'*').trim().split(/\n\s*\n/);
   for(let n=0;n<blocks.length;n++){
     const [q,...o]=blocks[n].split('\n').map(x=>x.trim()).filter(Boolean);
-    const right=o.filter(x=>x.startsWith('*'));
-    if(!q||o.length<2||right.length!==1)return notifyOp('راجع السؤال رقم '+(n+1)+': خياران على الأقل وإجابة صحيحة واحدة بعلامة *','err');
-    qs.push({q,o:o.map(x=>x.replace(/^\*/,'').trim()),c:o.indexOf(right[0])});
+    const right=o.filter(x=>x.startsWith('*')||x.endsWith('*'));
+    if(!q||o.length<2||right.length!==1)return notifyOp('السؤال رقم '+(n+1)+': '+(o.length<2?'اكتب خيارين على الأقل، كل خيار في سطر':'عدد الإجابات التي عليها * هو '+right.length+'، والمطلوب واحدة فقط'),'err');
+    qs.push({q,o:o.map(x=>x.replace(/^\*+|\*+$/g,'').trim()),c:o.indexOf(right[0])});
   }
   if(!title)return notifyOp('اكتب عنوان الاختبار','err');
   const {error}=await sb.from('online_exams').insert({subject_id:$('#ox_s').value,title,questions:qs});
