@@ -13269,21 +13269,24 @@ async function vOnline(){
   OXL=(await oxRpc(staff?'ox_manage_list':'ox_my_list'))||[];
   return `<div class="card"><h2>🖥️ الاختبارات الإلكترونية</h2>${staff?'<button class="y" onclick="oxNew()">+ اختبار جديد</button>':''}
   ${OXL.map(e=>`<div class="cbox"><h3>${esc(e.title)}</h3><div class="sub">${esc(e.subject_name||'')} • ${e.total} سؤال</div>
-  ${staff?`<button class="s sm" onclick="oxResults('${e.id}')">📊 النتائج</button> <button class="o sm" onclick="oxToggle('${e.id}',${!e.is_open})">${e.is_open?'🔒 إغلاق':'🔓 فتح'}</button>`
+  ${staff?`<button class="s sm" onclick="oxResults('${e.id}')">📊 النتائج</button> <button class="o sm" onclick="oxNew('${e.id}')">✏️ تعديل</button> <button class="d sm" onclick="oxDel('${e.id}')">🗑️ حذف</button> <button class="o sm" onclick="oxToggle('${e.id}',${!e.is_open})">${e.is_open?'🔒 إغلاق':'🔓 فتح'}</button>`
   :e.score==null?`<button class="y sm" onclick="oxTake('${e.id}')">ابدأ الاختبار</button>`:`<b>✅ نتيجتك: ${e.score} من ${e.total}</b>`}</div>`).join('')||'<p class="sub">لا توجد اختبارات حالياً.</p>'}</div>`;
 }
-async function oxNew(){
+async function oxNew(id){
+  let old=null;
+  if(id){const r=await sb.from('online_exams').select('*').eq('id',id).single();if(r.error)return notifyOp(r.error.message,'err');old=r.data}
   D.sub=await pull('subjects');D.cl=await pull('classes');
   const subs=me.role==='teacher'?getTeacherAssignedSubjectsAll(me.id,me.full_name):getScopedSubjects();
   if(!subs.length)return notifyOp('لا توجد مواد مسندة','err');
   const cn=s=>{const c=(D.cl||[]).find(x=>String(x.id)===String(s.class_id));return (isSubjectUniversity(s)?'🎓 ':'🏫 ')+s.name+(c?' — '+c.name:'')};
-  showModal('🖥️ اختبار إلكتروني جديد',`<label>المادة</label><select id="ox_s">${subs.map(s=>`<option value="${esc(s.id)}">${esc(cn(s))}</option>`).join('')}</select>
+  showModal(old?'✏️ تعديل الاختبار':'🖥️ اختبار إلكتروني جديد',`<label>المادة</label><select id="ox_s">${subs.map(s=>`<option value="${esc(s.id)}">${esc(cn(s))}</option>`).join('')}</select>
   <label>عنوان الاختبار</label><input id="ox_t">
   <label>الأسئلة: السطر الأول هو السؤال، ثم الخيارات كل خيار في سطر، وضع * قبل الصحيح. اترك سطراً فارغاً بين الأسئلة.</label>
   <textarea id="ox_q" rows="10" placeholder="كم عدد أركان الإسلام؟&#10;أربعة&#10;*خمسة&#10;ستة"></textarea>
-  <button class="y" onclick="oxSave()">حفظ ونشر</button>`);
+  <button class="y" onclick="oxSave('${old?old.id:''}')">${old?'حفظ التعديل':'حفظ ونشر'}</button>`);
+  if(old){$('#ox_s').value=old.subject_id;$('#ox_t').value=old.title;$('#ox_q').value=old.questions.map(q=>[q.q,...q.o.map((o,i)=>(i===q.c?'*':'')+o)].join('\n')).join('\n\n')}
 }
-async function oxSave(){
+async function oxSave(id){
   const title=$('#ox_t').value.trim(),qs=[];
   const blocks=$('#ox_q').value.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[٭＊✱∗]/g,'*').trim().split(/\n\s*\n/);
   for(let n=0;n<blocks.length;n++){
@@ -13293,9 +13296,17 @@ async function oxSave(){
     qs.push({q,o:o.map(x=>x.replace(/^\*+|\*+$/g,'').trim()),c:o.indexOf(right[0])});
   }
   if(!title)return notifyOp('اكتب عنوان الاختبار','err');
-  const {error}=await sb.from('online_exams').insert({subject_id:$('#ox_s').value,title,questions:qs});
+  const data={subject_id:$('#ox_s').value,title,questions:qs};
+  if(id){const r=await oxRpc('ox_results',{p_exam:id});if(!r)return;
+    if(r.length&&!confirm('حلّ هذا الاختبار '+r.length+' من الطلاب، ولن تُعاد حساب درجاتهم بعد التعديل. هل تتابع؟'))return}
+  const {error}=id?await sb.from('online_exams').update(data).eq('id',id):await sb.from('online_exams').insert(data);
   if(error)return notifyOp('لم يُحفظ: '+error.message,'err');
-  closeF();notifyOp('✅ نُشر الاختبار','ok');go('online_exams');
+  closeF();notifyOp(id?'✅ حُفظ التعديل':'✅ نُشر الاختبار','ok');go('online_exams');
+}
+async function oxDel(id){
+  if(!confirm('حذف الاختبار يحذف معه نتائج الطلاب فيه. هل تحذفه؟'))return;
+  const {error}=await sb.from('online_exams').delete().eq('id',id);
+  if(error)return notifyOp(error.message,'err');notifyOp('🗑️ حُذف الاختبار','del');go('online_exams');
 }
 async function oxToggle(id,open){
   const {error}=await sb.from('online_exams').update({is_open:open}).eq('id',id);
