@@ -116,7 +116,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pl);box-
       </select>
     </div>
     <div class="logo-ring" id="portalLogoBox">
-      <img src="logo-official.png" alt="الشعار الرسمي للمجمع" onerror="this.outerHTML=FALLBACK_LOGO_SVG">
+      <img src="logo-official.png" alt="الشعار الرسمي للمجمع">
     </div>
     <h1>المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h1>
     <p>بوابة الدخول وتسجيل المستخدمين الجدد • علم - عمل - تقدم</p>
@@ -279,6 +279,10 @@ const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
         font-family="Noto Kufi Arabic, Tahoma, Arial, sans-serif"
         font-size="24" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text>
 </svg>`;
+
+const logoImg = document.querySelector('#portalLogoBox img');
+const showFallbackLogo = () => { document.getElementById('portalLogoBox').innerHTML = FALLBACK_LOGO_SVG; };
+if(logoImg.complete && !logoImg.naturalWidth) showFallbackLogo(); else logoImg.onerror = showFallbackLogo;
 
 document.getElementById('inviteUrlInput').value = window.location.href;
 
@@ -679,6 +683,22 @@ async function handleForgot(e){
     else showMsg('ok', '✓ ' + email);
   }catch(err){ showMsg('err', err.message || err); }
 }
+</script>
+<script>
+(()=>{
+  const br=document.getElementById('regBranch');
+  document.getElementById('studentExtra').insertAdjacentHTML('afterbegin',
+    '<label>الفصل</label><select id="regClass"><option value="">— اختر الفرع أولاً —</option></select>');
+  const cl=document.getElementById('regClass');
+  br.addEventListener('change',async()=>{
+    cl.length=1;
+    const {data}=await sb.rpc('public_classes',{p_branch:br.value});
+    cl.options[0].text='— اختر الفصل —';
+    (data||[]).forEach(c=>cl.add(new Option(c.name+(c.section==='women'?' (نساء)':' (رجال)'),c.id)));
+  });
+  const up=sb.auth.signUp.bind(sb.auth);
+  sb.auth.signUp=a=>{a.options.data.class_id=cl.value;return up(a)};
+})();
 </script>
 </body>
 </html>
