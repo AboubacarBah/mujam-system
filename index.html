@@ -2396,7 +2396,8 @@ function loginView(mode){
     <label>${T('name')} *</label><input id="rn">
     <label>${T('phone')} *</label><input id="rp" type="tel">
     <label>${T('col_branch')} / Centre *</label><select id="rbr"><option value="">${LANG==='fr'?'— Choisir le centre —':LANG==='en'?'— Select branch —':'— اختر الفرع —'}</option>${brOptsHtml}</select>
-    <label>Rôle / الصفة</label><select id="rr"><option value="student">${roleLabel('student')}</option><option value="teacher">${roleLabel('teacher')}</option><option value="parent">${roleLabel('parent')}</option></select>
+    <label>الفصل (للطالب)</label><select id="rcl"><option value="">— اختر الفرع أولاً —</option></select>
+<label>Rôle / الصفة</label><select id="rr"><option value="student">${roleLabel('student')}</option><option value="teacher">${roleLabel('teacher')}</option><option value="parent">${roleLabel('parent')}</option></select>
     <label>الجنس / Sexe</label><select id="rg"><option value="">— اختر —</option><option value="male">ذكر / M</option><option value="female">أنثى / F</option></select>
     <label>اسم الأب / Père</label><input id="rf">
     <label>اسم ولي الأمر / Tuteur</label><input id="rgd">
@@ -2435,6 +2436,20 @@ async function doLogin(){
     await boot();
   }catch(e){alert(e.message||e)}
 }
+/* فروع وفصول نموذج التسجيل من القاعدة مباشرة */
+async function fillRegLists(){
+  const br=$('#rbr'),cl=$('#rcl');if(!br||!cl)return;
+  br.onchange=async()=>{
+    cl.length=1;
+    const {data}=await sb.rpc('public_classes',{p_branch:br.value});
+    cl.options[0].text='— اختر الفصل —';
+    (data||[]).forEach(c=>cl.add(new Option(c.name+(c.section==='women'?' (نساء)':' (رجال)'),c.id)));
+  };
+  const {data}=await sb.rpc('public_branches');
+  if(data&&data.length){br.length=1;data.forEach(b=>br.add(new Option(b.name,b.id)))}
+}
+const baseLoginView=loginView;
+loginView=function(mode){const r=baseLoginView(mode);if(mode==='reg')fillRegLists();return r};
 async function doReg(){
   if(!needNet())return;
   const n=$('#rn').value.trim(),ph=$('#rp').value.trim(),em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
@@ -2454,6 +2469,7 @@ async function doReg(){
   }catch(e){}
   const meta=Object.assign({full_name:n,phone:ph,requested_role:reqRole},extra);
   if(chosenBr)meta.branch_id=chosenBr;
+  if($('#rcl')&&$('#rcl').value)meta.class_id=$('#rcl').value;
   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:meta}});
   if(error){
     const msg=String(error.message||'');
