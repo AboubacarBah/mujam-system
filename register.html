@@ -490,20 +490,12 @@ async function loadBranchesIntoReg(){
   const sel = document.getElementById('regBranch');
   if(!sel) return;
   const prevVal = sel.value;
-  let cached = [];
   let live = [];
   try{
-    const raw = JSON.parse(localStorage.getItem('mj_t_branches') || '[]');
-    if(Array.isArray(raw)) cached = raw;
+    const { data, error } = await sb.rpc('public_branches');
+    if(!error && Array.isArray(data)) live = data;
   }catch(e){}
-  try{
-    const { data, error } = await sb.from('branches').select('*').order('name', { ascending: true });
-    if(!error && Array.isArray(data) && data.length){
-      live = data;
-      localStorage.setItem('mj_t_branches', JSON.stringify(data));
-    }
-  }catch(e){}
-  const branches = mergeAllBranches(live, cached);
+  const branches = live;
   const lang = document.documentElement.lang || 'ar';
   const ph = lang === 'fr' ? '— Choisir le centre —' : lang === 'en' ? '— Select branch —' : '— اختر الفرع —';
   sel.innerHTML = `<option value="">${ph}</option>` + branches.map(b => `<option value="${String(b.id).replace(/"/g,'&quot;')}">${String(b.name||'').replace(/</g,'&lt;')}</option>`).join('');
