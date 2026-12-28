@@ -8137,8 +8137,15 @@ async function resubmit(){await sb.from('teacher_applications').update({status:'
 async function refreshMe(){if(needNet())boot()}
 
 /* ---------- الصلاحيات والحسابات ---------- */
+/* فصل الطالب المرتبط بالحساب */
+function regClassLabel(p,students){
+  if(p.role!=='student'&&p.requested_role!=='student')return '';
+  const st=(students||[]).find(x=>String(x.user_id)===String(p.id));
+  const c=st&&(D.cl||[]).find(x=>String(x.id)===String(st.class_id));
+  return ' • 🏫 '+(c?esc(c.name):'لم يُحدد الفصل');
+}
 async function vUsersBase(){
-  const [pf,br,st,apRaw]=await Promise.all([pull('profiles'),pull('branches'),pull('students'),pull('teacher_applications')]);D.pf=pf;D.br=br;D.st=st;
+  const [pf,br,st,apRaw]=await Promise.all([pull('profiles'),pull('branches'),pull('students'),pull('teacher_applications')]);D.cl=await pull('classes');D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'غير محدد الفرع';
   const bid=getActiveBranchId()||(me.role==='branch_manager'?me.branch_id:null);
   const isGM=(me.role==='general_manager');
@@ -8160,7 +8167,7 @@ async function vUsersBase(){
   };
   const stBadgeCls=s=>s==='active'?'':'w';
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}${titleSuffix} <span class="badge n">${scopedPf.length}</span></h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
-  <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge ${stBadgeCls(p.status)}">${STAT[p.status||'pending']}</span><div class="sub">${roleDisplay(p)} • 📱 ${esc(p.phone||'-')} • ${p.email?esc(p.email)+' • ':''}📍 ${esc(bn(p.branch_id))}</div></div>
+  <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge ${stBadgeCls(p.status)}">${STAT[p.status||'pending']}</span><div class="sub">${roleDisplay(p)} • 📱 ${esc(p.phone||'-')} • ${p.email?esc(p.email)+' • ':''}📍 ${esc(bn(p.branch_id))}${regClassLabel(p,st)}</div></div>
   <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canManageProfile(p)?`<button class="y sm" title="تفعيل وربط الحساب" onclick="editUser('${p.id}')">✏️ تفعيل / ربط</button>`:''}${(isGM&&String(p.id)!==String(me.id))?`<button class="d sm" title="${T('del')}" onclick="deleteUser('${p.id}')">🗑️</button>`:''}</div></div>`).join('')}</div>
   <div class="pt">${printHead(T('users')+titleSuffix)}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],scopedPf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone||'-'),esc(bn(p.branch_id)),STAT[p.status||'pending']]))}</div></div>`;
 }
