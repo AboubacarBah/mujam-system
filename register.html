@@ -692,5 +692,20 @@ async function handleForgot(e){
   sb.auth.signUp=a=>{a.options.data.class_id=cl.value;return up(a)};
 })();
 </script>
+<script>
+(()=>{
+  const st=document.getElementById('studentExtra');
+  st.insertAdjacentHTML('beforebegin',
+    '<div class="grid2" id="addrRow"><div><label>البلد / Pays *</label><input type="text" id="regCountry" required value="غينيا"></div></div>');
+  const addr=document.getElementById('regAddr');
+  addr.required=true;
+  document.getElementById('addrRow').appendChild(addr.parentElement);
+  const up=sb.auth.signUp.bind(sb.auth);
+  sb.auth.signUp=a=>{
+    a.options.data.country=document.getElementById('regCountry').value.trim();
+    return up(a);
+  };
+})();
+</script>
 </body>
 </html>

@@ -2401,7 +2401,8 @@ function loginView(mode){
     <label>الجنس / Sexe</label><select id="rg"><option value="">— اختر —</option><option value="male">ذكر / M</option><option value="female">أنثى / F</option></select>
     <label>اسم الأب / Père</label><input id="rf">
     <label>اسم ولي الأمر / Tuteur</label><input id="rgd">
-    <label>العنوان / Quartier</label><input id="rnb">
+    <label>البلد / Pays *</label><input id="rco" value="غينيا">
+    <label>الحي / Quartier *</label><input id="rnb">
     <label>${T('email')} *</label><input id="em" type="email">
     <label>${T('pass')} (6+) *</label><input id="pw" type="password">
     <button style="width:100%;justify-content:center" onclick="doReg()">${T('register')}</button>
@@ -2454,9 +2455,10 @@ async function doReg(){
   if(!needNet())return;
   const n=$('#rn').value.trim(),ph=$('#rp').value.trim(),em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
   const reqRole=$('#rr').value;
-  const extra={gender:$('#rg')?$('#rg').value:'',father_name:$('#rf')?$('#rf').value.trim():'',guardian_name:$('#rgd')?$('#rgd').value.trim():'',neighborhood:$('#rnb')?$('#rnb').value.trim():''};
+  const extra={gender:$('#rg')?$('#rg').value:'',father_name:$('#rf')?$('#rf').value.trim():'',guardian_name:$('#rgd')?$('#rgd').value.trim():'',neighborhood:$('#rnb')?$('#rnb').value.trim():'',country:$('#rco')?$('#rco').value.trim():''};
   Object.keys(extra).forEach(k=>{if(!extra[k])delete extra[k]});
   if(reqRole==='student'&&!extra.gender)return notifyOp('⚠️ يرجى اختيار جنس الطالب','err');
+  if(!extra.country||!extra.neighborhood)return notifyOp('⚠️ يرجى إدخال البلد والحي','err');
   const chosenBr=$('#rbr')?$('#rbr').value.trim():'';
   const availableBr=(D.br&&D.br.length?D.br:(LS('t_branches')||[]));
   if(!n||!ph||!em||pw.length<6)return notifyOp('⚠️ يرجى تعبئة جميع الحقول المطلوبة وكلمة المرور (6 أحرف فأكثر)','err');
@@ -6251,7 +6253,7 @@ function drawTeachers(){
 function viewProfile(id){
   const p=D.pf.find(x=>x.id===id);if(!p)return;
   const bn=(D.br.find(b=>b.id===p.branch_id)||{}).name||'-';
-  showModal('👤 '+esc(p.full_name),`<div class="det-grid"><div class="det-box"><span>${T('name')}</span><b>${esc(p.full_name)||'-'}</b></div><div class="det-box"><span>Rôle</span><b>${roleLabel(p.role)}</b></div><div class="det-box"><span>${T('phone')}</span><b>${esc(p.phone)||'-'}</b></div><div class="det-box"><span>Centre</span><b>${esc(bn)}</b></div></div>`);
+  showModal('👤 '+esc(p.full_name),`<div class="det-grid"><div class="det-box"><span>${T('name')}</span><b>${esc(p.full_name)||'-'}</b></div><div class="det-box"><span>Rôle</span><b>${roleLabel(p.role)}</b></div><div class="det-box"><span>${T('phone')}</span><b>${esc(p.phone)||'-'}</b></div><div class="det-box"><span>Centre</span><b>${esc(bn)}</b></div></div>${regInfo(p)}`);
 }
 function viewTeacherDocs(uid){
   const p=D.pf.find(x=>x.id===uid)||{};
@@ -7873,6 +7875,7 @@ async function vApps(){
         <span class="badge gray">📍 ${esc(bn(reqBr))}</span>
         <div class="sub">📱 ${esc(p.phone||'-')}${p.email?' • ✉️ '+esc(p.email):''}</div>
         ${(p.gender||p.father_name||p.guardian_name||p.neighborhood)?`<div class="sub">${p.gender?(p.gender==='female'?'👩 أنثى':'👨 ذكر'):''}${p.father_name?' • الأب: '+esc(p.father_name):''}${p.guardian_name?' • ولي الأمر: '+esc(p.guardian_name):''}${p.neighborhood?' • 📍 '+esc(p.neighborhood):''}</div>`:''}
+        ${regInfo(p)}
       </div>
       ${canActOnThis?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="sm" onclick="decideBranchRegistration('${esc(p.id)}','${esc(reqRole)}','${esc(reqBr)}','approve')">✅ قبول وتفعيل</button>
@@ -8191,6 +8194,12 @@ function regClassLabel(p,students){
   const c=st&&(D.cl||[]).find(x=>String(x.id)===String(st.class_id));
   return ' • 🏫 '+(c?esc(c.name):'لم يُحدد الفصل');
 }
+function regInfo(p){
+  const d=p.registered_at?new Date(p.registered_at):null;
+  const when=d&&!isNaN(d)?d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'-';
+  const addr=[p.country,p.neighborhood].filter(Boolean).join(' - ')||'-';
+  return `<div class="sub">🕒 تاريخ التسجيل: <bdi>${when}</bdi> • 🏠 ${esc(addr)}</div>`;
+}
 async function vUsersBase(){
   const [pf,br,st,apRaw]=await Promise.all([pull('profiles'),pull('branches'),pull('students'),pull('teacher_applications')]);D.cl=await pull('classes');D.pf=pf;D.br=br;D.st=st;
   const bn=id=>(br.find(b=>b.id===id)||{}).name||'غير محدد الفرع';
@@ -8214,9 +8223,9 @@ async function vUsersBase(){
   };
   const stBadgeCls=s=>s==='active'?'':'w';
   return `<div class="card"><div class="card-h"><h2>🔑 ${T('users')}${titleSuffix} <span class="badge n">${scopedPf.length}</span></h2><button class="o np" onclick="safePrint()">🖨️ ${T('print')}</button></div>
-  <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge ${stBadgeCls(p.status)}">${STAT[p.status||'pending']}</span><div class="sub">${roleDisplay(p)} • 📱 ${esc(p.phone||'-')} • ${p.email?esc(p.email)+' • ':''}📍 ${esc(bn(p.branch_id))}${regClassLabel(p,st)}</div></div>
+  <div class="pl">${scopedPf.map(p=>`<div class="row"><div><b>${esc(p.full_name)||'—'}</b> <span class="badge ${stBadgeCls(p.status)}">${STAT[p.status||'pending']}</span><div class="sub">${roleDisplay(p)} • 📱 ${esc(p.phone||'-')} • ${p.email?esc(p.email)+' • ':''}📍 ${esc(bn(p.branch_id))}${regClassLabel(p,st)}</div>${regInfo(p)}</div>
   <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="i sm" onclick="viewProfile('${p.id}')">👁️</button>${canManageProfile(p)?`<button class="y sm" title="تفعيل وربط الحساب" onclick="editUser('${p.id}')">✏️ تفعيل / ربط</button>`:''}${(isGM&&String(p.id)!==String(me.id))?`<button class="d sm" title="${T('del')}" onclick="deleteUser('${p.id}')">🗑️</button>`:''}</div></div>`).join('')}</div>
-  <div class="pt">${printHead(T('users')+titleSuffix)}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status')],scopedPf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone||'-'),esc(bn(p.branch_id)),STAT[p.status||'pending']]))}</div></div>`;
+  <div class="pt">${printHead(T('users')+titleSuffix)}${tbl(['#',T('name'),T('col_role'),T('phone'),T('col_branch'),T('col_status'),'التسجيل والعنوان'],scopedPf.map((p,i)=>[i+1,esc(p.full_name),roleLabel(p.role),esc(p.phone||'-'),esc(bn(p.branch_id)),STAT[p.status||'pending'],regInfo(p)]))}</div></div>`;
 }
 async function deleteUser(id){
   if(!me||me.role!=='general_manager')return notifyOp(T('no_perm'),'err');
