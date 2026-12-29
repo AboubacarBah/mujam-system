@@ -9238,6 +9238,7 @@ function renderChatMessageContent(m){
   }else if(mType==='video'&&mUrl){
     mediaPart=`<div style="margin-bottom:${caption?'6px':'0'}"><video src="${esc(mUrl)}" controls playsinline preload="metadata" style="max-width:100%;max-height:220px;border-radius:8px;background:#000;display:block"></video></div>`;
   }
+  if(mType==='text'&&mUrl)mediaPart=`<div><a href="${esc(mUrl)}" target="_blank" rel="noopener" style="color:inherit;font-weight:800">📎 فتح الملف</a></div>`;
   const textPart=caption?`<div>${esc(caption)}</div>`:'';
   const editedTag=m.edited_at?` <span style="font-size:.66rem;opacity:.75">(معدّلة)</span>`:'';
   return `${mediaPart}${textPart}${editedTag}`;
@@ -9267,7 +9268,7 @@ async function vChat(){
   const brParentIds=new Set((psList||[]).filter(x=>brStudentIds.has(String(x.student_id))).map(x=>String(x.parent_id)));
 
   const isStaff=WT.includes(me.role);
-  const peers=(pf||[]).filter(p=>{
+  let peers=(pf||[]).filter(p=>{
     if(p.id===me.id||p.status!=='active')return false;
     if(isStaff&&!['student','parent','teacher','general_manager','education_manager','branch_manager'].includes(p.role))return false;
     if(!isStaff&&!['general_manager','education_manager','branch_manager','teacher'].includes(p.role))return false;
@@ -9276,6 +9277,10 @@ async function vChat(){
     }
     return true;
   });
+  if(['student','parent'].includes(me.role)){
+    const r=await sb.rpc('chat_contacts');
+    if(!r.error&&Array.isArray(r.data))peers=r.data;
+  }
   if(!activeChatPeerId||!peers.some(p=>p.id===activeChatPeerId)){
     activeChatPeerId=(peers[0]&&peers[0].id)||'';
     setLS('activeChatPeerId',activeChatPeerId);
@@ -9338,6 +9343,7 @@ async function vChat(){
             <button type="button" class="s sm" id="voiceRecBtn" onclick="toggleVoiceRecording()">🎤 تسجيل صوت</button>
             <button type="button" class="o sm" onclick="pickAudioFileModal()">🎵 إرفاق صوت</button>
             <button type="button" class="i sm" onclick="pickVideoFileModal()">🎬 إرسال فيديو</button>
+          <button type="button" class="o sm" onclick="pickDocFileModal()">📎 إرسال ملف</button>
           </div>
           <form class="chat-form" onsubmit="event.preventDefault();sendChatMessage()">
             <input id="chatInput" type="text" placeholder="${T('chat_type_msg')}" autocomplete="off">
@@ -9349,6 +9355,20 @@ async function vChat(){
   </div>`;
 }
 
+function pickDocFileModal(){
+  if(!activeChatPeerId)return;
+  form('📎 إرسال ملف',[{k:'file',l:'صورة أو PDF أو مستند (حتى 5 ميغابايت) *',t:'file',req:1},{k:'caption',l:'تعليق (اختياري)',v:''}],async v=>{
+    if(!v.file)return;
+    if(!/\.(pdf|jpe?g|png|webp|docx?|xlsx?|pptx?|txt)$/i.test(v.file.name||''))return notifyOp('⚠️ نوع الملف غير مسموح','err');
+    if(v.file.size>5*1024*1024)return notifyOp('⚠️ الملف أكبر من 5 ميغابايت','err');
+    const url=await uploadChatMediaBlob(v.file,'video');
+    if(!url)return;
+    const row={id:crypto.randomUUID(),sender_id:me.id,receiver_id:activeChatPeerId,body:v.caption||v.file.name,media_type:'text',media_url:url,created_at:new Date().toISOString()};
+    D.msgs=(D.msgs||[]).concat(row);
+    await save('messages',row);
+    notifyOp('✅ تم إرسال الملف','ok');go('chat');
+  });
+}
 async function uploadChatMediaBlob(blobOrFile, kind){
   if(!needNet())return null;
   const isAudio=kind==='audio';
@@ -9822,6 +9842,17 @@ async function triggerEmailRuleNow(ruleId){
   if(!recipients.length)return notifyOp(T('no_email_addr'),'warn');
   const subj=getLocalizedField(r,'subject')||r.subject_ar||r.subject_fr||r.subject_en||'';
   const body=getLocalizedField(r,'body')||r.body_ar||r.body_fr||r.body_en||'';
+  if(!needNet())return;
+  if(!confirm('إرسال «'+subj+'» الآن؟ لا يمكن التراجع.'))return;
+  const targets=r.target_group==='students_parents'?['students','parents']:[r.target_group||'all'];
+  const br=getActiveBranchId()||null;
+  let sent=0;
+  for(const t of targets){
+    const {data,error}=await sb.rpc('send_broadcast',{p_target:t,p_title:subj,p_body:body,p_branch:br,p_email:true});
+    if(error)return notifyOp('⚠️ لم يكتمل الإرسال (وصل إلى '+sent+'): '+error.message,'err');
+    sent+=Number(data||0);
+  }
+  const mail=await flushEmailQueue(true);
   const logRow={
     id:crypto.randomUUID(),
     rule_id:r.id,
@@ -9835,7 +9866,7 @@ async function triggerEmailRuleNow(ruleId){
     sent_at:new Date().toISOString()
   };
   await save('email_logs',logRow);
-  notifyOp(`${T('queue_saved')} (${recipients.length})`,'ok');
+  notifyOp('✅ وصل الإشعار إلى '+sent+' مستخدم'+(mail?` — البريد: أُرسل ${mail.sent}، متبقٍ ${mail.remaining}`:' — البريد لم يُرسل بعد (دالة الإرسال غير مفعّلة)'),mail?'ok':'warn');
   go('email_alerts');
 }
 
