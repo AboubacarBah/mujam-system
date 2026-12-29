@@ -3234,6 +3234,7 @@ async function vSchedule(){
   return `<div class="card"><div class="card-h"><h2>🗓️ ${T('schedule')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
+    ${W.includes(me.role)?`<button class="s" onclick="syncSchedSubjects()">🔗 إظهار مواد الجدول للمدرسين</button>`:''}
     ${W.includes(me.role)?`<button class="s" onclick="editAcademicYear()">📅 ${LANG==='fr'?'Année scolaire':LANG==='en'?'Academic Year':'العام الدراسي'}: ${esc(getAcademicYear())}</button>`:''}
     ${W.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button>
   </div></div>
@@ -3291,6 +3292,7 @@ function editSched(id){
     const t=teachers.find(p=>p.id===v.teacher_id);
     const updated=Object.assign({},r,{class_id:v.class_id||null,branch_id:r.branch_id||getActiveBranchId()||null,time_slot:v.time_slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:v.teacher_name});
     await save('schedules',updated);
+    if(updated.source==='official')await syncSchedSubjects([updated]);
     const idx=D.sc.findIndex(x=>x.id===id);if(idx>=0)D.sc[idx]=updated;
     notifyOp(T('saved_ok'),'ok');drawSched();
   });
@@ -3344,7 +3346,7 @@ function addSchedCell(i,slot){
     const t=teachers.find(p=>p.id===v.teacher_id),bid=getActiveBranchId()||null;
     const row={id:detId('sc|'+(bid||'global')+'|'+schedDept+'|'+label+'|'+slot),branch_id:bid,class_id:null,class_label:label,dept:schedDept,source:'official',time_slot:slot,subject_name:v.subject_name,teacher_id:v.teacher_id||null,teacher_name:t?t.full_name:(v.teacher_name||'')};
     D.sc=(D.sc||[]).filter(x=>x.id!==row.id).concat(row);
-    await save('schedules',row);notifyOp(T('saved_ok'),'ok');drawSched();
+    await save('schedules',row);notifyOp(T('saved_ok'),'ok');drawSched();await syncSchedSubjects([row]);
   });
 }
 function schedGridHtml(data){
@@ -3379,6 +3381,34 @@ function syncFasiaOfficialScheduleFromMaster(){
   }catch(e){}
 }
 
+/* يربط حصص الجدول الرسمي بمواد الفصول حتى تظهر للمدرس. لا يغيّر مادة لها مدرس آخر */
+async function syncSchedSubjects(only){
+  if(!W.includes(me.role))return;
+  D.sub=await pull('subjects');D.cl=await pull('classes');D.pf=await pull('profiles');
+  const bid=getActiveBranchId();if(!bid)return notifyOp('اختر الفرع أولاً','warn');
+  const teachers=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active');
+  const plan=new Map();let other=0,noClass=0;
+  for(const r of (only||officialSched())){
+    const tid=r.teacher_id||matchTeacher(r.teacher_name,teachers);if(!tid)continue;
+    const dept=r.dept||schedDept;
+    const classes=(D.cl||[]).filter(c=>String(c.branch_id)===String(bid)&&(c.section==='women'?'women':'men')===dept&&(()=>{const {data,idx}=stageSchedColumns(c,dept);return idx.some(i=>schedKey(data.cols[i])===r.class_label)})());
+    if(!classes.length){noClass++;continue}
+    for(const c of classes)for(const name of schedSubjectParts(r.subject_name)){
+      const k=c.id+'|'+normKey(name);if(plan.has(k))continue;
+      const old=(D.sub||[]).find(x=>String(x.class_id)===String(c.id)&&normKey(x.name)===normKey(name));
+      if(old&&old.teacher_id){if(String(old.teacher_id)!==String(tid))other++;continue}
+      const t=teachers.find(p=>p.id===tid);
+      plan.set(k,Object.assign({},old||{id:crypto.randomUUID(),branch_id:c.branch_id,name,stage_type:'general',academic_level:c.stage||null,credit_hours:2,max_score:20,class_id:c.id},{teacher_id:tid,teacher_name:t?t.full_name:(r.teacher_name||null)}));
+    }
+  }
+  const note=(other?` • ${other} مادة لها مدرس آخر ولن تتغير`:'')+(noClass?` • ${noClass} حصة لم يُعرف فصلها`:'');
+  if(!plan.size){if(!only)notifyOp('لا توجد مواد جديدة للربط'+note,'ok');return}
+  if(!confirm('ستظهر '+plan.size+' مادة في صفحات المدرسين'+note+'. هل تتابع؟'))return;
+  let ok=0,err='';
+  for(const row of plan.values()){try{await save('subjects',row);ok++}catch(e){err=e.message||String(e)}}
+  D.sub=await pull('subjects');
+  notifyOp(`✅ رُبطت ${ok} مادة`+(err?' — تعذّر بعضها: '+err:''),err?'err':'ok');
+}
 /* بطاقة المدرس: كل مواده حسب التعيين، وحصصه في الجدول */
 function myTeachingHtml(){
   if(me.role!=='teacher')return '';
