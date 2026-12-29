@@ -3379,6 +3379,25 @@ function syncFasiaOfficialScheduleFromMaster(){
   }catch(e){}
 }
 
+/* بطاقة المدرس: كل مواده حسب التعيين، وحصصه في الجدول */
+function myTeachingHtml(){
+  if(me.role!=='teacher')return '';
+  const by={};
+  (D.sub||[]).filter(x=>String(x.teacher_id)===String(me.id)).forEach(x=>{
+    const c=(D.cl||[]).find(y=>String(y.id)===String(x.class_id));
+    const k=c?c.name:'بدون فصل';(by[k]=by[k]||new Set()).add(x.name);
+  });
+  const plain=t=>String(t||'').replace(/<br\s*\/?>/gi,' ').trim();
+  let per=(D.sc||[]).filter(r=>String(r.teacher_id)===String(me.id)||isMineName(schedTeacher(r)))
+    .map(r=>[r.dept,plain(r.time_slot),plain(r.class_label),r.subject_name]);
+  if(!per.length&&isCurrentBranchFasia())Object.entries(MASTER_SCHED).forEach(([dept,d])=>d.rows.forEach(r=>{
+    if(!r.isBreak)r.cells.forEach((c,i)=>{if(c&&isMineName(c[1]))per.push([dept,plain(r.time).replace(' ',' - '),plain(d.cols[i]),c[0]])});
+  }));
+  per.sort((x,y)=>parseInt(x[1])-parseInt(y[1]));
+  const subs=Object.entries(by).map(([k,v])=>`<div class="cbox"><b>🏫 ${esc(k)}</b><div class="sub">${[...v].map(n=>esc(n)).join(' • ')}</div></div>`).join('');
+  const times=per.map(p=>`<div class="cbox"><b>🕒 ${esc(p[1])}</b> ${p[0]==='women'?'(النسوة)':'(الرجال)'}<div class="sub">${esc(p[2])} — ${esc(p[3]||'')}</div></div>`).join('');
+  return `<div class="np" style="margin-bottom:12px"><h3>📚 موادي</h3>${subs||'<p class="sub">لم تُسند إليك مادة بعد.</p>'}${times?'<h3>🗓️ حصصي</h3>'+times:''}</div>`;
+}
 function drawSched(){
   syncFasiaOfficialScheduleFromMaster();
   const bidNow=getActiveBranchId();
@@ -3400,7 +3419,7 @@ function drawSched(){
   const importBar=W.includes(me.role)?`<div class="np" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.82rem;font-weight:700;color:#92400e">${T('sched_fixed_msg')}</span><button class="y" onclick="importOfficialSched()">✏️ ${T('convert_sched')}</button></div>`:'';
   const tableHtml=officialSched().length?schedGridHtml(data):importBar+`<div class="tw"><table>${headerHtml}<tbody>${bodyRows}</tbody></table></div>
   <div style="margin-top:12px;text-align:${LANG==='ar'?'left':'right'};font-weight:800;font-size:.88rem;color:var(--navy);padding-inline:12px">${T('edu_head')}</div>`;
-  $('#schedArea').innerHTML=`<div class="pt">${printHead(schedTitle)}</div>${tableHtml}${extraSchedHtml()}`;
+  $('#schedArea').innerHTML=`${myTeachingHtml()}<div class="pt">${printHead(schedTitle)}</div>${tableHtml}${extraSchedHtml()}`;
 }
 function addSched(){
   if(!W.includes(me.role))return notifyOp(T('no_perm'),'err');
