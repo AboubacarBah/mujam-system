@@ -7584,20 +7584,18 @@ function schedSubjectParts(txt){
   });
   return out;
 }
+function schedLevelKey(t){
+  t=String(t||'').replace(/<br>/g,' ').replace(/[أإآ]/g,'ا').replace(/(^|\s)ال/g,'$1');
+  const k=/شعب/.test(t)?'p':/[اإ]?عدادي/.test(t)?'m':'';
+  const n=/رابع/.test(t)?4:/ثالث/.test(t)?3:/ثاني/.test(t)?2:/اول/.test(t)?1:0;
+  return k&&n?k+n:'';
+}
 function stageSchedColumns(cls,dept){
   const data=MASTER_SCHED[dept]||MASTER_SCHED.men;
-  const stg=String(cls.stage||''),nm=String(cls.name||'');
+  const nm=String(cls.name||''),key=schedLevelKey(cls.stage)||schedLevelKey(nm);
   const plain=c=>String(c).replace(/<br>/g,' ').replace(/\s+/g,' ').trim();
   let idx=[];
-  data.cols.forEach((c,i)=>{
-    const t=plain(c);
-    if(stg==='الشعبة الأولى'&&t.startsWith('الشعبة الأولى'))idx.push(i);
-    else if(stg==='الشعبة الثانية'&&t.startsWith('الشعبة الثانية'))idx.push(i);
-    else if(stg==='الشعبة الثالثة'&&t.startsWith('الشعبة الثالثة'))idx.push(i);
-    else if(stg==='أول الإعدادي'&&t==='الأول الإعدادي')idx.push(i);
-    else if(stg==='ثاني الإعدادي'&&t==='الثاني الإعدادي')idx.push(i);
-    else if(stg==='ثالث الإعدادي'&&t==='ثالث إعدادي')idx.push(i);
-  });
+  data.cols.forEach((c,i)=>{if(key&&schedLevelKey(c)===key)idx.push(i)});
   if(idx.length>1){
     const wantB=/فصل\s*ب/.test(nm)&&!/فصل\s*أ/.test(nm);
     const wantA=/فصل\s*أ/.test(nm)&&!/فصل\s*ب/.test(nm);
@@ -13486,6 +13484,40 @@ V.online_exams=vOnline;
 });
 I18N.ar.online_exams='الاختبارات الإلكترونية';
 UNI_SCREEN_TITLES.online_exams='الاختبارات الإلكترونية';
+/* ===== الواجهة الرئيسية للمدرس والطالب ===== */
+async function vHome(){
+  const safe=async t=>{try{return (await pull(t))||[]}catch(e){return []}};
+  [D.sub,D.cl,D.st]=await Promise.all([safe('subjects'),safe('classes'),safe('students')]);
+  const teacher=me.role==='teacher';
+  const items=(NAV_GROUPS[me.role]||[]).flatMap(g=>g.items).filter(i=>i[0]!=='home');
+  const has=k=>items.find(i=>i[0]===k);
+  const hints={attendance:'سجّل حضور فصلك',exams:'ارصد درجات طلابك',schedule:'حصصك وأوقاتها',online_exams:teacher?'أنشئ اختباراً وتابع النتائج':'حلّ اختباراتك',chat:teacher?'راسل طلابك والإدارة':'اسأل معلمك أو الإدارة',curriculum:'دروس كل شهر',mystudy:'دراستك وتقدمك',bulletins:'نتائجك وشهاداتك',notifications:'ما وصلك من الإدارة',digital_library:'كتب ومراجع',live_class:'ادخل الدرس المباشر',me:'بياناتك وكلمة المرور'};
+  const order=teacher?['attendance','exams','schedule','online_exams','chat','curriculum']:['mystudy','online_exams','bulletins','schedule','chat','curriculum'];
+  const main=order.map(has).filter(Boolean),rest=items.filter(i=>!main.includes(i));
+  const by={};
+  if(teacher)(D.sub||[]).filter(x=>String(x.teacher_id)===String(me.id)).forEach(x=>(by[x.class_id]=by[x.class_id]||[]).push(x.name));
+  else{const st=(D.st||[]).find(x=>String(x.user_id)===String(me.id));if(st&&st.class_id)by[st.class_id]=(D.sub||[]).filter(x=>String(x.class_id)===String(st.class_id)).map(x=>x.name)}
+  const classes=Object.entries(by).map(([id,v])=>{const c=(D.cl||[]).find(x=>String(x.id)===String(id));return `<div class="hm-class"><b>${esc(c?c.name:'بدون فصل')}</b><p>${[...new Set(v)].map(n=>`<span>${esc(n)}</span>`).join('')||'<em>لم تُضف المواد بعد</em>'}</p></div>`}).join('');
+  const name=k=>esc(T(k));
+  return `<style>
+  .hm{max-width:720px;margin:auto}
+  .hm-top{background:#064e3b;color:#fff;text-align:center;padding:34px 18px 22px;border-radius:50% 50% 18px 18px/74px 74px 18px 18px;border-bottom:5px solid #c4a052}
+  .hm-top h2{margin:4px 0;color:#fff;font-size:1.45rem;line-height:1.5;border:0}.hm-top p{margin:0;color:#f4dfa6}
+  .hm-doors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+  .hm .hm-door{display:block;text-align:start;background:var(--card,#fff);color:inherit;border:1px solid rgba(196,160,82,.55);border-radius:40px 40px 12px 12px;padding:18px 14px 14px;box-shadow:none;font-family:inherit;cursor:pointer}
+  .hm-door i{display:block;font-style:normal;font-size:1.7rem;text-align:center}.hm-door b{display:block;text-align:center;margin-top:4px}.hm-door small{display:block;text-align:center;opacity:.7}
+  .hm-class{border-inline-start:4px solid #c4a052;padding:4px 12px;margin:10px 0}.hm-class p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .hm-class span{background:rgba(6,78,59,.1);border-radius:8px;padding:2px 10px;font-size:.82rem}
+  .hm-more{display:flex;flex-wrap:wrap;gap:8px}
+  </style><div class="hm">
+  <div class="hm-top"><p>السلام عليكم ورحمة الله</p><h2>${esc(me.full_name||'')}</h2><p>${esc(roleLabel(me.role))}</p></div>
+  <div class="hm-doors">${main.map(([k,ic])=>`<button class="hm-door" onclick="go('${k}')"><i>${ic}</i><b>${name(k)}</b><small>${hints[k]||''}</small></button>`).join('')}</div>
+  <div class="card"><h3>${teacher?'فصولي وموادي':'فصلي وموادي'}</h3>${classes||`<p class="sub">${teacher?'لم تُسند إليك مادة بعد. تواصل مع مدير الفرع.':'لم يُحدد فصلك بعد. تواصل مع مدير الفرع.'}</p>`}</div>
+  <div class="hm-more">${rest.map(([k,ic])=>`<button class="o sm" onclick="go('${k}')">${ic} ${name(k)}</button>`).join('')}</div></div>`;
+}
+V.home=vHome;
+['teacher','student'].forEach(r=>NAV_GROUPS[r]&&NAV_GROUPS[r][0].items.unshift(['home','🏠']));
+I18N.ar.home='الرئيسية';
 
 
 setTimeout(function(){
