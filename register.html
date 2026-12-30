@@ -562,6 +562,11 @@ async function handleRegister(e){
     return;
   }
 
+  if(role === 'student'){
+    const { data: taken } = await sb.rpc('name_taken', { p_name: fullName });
+    if(taken && !confirm('⚠️ يوجد طالب مسجَّل بنفس الاسم. هل هو شخص مختلف فعلاً؟ «موافق» للمتابعة، «إلغاء» للتوقف.')){ btn.disabled = false; return; }
+  }
+
   try{
     const { data: profMatch } = await sb.from('profiles').select('id,email').eq('email', email).maybeSingle();
     if(profMatch){

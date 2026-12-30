@@ -4838,8 +4838,8 @@ function editStudent(id,defaultGender){
       const dm=(D.st||[]).find(x=>x.id!==s.id&&String(x.matricule||'').trim().toLowerCase()===matClean.toLowerCase());
       if(dm)return notifyOp(`⚠️ الرقم التسجيلي (${matClean}) مسجل مسبقاً للطالب: ${dm.name||'-'} — لا يُسمح بتكراره`,'err');
     }
-    const dupNm=(D.st||[]).find(x=>String(x.id)!==String(s.id||'')&&normKey(x.name)&&normKey(x.name)===normKey(v.name)&&normKey(x.father_name)===normKey(v.father_name));
-    if(dupNm&&!confirm('⚠️ يوجد طالب مسجَّل بنفس الاسم'+(v.father_name?' واسم الأب':'')+': '+(dupNm.name||'')+'\nهل هو شخص مختلف فعلاً؟ «موافق» للمتابعة، «إلغاء» لمنع التكرار.'))return;
+    const dupNm=(D.st||[]).find(x=>String(x.id)!==String(s.id||'')&&normKey(x.name)&&normKey(x.name)===normKey(v.name));
+    if(dupNm&&!confirm('⚠️ يوجد طالب مسجَّل بنفس الاسم: '+(dupNm.name||'')+' | الرقم: '+(dupNm.matricule||'-')+' | الأب: '+(dupNm.father_name||'-')+'\nهل هو شخص مختلف فعلاً؟ «موافق» للمتابعة، «إلغاء» لمنع التكرار.'))return;
     const validAge=AGE_GROUPS.includes(v.age_group)?v.age_group:AGE_GROUPS[2];
     const validLvl=['beginner','studied'].includes(v.arabic_level)?v.arabic_level:'beginner';
     const isUni=isUniversityLevel(v.current_level);
