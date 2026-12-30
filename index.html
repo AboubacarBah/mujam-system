@@ -4700,7 +4700,7 @@ function filterStudentsByGender(gender, includeInactive){
 function drawStudentDir(gender){
   const q=($('#q').value||'').trim(),fc=$('#fcls').value;
   const cn=id=>(D.cl.find(c=>c.id===id)||{}).name||'-';
-  let L=filterStudentsByGender(gender).filter(s=>(!fc||s.class_id===fc)&&[s.name,s.matricule,s.global_id,s.phone,s.neighborhood,s.guardian_name,s.father_name].join(' ').includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  let L=filterStudentsByGender(gender).filter(s=>s.record_type!=='duplicate'&&(!fc||s.class_id===fc)&&[s.name,s.matricule,s.global_id,s.phone,s.neighborhood,s.guardian_name,s.father_name].join(' ').includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
   $('#cnt').textContent=L.length;
   const canW=W.includes(me.role);
   const stLabel=v=>v==='old'?T('st_old'):T('st_new');
@@ -4713,6 +4713,8 @@ function drawStudentDir(gender){
           <div class="st-name"><span>${esc(s.name)}</span>${s.matricule?`<span class="badge n">${esc(s.matricule)}</span>`:''}</div>
           <div class="st-meta">🏫 ${esc(cn(s.class_id))} ${s.phone?' • 📱 '+esc(s.phone):''}</div>
           ${s.neighborhood?`<div class="st-meta">📍 ${esc(s.neighborhood)}</div>`:''}
+          ${(()=>{const a=(D.pf||[]).find(p=>p.id===s.user_id);return a?regInfo(a):''})()}
+          <div class="st-extra np">${waButton(s.phone)}${canW?`<button type="button" onclick="openLinkAccount('${s.id}')">🔗 ${s.user_id?'الحساب مربوط':'ربط بحساب'}</button>`:''}</div>
         </div>
       </div>
       <div class="st-tags">
@@ -8197,7 +8199,7 @@ function regClassLabel(p,students){
 function regInfo(p){
   const d=p.registered_at?new Date(p.registered_at):null;
   const when=d&&!isNaN(d)?d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'-';
-  const addr=[p.country,p.neighborhood].filter(Boolean).join(' - ')||'-';
+  const addr=([p.country,p.neighborhood].filter(Boolean).join(' - ')||'-')+(p.reg_ip?' • IP: '+p.reg_ip:'');
   return `<div class="sub">🕒 تاريخ التسجيل: <bdi>${when}</bdi> • 🏠 ${esc(addr)}</div>`;
 }
 async function vUsersBase(){
@@ -13572,12 +13574,12 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   }
   function apply(){
     document.querySelectorAll('.sortbar select').forEach(x=>x.value=mode);
-    const lists=new Set([...document.querySelectorAll('.row,.att-item')].map(e=>e.parentElement));
+    const lists=new Set([...document.querySelectorAll('.row,.att-item,.st-card')].map(e=>e.parentElement));
     lists.forEach(p=>{
-      const items=[...p.children].filter(c=>c.matches('.row,.att-item')&&c.querySelector('b,.st-name'));
+      const items=[...p.children].filter(c=>c.matches('.row,.att-item,.st-card')&&c.querySelector('b,.st-name'));
       if(items.length<2)return;
       bar(p);
-      place(p,items,order(items,e=>txt(e.querySelector('.st-name,b'))));
+      place(p,items,order(items,e=>txt(e.querySelector('.st-name span,.st-name,b')),p.querySelector('.st-name .badge.n')?e=>txt(e.querySelector('.st-name .badge.n')):null));
     });
     document.querySelectorAll('table').forEach(t=>{
       const head=[...t.rows].find(r=>r.querySelector('th'));
@@ -13597,6 +13599,45 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(apply,120)}).observe(document.body,{childList:true,subtree:true});
   apply();
 })();
+</script>
+<style>
+.st-card .st-head{gap:14px;align-items:flex-start}
+.st-card .av{width:86px;height:108px;flex:none;border-radius:14px;border:3px solid #fff;box-shadow:0 0 0 2px #d97706,0 6px 16px rgba(0,0,0,.18);background-size:cover;background-position:center top;overflow:hidden;font-size:2rem}
+.st-card .av img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.st-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.st-extra a,.st-extra button{border:0;border-radius:999px;padding:6px 14px;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer;text-decoration:none;background:#1e3a8a;color:#fff}
+.st-extra a{background:#128c4a}
+</style>
+<script>
+function waButton(phone){
+  let n=String(phone||'').replace(/\D/g,'').replace(/^00/,'');
+  if(n.length===9&&n[0]==='6')n='224'+n;
+  return n.length>=11?`<a href="https://wa.me/${n}" target="_blank" rel="noopener">💬 واتساب</a>`:'';
+}
+function openLinkAccount(studentId){
+  const st=(D.st||[]).find(x=>x.id===studentId);if(!st)return;
+  const norm=v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px';
+  box.innerHTML=`<div style="background:#fff;color:#0f172a;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:85vh;overflow:auto"><h3 style="margin-top:0">🔗 ربط: ${esc(st.name)}</h3><input type="search" placeholder="اكتب الاسم أو الهاتف أو البريد" style="width:100%;padding:10px"><div></div><button type="button" style="margin-top:10px">إغلاق</button></div>`;
+  document.body.appendChild(box);
+  const q=box.querySelector('input'),out=q.nextElementSibling;
+  box.querySelector('h3~button').onclick=()=>box.remove();
+  const draw=()=>{
+    const words=norm(q.value).split(/\s+/).filter(Boolean);
+    const found=(D.pf||[]).filter(p=>['student','pending'].includes(p.role)&&words.every(w=>norm([p.full_name,p.phone,p.email].join(' ')).includes(w))).slice(0,20);
+    out.innerHTML=found.map(p=>`<button type="button" data-id="${esc(p.id)}" style="display:block;width:100%;text-align:start;padding:9px;margin-top:6px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc"><strong>${esc(p.full_name)}</strong><br><small>${esc(p.phone||'-')} • ${esc(p.email||'-')}</small></button>`).join('')||'<p>لا توجد نتائج</p>';
+  };
+  q.oninput=draw;draw();q.focus();
+  out.onclick=async e=>{
+    const b=e.target.closest('[data-id]');if(!b)return;
+    const p=D.pf.find(x=>String(x.id)===b.dataset.id);
+    if(!confirm('ربط سجل «'+st.name+'» بحساب «'+p.full_name+'» ('+(p.email||p.phone||'-')+')؟'))return;
+    const {error}=await sb.rpc('link_student_account',{p_student:st.id,p_user:p.id});
+    if(error)return alert(error.message);
+    alert('✅ تم الربط');location.reload();
+  };
+}
 </script>
 </body>
 </html>
