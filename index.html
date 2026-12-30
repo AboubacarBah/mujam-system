@@ -13626,7 +13626,7 @@ function openLinkAccount(studentId){
   const draw=()=>{
     const words=norm(q.value).split(/\s+/).filter(Boolean);
     const found=(D.pf||[]).filter(p=>['student','pending'].includes(p.role)&&words.every(w=>norm([p.full_name,p.phone,p.email].join(' ')).includes(w))).slice(0,20);
-    out.innerHTML=found.map(p=>`<button type="button" data-id="${esc(p.id)}" style="display:block;width:100%;text-align:start;padding:9px;margin-top:6px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc"><strong>${esc(p.full_name)}</strong><br><small>${esc(p.phone||'-')} • ${esc(p.email||'-')}</small></button>`).join('')||'<p>لا توجد نتائج</p>';
+    out.innerHTML=found.map(p=>`<button type="button" data-id="${esc(p.id)}" style="display:block;width:100%;text-align:start;padding:9px;margin-top:6px;border:1px solid #94a3b8;border-radius:10px;background:#f8fafc!important;color:#0f172a!important;height:auto;white-space:normal;line-height:1.7"><strong>${esc(p.full_name)}</strong><br><small>${esc(p.phone||'-')} • ${esc(p.email||'-')}</small></button>`).join('')||'<p>لا توجد نتائج</p>';
   };
   q.oninput=draw;draw();q.focus();
   out.onclick=async e=>{
