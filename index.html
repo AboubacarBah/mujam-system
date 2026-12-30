@@ -13541,5 +13541,62 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   }).catch(function(){});
 }
 </script>
+<script>
+(()=>{
+  const KEY='mj_sort';
+  let mode=localStorage.getItem(KEY)||'num';
+  const coll=new Intl.Collator(['ar','fr'],{numeric:true,sensitivity:'base'});
+  const txt=e=>e?e.textContent.trim():'';
+  let seq=0;
+  function order(items,name,num){
+    items.forEach(e=>{if(!e.dataset.ord)e.dataset.ord=++seq});
+    const orig=(a,b)=>a.dataset.ord-b.dataset.ord;
+    return [...items].sort((a,b)=>mode==='abc'?coll.compare(name(a),name(b))||orig(a,b):(num?coll.compare(num(a),num(b)):0)||orig(a,b));
+  }
+  function place(parent,items,sorted){
+    if(sorted.every((e,i)=>e===items[i]))return false;
+    const mark=document.createComment('');
+    parent.insertBefore(mark,items[0]);
+    sorted.forEach(e=>parent.insertBefore(e,mark));
+    mark.remove();return true;
+  }
+  function bar(el){
+    if(el.closest('.pt')||el.previousElementSibling?.classList.contains('sortbar'))return;
+    const d=document.createElement('div');
+    d.className='sortbar np';
+    d.style.cssText='margin:6px 0';
+    d.innerHTML='<label style="font-weight:700">↕️ ترتيب القائمة / Trier </label><select style="width:auto"><option value="num">بالأرقام 1 2 3</option><option value="abc">أبجدي أ ب ت</option></select>';
+    const sel=d.querySelector('select');sel.value=mode;
+    sel.onchange=()=>{mode=sel.value;localStorage.setItem(KEY,mode);apply()};
+    el.before(d);
+  }
+  function apply(){
+    document.querySelectorAll('.sortbar select').forEach(x=>x.value=mode);
+    const lists=new Set([...document.querySelectorAll('.row,.att-item')].map(e=>e.parentElement));
+    lists.forEach(p=>{
+      const items=[...p.children].filter(c=>c.matches('.row,.att-item')&&c.querySelector('b,.st-name'));
+      if(items.length<2)return;
+      bar(p);
+      place(p,items,order(items,e=>txt(e.querySelector('.st-name,b'))));
+    });
+    document.querySelectorAll('table').forEach(t=>{
+      const head=[...t.rows].find(r=>r.querySelector('th'));
+      if(!head)return;
+      const h=[...head.cells].map(txt);
+      const n=h.findIndex(x=>/الاسم|اسم الطالب|^الطالب|^المعلم|^nom|name|étudiant|élève/i.test(x));
+      if(n<0)return;
+      const rows=[...t.rows].filter(r=>r!==head&&!r.querySelector('th')&&r.cells.length===h.length);
+      if(rows.length<2)return;
+      bar(t);
+      const m=h.findIndex(x=>/matricule|رقم القيد|الرقم الأكاديمي/i.test(x));
+      const moved=place(rows[0].parentElement,rows,order(rows,r=>txt(r.cells[n]),m<0?null:r=>txt(r.cells[m])));
+      if(moved&&h[0]==='#')[...t.rows].filter(r=>rows.includes(r)).forEach((r,i)=>r.cells[0].textContent=i+1);
+    });
+  }
+  let timer;
+  new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(apply,120)}).observe(document.body,{childList:true,subtree:true});
+  apply();
+})();
+</script>
 </body>
 </html>
