@@ -680,6 +680,39 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .card,.st-card{border-top:3px solid #d97706;box-shadow:0 8px 24px rgba(6,78,59,.10)}
 @media print{body{background-image:none}}
 </style>
+<style>
+@media screen{
+.tiles>.tile:nth-of-type(6n+1){background:#0f766e!important;border-color:#0f766e!important}
+.kpis>.kpi:nth-of-type(6n+1){background:#0f766e!important;border-color:#0f766e!important}
+.nav-drop>.nav-item:nth-of-type(6n+1)>span:first-child{background:#0f766e}
+.pl>.row:nth-of-type(6n+1),.st-grid>.st-card:nth-of-type(6n+1){border-inline-start:6px solid #0f766e!important}
+.tiles>.tile:nth-of-type(6n+2){background:#a16207!important;border-color:#a16207!important}
+.kpis>.kpi:nth-of-type(6n+2){background:#a16207!important;border-color:#a16207!important}
+.nav-drop>.nav-item:nth-of-type(6n+2)>span:first-child{background:#a16207}
+.pl>.row:nth-of-type(6n+2),.st-grid>.st-card:nth-of-type(6n+2){border-inline-start:6px solid #a16207!important}
+.tiles>.tile:nth-of-type(6n+3){background:#1d4ed8!important;border-color:#1d4ed8!important}
+.kpis>.kpi:nth-of-type(6n+3){background:#1d4ed8!important;border-color:#1d4ed8!important}
+.nav-drop>.nav-item:nth-of-type(6n+3)>span:first-child{background:#1d4ed8}
+.pl>.row:nth-of-type(6n+3),.st-grid>.st-card:nth-of-type(6n+3){border-inline-start:6px solid #1d4ed8!important}
+.tiles>.tile:nth-of-type(6n+4){background:#4d7c0f!important;border-color:#4d7c0f!important}
+.kpis>.kpi:nth-of-type(6n+4){background:#4d7c0f!important;border-color:#4d7c0f!important}
+.nav-drop>.nav-item:nth-of-type(6n+4)>span:first-child{background:#4d7c0f}
+.pl>.row:nth-of-type(6n+4),.st-grid>.st-card:nth-of-type(6n+4){border-inline-start:6px solid #4d7c0f!important}
+.tiles>.tile:nth-of-type(6n+5){background:#c2410c!important;border-color:#c2410c!important}
+.kpis>.kpi:nth-of-type(6n+5){background:#c2410c!important;border-color:#c2410c!important}
+.nav-drop>.nav-item:nth-of-type(6n+5)>span:first-child{background:#c2410c}
+.pl>.row:nth-of-type(6n+5),.st-grid>.st-card:nth-of-type(6n+5){border-inline-start:6px solid #c2410c!important}
+.tiles>.tile:nth-of-type(6n+6){background:#6d28d9!important;border-color:#6d28d9!important}
+.kpis>.kpi:nth-of-type(6n+6){background:#6d28d9!important;border-color:#6d28d9!important}
+.nav-drop>.nav-item:nth-of-type(6n+6)>span:first-child{background:#6d28d9}
+.pl>.row:nth-of-type(6n+6),.st-grid>.st-card:nth-of-type(6n+6){border-inline-start:6px solid #6d28d9!important}
+.tiles>.tile,.tiles>.tile *,.kpis>.kpi,.kpis>.kpi *{color:#fff!important}
+.nav-drop>.nav-item>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;flex:none}
+table th{background:#0f766e!important;color:#fff!important}
+table tbody tr:nth-child(even) td{background:#ecfdf5;color:#0f172a}
+.card-h{border-bottom:2px solid #d97706}
+}
+</style>
 </head>
 <body>
 <div id="app"><header><div class="h-top"><div class="logo-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="38" height="38"><circle cx="200" cy="200" r="188" fill="#ffffff" stroke="#1e3a8a" stroke-width="12"/><circle cx="200" cy="200" r="174" fill="none" stroke="#d97706" stroke-width="5"/><text x="200" y="215" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="34" font-weight="bold" fill="#1e3a8a">علم - عمل - تقدم</text></svg></div><div class="brand-txt"><h1>المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</h1></div></div></header><main><div id="bootFallbackCard" class="card" style="max-width:480px;margin:24px auto;text-align:center"><h3 style="color:#064e3b;margin-top:0">المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية</h3><p class="sub">⏳ جارٍ تهيئة النظام...</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button type="button" onclick="if(typeof loginView==='function')loginView('login');else location.reload()">🔐 تسجيل الدخول</button><button type="button" class="o" onclick="if(typeof openComplexHome==='function')openComplexHome();else location.reload()">🏛️ الصفحة الرئيسية</button></div></div></main></div><div id="fm"></div>
@@ -3241,7 +3274,7 @@ async function vSchedule(){
   return `<div class="card"><div class="card-h"><h2>🗓️ ${T('schedule')}</h2>
   <div class="toolbar np">
     ${W.includes(me.role)?`<button class="y" onclick="addSched()">+ ${T('add')}</button>`:''}
-    ${W.includes(me.role)?`<button class="s" onclick="syncSchedSubjects()">🔗 إظهار مواد الجدول للمدرسين</button>`:''}
+    ${W.includes(me.role)?`<button class="s" onclick="openTeacherNotify()">📨 إبلاغ المدرسين بموادهم</button><button class="s" onclick="syncSchedSubjects()">🔗 إظهار مواد الجدول للمدرسين</button>`:''}
     ${W.includes(me.role)?`<button class="s" onclick="editAcademicYear()">📅 ${LANG==='fr'?'Année scolaire':LANG==='en'?'Academic Year':'العام الدراسي'}: ${esc(getAcademicYear())}</button>`:''}
     ${W.includes(me.role)?`<button class="s" onclick="openDocSignaturesManagerModal('del_edu')">✍️ التواقيع والختم</button>`:''}<button class="o" onclick="safePrint('del_edu')">🖨️ ${T('print')}</button>
   </div></div>
@@ -13642,6 +13675,32 @@ function openLinkAccount(studentId){
     if(error)return alert(error.message);
     alert('✅ تم الربط');location.reload();
   };
+}
+</script>
+<script>
+function openTeacherNotify(){
+  const bid=getActiveBranchId();if(!bid)return notifyOp('اختر الفرع أولاً','warn');
+  const list=getScopedTeachers().filter(p=>p.role==='teacher'&&p.status==='active').map(t=>{
+    const lines=[...new Set((D.sub||[]).filter(x=>String(x.teacher_id)===String(t.id)).map(x=>{
+      const c=(D.cl||[]).find(y=>String(y.id)===String(x.class_id));
+      return '• '+x.name+(c?' — '+c.name:'');}))];
+    return {t,lines};
+  }).filter(x=>x.lines.length);
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px';
+  const link='display:inline-block;margin-inline-end:8px;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700;text-decoration:none;background:';
+  box.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:16px;padding:16px;width:100%;max-width:460px;max-height:85vh;overflow:auto"><h3 style="margin-top:0">📨 إبلاغ المدرسين</h3>'+(list.map(({t,lines})=>{
+    const msg='السلام عليكم ورحمة الله، '+t.full_name+'\nموادكم المسجلة في منصة المجمع:\n'+lines.join('\n')+'\nيرجى الدخول إلى حسابكم للاطلاع عليها.';
+    let n=String(t.phone||'').replace(/\D/g,'').replace(/^00/,'');if(n.length===9&&n[0]==='6')n='224'+n;
+    const wa=n.length>=11?`<a data-send style="${link}#128c4a" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">💬 واتساب</a>`:'<small>لا يوجد رقم صالح </small>';
+    const mail=t.email?`<a data-send style="${link}#1e3a8a" href="mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent('موادكم في منصة المجمع')}&body=${encodeURIComponent(msg)}">📧 بريد</a>`:'';
+    return `<div style="border-top:1px solid #e2e8f0;padding:10px 0"><strong>${esc(t.full_name)}</strong> <small>(${lines.length} مادة)</small> <span data-done></span><br>${wa}${mail}</div>`;
+  }).join('')||'<p>لا يوجد مدرسون لهم مواد. اضغط أولاً «إظهار مواد الجدول للمدرسين».</p>')+'<button type="button" data-close>إغلاق</button></div>';
+  box.onclick=e=>{
+    if(e.target.closest('[data-close]'))return box.remove();
+    const a=e.target.closest('[data-send]');if(a)a.parentElement.querySelector('[data-done]').textContent='✅ فُتحت الرسالة';
+  };
+  document.body.appendChild(box);
 }
 </script>
 </body>
