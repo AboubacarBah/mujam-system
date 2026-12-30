@@ -405,7 +405,7 @@
         select.value = prevVal;
       }
 
-      allStudents = (studentsData || []).slice().sort((a, b) =>
+      allStudents = (studentsData || []).filter(s => !s.record_type).sort((a, b) =>
         String(b.created_at || '').localeCompare(String(a.created_at || ''))
       );
       allProfiles = profilesData || [];
@@ -450,6 +450,8 @@
     document.getElementById('activeAccounts').textContent = filteredProfiles.filter(p => p.status === 'active').length;
     document.getElementById('totalTeachers').textContent = filteredProfiles.filter(p => p.role === 'teacher').length;
 
+    renderBranchStats(branchId);
+
     const tbody = document.getElementById('studentsBody');
     if (!filteredStudents.length) {
       tbody.innerHTML = `<tr><td colspan="5">${escHtml(t.empty)}</td></tr>`;
@@ -468,6 +470,20 @@
         <td><span class="badge">${escHtml(t.activeBadge)}</span></td>
       </tr>
     `).join('');
+  }
+
+  function renderBranchStats(branchId) {
+    let box = document.getElementById('branchStats');
+    if (!box) {
+      box = document.createElement('table');
+      box.id = 'branchStats';
+      box.style.marginBottom = '16px';
+      document.getElementById('studentsBody').closest('table').before(box);
+    }
+    const fr = currentLang === 'fr';
+    const rows = Object.entries(branchesMap).filter(([id]) => branchId === 'all' || String(id) === String(branchId));
+    box.innerHTML = `<thead><tr><th>${fr ? 'Branche' : 'الفرع'}</th><th>${fr ? 'Élèves' : 'الطلاب'}</th><th>${fr ? 'Enseignants' : 'المعلمون'}</th></tr></thead><tbody>` +
+      rows.map(([id, name]) => `<tr><td>${escHtml(name)}</td><td>${allStudents.filter(s => String(s.branch_id) === String(id)).length}</td><td>${allProfiles.filter(p => p.role === 'teacher' && String(p.branch_id) === String(id)).length}</td></tr>`).join('') + '</tbody>';
   }
 
   function goBackSafe() {
