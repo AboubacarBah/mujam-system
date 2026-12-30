@@ -708,7 +708,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .pl>.row:nth-of-type(6n+6),.st-grid>.st-card:nth-of-type(6n+6){border-inline-start:6px solid #6d28d9!important}
 .tiles>.tile,.tiles>.tile *,.kpis>.kpi,.kpis>.kpi *{color:#fff!important}
 .nav-drop>.nav-item>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;flex:none}
-table th{background:#0f766e!important;color:#fff!important}
+table th{background:var(--pl)!important;color:#fff!important}
 table tbody tr:nth-child(even) td{background:#ecfdf5;color:#0f172a}
 .card-h{border-bottom:2px solid #d97706}
 }
@@ -2739,6 +2739,7 @@ async function _bootInner(){
       <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal?'general':'university'}')"><span>${isUniTeacherPortal?'🏫':'🎓'}</span><span>${isUniTeacherPortal?'الانتقال إلى واجهة التعليم العام':'الانتقال إلى البوابة الجامعية'}</span></button>`
     :'';
   const dropHtml=portalSwitchNavHtml+groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.filter(([k])=>k!=='uni_enrollments'||isSonfoniaFacultyBranch()).map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${UNI_SCREEN_TITLES[k]||T(k)}</span></button>`).join('')).join('')+
+  (W.includes(me.role)?`<button class="nav-item" onclick="closeNav();openThemePicker()"><span>🎨</span><span>ألوان الواجهة</span></button>`:'')+
   (canSeeReports?`<div class="nav-grp">📊 ${reportsLabel}</div>
    <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
   (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
@@ -13700,6 +13701,34 @@ function openTeacherNotify(){
     if(e.target.closest('[data-close]'))return box.remove();
     const a=e.target.closest('[data-send]');if(a)a.parentElement.querySelector('[data-done]').textContent='✅ فُتحت الرسالة';
   };
+  document.body.appendChild(box);
+}
+</script>
+<style>
+html.themed header{background:linear-gradient(135deg,var(--p),var(--pl))!important}
+</style>
+<script>
+const THEMES=[['الأخضر الأصلي','#064e3b','#047857','#d97706'],['زمردي','#0f766e','#0d9488','#b7791f'],['أزرق ملكي','#1e3a8a','#1d4ed8','#d97706'],['كحلي','#0f172a','#334155','#ca8a04'],['سماوي','#075985','#0369a1','#ea580c'],['بنفسجي','#4c1d95','#6d28d9','#d97706'],['عنابي','#7f1d1d','#b91c1c','#ca8a04'],['وردي','#831843','#be185d','#d97706'],['بني','#5b3418','#8a5524','#c2870c'],['زيتي','#365314','#4d7c0f','#b45309'],['برتقالي','#7c2d12','#c2410c','#0f766e'],['رمادي','#1f2937','#4b5563','#059669']];
+function applyTheme(c){
+  const h=document.documentElement;
+  ['--p','--pl','--g'].forEach((v,i)=>c?h.style.setProperty(v,c[i]):h.style.removeProperty(v));
+  c?h.style.setProperty('--ps',c[1]+'14'):h.style.removeProperty('--ps');
+  h.classList.toggle('themed',!!c);
+}
+function saveTheme(c){try{c?localStorage.setItem('mj_theme',JSON.stringify(c)):localStorage.removeItem('mj_theme')}catch(e){}applyTheme(c)}
+try{const c=JSON.parse(localStorage.getItem('mj_theme'));if(Array.isArray(c))applyTheme(c)}catch(e){}
+function openThemePicker(){
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px';
+  let cur;try{cur=JSON.parse(localStorage.getItem('mj_theme'))}catch(e){}
+  cur=cur||THEMES[0].slice(1);
+  box.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:85vh;overflow:auto"><h3 style="margin-top:0">🎨 ألوان الواجهة</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+THEMES.map((t,i)=>`<button type="button" data-t="${i}" style="background:linear-gradient(135deg,${t[1]},${t[2]})!important;color:#fff!important;border:0;border-bottom:6px solid ${t[3]};border-radius:12px;padding:14px 4px;cursor:pointer">${t[0]}</button>`).join('')+'</div><p><b>لون مخصص</b> (اختر ألواناً داكنة ليبقى النص واضحاً)</p>'+['الرئيسي','الثانوي','الزخرفي'].map((n,i)=>`<label style="display:inline-block;margin-inline-end:12px">${n}<br><input type="color" data-c="${i}" value="${cur[i]}"></label>`).join('')+'<p><button type="button" data-reset>الألوان الأصلية</button> <button type="button" data-close>إغلاق</button></p></div>';
+  box.onclick=e=>{
+    if(e.target.closest('[data-close]'))return box.remove();
+    if(e.target.closest('[data-reset]'))return saveTheme(null);
+    const b=e.target.closest('[data-t]');if(b)saveTheme(THEMES[+b.dataset.t].slice(1));
+  };
+  box.oninput=()=>saveTheme([...box.querySelectorAll('[data-c]')].map(x=>x.value));
   document.body.appendChild(box);
 }
 </script>
