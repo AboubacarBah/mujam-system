@@ -180,7 +180,11 @@
 
   <div class="filters">
     <label id="branchLabel" style="font-weight:800;color:#064e3b">الفرع:</label>
-    <select id="branchFilter" onchange="renderData()">
+    <select id="sortSel" onchange="setSort(this.value)">
+<option value="num">بالأرقام 1 2 3</option>
+<option value="abc">أبجدي أ ب ت</option>
+</select>
+<select id="branchFilter" onchange="renderData()">
       <option value="all" id="allBranchesOpt">جميع الفروع</option>
     </select>
     <button class="btn-primary" onclick="loadData()" id="refreshBtn">🔄 تحديث البيانات</button>
@@ -411,8 +415,12 @@
     }
   }
 
+  let lockedBranch = null;
+  let sortMode = localStorage.getItem('mj_sort') || 'num';
+  function setSort(v) { sortMode = v; localStorage.setItem('mj_sort', v); renderData(); }
+
   function renderData() {
-    const branchId = document.getElementById('branchFilter').value;
+    const branchId = lockedBranch || document.getElementById('branchFilter').value;
     const t = i18n[currentLang];
 
     let baseStudents = allStudents;
@@ -448,7 +456,10 @@
       return;
     }
 
-    tbody.innerHTML = filteredStudents.map((s, idx) => `
+    const list = sortMode === 'abc'
+      ? [...filteredStudents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'))
+      : filteredStudents;
+    tbody.innerHTML = list.map((s, idx) => `
       <tr>
         <td><b>${idx + 1}</b></td>
         <td><strong>${escHtml(s.name || '-')}</strong></td>
@@ -474,8 +485,8 @@
       if (!u) return { role: null, branchId: null };
       const { data: prof } = await db.from('profiles').select('id, role, branch_id, status').eq('id', u.id).maybeSingle();
       if (!prof) return { role: null, branchId: null };
-      if (prof.role === 'branch_manager') {
-        alert('ليس لديك صلاحية الوصول إلى صفحة التقارير الشاملة للمجمع');
+      if (prof.role === 'branch_manager' && !prof.branch_id) {
+        alert('حسابك غير مربوط بأي فرع. يرجى مراجعة المدير العام');
         window.location.href = 'index.html';
         return { blocked: true };
       }
@@ -490,6 +501,7 @@
   loadData = async function() {
     const scope = await enforceBranchScopeInReports();
     if (scope && scope.blocked) return;
+    lockedBranch = scope.role !== 'general_manager' && scope.branchId ? String(scope.branchId) : null;
     await __origLoadData();
     const select = document.getElementById('branchFilter');
     if (select && scope && scope.role !== 'general_manager' && scope.branchId) {
@@ -502,6 +514,7 @@
     }
   };
 
+  document.getElementById('sortSel').value = sortMode;
   loadData();
 </script>
 </body>
