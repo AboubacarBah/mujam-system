@@ -2371,10 +2371,10 @@ window.saveDocSignaturesModal = async function(curDelId){
   if(screen) go(screen, true);
 };
 
-const printHead=t=>`<div class="print-banner">
-  <div><b style="color:#064e3b;font-size:13px">${T('rep_name')}</b><div style="font-size:11px;color:#b45309;font-weight:700">${T('rep_motto')}</div></div>
-  <div class="print-logo-wrap">${renderLogo()}</div>
-  <div><b style="color:#1e3a8a;font-size:12px">${esc(orgTitle())}</b><div style="font-size:11px;color:#064e3b;font-weight:700">${T('motto')}</div></div>
+const printHead=t=>`<div class="lh">
+  <div lang="fr" dir="ltr"><div class="r">RÉPUBLIQUE DE GUINÉE</div><div class="m">Travail - Justice - Solidarité</div>Groupe Scolaire Franco-Arabe pour les Études Islamiques et Arabiques de Guinée</div>
+  <div class="print-logo-wrap">${renderLogo()}<div>علم - عمل - تقدم</div></div>
+  <div dir="rtl" lang="ar"><div class="r">جمهورية غينيا</div><div class="m">عمل - عدالة - تضامن</div>المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</div>
 </div>
 <div style="text-align:center;font-weight:800;font-size:13.5px;margin-bottom:8px;color:#0f172a;background:#f8fafc;padding:6px;border:1px solid #cbd5e1;border-radius:6px">${t}</div>`;
 
@@ -13771,7 +13771,6 @@ function openThemePicker(){
   }
   function apply(){
     const m=document.getElementById('main');if(!m)return;
-    if(!document.querySelector('.lh')){const h=document.createElement('div');h.className='lh';h.innerHTML=head();m.before(h)}
     if(!document.querySelector('.lf')){const f=document.createElement('div');f.className='lf';f.innerHTML=foot;m.after(f)}
     const side=m.querySelector('.chat-side');
     if(side&&!side.querySelector('.chat-find')){
@@ -13799,6 +13798,28 @@ async function setLiveImage(id){
   };
   inp.click();
 }
+</script>
+<style>
+.lf{display:none}
+#topBtn{position:fixed;bottom:18px;inset-inline-end:18px;z-index:9000;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#047857;color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);padding:0}
+@media print{
+ #topBtn,.sortbar,.chat-find{display:none!important}
+ main:has(.pt) .card-h{display:none!important}
+ .lf{display:block!important;position:fixed;bottom:0;left:0;right:0;max-width:none;margin:0;padding:4px;font-size:9.5px;background:#fff}
+ .lf button{display:none}
+ .lh{max-width:none;margin:0 0 8px;padding:0 0 6px;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tfoot.pgsp{display:table-footer-group}
+ tfoot.pgsp td{height:16mm;border:0!important;background:none!important}
+}
+</style>
+<script>
+(()=>{
+  const b=document.createElement('button');b.id='topBtn';b.type='button';b.textContent='↑';b.title='العودة إلى الأعلى';
+  b.onclick=()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop>0)e.scrollTop=0});window.scrollTo(0,0)};
+  document.body.appendChild(b);
+  addEventListener('beforeprint',()=>document.querySelectorAll('main table').forEach(t=>{if(!t.tFoot)t.insertAdjacentHTML('beforeend','<tfoot class="pgsp"><tr><td colspan="30"></td></tr></tfoot>')}));
+  addEventListener('afterprint',()=>document.querySelectorAll('tfoot.pgsp').forEach(e=>e.remove()));
+})();
 </script>
 </body>
 </html>
