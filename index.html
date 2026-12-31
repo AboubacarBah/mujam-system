@@ -6506,7 +6506,7 @@ function addSubj(){form(`+ ${T('add')}`,[{k:'name',l:'Matière / المادة *'
    decide_grade_submission_batch / set_my_grade_signature
    جدول grades للقراءة فقط من الواجهة؛ لا كتابة مباشرة عليه.
    ===================================================================== */
-const SIG_BUCKET='documents'; /* اسم bucket صور التوقيع؛ غيّره إن كان عندك اسم آخر */
+const SIG_BUCKET='grade-signatures'; /* اسم bucket صور التوقيع؛ غيّره إن كان عندك اسم آخر */
 const GRADE_DRAFTS=LS('grade_drafts')||{};
 const GB_LOCKED=['submitted','branch_approved','education_approved','general_approved','rejected'];
 const GB_LABEL={draft:'مسودة',submitted:'بانتظار مدير الفرع',branch_approved:'بانتظار مدير التعليم',education_approved:'اعتمدها مدير التعليم',general_approved:'معتمدة نهائياً',returned:'أُعيدت للتصحيح',rejected:'مرفوضة'};
@@ -6727,8 +6727,17 @@ function pickSignature(){
   i.onchange=async()=>{
     const f=i.files[0];if(!f)return;
     if(f.size>2*1024*1024)return notifyOp('⚠️ حجم الصورة يجب ألا يتجاوز 2MB','err');
-    const p='signatures/'+me.id+'/'+Date.now()+'.'+ext(f);
-    const ok=await upload(SIG_BUCKET,p,f);if(!ok)return;
+    let png;
+    try{
+      const img=await createImageBitmap(f),k=Math.min(1,900/img.width),cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      png=await new Promise(r=>cv.toBlob(r,'image/png'));
+    }catch(e){}
+    if(!png)return notifyOp('⚠️ تعذرت قراءة الصورة','err');
+    const p='users/'+me.id+'/'+crypto.randomUUID()+'.png';
+    const {error:upErr}=await sb.storage.from(SIG_BUCKET).upload(p,png,{contentType:'image/png'});
+    if(upErr)return notifyOp('⚠️ تعذر الرفع: '+upErr.message,'err');
     const {error}=await sb.rpc('set_my_grade_signature',{p_signature_path:p});
     if(error)return notifyOp('⚠️ '+(error.message||error),'err');
     notifyOp('✅ تم حفظ توقيعك الإلكتروني','ok');go('grade_approvals');
