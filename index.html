@@ -6697,7 +6697,7 @@ async function vGradeApprovals(){
   const allRows=batches.map(b=>{
     const nt=notes[b.id];
     const note=nt&&nt.comments?`<div class="sub" style="color:#b45309">${esc(nt.comments)}</div>`:'';
-    const edit=(me.role==='teacher'&&b.status==='returned')?` <button class="o sm" onclick="openBatchForEdit('${b.class_id}',${Number(b.term_number)})">✏️ تصحيح</button>`:'';
+    const edit=(me.role==='teacher'&&b.status==='returned')?` <button class="o sm" onclick="openBatchForEdit('${b.class_id}',${Number(b.term_number)})">✏️ تصحيح</button>`:(['branch_manager','education_manager','general_manager'].includes(me.role)&&b.status==='rejected')?` <button class="o sm" onclick="reopenBatch('${b.id}')">↩ فتح للتصحيح</button>`:'';
     return [esc(cn(b.class_id)),esc(tAcademic(b.subject)),esc(tn(b.teacher_id)),esc(b.term_label||''),`<span class="badge ${gbBadge(b)}">${esc(gbLabelFor(b))}</span>${note}${edit}`];
   });
   const allCard=`<div class="card"><div class="card-h"><h2>🗂️ ${isMgr?'جميع الدفعات':'دفعاتي'} (${batches.length})</h2></div>
@@ -6717,6 +6717,12 @@ async function decideBatch(id,decision){
   if(error)return notifyOp('⚠️ '+(error.message||error),'err');
   notifyOp('✅ تم تسجيل القرار: '+(GB_LABEL[data]||data),'ok');
   go('grade_approvals');
+}
+async function reopenBatch(id){
+  if(!confirm('فتح الدفعة المرفوضة ليصححها المعلم؟'))return;
+  const {error}=await sb.rpc('reopen_rejected_batch',{p_batch_id:id});
+  if(error)return notifyOp('⚠️ '+error.message,'err');
+  notifyOp('✅ أصبحت الدفعة متاحة للمعلم للتصحيح','ok');go('grade_approvals');
 }
 function openBatchForEdit(classId,termNumber){
   selClass=classId;selTerm=termNumber===2?'term2':'term1';
