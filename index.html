@@ -6463,7 +6463,8 @@ function drawExams(){
     });
     const pct=has&&maxTot?Math.round(sum/maxTot*100):0;
     const est=has?estGrade(pct):['—','w'];
-    const stBadge=!anyGrade?'<span class="badge gray">—</span>':allApp?'<span class="badge">معتمد ومنشور ✓</span>':'<span class="badge w">قيد المراجعة</span>';
+    const sts=(D.gr||[]).filter(x=>x.class_id===selClass&&x.term===selTerm&&x.student_id===s.id&&(me.role!=='teacher'||x.recorded_by===me.id)).map(x=>x.status);
+    const stBadge=sts.includes('rejected')?'<span class="badge r">❌ مرفوضة</span>':sts.includes('returned')?'<span class="badge w">↩ مُعادة للتصحيح</span>':!anyGrade?'<span class="badge gray">—</span>':allApp?'<span class="badge">معتمد ومنشور ✓</span>':'<span class="badge w">قيد المراجعة</span>';
     const hasDraftRow=Object.keys(GRADE_DRAFTS).some(k=>k.startsWith(selClass+'|'+selTerm+'|'+s.id+'|'));
     const fix=canEdit?`<span class="np">${hasDraftRow?`<button class="d sm" title="مسح مسودة الطالب" onclick="clearStudentDrafts('${s.id}')">🗑️</button>`:''}</span>`:'';
      return [i+1,`<b>${esc(s.name)}</b>`,...cells,`<b>${has?sum:'-'}</b>`,has?pct+'%':'-',`<span class="badge ${est[1]}">${est[0]}</span>`,stBadge,...(canEdit?[fix]:[])];
