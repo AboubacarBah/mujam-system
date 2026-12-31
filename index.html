@@ -2155,7 +2155,7 @@ function getDocSignatureSettings(){
 function saveDocSignatureSettingsLocal(obj){
   setLS('doc_sig_stamp_cfg', obj);
   if(navigator.onLine && sb){
-    sb.from('settings').upsert({key:'doc_sig_stamp_cfg', value:JSON.stringify(obj)}).catch(()=>{});
+    sb.from('settings').upsert({key:'doc_sig_stamp_cfg', value:JSON.stringify(obj)}).then(({error})=>{if(error)notifyOp('⚠️ حُفظ على هذا الجهاز فقط: '+error.message,'err')},()=>{});
   }
 }
 
