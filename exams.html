@@ -1,9 +1,26 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبارات الإلكترونية</title>
-<style>body{font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;max-width:720px;margin:0 auto;padding:12px;line-height:1.7}
-.c{background:#fff;border-radius:14px;border-top:3px solid #d97706;padding:14px;margin:10px 0}input,select,textarea{width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
-input[type=radio],input[type=checkbox]{width:auto}button,a.b{background:#047857;color:#fff;border:0;border-radius:9px;padding:9px 16px;margin:4px 0;font:inherit;cursor:pointer;text-decoration:none}
-#timer{position:sticky;top:0;background:#064e3b;color:#fff;text-align:center;border-radius:9px;padding:8px}td,th{border:1px solid #e2e8f0;padding:6px}table{width:100%;border-collapse:collapse}</style></head><body>
-<a class="b" href="index.html">← المنصة</a><h2>📝 الاختبارات الإلكترونية</h2><div id="v">جارٍ التحميل…</div>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#0f172a;line-height:1.7;background:#f4f7f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23047857' stroke-opacity='.09'%3E%3Cpath d='M21 21h30v30H21zM36 15l21 21-21 21-21-21z'/%3E%3C/svg%3E")}
+header{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;border-bottom:4px solid #d97706;padding:14px}
+.bar{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px}
+.bar img{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid #d97706}
+.bar h1{margin:0;font-size:1.25rem}.bar small{display:block;opacity:.85}
+.bar a{margin-inline-start:auto;color:#fff;text-decoration:none;border:1px solid #ffffff80;border-radius:999px;padding:6px 16px;white-space:nowrap}
+#v{max-width:900px;margin:0 auto;padding:16px 12px 40px}
+.c{background:#fff;border-radius:16px;border:1px solid #e2e8f0;border-inline-start:6px solid #047857;padding:16px 18px;margin:14px 0;box-shadow:0 8px 22px rgba(6,78,59,.08);overflow-x:auto}
+.c>b:first-child{font-size:1.12rem;color:#064e3b}
+input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 12px;border:1.5px solid #cbd5e1;border-radius:11px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid #04785733;border-color:#047857}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:0 0 0 6px;vertical-align:middle;accent-color:#047857}
+[data-q] label{border:1.5px solid #e2e8f0;border-radius:11px;padding:10px 12px;margin:8px 0;cursor:pointer}
+[data-q] label:has(:checked){border-color:#047857;background:#ecfdf5;font-weight:700}
+button{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;border:0;border-radius:11px;padding:10px 20px;margin:6px 0 0;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(6,78,59,.22)}
+button:disabled{opacity:.6}
+#timer{position:sticky;top:8px;z-index:5;background:#064e3b;color:#fff;text-align:center;border-radius:12px;padding:10px;font-size:1.3rem;font-weight:800;border:2px solid #d97706}
+table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#047857;color:#fff}td,th{border:1px solid #e2e8f0;padding:9px;text-align:center}tr:nth-child(even) td{background:#f0fdf4}
+</style></head><body>
+<header><div class="bar"><img src="logo-official.png" alt="شعار المجمع" onerror="this.remove()"><div><h1>📝 الاختبارات الإلكترونية</h1><small>المجمع المدرسي الفرنسي العربي • علم - عمل - تقدم</small></div><a href="index.html">← المنصة</a></div></header><div id="v">جارٍ التحميل…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const sb=supabase.createClient('https://vrvxmktvlmvpepelvofa.supabase.co','sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2');
@@ -14,7 +31,7 @@ let L,tick;
 async function home(){
   clearInterval(tick);L=await call('exam_list');
   if(L.role==='student'){v.innerHTML=L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b><br>المدة ${e.minutes} دقيقة • المحاولات ${e.used}/${e.limit}<br>${e.from?'من '+new Date(e.from).toLocaleString('fr-FR')+' ':''}${e.until?'إلى '+new Date(e.until).toLocaleString('fr-FR'):''}${e.score!=null?`<br>✅ النتيجة: ${e.score}/${e.max}`:''}<br><button onclick="start('${e.id}')">ابدأ / أكمل</button></div>`).join('')||'<p>لا توجد اختبارات.</p>';return}
-  v.innerHTML=(L.role==='teacher'?'<button onclick="newExam()">+ اختبار جديد</button>':'')+L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b> (${e.max})<br><button onclick="report('${e.id}')">النتائج</button></div>`).join('');
+  v.innerHTML=(L.role==='teacher'?'<button onclick="newExam()">+ اختبار جديد</button>':'')+L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b> (${e.max})<br>🏫 الفصل: ${h(e.class||'-')} • 📖 ${h(e.subject||'-')} • 👥 ${e.students??'-'} طالباً<br><button onclick="report('${e.id}')">النتائج</button></div>`).join('');
   if(!L.exams.length)v.insertAdjacentHTML('beforeend','<div class="c">'+(L.role!=='teacher'?'لا توجد اختبارات بعد. ينشئها <b>المعلم</b> من حسابه، وتظهر هنا لمتابعة نتائجها.':L.subjects.length?'لا توجد اختبارات بعد. اضغط «+ اختبار جديد».':'لا توجد مادة مسندة إليك. اطلب من المدير إسناد مادتك وفصلك.')+'</div>');
 }
 function newExam(){
@@ -52,9 +69,9 @@ async function start(id){
   tick=setInterval(run,1000);run();
 }
 async function report(id){
-  const r=await call('exam_report',{p_exam:id}),done=r.filter(x=>x.pct!=null);
+  const r=await call('exam_report',{p_exam:id}),E=L.exams.find(e=>e.id===id)||{},done=r.filter(x=>x.pct!=null);
   const avg=done.length?(done.reduce((a,x)=>a+Number(x.pct),0)/done.length).toFixed(1):0;
-  v.innerHTML=`<button onclick="home()">رجوع</button> <button onclick="publish('${id}')">اعتماد وإظهار النتائج</button><div class="c">المحاولات ${r.length} • المتوسط ${avg}% • ناجح (50% فأكثر) ${done.filter(x=>x.pct>=50).length}<table><tr><th>الطالب</th><th>المحاولة</th><th>الدرجة</th><th>الحالة</th></tr>${r.map(x=>`<tr><td>${h(x.name)}</td><td>${x.try}</td><td>${x.score??'-'}</td><td>${{graded:'مصحح',submitted:'بانتظار التصحيح اليدوي',in_progress:'جارٍ',expired:'منتهٍ'}[x.status]||h(x.status)}</td></tr>`).join('')}</table></div>`;
+  v.innerHTML=`<button onclick="home()">رجوع</button> <button onclick="publish('${id}')">اعتماد وإظهار النتائج</button><div class="c"><b>${h(E.title)}</b><br>🏫 ${h(E.class||'-')} • 📖 ${h(E.subject||'-')}<br>المحاولات ${r.length} • المتوسط ${avg}% • ناجح (50% فأكثر) ${done.filter(x=>x.pct>=50).length}<table><tr><th>الطالب</th><th>المحاولة</th><th>الدرجة</th><th>الحالة</th></tr>${r.map(x=>`<tr><td>${h(x.name)}</td><td>${x.try}</td><td>${x.score??'-'}</td><td>${{graded:'مصحح',submitted:'بانتظار التصحيح اليدوي',in_progress:'جارٍ',expired:'منتهٍ'}[x.status]||h(x.status)}</td></tr>`).join('')}</table></div>`;
 }
 async function publish(id){if(confirm('إظهار النتائج المصححة للطلاب؟'))alert('ظهرت '+await call('exam_publish',{p_exam:id})+' نتيجة')}
 home().catch(e=>v.textContent='تعذر التحميل: '+e.message);
