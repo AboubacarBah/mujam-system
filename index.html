@@ -2739,7 +2739,7 @@ async function _bootInner(){
       <button class="nav-item" onclick="closeNav();switchTeacherPortalMode('${isUniTeacherPortal?'general':'university'}')"><span>${isUniTeacherPortal?'🏫':'🎓'}</span><span>${isUniTeacherPortal?'الانتقال إلى واجهة التعليم العام':'الانتقال إلى البوابة الجامعية'}</span></button>`
     :'';
   const dropHtml=portalSwitchNavHtml+groups.map(grp=>`<div class="nav-grp">${T(grp.g)}</div>`+grp.items.filter(([k])=>k!=='uni_enrollments'||isSonfoniaFacultyBranch()).map(([k,ico])=>`<button class="nav-item" id="n_${k}" onclick="closeNav();go('${k}')"><span>${ico}</span><span>${UNI_SCREEN_TITLES[k]||T(k)}</span></button>`).join('')).join('')+
-  (W.includes(me.role)?`<button class="nav-item" onclick="closeNav();openThemePicker()"><span>🎨</span><span>ألوان الواجهة</span></button>`:'')+
+  `<button class="nav-item" onclick="location.href='exams.html'"><span>🧪</span><span>الاختبارات الإلكترونية الجديدة</span></button>`+(W.includes(me.role)?`<button class="nav-item" onclick="closeNav();openThemePicker()"><span>🎨</span><span>ألوان الواجهة</span></button>`:'')+
   (canSeeReports?`<div class="nav-grp">📊 ${reportsLabel}</div>
    <button class="nav-item" onclick="closeNav();location.href='reports.html'"><span>📊</span><span>${reportsLabel}</span></button>`:'')+
   (W.includes(me.role)?`<div class="nav-grp">🔗 ${T('reg_portal')}</div>
@@ -9156,6 +9156,7 @@ async function vLiveClass(){
         </details>`:'';
 
       return `<div class="live-box">
+        ${s.image?`<img src="${esc(s.image)}" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px">`:''}${canManageAdmin?`<button type="button" class="o sm np" onclick="setLiveImage('${s.id}')">🖼️ ${s.image?'تغيير':'إضافة'} صورة البطاقة</button>`:''}
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
           <div>
             <span class="badge ${s.is_active!==false?'':'gray'}">${s.is_active!==false?'🟢 '+T('live_active'):T('live_inactive')}</span>
@@ -9723,11 +9724,13 @@ async function openGroupBroadcastModal(){
     {k:'grp',l:T('broadcast_grp'),o:[
       ['all_users',T('broadcast_all_users')],
       ['students_parents',T('broadcast_st_par')],
-      ['teachers',T('broadcast_teachers')]
+      ['teachers',T('broadcast_teachers')],
+      ...(D.cl||[]).filter(c=>!getActiveBranchId()||String(c.branch_id)===String(getActiveBranchId())).map(c=>['c:'+c.id,'👥 طلاب فصل: '+c.name])
     ],v:me.role==='teacher'?'students_parents':'all_users'},
     {k:'body',l:T('broadcast_msg_lbl'),t:'textarea',req:1}
   ],async v=>{
     const targets=eligible.filter(p=>{
+      if(String(v.grp).startsWith('c:'))return (D.st||[]).some(x=>x.user_id===p.id&&String(x.class_id)===v.grp.slice(2));
       if(v.grp==='teachers')return p.role==='teacher';
       if(v.grp==='students_parents')return ['student','parent'].includes(p.role);
       return true;
@@ -13593,9 +13596,7 @@ setTimeout(function(){
 }, 2500);
 boot();
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-  navigator.serviceWorker.getRegistrations().then(function(regs){
-    regs.forEach(function(r){ r.unregister().catch(function(){}); });
-  }).catch(function(){});
+  navigator.serviceWorker.register('./sw.js').catch(function(e){console.warn('SW',e)});
 }
 </script>
 <script>
@@ -13746,6 +13747,57 @@ function openThemePicker(){
   };
   box.oninput=()=>saveTheme([...box.querySelectorAll('[data-c]')].map(x=>x.value));
   document.body.appendChild(box);
+}
+</script>
+<style>
+.lh{max-width:1100px;margin:10px auto 0;padding:8px 12px;background:#fff;border-bottom:3px double #1d6fb8;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-size:clamp(.55rem,2vw,.85rem);font-weight:800;color:#166534;line-height:1.6}
+.lh .r{color:#1d6fb8;font-size:1.15em}.lh .m{color:#b91c1c}.lh svg,.lh img{width:58px;height:58px}
+.lf{max-width:1100px;margin:10px auto 24px;padding:10px;background:#fff;border-top:3px double #1d6fb8;text-align:center;font-size:.76rem;font-weight:700;color:#166534}
+.lf button{margin-top:8px}
+</style>
+<script>
+(()=>{
+  const head=()=>'<div lang="fr" dir="ltr"><div class="r">RÉPUBLIQUE DE GUINÉE</div><div class="m">Travail - Justice - Solidarité</div>Groupe Scolaire Franco-Arabe pour les Études Islamiques et Arabiques de Guinée</div><div>'+(typeof renderLogo==='function'?renderLogo():'')+'<div>علم - عمل - تقدم</div></div><div dir="rtl" lang="ar"><div class="r">جمهورية غينيا</div><div class="m">عمل - عدالة - تضامن</div>المجمع المدرسي الفرنسي العربي للعلوم الإسلامية والعربية في غينيا</div>';
+  const foot='<div>العنوان: وانتدارا راي — بلدية راتوما — كوناكري — البريد: <bdi>insiagui@gmail.com</bdi></div><div>هاتف: <bdi dir="ltr">(+224) 621 97 23 85 / 626 42 69 49 / 628 04 82 77 / 621 33 55 19</bdi></div><button type="button" class="o sm np" onclick="scrollTo({top:0,behavior:\'smooth\'})">⬆️ العودة إلى الأعلى</button>';
+  let q='',cls='';
+  const norm=v=>v.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  function filterChat(side){
+    side.querySelectorAll('.chat-peer').forEach(b=>{
+      const pid=(b.getAttribute('onclick').match(/'([^']+)'/)||[])[1];
+      const okName=norm(b.textContent).includes(norm(q.trim()));
+      const okCls=!cls||(D.st||[]).some(x=>x.user_id===pid&&String(x.class_id)===cls);
+      b.style.display=okName&&okCls?'':'none';
+    });
+  }
+  function apply(){
+    const m=document.getElementById('main');if(!m)return;
+    if(!document.querySelector('.lh')){const h=document.createElement('div');h.className='lh';h.innerHTML=head();m.before(h)}
+    if(!document.querySelector('.lf')){const f=document.createElement('div');f.className='lf';f.innerHTML=foot;m.after(f)}
+    const side=m.querySelector('.chat-side');
+    if(side&&!side.querySelector('.chat-find')){
+      const d=document.createElement('div');d.className='chat-find';
+      d.innerHTML='<input type="search" placeholder="🔍 ابحث عن اسم"><select><option value="">كل الفصول</option>'+(D.cl||[]).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select>';
+      const [i,sel]=d.children;i.value=q;sel.value=cls;
+      i.oninput=()=>{q=i.value;filterChat(side)};sel.onchange=()=>{cls=sel.value;filterChat(side)};
+      side.prepend(d);filterChat(side);
+    }
+  }
+  new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});apply();
+})();
+async function setLiveImage(id){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{
+    try{
+      const img=await createImageBitmap(inp.files[0]),k=Math.min(1,800/img.width),cv=document.createElement('canvas');
+      cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      const image=cv.toDataURL('image/jpeg',.75);
+      const {data,error}=await sb.from('live_classes').update({image}).eq('id',id).select('id');
+      if(error||!(data||[]).length)return notifyOp('⚠️ لم تُحفظ الصورة: '+(error?error.message:'لا توجد صلاحية'),'err');
+      const row=(D.lv||[]).find(x=>x.id===id);if(row)row.image=image;
+      notifyOp('✅ حُفظت الصورة','ok');go('live_class');
+    }catch(e){notifyOp('⚠️ تعذرت قراءة الصورة','err')}
+  };
+  inp.click();
 }
 </script>
 </body>

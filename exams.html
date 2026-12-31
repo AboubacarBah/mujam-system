@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبارات الإلكترونية</title>
+<style>body{font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;max-width:720px;margin:0 auto;padding:12px;line-height:1.7}
+.c{background:#fff;border-radius:14px;border-top:3px solid #d97706;padding:14px;margin:10px 0}input,select,textarea{width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+input[type=radio],input[type=checkbox]{width:auto}button,a.b{background:#047857;color:#fff;border:0;border-radius:9px;padding:9px 16px;margin:4px 0;font:inherit;cursor:pointer;text-decoration:none}
+#timer{position:sticky;top:0;background:#064e3b;color:#fff;text-align:center;border-radius:9px;padding:8px}td,th{border:1px solid #e2e8f0;padding:6px}table{width:100%;border-collapse:collapse}</style></head><body>
+<a class="b" href="index.html">← المنصة</a><h2>📝 الاختبارات الإلكترونية</h2><div id="v">جارٍ التحميل…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://vrvxmktvlmvpepelvofa.supabase.co','sb_publishable_HDO7cPFYf_VExNdfM6GaGA_OX-7_IJ2');
+const $=s=>document.querySelector(s),v=$('#v');
+const h=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const call=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error){alert(error.message);throw error}return data};
+let L,tick;
+async function home(){
+  clearInterval(tick);L=await call('exam_list');
+  if(L.role==='student'){v.innerHTML=L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b><br>المدة ${e.minutes} دقيقة • المحاولات ${e.used}/${e.limit}<br>${e.from?'من '+new Date(e.from).toLocaleString('fr-FR')+' ':''}${e.until?'إلى '+new Date(e.until).toLocaleString('fr-FR'):''}${e.score!=null?`<br>✅ النتيجة: ${e.score}/${e.max}`:''}<br><button onclick="start('${e.id}')">ابدأ / أكمل</button></div>`).join('')||'<p>لا توجد اختبارات.</p>';return}
+  v.innerHTML=(L.role==='teacher'?'<button onclick="form()">+ اختبار جديد</button>':'')+L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b> (${e.max})<br><button onclick="report('${e.id}')">النتائج</button></div>`).join('');
+}
+function form(){
+  v.innerHTML=`<div class="c"><select id="su">${L.subjects.map((s,i)=>`<option value="${i}">${h(s.name)}</option>`).join('')}</select><input id="ti" placeholder="عنوان الاختبار">
+  <select id="te"><option value="term_1">الفترة الأولى</option><option value="term_2">الفترة الثانية</option></select><input id="yr" value="2026-2027">
+  البداية<input type="datetime-local" id="fr">النهاية<input type="datetime-local" id="un">المدة بالدقائق<input type="number" id="mi" value="30">عدد المحاولات<input type="number" id="li" value="1">
+  <label><input type="checkbox" id="sq"> خلط الأسئلة</label> <label><input type="checkbox" id="so"> خلط الاختيارات</label> <label><input type="checkbox" id="now"> إظهار النتيجة فوراً</label></div>
+  <div id="qs"></div><button onclick="addQ()">+ سؤال</button> <button onclick="save(this)">حفظ ونشر</button> <button onclick="home()">إلغاء</button>`;addQ();
+}
+function addQ(){$('#qs').insertAdjacentHTML('beforeend',`<div class="c q"><select class="ty"><option value="multiple_choice">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="short_answer">إجابة قصيرة</option><option value="essay">مقالي</option></select><textarea class="tx" placeholder="نص السؤال"></textarea><textarea class="op" rows="4" placeholder="للاختيار من متعدد: خيار في كل سطر، وضع * قبل الصحيح"></textarea><select class="tf"><option value="true">الإجابة: صح</option><option value="false">الإجابة: خطأ</option></select>الدرجة<input class="sc" type="number" value="1" min="0.5" step="0.5"></div>`)}
+async function save(btn){
+  const questions=[...document.querySelectorAll('.q')].map(q=>{
+    const type=q.querySelector('.ty').value,o={type,text:q.querySelector('.tx').value.trim(),score:+q.querySelector('.sc').value};
+    if(type==='multiple_choice'){const l=q.querySelector('.op').value.split('\n').map(x=>x.trim()).filter(Boolean),c=l.filter(x=>x[0]==='*');o.options=l.map(x=>x.replace(/^\*\s*/,''));o.correct=c.length===1?c[0].replace(/^\*\s*/,''):null}
+    if(type==='true_false')o.correct=q.querySelector('.tf').value==='true';
+    return o});
+  const s=L.subjects[$('#su').value],iso=i=>$(i).value?new Date($(i).value).toISOString():null;
+  if(!s||!$('#ti').value.trim()||questions.some(q=>!q.text||(q.type==='multiple_choice'&&(!q.correct||q.options.length<2))))return alert('أكمل العنوان والأسئلة، وحدد إجابة صحيحة واحدة بعلامة *');
+  btn.disabled=true;
+  try{await call('exam_save',{p:{class_id:s.class_id,subject_id:s.subject_id,title:$('#ti').value.trim(),term:$('#te').value,year:$('#yr').value,from:iso('#fr'),until:iso('#un'),minutes:$('#mi').value,limit:$('#li').value,sq:$('#sq').checked,so:$('#so').checked,now:$('#now').checked,questions}});home()}finally{btn.disabled=false}
+}
+let pending=Promise.resolve();
+async function start(id){
+  const d=await call('exam_start',{p_exam:id});if(d.over){alert('انتهى وقت المحاولة');return home()}
+  const radio=(q,val,label)=>`<label style="display:block"><input type="radio" name="${q.id}" data-v="${h(JSON.stringify(val))}" ${JSON.stringify(q.answer)===JSON.stringify(val)?'checked':''}> ${h(label)}</label>`;
+  v.innerHTML='<div id="timer"></div>'+d.questions.map((q,i)=>`<div class="c" data-q="${q.id}"><b>${i+1}. ${h(q.text)}</b> (${q.score})${q.type==='multiple_choice'?q.options.map(o=>radio(q,o,o)).join(''):q.type==='true_false'?radio(q,true,'صح')+radio(q,false,'خطأ'):`<textarea>${h(q.answer)}</textarea>`}<small></small></div>`).join('')+'<button id="send">تسليم الاختبار</button>';
+  v.querySelectorAll('[data-q]').forEach(c=>c.onchange=e=>{
+    const val=e.target.type==='radio'?JSON.parse(e.target.dataset.v):e.target.value,m=c.querySelector('small');
+    pending=pending.then(async()=>{const {error}=await sb.rpc('exam_answer',{p_attempt:d.attempt,p_question:c.dataset.q,p_answer:val});m.textContent=error?'⚠️ لم تُحفظ: '+error.message:'✓ حُفظت'});
+  });
+  const send=async()=>{clearInterval(tick);await pending;await call('exam_submit',{p_attempt:d.attempt});alert('تم التسليم');home()};
+  $('#send').onclick=()=>confirm('تسليم الاختبار؟')&&send();
+  const end=Date.now()+d.seconds*1000;
+  const run=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('#timer').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)send()};
+  tick=setInterval(run,1000);run();
+}
+async function report(id){
+  const r=await call('exam_report',{p_exam:id}),done=r.filter(x=>x.pct!=null);
+  const avg=done.length?(done.reduce((a,x)=>a+Number(x.pct),0)/done.length).toFixed(1):0;
+  v.innerHTML=`<button onclick="home()">رجوع</button> <button onclick="publish('${id}')">اعتماد وإظهار النتائج</button><div class="c">المحاولات ${r.length} • المتوسط ${avg}% • ناجح (50% فأكثر) ${done.filter(x=>x.pct>=50).length}<table><tr><th>الطالب</th><th>المحاولة</th><th>الدرجة</th><th>الحالة</th></tr>${r.map(x=>`<tr><td>${h(x.name)}</td><td>${x.try}</td><td>${x.score??'-'}</td><td>${{graded:'مصحح',submitted:'بانتظار التصحيح اليدوي',in_progress:'جارٍ',expired:'منتهٍ'}[x.status]||h(x.status)}</td></tr>`).join('')}</table></div>`;
+}
+async function publish(id){if(confirm('إظهار النتائج المصححة للطلاب؟'))alert('ظهرت '+await call('exam_publish',{p_exam:id})+' نتيجة')}
+home().catch(e=>v.textContent='تعذر التحميل: '+e.message);
+</script></body></html>
