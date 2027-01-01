@@ -30,7 +30,7 @@ const call=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error){alert(err
 let L,tick;
 async function home(){
   clearInterval(tick);L=await call('exam_list');
-  if(L.role==='student'){v.innerHTML=L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b><br>المدة ${e.minutes} دقيقة • المحاولات ${e.used}/${e.limit}<br>${e.from?'من '+new Date(e.from).toLocaleString('fr-FR')+' ':''}${e.until?'إلى '+new Date(e.until).toLocaleString('fr-FR'):''}${e.score!=null?`<br>✅ النتيجة: ${e.score}/${e.max}`:''}<br><button onclick="start('${e.id}')">ابدأ / أكمل</button></div>`).join('')||'<p>لا توجد اختبارات.</p>';return}
+  if(L.role==='student'){v.innerHTML=L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b><br>المدة ${e.minutes} دقيقة • المحاولات ${e.used}/${e.limit}<br>${e.from?'من '+new Date(e.from).toLocaleString('fr-FR')+' ':''}${e.until?'إلى '+new Date(e.until).toLocaleString('fr-FR'):''}${e.score!=null?`<br>✅ النتيجة: ${e.score}/${e.max}`:''}<br>${e.until&&new Date(e.until)<new Date()?'<b style="color:#b91c1c">⛔ انتهى موعد الاختبار</b>':e.from&&new Date(e.from)>new Date()?'<b style="color:#b45309">⏳ لم يبدأ بعد</b>':`<button onclick="start('${e.id}')">ابدأ / أكمل</button>`}</div>`).join('')||'<p>لا توجد اختبارات.</p>';return}
   v.innerHTML=(L.role==='teacher'?'<button onclick="newExam()">+ اختبار جديد</button>':'')+L.exams.map(e=>`<div class="c"><b>${h(e.title)}</b> (${e.max})<br>🏫 الفصل: ${h(e.class||'-')} • 📖 ${h(e.subject||'-')} • 👥 ${e.students??'-'} طالباً<br><button onclick="report('${e.id}')">النتائج</button> ${L.role==='teacher'?`<button onclick="editExam('${e.id}')">✏️ تعديل</button> <button style="background:#b91c1c" onclick="delExam('${e.id}')">🗑️ حذف</button>`:''}</div>`).join('');
   if(!L.exams.length)v.insertAdjacentHTML('beforeend','<div class="c">'+(L.role!=='teacher'?'لا توجد اختبارات بعد. ينشئها <b>المعلم</b> من حسابه، وتظهر هنا لمتابعة نتائجها.':L.subjects.length?'لا توجد اختبارات بعد. اضغط «+ اختبار جديد».':'لا توجد مادة مسندة إليك. اطلب من المدير إسناد مادتك وفصلك.')+'</div>');
 }
@@ -52,6 +52,8 @@ async function save(btn){
     return o});
   const s=L.subjects[$('#su').value],iso=i=>$(i).value?new Date($(i).value).toISOString():null;
   if(!s||!$('#ti').value.trim()||questions.some(q=>!q.text||(q.type==='multiple_choice'&&(!q.correct||q.options.length<2))))return alert('أكمل العنوان والأسئلة، وحدد إجابة صحيحة واحدة بعلامة *');
+  const f=iso('#fr'),u=iso('#un');
+  if(!$('#fr').disabled&&!$('#mi').disabled&&u&&(new Date(u)<=new Date()||new Date(u)-new Date(f||Date.now())<+$('#mi').value*6e4))return alert('وقت النهاية يجب أن يكون في المستقبل، وأن تكون الفترة بين البداية والنهاية بقدر مدة الاختبار على الأقل');
   btn.disabled=true;
   try{await call(editing?'exam_update':'exam_save',{...(editing?{p_exam:editing}:{}),p:{class_id:s.class_id,subject_id:s.subject_id,title:$('#ti').value.trim(),term:$('#te').value,year:$('#yr').value,from:iso('#fr'),until:iso('#un'),minutes:$('#mi').value,limit:$('#li').value,sq:$('#sq').checked,so:$('#so').checked,now:$('#now').checked,questions}});home()}finally{btn.disabled=false}
 }
