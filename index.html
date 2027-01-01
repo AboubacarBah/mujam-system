@@ -13891,5 +13891,36 @@ async function setLiveImage(id){
   };
 })();
 </script>
+<script>
+(()=>{
+  const canEdit=()=>typeof WT!=='undefined'&&me&&WT.includes(me.role);
+  function render(){
+    const inp=document.getElementById('attDateInp');if(!inp)return;
+    let box=document.getElementById('absLog');
+    if(!box){box=document.createElement('div');box.id='absLog';box.className='card';document.getElementById('main').appendChild(box)}
+    const names=new Map(getScopedStudents().filter(s=>String(s.class_id)===String(selClass)).map(s=>[String(s.id),s.name]));
+    const by={};
+    (D.att||[]).forEach(a=>{
+      if(String(a.class_id)===String(selClass)&&(a.status==='A'||a.status==='E')&&names.has(String(a.student_id)))(by[a.student_id]=by[a.student_id]||[]).push(a);
+    });
+    const rows=Object.entries(by).sort((x,y)=>names.get(x[0]).localeCompare(names.get(y[0]),'ar')).map(([sid,list])=>{
+      list.sort((a,b)=>b.session_date.localeCompare(a.session_date));
+      return '<div style="border-top:1px solid #e2e8f0;padding:10px 0"><strong>'+esc(names.get(sid))+'</strong> — غياب: '+list.filter(a=>a.status==='A').length+' • بعذر: '+list.filter(a=>a.status==='E').length+
+        list.map(a=>'<div style="margin-top:6px">📅 <bdi>'+esc(a.session_date)+'</bdi> — '+(a.status==='A'?'<span style="color:#b91c1c;font-weight:700">غائب</span>'+(canEdit()?' <button type="button" class="o sm np" data-s="'+esc(sid)+'" data-d="'+esc(a.session_date)+'">🤝 عفو (بعذر)</button>':''):'<span style="color:#1d4ed8;font-weight:700">بعذر</span>')+'</div>').join('')+'</div>';
+    }).join('');
+    const html='<h2>📅 سجل الغياب بالتواريخ</h2>'+(rows||'<p>لا يوجد غياب مسجل لهذا الفصل.</p>');
+    if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}
+  }
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('#absLog [data-d]');if(!b)return;
+    if(!confirm('تحويل غياب يوم '+b.dataset.d+' إلى «بعذر»؟'))return;
+    const keep=selDate;
+    try{selDate=b.dataset.d;await setAtt(b.dataset.s,'E')}
+    finally{selDate=keep;drawAtt();render()}
+  });
+  let t;
+  new MutationObserver(()=>{clearTimeout(t);t=setTimeout(render,200)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
