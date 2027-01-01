@@ -13878,6 +13878,9 @@ async function setLiveImage(id){
   const ask=t=>{say(esc(t),true);try{answer(t)}catch(e){say('تعذر تنفيذ الطلب. تأكد أنك مسجّل الدخول.')}};
   p.querySelector('form').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(t){inp.value='';ask(t)}};
   p.querySelector('[data-x]').onclick=()=>p.hidden=true;
+  // يظهر للمدراء والمعلمين فقط
+  const sync=()=>{const ok=!!staff();b.style.display=ok?'':'none';if(!ok){p.hidden=true;log.innerHTML=''}};
+  sync();setInterval(sync,1000);
   b.onclick=()=>{
     p.hidden=!p.hidden;if(p.hidden)return;
     const list=staff()?['كم طالباً؟','كم معلماً؟','كم فصلاً؟','كيف أنشئ اختباراً؟','كيف أربط حساب طالب؟']:[];
